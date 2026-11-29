@@ -1373,6 +1373,21 @@
       { const ap = ps.filter(p => p.skiladagur && !isDone(p)), late = ap.filter(p => daysTo(p.skiladagur) < 0), s7 = ap.filter(p => daysTo(p.skiladagur) >= 0 && daysTo(p.skiladagur) <= 7).sort((x, y) => String(x.skiladagur).localeCompare(String(y.skiladagur)));
         T7.push(cell("M5 21V4.5h11l-1.5 3.5L16 11.5H5", "Skil næstu 7 daga", String(s7.length), "", late.length ? `<em>${late.length} ${late.length === 1 ? "komið" : "komin"} fram yfir</em>` : s7[0] ? E((s7[0].stutt || s7[0].nafn || "") + " · " + (daysTo(s7[0].skiladagur) === 0 ? "í dag" : fmtD(s7[0].skiladagur))) : "", late.length ? "u1kpf:verk:seint" : "u1kpf:verk:skil7", late.length ? "red" : "")); }
       return `<section class="u4kpi" aria-label="Lykiltölur">${T7.join("")}</section>`; })() : "";
+    /* 2.181.0 (U4): Tillaga – ein gagnadrifin ábending efst á Í dag með aðgerð. Reiknuð í appinu (engin föll);
+       „Seinna“ felur hana út daginn, „Hunsa“ í 14 daga (localStorage u4till) */
+    const tilH = U4 ? (() => { let D = {}; try { D = JSON.parse(localStorage.getItem("u4till") || "{}") || {}; } catch (e) {}
+      const now = Date.now(), C = [], fin = window.can ? can("fjarmal") : true;
+      const late = ps.filter(p => p.skiladagur && !isDone(p) && daysTo(p.skiladagur) < 0).sort((a, b) => String(a.skiladagur).localeCompare(String(b.skiladagur)));
+      if (late.length) C.push({ id: "seint:" + late.map(p => p.id).join(","), t: late.length === 1 ? `<b>${E(late[0].nr || "")} ${E(late[0].stutt || late[0].nafn || "")}</b> er komið fram yfir skil (${E(fmtD(late[0].skiladagur))}).` : `<b>${late.length} verkefni</b> eru komin fram yfir skil.`, s: late.length === 1 ? "Uppfærðu skiladag eða láttu viðskiptavininn vita." : "Elst: " + E((late[0].nr || "") + " " + (late[0].stutt || late[0].nafn || "")) + " · " + E(fmtD(late[0].skiladagur)), a: late.length === 1 ? ["Opna verkefni", `data-open="verk:${E(late[0].id)}"`] : ["Sjá verkefnin", `data-act="u1kpf:verk:seint"`], tone: "red" });
+      const ov = ps.filter(p => !isDone(p) && +p.aklst > 0 && +p.timar / +p.aklst > 1).map(p => [p, Math.round(+p.timar / +p.aklst * 100)]).sort((a, b) => b[1] - a[1]);
+      if (ov.length) { const [p, pc] = ov[0]; C.push({ id: "aetl:" + p.id + ":" + Math.floor(pc / 25), t: `<b>${E(p.nr || "")} ${E(p.stutt || p.nafn || "")}</b> er komið í ${pc} % af áætlun.`, s: `${E(H(+p.timar))} af ${E(H(+p.aklst))} klst.${ov.length > 1 ? ` · ${ov.length - 1} ${ov.length === 2 ? "annað verkefni" : "önnur verkefni"} yfir áætlun` : ""}`, a: ["Opna verkefni", `data-open="verk:${E(p.id)}"`], tone: "amb" }); }
+      if (window.salaAPI && (window.tbOK ? tbOK() : true)) { const w = (() => { try { return salaAPI.TB().filter(T => T.stada === "Sent" && daysTo(T.sent || T.dags) <= -7).sort((a, b) => String(a.sent || a.dags).localeCompare(String(b.sent || b.dags))); } catch (e) { return []; } })();
+        if (w.length) C.push({ id: "tb7:" + w.map(T => T.id || T.nr).join(","), t: w.length === 1 ? `Tilboðið <b>${E(w[0].nr || "")}${w[0].heiti ? " " + E(w[0].heiti) : ""}</b> hefur beðið svars í ${-daysTo(w[0].sent || w[0].dags)} daga.` : `<b>${w.length} tilboð</b> hafa beðið svars í meira en viku.`, s: w.length === 1 ? "Gott að fylgja því eftir með stuttri áminningu." : "Elst: " + E((w[0].nr || "") + (w[0].heiti ? " " + w[0].heiti : "")) + " · " + (-daysTo(w[0].sent || w[0].dags)) + " dagar", a: ["Sjá tilboðin", `data-act="u1kpf:ltilbod:sent"`], tone: "" }); }
+      if (fin && ON("reikningar")) { const OI = (() => { try { return window.rkOinnheimt ? rkOinnheimt() : null; } catch (e) { return null; } })();
+        if (OI && OI.ub >= 500000) C.push({ id: "oi:" + Math.floor(OI.ub / 1e6), t: `<b>${E(kr(OI.ub))}</b> eru óreikningsfærðar.`, s: OI.h ? E(H(OI.h)) + " klst. sem eftir á að setja á reikning." : "Tímar og kostnaður sem eftir á að setja á reikning.", a: ["Fara í reikninga", `data-act="u1kpf:trk:oreikn"`], tone: "" }); }
+      const c = C.find(x => !(D[x.id] > now)); if (!c) return "";
+      const n = C.filter(x => !(D[x.id] > now)).length;
+      return `<section class="u4till${c.tone ? " " + c.tone : ""}" aria-label="Tillaga"><span class="u4tili" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9-1.9 5.1-1.9-5.1-5.1-1.9 5.1-1.9z"/><path d="M19 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span><div class="u4tilt"><small>Tillaga${n > 1 ? ` · 1 af ${n}` : ""}</small><p>${c.t}</p><span>${c.s}</span></div><div class="u4tila"><button type="button" class="btn primary" ${c.a[1]} role="button">${c.a[0]}</button><button type="button" class="btn" data-act="u4till:${E(c.id)}:seinna">${n > 1 ? "Næsta" : "Seinna"}</button><button type="button" class="u4tilx" data-act="u4till:${E(c.id)}:hunsa" aria-label="Hunsa þessa tillögu" title="Hunsa"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></section>`; })() : "";
     const pjH4 = U4 && ps.length ? (() => {
       const icon = (p, f) => { const st0 = String(p.stada || ""), late = p.skiladagur && !isDone(p) && daysTo(p.skiladagur) < 0;
         const [c, d] = /bið/i.test(st0) ? ["amb", `<circle cx="8" cy="8" r="6.25"/><path d="M6.4 5.8v4.4M9.6 5.8v4.4"/>`] : /fyrirsp|beiðni|tilbo/i.test(st0) ? ["mut", `<circle cx="8" cy="8" r="6.25" stroke-dasharray="2.4 2.2"/>`] : [late ? "red" : "acc", `<circle cx="8" cy="8" r="6.25"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor" stroke="none"/>`];
@@ -1386,7 +1401,7 @@
             + sk + `<span class="u4av">${team.map(s2 => window.atrAv ? atrAv(s2) : "").join("")}</span>`
             + (MCP && ON("timar") ? `<span class="u4q">${onK ? `<button type="button" data-act="kedit">Klukka í gangi</button>` : klP ? "" : `<button type="button" data-act="kstart:${E(p.id)}" aria-label="Byrja klukku á ${E(p.nr || "")}"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>Klukka</button>`}<button type="button" data-act="u1pjt:${E(p.id)}">+ Tími</button></span>` : "") + `</div>`; }).join("")
         + `</div></section>`; })() : "";
-    const MOD = { vika: ["Vikan framundan", "Skil, fundir og afhendingar vikunnar", 3, vfH], bidur: ["Bíður mín", "Það sem krefst aðgerðar", 2, bmH], vikan: ["Vikan þín", "Tímar á móti markmiði", 1, vikH], verkefni: ["Verkefni í gangi", "Framvinda og skil", 3, pjH4 || pjH], lykil: ["Lykiltölur", "Tímar, tilboð, óreikningsfært og skil", 3, lykH],
+    const MOD = { vika: ["Vikan framundan", "Skil, fundir og afhendingar vikunnar", 3, vfH], bidur: ["Bíður mín", "Það sem krefst aðgerðar", 2, bmH], vikan: ["Vikan þín", "Tímar á móti markmiði", 1, vikH], verkefni: ["Verkefni í gangi", "Framvinda og skil", 3, pjH4 || pjH], lykil: ["Lykiltölur", "Tímar, tilboð, óreikningsfært og skil", 3, lykH], till: ["Tillaga", "Ein ábending með aðgerð, reiknuð úr gögnunum", 3, tilH],
       dagurinn: ["Dagurinn", "Fundir, skil og afhendingar dagsins", 1, dagskraHTML()], framundan: ["Framundan", "Næstu 7 dagar", 2, hcard("Framundan", fr.length, "Ekkert næstu 7 daga.", fr, "hfram", it => relW(it.date) + (it.time ? " " + it.time : "") + " · " + it.title)] };
     window.__idagMOD = Object.fromEntries(Object.entries(MOD).map(([k, v]) => [k, v.slice(0, 3)]));
     const L = idagLayout();
@@ -1396,15 +1411,16 @@
   };
   // ---- 2.139.0: uppsetning Í dag (á þessu tæki, fyrir hvern notanda) ----
   const IDAGK = () => "idag:" + (window.ORG?.lsForskeyti || "") + ((typeof ME === "function" && ME()) || "");
-  const IDEF0 = { order: ["vika", "bidur", "vikan", "verkefni", "dagurinn", "framundan", "lykil"], on: { vika: 1, bidur: 1, vikan: 1, verkefni: 1 }, span: {} };
+  const IDEF0 = { order: ["vika", "bidur", "vikan", "verkefni", "dagurinn", "framundan", "lykil", "till"], on: { vika: 1, bidur: 1, vikan: 1, verkefni: 1 }, span: {} };
   /* 2.178.0: í U4 eru lykiltölur efst og Vikan framundan neðst (sjálfgefið); vistuð uppsetning fær lykiltölur efst einu sinni */
-  const IDEF4 = { order: ["lykil", "bidur", "vikan", "verkefni", "vika", "dagurinn", "framundan"], on: { lykil: 1, vika: 1, bidur: 1, vikan: 1, verkefni: 1 }, span: {} };
+  const IDEF4 = { order: ["till", "lykil", "bidur", "vikan", "verkefni", "vika", "dagurinn", "framundan"], on: { till: 1, lykil: 1, vika: 1, bidur: 1, vikan: 1, verkefni: 1 }, span: {} };
   const u4on = () => typeof UTLIT !== "undefined" && UTLIT === "u4";
   const IDEFx = () => u4on() ? IDEF4 : IDEF0;
   function idagLayout() { let L = null; try { L = JSON.parse(localStorage.getItem(IDAGK()) || "null"); } catch (e) {}
     const D = IDEFx(); if (!L || !Array.isArray(L.order)) return JSON.parse(JSON.stringify(D));
     L.on = L.on || {}; L.span = L.span || {};
     if (!L.order.includes("lykil") && u4on()) { L.order.unshift("lykil"); L.on.lykil = 1; }
+    if (!L.order.includes("till") && u4on()) { L.order.unshift("till"); L.on.till = 1; }
     D.order.forEach(k => { if (!L.order.includes(k)) L.order.push(k); }); return L; }
   window.idagSersnida = () => { const M = window.__idagMOD || {}; let L = idagLayout();
     const draw = () => `<div class="adh"><h2>Sérsníða Í dag</h2><button type="button" class="adx" aria-label="Loka" data-adclose>✕</button></div><p class="adp">Raðaðu, kveiktu og slökktu á einingum og veldu breidd. Breytingin gildir bara fyrir þig.</p><div class="adl">`
@@ -1492,6 +1508,9 @@
   /* ---------- aðgerðir ---------- */
   // 2.153.2: tilkynning um tengdan póst – opnar nýjasta póstinn í þræðinum; annars Samskipti verkefnisins; annars pósthólfið
   window.ACT_EXT = window.ACT_EXT || {};
+  ACT_EXT.u4till = function (k, r) { const id = r.slice(0, -1).join(":"), how = r[r.length - 1]; let D = {}; try { D = JSON.parse(localStorage.getItem("u4till") || "{}") || {}; } catch (e) {}
+    const t = new Date(); t.setHours(23, 59, 59, 0); D[id] = how === "hunsa" ? Date.now() + 14 * 864e5 : t.getTime(); Object.keys(D).forEach(x => { if (D[x] < Date.now()) delete D[x]; });
+    try { localStorage.setItem("u4till", JSON.stringify(D)); } catch (e) {} render(); };
   ACT_EXT.tkpo = function (k, r) { const t = (S?.thraedir || []).find(x => x.id === r.join(":")); if (!t) { doAct("tab:postur"); return; }
     const m = tr0(() => window.poConvLast && poConvLast(t.conv));
     if (m && m.id) { openDetail("post:" + m.id); return; }
