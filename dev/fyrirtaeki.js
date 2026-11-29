@@ -42,6 +42,7 @@ window.ORG = {
   simi: "I",
   // Hönnunarkerfi (2.49.0, kerfi.css): ein leturstærðaröð, hnappar og reitir í tölvu og síma. Prófað hér fyrst.
   kerfi: true,
+  u4: true,          // 2.177.0: nýja útlitið (U4) sjálfgefið á dev – notandi getur valið fyrra útlit í Stillingum
   // Firebase-verkefnið atrium (atrium-499a2). Opinber auðkenni vefforrits, ekki leyndarmál.
   firebase: {
     apiKey: "AIzaSyAGCMEK5HdNqLEHH9UXe8B3zL9m9-bnzu0",

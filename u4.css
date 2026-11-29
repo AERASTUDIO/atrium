@@ -1,0 +1,115 @@
+/* ==========================================================================
+   U4 (2.177.0) – áfangi 1: grunnur nýja útlitsins
+   Gildir aðeins þegar html[data-utlit="u4"] er sett (Stillingar › Útlit › Útgáfa útlits).
+   U3 er óbreytt: ekkert hér nær til síðna án data-utlit="u4".
+   – Hlutlausir grunntónar (gráskali) og stöðulitir Mosi, Rafgull og Hraun
+   – Einkennisliturinn Jökull kemur úr litavalinu (data-litur="jokull"), svo litavalið virkar áfram
+   – Kerfisletur: SF á Apple-tækjum, Segoe/Inter annars
+   – Bakgrunnur „lif“: dagsbirta í ljósu, norðurljós í dökku (#u4bg, búið til í app-grunnur.js)
+   – Glerfletir á stiku og því sem svífur; varaleið án backdrop-filter og fyrir minnkað gagnsæi
+   ========================================================================== */
+
+/* ---------- Jökull í litavalinu (gildir líka í U3, sömu mynstur og „Sjór“) ---------- */
+html[data-litur="jokull"]:not(#u2a):not(#u2b)[data-theme="light"] body.kerfi{--gra:#0E6E7A;--on-gra:#FFFFFF;--kacc:#0E7C8A;--on-kacc:#FFFFFF;--accent:#0E7C8A;--acc-soft:#E0F1F2;--t-blu:#0E7C8A;--hi:#0E6E7A;--ui1hi:#0E6E7A;--ui1sel:#E0F1F2;--u-key:#0E6E7A;--u-key-ac:#9FE3DA;--u-key-bar:#9FE3DA;--b4:#0E6E7A;--t0:#0E6E7A;--t1:#0E6E7A}
+html[data-litur="jokull"]:not(#u2a):not(#u2b):not([data-theme="light"]) body.kerfi{--gra:#17625C;--on-gra:#FFFFFF;--kacc:#4FD6C8;--on-kacc:#0B0D12;--accent:#4FD6C8;--acc-soft:#153634;--t-blu:#4FD6C8;--hi:#17625C;--on-hi:#FFFFFF;--ui1hi:#17625C;--ui1sel:#153634;--u-key:#123B39;--u-key-ac:#4FD6C8;--u-key-bar:#4FD6C8;--b4:#4FD6C8}
+html[data-litur="jokull"]{--u-side:#0E4F57;--u-side-ac:#9FE3DA}
+html[data-litur="jokull"]:not([data-theme="light"]){--u-side:#0B2E31}
+
+/* ---------- Grunntónar U4 (engir áherslulitir – þeir koma úr litavalinu) ---------- */
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c)[data-theme="light"] body.kerfi{
+  --bg:#EEF1F5; --surface:#FFFFFF; --ink:#15171C; --ink2:#3D424B; --muted:#5D626D; --line:#E2E5EA; --line2:#D6DAE0;
+  --field:#F4F6F8; --hover:#EEF1F4; --gra-soft:#E6E9EE;
+  --t-red:#C2412F; --t-amb:#A8650B; --t-grn:#2F7D4F; --t-amb-tx:#8F560A; --t-grn-tx:#2A6E46;
+  --crit:#C2412F; --late:#C2412F; --crit-soft:#F8E4E0; --late-soft:#F8E4E0;
+  --glass:rgba(246,248,251,.62); --glass-hi:rgba(255,255,255,.72); --glass-tx:#3D424B; --glass-mu:#5D626D;
+  --u4-pan:rgba(255,255,255,.74); --u4-skil:rgba(20,24,33,.08);
+  --e1:0 0 0 1px var(--line); --e2:0 0 0 1px var(--line2),0 2px 6px -2px rgba(15,23,32,.08);
+}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not([data-theme="light"]) body.kerfi{
+  --bg:#0C0D10; --surface:#16171B; --ink:#ECEDF0; --ink2:#C3C6CD; --muted:#A2A6AF; --line:#26282E; --line2:#30333A;
+  --field:#121317; --hover:#1F2126; --gra-soft:#23252B;
+  --t-red:#FF7A66; --t-amb:#F2B24C; --t-grn:#5CCB8A; --t-amb-tx:#F2B24C; --t-grn-tx:#5CCB8A;
+  --crit:#FF7A66; --late:#FF7A66; --crit-soft:#3A201C; --late-soft:#3A201C;
+  --glass:rgba(16,18,24,.62); --glass-hi:rgba(255,255,255,.08); --glass-tx:#C3C6CD; --glass-mu:#A2A6AF;
+  --u4-pan:rgba(22,23,27,.74); --u4-skil:rgba(255,255,255,.08);
+  --e1:0 0 0 1px var(--line); --e2:0 0 0 1px var(--line2),0 2px 6px -2px rgba(0,0,0,.4);
+}
+
+/* ---------- Kerfisletur ---------- */
+html[data-utlit="u4"]{--u4-font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable","Segoe UI",Inter,Roboto,"Helvetica Neue",sans-serif}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c) body,
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c) body :not(svg):not(svg *){font-family:var(--u4-font)!important}
+
+/* ---------- Bakgrunnur: dagsbirta (ljóst) og norðurljós (dökkt) ---------- */
+html[data-utlit="u4"][data-bakgr="lif"]{background:#E9EDF2}
+html[data-utlit="u4"][data-bakgr="lif"]:not([data-theme="light"]){background:#05090C}
+html[data-utlit="u4"][data-bakgr="lif"]:not(#u4a):not(#u4b):not(#u4c) body.kerfi{background:transparent!important}
+html[data-utlit="u4"][data-bakgr="lif"]:not(#u4a):not(#u4b):not(#u4c) body.kerfi #view{background:none!important;--surface:var(--u4-pan)}
+#u4bg{display:none}
+html[data-utlit="u4"][data-bakgr="lif"] #u4bg{display:block;position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:linear-gradient(180deg,#F1F4F8,#E7ECF2)}
+html[data-utlit="u4"][data-bakgr="lif"]:not([data-theme="light"]) #u4bg{background:#05090C}
+#u4bg i{position:absolute;display:block;border-radius:50%;filter:blur(80px);will-change:transform}
+#u4bg i:nth-child(1){width:1200px;height:440px;left:-220px;top:-160px;transform:rotate(-12deg);animation:u4aur1 22s ease-in-out infinite alternate}
+#u4bg i:nth-child(2){width:980px;height:400px;left:38%;top:40px;animation:u4aur2 27s ease-in-out infinite alternate}
+#u4bg i:nth-child(3){width:900px;height:380px;right:-240px;bottom:-80px;animation:u4aur3 31s ease-in-out infinite alternate}
+#u4bg i:nth-child(4){width:700px;height:260px;left:10%;bottom:40px;animation:u4aur2 35s ease-in-out infinite alternate-reverse}
+/* dagsbirta */
+#u4bg i:nth-child(1){background:radial-gradient(closest-side,#6FDCC6,rgba(111,220,198,0))}
+#u4bg i:nth-child(2){background:radial-gradient(closest-side,#8CCDF0,rgba(140,205,240,0))}
+#u4bg i:nth-child(3){background:radial-gradient(closest-side,#62BEE8,rgba(98,190,232,0))}
+#u4bg i:nth-child(4){background:radial-gradient(closest-side,#A6EBDD,rgba(166,235,221,0));opacity:.8}
+html[data-theme="light"] #u4bg i{opacity:.55}
+html[data-theme="light"] #u4bg i:nth-child(4){opacity:.45}
+/* norðurljós: sægræn og ljósblá */
+html:not([data-theme="light"]) #u4bg i{mix-blend-mode:screen;opacity:.72}
+html:not([data-theme="light"]) #u4bg i:nth-child(1){background:radial-gradient(closest-side,#17C9A5,rgba(23,201,165,0))}
+html:not([data-theme="light"]) #u4bg i:nth-child(2){background:radial-gradient(closest-side,#1E8FC4,rgba(30,143,196,0))}
+html:not([data-theme="light"]) #u4bg i:nth-child(3){background:radial-gradient(closest-side,#4CC9E6,rgba(76,201,230,0))}
+html:not([data-theme="light"]) #u4bg i:nth-child(4){background:radial-gradient(closest-side,#20B89A,rgba(32,184,154,0));opacity:.45}
+@keyframes u4aur1{to{transform:translate(240px,70px) rotate(-3deg) scale(1.12)}}
+@keyframes u4aur2{to{transform:translate(-200px,90px) scale(.92)}}
+@keyframes u4aur3{to{transform:translate(-160px,-120px) scale(1.15)}}
+@media (max-width:1023px){
+  #u4bg i:nth-child(1){width:620px;height:320px;left:-180px;top:-110px}
+  #u4bg i:nth-child(2){width:520px;height:300px;left:30%;top:30%}
+  #u4bg i:nth-child(3){width:480px;height:280px;right:-200px;bottom:10%}
+  #u4bg i:nth-child(4){width:400px;height:220px;left:-90px;bottom:-40px}
+}
+
+/* Fastir borðar (haus, flipar, leit, aðgerðaröð) verða gler svo bakgrunnurinn sjáist í gegn */
+html[data-utlit="u4"][data-bakgr="lif"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d) body.kerfi :is(.phead,.uhead,.app>header,.dtabs,.leitbox,.simact,nav.mbar,.spfoot,#view .splist,#view.smdetv .dtabs){
+  background:var(--u4-bar)!important;-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6)}
+html[data-utlit="u4"][data-bakgr="lif"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d) body.kerfi :is(#view .ustart.ustljos,#view .ustart.ustdark){background:transparent!important}
+html[data-utlit="u4"][data-theme="light"]{--u4-bar:rgba(240,243,247,.7)}
+html[data-utlit="u4"]:not([data-theme="light"]){--u4-bar:rgba(10,12,15,.62)}
+
+/* ---------- Stika: gler ---------- */
+@media (min-width:1024px){
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not([data-stika="litud"]) body.kerfi.pv.ui1 .side{
+    -webkit-backdrop-filter:blur(34px) saturate(1.7)!important;backdrop-filter:blur(34px) saturate(1.7)!important;
+    box-shadow:inset 0 0 0 1px var(--u4-skil),0 16px 40px -24px rgba(15,23,32,.35)!important}
+}
+
+/* ---------- Það sem svífur: gler ---------- */
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c) body :is(#sheetwrap .sheet,.spurn,.adrw,.u2pop,.u2bpop,.spdrop,.umore > div,.stbox,.dpop,.vlj){
+  --surface:var(--u4-svif);--sheet:var(--u4-svif);background:var(--u4-svif)!important;
+  -webkit-backdrop-filter:blur(34px) saturate(1.7);backdrop-filter:blur(34px) saturate(1.7)}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c)[data-theme="light"] body.kerfi{--u4-svif:rgba(255,255,255,.9)}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not([data-theme="light"]) body.kerfi{--u4-svif:rgba(26,28,33,.88)}
+
+/* ---------- Varaleiðir: ekkert backdrop-filter, minnkað gagnsæi, minnkuð hreyfing ---------- */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c)[data-theme="light"] body.kerfi{--u4-svif:#FFFFFF}
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not([data-theme="light"]) body.kerfi{--u4-svif:#1A1C21}
+}
+@media (prefers-reduced-transparency:reduce){
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c)[data-theme="light"] body.kerfi{--u4-svif:#FFFFFF}
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not([data-theme="light"]) body.kerfi{--u4-svif:#1A1C21}
+  html[data-utlit="u4"][data-bakgr="lif"]:not(#u4a):not(#u4b):not(#u4c) body.kerfi #view{--surface:#FFFFFF}
+  html[data-utlit="u4"][data-bakgr="lif"]:not(#u4a):not(#u4b):not(#u4c):not([data-theme="light"]) body.kerfi #view{--surface:#16171B}
+  html[data-utlit="u4"] #u4bg{display:none!important}
+  html[data-utlit="u4"][data-theme="light"]{--u4-bar:#EEF1F5} html[data-utlit="u4"]:not([data-theme="light"]){--u4-bar:#0C0D10}
+  html[data-utlit="u4"][data-bakgr="lif"]:not(#u4a):not(#u4b):not(#u4c) body.kerfi{background:var(--bg)!important}
+}
+@media (prefers-reduced-motion:reduce){#u4bg i{animation:none!important}}
+@media print{#u4bg{display:none!important}}
