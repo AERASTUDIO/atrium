@@ -1359,7 +1359,34 @@
           ${a0 ? `<div class="u2pr"><i style="width:${Math.min(100, pcx)}%;${pcx > 100 ? "background:var(--t-red)" : pcx > 80 ? "background:var(--t-amb)" : ""}"></i></div>` : ""}
           <div class="u2pf"><span><b>${H(f?.wk || 0)} klst.</b> í vikunni${f?.live || onK ? ' <em class="u2plive">● í gangi</em>' : ""}</span>${f?.last ? `<span>· ${E(relD(f.last))}</span>` : ""}${others.length ? `<span class="atavs">${[me, ...others].filter(Boolean).slice(0, 3).map(s2 => window.atrAv ? atrAv(s2) : "").join("")}</span>` : ""}${sk ? `<span class="u2psk ${sk[1]}">${E(sk[0])}</span>` : ""}
           ${MCP && ON("timar") ? `<span class="u2pq">${onK ? `<button type="button" class="dk" data-act="kedit">Klukka í gangi</button>` : klP ? "" : `<button type="button" class="dk" data-act="kstart:${E(p.id)}"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>Klukka</button>`}<button type="button" data-act="u1pjt:${E(p.id)}">+ Tími</button></span>` : ""}</div></div>`; }).join("")}</div></section>` : "";
-    const MOD = { vika: ["Vikan framundan", "Skil, fundir og afhendingar vikunnar", 3, vfH], bidur: ["Bíður mín", "Það sem krefst aðgerðar", 2, bmH], vikan: ["Vikan þín", "Tímar á móti markmiði", 1, vikH], verkefni: ["Verkefni í gangi", "Framvinda og skil", 3, pjH],
+    /* 2.178.0 (U4, áfangi 2): Í dag – lykiltölur efst og verkefni sem línulisti (aðeins í nýja útlitinu) */
+    const U4 = typeof UTLIT !== "undefined" && UTLIT === "u4";
+    const lykH = U4 ? (() => { const fin = window.can ? can("fjarmal") : true, api = window.salaAPI, T7 = [];
+      const ico = d => `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+      const cell = (ic, l, v, u, sub, act, tone) => `<div class="u4k${act ? " tap" : ""}${tone ? " " + tone : ""}"${act ? ` data-act="${E(act)}" role="button" tabindex="0"` : ""}><span class="u4ki">${ico(ic)}</span><b>${v}${u ? `<u>${E(u)}</u>` : ""}</b><small>${E(l)}</small>${sub ? `<span>${sub}</span>` : ""}</div>`;
+      if (ON("timar")) { const wd = days.slice(0, 5), m5 = Math.max(8, ...wd.map(x => x[1]));
+        T7.push(cell("M12 7v5l3 2M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17z", "Klst. í vikunni", E(H(wk)), "", `af ${E(H(g))} · <i class="u4sp" aria-hidden="true">${wd.map(([, h0, t]) => `<i class="${t ? "on" : ""}" style="height:${Math.max(2, Math.round(h0 / m5 * 16))}px"></i>`).join("")}</i>`, "tab:timar")); }
+      if (api && (window.tbOK ? tbOK() : true)) { const tb = (() => { try { return api.TB().filter(T => T.stada === "Sent" && (!window.rlMatch || rlMatch(T))); } catch (e) { return []; } })();
+        T7.push(cell("M6 3.5h9l3.5 3.5v13.5H6zM9 11h6M9 14.5h6", tb.length === 1 ? "Tilboð bíður svars" : "Tilboð bíða svars", String(tb.length), "", fin && tb.length && typeof tbSum === "function" ? E(kr(tb.reduce((a, T) => a + (+tbSum(T) || 0), 0))) : "", "u1kpf:ltilbod:sent", tb.length ? "amb" : "")); }
+      if (fin && ON("reikningar")) { const OI = (() => { try { return window.rkOinnheimt ? rkOinnheimt() : null; } catch (e) { return null; } })();
+        if (OI) T7.push(cell("M3.5 6h17v12h-17zM3.5 10h17", "Óreikningsfært", OI.ub >= 1e6 ? E((Math.round(OI.ub / 1e5) / 10).toFixed(1).replace(".", ",")) : E(Math.round(OI.ub / 1000).toLocaleString("de-DE")), OI.ub >= 1e6 ? "m.kr." : "þús. kr.", OI.h ? E(H(OI.h)) + " klst." : "", "u1kpf:trk:oreikn")); }
+      { const ap = ps.filter(p => p.skiladagur && !isDone(p)), late = ap.filter(p => daysTo(p.skiladagur) < 0), s7 = ap.filter(p => daysTo(p.skiladagur) >= 0 && daysTo(p.skiladagur) <= 7).sort((x, y) => String(x.skiladagur).localeCompare(String(y.skiladagur)));
+        T7.push(cell("M5 21V4.5h11l-1.5 3.5L16 11.5H5", "Skil næstu 7 daga", String(s7.length), "", late.length ? `<em>${late.length} ${late.length === 1 ? "komið" : "komin"} fram yfir</em>` : s7[0] ? E((s7[0].stutt || s7[0].nafn || "") + " · " + (daysTo(s7[0].skiladagur) === 0 ? "í dag" : fmtD(s7[0].skiladagur))) : "", late.length ? "u1kpf:verk:seint" : "u1kpf:verk:skil7", late.length ? "red" : "")); }
+      return `<section class="u4kpi" aria-label="Lykiltölur">${T7.join("")}</section>`; })() : "";
+    const pjH4 = U4 && ps.length ? (() => {
+      const icon = (p, f) => { const st0 = String(p.stada || ""), late = p.skiladagur && !isDone(p) && daysTo(p.skiladagur) < 0;
+        const [c, d] = /bið/i.test(st0) ? ["amb", `<circle cx="8" cy="8" r="6.25"/><path d="M6.4 5.8v4.4M9.6 5.8v4.4"/>`] : /fyrirsp|beiðni|tilbo/i.test(st0) ? ["mut", `<circle cx="8" cy="8" r="6.25" stroke-dasharray="2.4 2.2"/>`] : [late ? "red" : "acc", `<circle cx="8" cy="8" r="6.25"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor" stroke="none"/>`];
+        return `<span class="u4st ${c}" title="${E(st0)}"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">${d}</svg></span>`; };
+      return `<section class="card ucard u4pj"><div class="uhch"><h3>Verkefni í gangi <span class="ucnt">${base.length}</span></h3><div class="u2pjs" role="group" aria-label="Röðun">${[["virkni", "Nýlega unnið"], ["skil", "Skil"], ["bidur", "Bíður mín"]].map(([k, l]) => `<button type="button" data-act="u1pjs:${k}" aria-pressed="${PJS === k}">${l}</button>`).join("")}</div><a href="#" data-act="tab:verk">Öll verkefni →</a></div><div class="u4rows">`
+        + pl.map(p => { const f = inf.get(p.id), a0 = +p.aklst || 0, r0 = +p.timar || 0, pcx = a0 ? Math.round(r0 / a0 * 100) : 0, n = p.skiladagur && !isDone(p) ? daysTo(p.skiladagur) : null, onK = klP && klP.pid === p.id;
+          const sk = n === null ? `<span class="u4d mut">–</span>` : `<span class="u4d${n < 0 ? " red" : n <= 3 ? " amb" : ""}">${n === 0 ? "Í dag" : n === 1 ? "Á morgun" : n < 0 ? fmtD(p.skiladagur) : fmtD(p.skiladagur)}</span>`;
+          const team = [...new Set([me, ...(p.starfsmenn || [])].filter(sk2 => (p.starfsmenn || []).includes(sk2)))].slice(0, 3);
+          return `<div class="u4r" ${tapAttr("verk", p.id)}>${icon(p, f)}<span class="u4nr">${E(p.nr || "")}</span><span class="u4t"><b>${E(p.stutt || p.nafn || "")}</b>${p.vidskiptavinur ? `<small>${E(p.vidskiptavinur)}</small>` : ""}${f?.live || onK ? `<em class="u4live">Klukka í gangi</em>` : ""}</span>`
+            + (a0 ? `<span class="u4pr" title="${E(H(r0) + " af " + H(a0) + " klst.")}"><i><i style="width:${Math.min(100, pcx)}%"${pcx > 100 ? ' class="red"' : pcx > 80 ? ' class="amb"' : ""}></i></i><span>${pcx} %</span></span>` : `<span class="u4pr u4pr0"><span>${E(H(r0))} klst.</span></span>`)
+            + sk + `<span class="u4av">${team.map(s2 => window.atrAv ? atrAv(s2) : "").join("")}</span>`
+            + (MCP && ON("timar") ? `<span class="u4q">${onK ? `<button type="button" data-act="kedit">Klukka í gangi</button>` : klP ? "" : `<button type="button" data-act="kstart:${E(p.id)}" aria-label="Byrja klukku á ${E(p.nr || "")}"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>Klukka</button>`}<button type="button" data-act="u1pjt:${E(p.id)}">+ Tími</button></span>` : "") + `</div>`; }).join("")
+        + `</div></section>`; })() : "";
+    const MOD = { vika: ["Vikan framundan", "Skil, fundir og afhendingar vikunnar", 3, vfH], bidur: ["Bíður mín", "Það sem krefst aðgerðar", 2, bmH], vikan: ["Vikan þín", "Tímar á móti markmiði", 1, vikH], verkefni: ["Verkefni í gangi", "Framvinda og skil", 3, pjH4 || pjH], lykil: ["Lykiltölur", "Tímar, tilboð, óreikningsfært og skil", 3, lykH],
       dagurinn: ["Dagurinn", "Fundir, skil og afhendingar dagsins", 1, dagskraHTML()], framundan: ["Framundan", "Næstu 7 dagar", 2, hcard("Framundan", fr.length, "Ekkert næstu 7 daga.", fr, "hfram", it => relW(it.date) + (it.time ? " " + it.time : "") + " · " + it.title)] };
     window.__idagMOD = Object.fromEntries(Object.entries(MOD).map(([k, v]) => [k, v.slice(0, 3)]));
     const L = idagLayout();
@@ -1369,10 +1396,16 @@
   };
   // ---- 2.139.0: uppsetning Í dag (á þessu tæki, fyrir hvern notanda) ----
   const IDAGK = () => "idag:" + (window.ORG?.lsForskeyti || "") + ((typeof ME === "function" && ME()) || "");
-  const IDEF = { order: ["vika", "bidur", "vikan", "verkefni", "dagurinn", "framundan"], on: { vika: 1, bidur: 1, vikan: 1, verkefni: 1 }, span: {} };
+  const IDEF0 = { order: ["vika", "bidur", "vikan", "verkefni", "dagurinn", "framundan", "lykil"], on: { vika: 1, bidur: 1, vikan: 1, verkefni: 1 }, span: {} };
+  /* 2.178.0: í U4 eru lykiltölur efst og Vikan framundan neðst (sjálfgefið); vistuð uppsetning fær lykiltölur efst einu sinni */
+  const IDEF4 = { order: ["lykil", "bidur", "vikan", "verkefni", "vika", "dagurinn", "framundan"], on: { lykil: 1, vika: 1, bidur: 1, vikan: 1, verkefni: 1 }, span: {} };
+  const u4on = () => typeof UTLIT !== "undefined" && UTLIT === "u4";
+  const IDEFx = () => u4on() ? IDEF4 : IDEF0;
   function idagLayout() { let L = null; try { L = JSON.parse(localStorage.getItem(IDAGK()) || "null"); } catch (e) {}
-    if (!L || !Array.isArray(L.order)) return JSON.parse(JSON.stringify(IDEF));
-    IDEF.order.forEach(k => { if (!L.order.includes(k)) L.order.push(k); }); L.on = L.on || {}; L.span = L.span || {}; return L; }
+    const D = IDEFx(); if (!L || !Array.isArray(L.order)) return JSON.parse(JSON.stringify(D));
+    L.on = L.on || {}; L.span = L.span || {};
+    if (!L.order.includes("lykil") && u4on()) { L.order.unshift("lykil"); L.on.lykil = 1; }
+    D.order.forEach(k => { if (!L.order.includes(k)) L.order.push(k); }); return L; }
   window.idagSersnida = () => { const M = window.__idagMOD || {}; let L = idagLayout();
     const draw = () => `<div class="adh"><h2>Sérsníða Í dag</h2><button type="button" class="adx" aria-label="Loka" data-adclose>✕</button></div><p class="adp">Raðaðu, kveiktu og slökktu á einingum og veldu breidd. Breytingin gildir bara fyrir þig.</p><div class="adl">`
       + L.order.filter(k => M[k]).map((k, i) => `<div class="idr${L.on[k] ? " on" : ""}" data-k="${k}"><span class="idmv"><button type="button" data-mv="-1" aria-label="Færa upp"${i ? "" : " disabled"}>▲</button><button type="button" data-mv="1" aria-label="Færa niður">▼</button></span><div class="idt"><b>${E(M[k][0])}</b><small>${E(M[k][1])}</small></div>`
@@ -1383,7 +1416,7 @@
         r.querySelectorAll("[data-mv]").forEach(b => b.onclick = () => { const o = L.order.filter(x => M[x]), j = o.indexOf(k), t = j + +b.dataset.mv; if (t < 0 || t >= o.length) return; [o[j], o[t]] = [o[t], o[j]]; L.order = [...o, ...L.order.filter(x => !M[x])]; d.innerHTML = draw(); wire(); });
         r.querySelector("[data-on]").onchange = e => { L.on[k] = e.target.checked ? 1 : 0; r.classList.toggle("on", e.target.checked); };
         r.querySelector("[data-sp]").onchange = e => { L.span[k] = +e.target.value; }; });
-      d.querySelector("[data-idreset]").onclick = e => { e.preventDefault(); L = JSON.parse(JSON.stringify(IDEF)); d.innerHTML = draw(); wire(); };
+      d.querySelector("[data-idreset]").onclick = e => { e.preventDefault(); L = JSON.parse(JSON.stringify(IDEFx())); d.innerHTML = draw(); wire(); };
       d.querySelector("[data-idsave]").onclick = () => { try { localStorage.setItem(IDAGK(), JSON.stringify(L)); } catch (e) {} atrDrawerClose(); render(); }; };
     wire(); };
   // ---- 2.139.0: hliðarspjald frá hægri (tilkynningar, sérsníða) ----

@@ -113,3 +113,100 @@ html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not([data-theme="light"]) bo
 }
 @media (prefers-reduced-motion:reduce){#u4bg i{animation:none!important}}
 @media print{#u4bg{display:none!important}}
+
+/* ==========================================================================
+   2.178.0 – U4, áfangi 2: Í dag
+   ========================================================================== */
+/* Haus: kveðjan fyrst, dagsetning og Sérsníða undir */
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c) body.kerfi #view .uhead.uhh > div{display:flex;flex-direction:column-reverse;gap:6px}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c) body.kerfi #view .uhead.uhh{padding-top:18px!important}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c) body.kerfi #view .uhead.uhh .ptitle{font-size:30px!important;font-weight:700!important;letter-spacing:-.022em;line-height:1.15}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c) body.kerfi #view .uhead.uhh .ptitle b{font-weight:700}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c) body.kerfi #view .uhead.uhh .spsup{font-size:14px;color:var(--muted);display:flex;align-items:center;gap:10px}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c) body.kerfi #view .uhead.uhh .u2sers{height:26px!important;padding:0 9px!important;font-size:12.5px!important;background:transparent!important;box-shadow:inset 0 0 0 1px var(--line2)!important;color:var(--ink2)!important}
+
+/* Lykiltölur */
+html[data-utlit="u4"] body.kerfi #view .u4kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+html[data-utlit="u4"] body.kerfi #view .u4k{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"i b" "l l" "s s";align-items:center;row-gap:4px;column-gap:10px;min-width:0;padding:14px 16px 13px;border-radius:var(--r-kort,14px);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink)}
+html[data-utlit="u4"] body.kerfi #view .u4k.tap{cursor:pointer}
+html[data-utlit="u4"] body.kerfi #view .u4k.tap:hover{box-shadow:inset 0 0 0 1px var(--line2),0 1px 2px rgba(15,23,32,.04)}
+html[data-utlit="u4"] body.kerfi #view .u4k.tap:focus-visible{outline:2px solid var(--kacc);outline-offset:2px}
+html[data-utlit="u4"] body.kerfi #view .u4ki{grid-area:i;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--acc-soft);color:var(--kacc)}
+html[data-utlit="u4"] body.kerfi #view .u4k > b{grid-area:b;justify-self:end;font-size:28px;line-height:1.1;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+html[data-utlit="u4"] body.kerfi #view .u4k > b u{text-decoration:none;font-size:13px;font-weight:500;color:var(--muted);margin-left:4px;letter-spacing:0}
+html[data-utlit="u4"] body.kerfi #view .u4k > small{grid-area:l;margin-top:6px;font-size:13.5px;font-weight:500;color:var(--ink2)}
+html[data-utlit="u4"] body.kerfi #view .u4k > span:not(.u4ki){grid-area:s;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}
+html[data-utlit="u4"] body.kerfi #view .u4k > span em{font-style:normal;color:var(--t-red);font-weight:500}
+html[data-utlit="u4"] body.kerfi #view .u4k.amb > b{color:var(--t-amb)}
+html[data-utlit="u4"] body.kerfi #view .u4k.amb .u4ki{background:color-mix(in srgb,var(--t-amb) 13%,transparent);color:var(--t-amb)}
+html[data-utlit="u4"] body.kerfi #view .u4k.red > b{color:var(--t-red)}
+html[data-utlit="u4"] body.kerfi #view .u4k.red .u4ki{background:color-mix(in srgb,var(--t-red) 13%,transparent);color:var(--t-red)}
+html[data-utlit="u4"] body.kerfi #view .u4sp{display:inline-flex;align-items:flex-end;gap:2px;height:16px}
+html[data-utlit="u4"] body.kerfi #view .u4sp i{display:block;width:4px;border-radius:1px;background:var(--line2)}
+html[data-utlit="u4"] body.kerfi #view .u4sp i.on{background:var(--kacc)}
+
+/* Bíður mín: hreinar línur, hringur í stað punkts, aðgerð hljóðlát */
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c) body.kerfi #view .ubmc .ubm{gap:12px;padding:10px 8px!important;border-top:0!important;border-bottom:1px solid var(--line)}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c) body.kerfi #view .ubmc .ubm:last-child{border-bottom:0}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c) body.kerfi #view .ubmc .ubmd{flex:none;width:15px!important;height:15px!important;border-radius:50%;background:none!important;box-shadow:inset 0 0 0 1.6px var(--line2)}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c) body.kerfi #view .ubmc .ubmd.d{box-shadow:inset 0 0 0 1.6px var(--kacc)}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c) body.kerfi #view .ubmc .ubmd.w{box-shadow:inset 0 0 0 1.6px var(--t-amb)}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c) body.kerfi #view .ubmc .ubmx b{order:-1;font-weight:550;font-size:14px}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c) body.kerfi #view .ubmc .ubmx small{font-weight:500;font-size:12.5px}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c) body.kerfi #view .ubmc .ubm > .btn{height:28px!important;padding:0 11px!important;font-size:12.5px!important;background:transparent!important;color:var(--ink2)!important;box-shadow:inset 0 0 0 1px var(--line2)!important;border:0!important}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c) body.kerfi #view .ubmc .ubm > .btn.primary{color:var(--kacc)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--kacc) 45%,transparent)!important}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c) body.kerfi #view .ubmc .ubm:not(:hover):not(:focus-within) > .btn:not(.primary){box-shadow:none!important;color:var(--muted)!important}
+/* Vikan þín teygist ekki niður með Bíður mín */
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c) body.kerfi #view .u2grid > .u2m:has(> .u2vik){align-self:start}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c) body.kerfi #view .u2vik{height:auto!important}
+
+/* Verkefni í gangi sem línulisti */
+html[data-utlit="u4"] body.kerfi #view .u4rows{display:flex;flex-direction:column;margin:2px -8px 0}
+html[data-utlit="u4"] body.kerfi #view .u4r{position:relative;display:grid;grid-template-columns:16px 64px minmax(0,1fr) 150px 92px 70px;align-items:center;gap:12px;min-height:44px;padding:6px 8px;border-radius:8px;cursor:pointer;border-bottom:1px solid var(--line)}
+html[data-utlit="u4"] body.kerfi #view .u4r:last-child{border-bottom-color:transparent}
+html[data-utlit="u4"] body.kerfi #view .u4r:hover{background:var(--hover)}
+html[data-utlit="u4"] body.kerfi #view .u4r:focus-visible{outline:2px solid var(--kacc);outline-offset:-2px}
+html[data-utlit="u4"] body.kerfi #view .u4st{display:grid;place-items:center;color:var(--muted)}
+html[data-utlit="u4"] body.kerfi #view .u4st.acc{color:var(--kacc)} html[data-utlit="u4"] body.kerfi #view .u4st.amb{color:var(--t-amb)} html[data-utlit="u4"] body.kerfi #view .u4st.red{color:var(--t-red)}
+html[data-utlit="u4"] body.kerfi #view .u4nr{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+html[data-utlit="u4"] body.kerfi #view .u4t{display:flex;align-items:baseline;gap:7px;min-width:0;white-space:nowrap;overflow:hidden}
+html[data-utlit="u4"] body.kerfi #view .u4t b{font-size:14px;font-weight:550;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}
+html[data-utlit="u4"] body.kerfi #view .u4t small{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;flex:0 10 auto;min-width:0}
+html[data-utlit="u4"] body.kerfi #view .u4live{flex:none;font-style:normal;font-size:12px;font-weight:600;color:var(--t-grn)}
+html[data-utlit="u4"] body.kerfi #view .u4pr{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+html[data-utlit="u4"] body.kerfi #view .u4pr > i{flex:1;height:4px;border-radius:2px;background:var(--line);overflow:hidden}
+html[data-utlit="u4"] body.kerfi #view .u4pr > i > i{display:block;height:100%;border-radius:2px;background:var(--ink2)}
+html[data-utlit="u4"] body.kerfi #view .u4pr > i > i.amb{background:var(--t-amb)} html[data-utlit="u4"] body.kerfi #view .u4pr > i > i.red{background:var(--t-red)}
+html[data-utlit="u4"] body.kerfi #view .u4pr > span{min-width:38px;text-align:right}
+html[data-utlit="u4"] body.kerfi #view .u4pr0{justify-content:flex-end}
+html[data-utlit="u4"] body.kerfi #view .u4d{font-size:13px;text-align:right;color:var(--ink2);font-variant-numeric:tabular-nums;white-space:nowrap}
+html[data-utlit="u4"] body.kerfi #view .u4d.red{color:var(--t-red);font-weight:550} html[data-utlit="u4"] body.kerfi #view .u4d.amb{color:var(--t-amb);font-weight:550} html[data-utlit="u4"] body.kerfi #view .u4d.mut{color:var(--muted)}
+html[data-utlit="u4"] body.kerfi #view .u4av{display:flex;justify-content:flex-end}
+html[data-utlit="u4"] body.kerfi #view .u4av .atav{width:22px!important;height:22px!important;font-size:9px!important;margin-left:-5px;box-shadow:0 0 0 2px var(--surface)}
+html[data-utlit="u4"] body.kerfi #view .u4q{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:flex;gap:6px;padding-left:16px;opacity:0;pointer-events:none;transition:opacity .12s;background:linear-gradient(90deg,transparent,var(--hover) 16px)}
+html[data-utlit="u4"] body.kerfi #view .u4r:hover .u4q,html[data-utlit="u4"] body.kerfi #view .u4r:focus-within .u4q{opacity:1;pointer-events:auto}
+html[data-utlit="u4"] body.kerfi #view .u4q button{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px;border:0;border-radius:var(--r-hn,10px);background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2);font:inherit;font-size:12.5px;font-weight:550;cursor:pointer}
+html[data-utlit="u4"] body.kerfi #view .u4q button:first-child{background:var(--gra);color:var(--on-gra);box-shadow:none}
+@media (max-width:1180px){
+  html[data-utlit="u4"] body.kerfi #view .u4r{grid-template-columns:16px minmax(0,1fr) 120px 84px}
+  html[data-utlit="u4"] body.kerfi #view .u4nr,html[data-utlit="u4"] body.kerfi #view .u4av{display:none}
+}
+/* Sími og þröngt: flokkaður listi eins og í iOS */
+@media (max-width:1023px){
+  html[data-utlit="u4"] body.kerfi #view .u4kpi{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  html[data-utlit="u4"] body.kerfi #view .u4k{padding:12px 13px}
+  html[data-utlit="u4"] body.kerfi #view .u4k > b{font-size:24px}
+  html[data-utlit="u4"] body.kerfi #view .u4r{grid-template-columns:16px minmax(0,1fr) auto;gap:10px;min-height:52px;padding:8px}
+  html[data-utlit="u4"] body.kerfi #view .u4t{flex-direction:column;align-items:flex-start;gap:1px}
+  html[data-utlit="u4"] body.kerfi #view .u4t b,html[data-utlit="u4"] body.kerfi #view .u4t small{max-width:100%}
+  html[data-utlit="u4"] body.kerfi #view .u4pr{display:none}
+  html[data-utlit="u4"] body.kerfi #view .u4q{display:none}
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c) body.kerfi #view .uhead.uhh .ptitle{font-size:26px!important}
+  /* Bíður mín í síma: öll línan er hnappur, svo aðgerðarhnappurinn víkur */
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d) body.kerfi #view .ubmc .ubm{flex-wrap:nowrap!important;align-items:flex-start;padding:11px 4px!important;margin:0!important}
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d) body.kerfi #view .ubmc .ubm > .ubmd{margin-top:2px}
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d) body.kerfi #view .ubmc .ubm > .ubmx{flex:1 1 auto!important}
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d) body.kerfi #view .ubmc .ubm > .btn{display:none!important}
+  html[data-utlit="u4"] body.kerfi #view .u4pj .u2pjs{display:none}
+}
+@media (prefers-reduced-motion:reduce){html[data-utlit="u4"] body.kerfi #view .u4q{transition:none}}
