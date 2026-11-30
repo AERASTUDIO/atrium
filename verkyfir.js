@@ -231,7 +231,68 @@
     body.append(wrap); klb.forEach(n => body.prepend(n));
     if (!more.children.length || [...more.children].every(c => c.hidden)) more.classList.add("tom");
     if (steps) el.querySelector(".udh2 .ustsel")?.classList.add("vs3hide");
+    if (U4()) { try { u4Lay(el, wrap, p, { ...ctx, aklst, pc, af, live, ou }); } catch (e) { console.warn("u4 verk", e); } }
   };
+
+  /* 2.184.0 – U4: opna verkefnið eins og í frumgerðinni. Eiginleikalisti (Staða, Viðskiptavinur, Ábyrgð, Skil, Tímar, Innheimta …)
+     til hægri þegar spjaldið er breitt, efst þegar það er mjótt; efnið (Næsta skref, Undirverk, Tilboð, Skrár) í miðju; Nýjast (saga) neðst/til hægri.
+     Sömu aðgerðir og áður (status:verk, pstaff, edit:verk, dtab:timar, rknew, data-vs3afk) – aðeins röðun og framsetning breytist. */
+  const U4 = () => tr(() => typeof UTLIT !== "undefined" && UTLIT === "u4", false);
+  function u4Lay(el, wrap, p, c) {
+    wrap.classList.add("vs4");
+    wrap.querySelector(":scope > .vs3st")?.remove(); wrap.querySelector(":scope > .vs3tiles")?.remove(); wrap.querySelector(".vs3sf")?.remove();
+    el.querySelector(".udh2 .ustsel")?.classList.add("vs3hide");
+    const row = (k, v, cls) => v ? `<dt>${E(k)}</dt><dd${cls ? ` class="${cls}"` : ""}>${v}</dd>` : "";
+    const lk = (act, t) => ED() ? ` <a href="#" class="vs4l" data-act="${E(act)}">${E(t)}</a>` : "";
+    // Staða
+    const sts = stillOf(), stSel = ED() && sts.length > 1
+      ? `<select class="vs4sel" aria-label="Staða verkefnis" onchange="doAct('status:verk:${E(p.id)}:'+this.value,this)">${sts.filter(x => !x.falin || x.n === p.stada).map(x => `<option${x.n === p.stada ? " selected" : ""}>${E(x.n)}</option>`).join("")}</select>` : E(p.stada || "");
+    // Viðskiptavinur og tengiliður
+    const vsk = tr(() => projVsk(p), null), vNm = tr(() => vsName(p), p.vidskiptavinur || "");
+    const vsH = vsk ? `<a href="#" class="vs4a1" ${tapAttr("vsk", vsk.id)}>${E(vsk.name)}</a>` : E(vNm);
+    // Ábyrgð
+    const stf = tr(() => projStaff(p), []), stH = stf.map(sk => `<span class="vs4who">${tr(() => staffAv(sk), "")}<span>${E(tr(() => starfName(sk), sk))}</span></span>`).join("");
+    // Skil
+    const skH = p.skiladagur ? E(tr(() => fmtDate(p.skiladagur), p.skiladagur)) : ED() ? `<a href="#" class="vs4l" data-act="edit:verk:${E(p.id)}">Setja skiladag</a>` : `<span class="vs4m">Engin</span>`;
+    // Tímar
+    const tH = `<a href="#" class="vs4a1" data-act="dtab:timar">${E(H1(c.hours))} klst.</a>${c.aklst ? ` <span class="vs4m">af ${E(H1(c.aklst))}</span><span class="vs3bar vs4bar${c.pc > 100 ? " over" : c.pc >= 80 ? " near" : ""}"><i style="width:${Math.min(100, c.pc)}%"></i></span>` : lk("edit:verk:" + p.id, "Setja áætlun")}${c.live ? ' <span class="vs3live">í gangi</span>' : ""}`;
+    // Innheimta, tímagjald og óreikningsfært
+    const rkOn = tr(() => ON("reikningar"), false), ri = FIN() && window.rateInfo ? tr(() => rateInfo(p), null) : null;
+    const ihH = rkOn ? `<span>${E(window.INNH_STUTT?.[c.ih] || c.ih)}${ri && c.ih !== "ekki" ? (ri.verd ? `<span class="vs4m">, ${E(KR(ri.verd))}/klst.</span>` : ` <span class="t-red">án tímagjalds</span>`) : ""}</span>` : "";
+    const ubH = FIN() && rkOn && c.ih !== "ekki" ? (c.unb ? `<a href="#" class="vs4a1" data-act="rknew:${E(p.id)}">${E(KR(c.unb))}</a>` : `<span class="vs4m">Ekkert</span>`) : "";
+    const afH = c.af ? `${E(KR(c.af.fr))}${c.af.pct == null ? "" : ` <span class="vs4m">${Math.round(c.af.pct * 100)} %</span>`} <a href="#" class="vs4l" data-vs3afk="1" aria-expanded="false">Sundurliðun</a>` : "";
+    // Svið og verkflokkur
+    const sv = window.svidOf && (tr(() => ON("leiga"), false) || tr(() => ON("sala"), false)) ? tr(() => svidOf(p), []) : [];
+    const svH = sv.map(x => E(window.svidHeiti ? tr(() => svidHeiti(x), x) : x)).join(", ");
+    const vf = sv.includes("Þjónusta") && tr(() => vflOn(), false) ? (p.thjonusta || []).map(E).join(", ") : "";
+    const props = `<dl class="vs4p">`
+      + row("Staða", stSel, "vs4st")
+      + row("Viðskiptavinur", vsH)
+      + row("Tengiliður", vsk?.tengilidur ? E(vsk.tengilidur) : "")
+      + row("Ábyrgð", (stH || `<span class="vs4m">Enginn</span>`) + lk("pstaff:" + p.id, "+ Bæta við"), "vs4ab")
+      + row("Skil", skH)
+      + (tr(() => ON("timar"), true) ? row("Tímar", tH, "vs4t") : "")
+      + row("Innheimta", ihH)
+      + row(c.ih === "tilbod" ? "Umfram tilboð" : "Óreikningsfært", ubH)
+      + row("Framlegð", afH)
+      + row("Svið", svH) + row(tr(() => VFL(), "Verkflokkur"), vf)
+      + row("Verknúmer", E(p.nr || ""), "vs4m")
+      + `</dl>`;
+    // Röðun: efni í miðju, eiginleikar til hliðar, saga (athugasemdir) neðst eða til hliðar
+    const main = document.createElement("div"); main.className = "vs4c";
+    while (wrap.firstChild) main.append(wrap.firstChild);
+    const cm = main.querySelector(".vs3cm"), feed = document.createElement("div"); feed.className = "vs4f";
+    if (cm) { cm.querySelector(".vs3h h3") && (cm.querySelector(".vs3h h3").textContent = "Nýjast"); feed.append(cm); }
+    const aside = document.createElement("aside"); aside.className = "vs4s"; aside.setAttribute("aria-label", "Um verkefnið"); aside.innerHTML = props;
+    wrap.append(aside, main, feed);
+    // „Hvernig er rukkað?“ er komið í eiginleikalistann – aðeins „Rukka tíma eftir á“ (fast verð) helst
+    const rk = main.querySelector(".vs3rkc"); if (rk) { const ft = rk.querySelector(".vs3rkf"); if (ft) rk.replaceWith(ft); else rk.remove(); }
+    // Lýsingin fer efst, undir heitið (eins og í frumgerðinni)
+    const lys = [...main.querySelectorAll(".vs3more > .vs3g")].find(g => /^Lýsing/.test(g.querySelector(".viewtitle")?.textContent.trim() || ""));
+    if (lys) { lys.classList.add("vs4lys"); wrap.prepend(lys); }
+    const mo = main.querySelector(".vs3more"); if (mo && (![...mo.children].length || [...mo.children].every(n => n.hidden || !n.textContent.trim()))) mo.classList.add("tom");
+    main.querySelectorAll(".vs3r1:empty, .vs3r3:empty").forEach(n => n.remove());
+  }
 
   /* ---------- Aðrir flipar verkefnis: línur í spjaldi, tómt sem snyrtilegt spjald ---------- */
   window.u2VerkTab = function (el) {
