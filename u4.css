@@ -364,6 +364,7 @@ html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d) body.kerfi :is(#vi
   html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d) body.kerfi.sm .smib{width:36px!important;height:36px!important;border-radius:50%!important;background:var(--u4-fill)!important;color:var(--ink)!important;box-shadow:none!important}
   html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d) body.kerfi.sm .smib svg{width:18px;height:18px}
   html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d) body.kerfi.sm .smib.gr{background:var(--kacc)!important;color:var(--on-kacc,#fff)!important}
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d) body.kerfi.sm .smib.gr.smbell{background:var(--u4-fill)!important;color:var(--ink)!important}
   html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d) body.kerfi.sm .smib :is(em,span,b){min-width:16px!important;height:16px!important;font-size:10px!important;line-height:16px!important;background:var(--t-red)!important;color:#fff!important}
   /* Vikan þín og klukka: hljóðlátt spjald í stað litaðs kubbs; tímaskráning óbreytt */
   html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d) body.kerfi.sm .shk{background:var(--surface)!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1px var(--line)!important;padding:14px 16px!important;gap:10px!important}
