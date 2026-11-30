@@ -650,3 +650,14 @@ html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c) .adrw .tkr .tkx span,html[da
 html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c) .adrw .tkr .tki{background:var(--u4-fill)!important;color:var(--ink2)!important;border-radius:50%!important;box-shadow:none!important}
 html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c) .adrw .adg{font-size:12px!important;font-weight:600!important;color:var(--muted)!important;padding-left:20px!important;letter-spacing:0!important;text-transform:none!important}
 html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c) .adrw .adf a{font-size:13px;font-weight:500}
+/* ===== 2.188.0 – Tímar › Færslur og Skýrslur ===== */
+/* Tegund (Tími, Kostnaður, Akstur) er ekki staða: engin stöðutákn */
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e) body.kerfi #view .upill.utype::before{display:none!important}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e) body.kerfi #view .upill.utype{color:var(--muted)!important;font-weight:450!important}
+/* Skýrsluval: valin skýrsla hljóðlát með Jökul-ramma, ekki fyllt */
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e) body.kerfi #view .utiles{gap:10px!important}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e) body.kerfi #view .utiles .utile{background:var(--u4-fill)!important;border:0!important;box-shadow:none!important;border-radius:10px!important}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e) body.kerfi #view .utiles .utile:hover{background:var(--u4-sel)!important}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e) body.kerfi #view .utiles .utile.utile.on{background:color-mix(in srgb,var(--kacc) 9%,transparent)!important;box-shadow:inset 0 0 0 1.5px var(--kacc)!important}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e) body.kerfi #view .utiles .utile.utile.on b{color:var(--ink)!important}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e) body.kerfi #view .utiles .utile.utile.on :is(span,small){color:var(--muted)!important}
