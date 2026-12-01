@@ -321,10 +321,10 @@
       b.innerHTML = IC + `<span>Spyrja Hugin</span><kbd>${mac ? "⌘K" : "Ctrl K"}</kbd>`; b.onclick = () => claudeOpna(); document.body.append(b); }
     staða(b);
   }
-  // Fyrir miðju þess sem er opið: hliðarspjaldsins ef atriði er opið, annars aðalsvæðisins (tölva)
-  function staða(b) { if (!b || innerWidth < 1024) { if (b) b.style.left = ""; return; }
+  // Neðst til hægri í því sem er opið: hliðarspjaldinu ef atriði er opið, annars aðalsvæðinu (tölva)
+  function staða(b) { if (!b || innerWidth < 1024) { if (b) { b.style.left = ""; b.style.right = ""; } return; }
     const t = document.querySelector("#view .split:not(.nodet) > .spdet:not(:has(.u2emp))") || document.getElementById("view"); if (!t) return;
-    const r = t.getBoundingClientRect(); if (r.width) b.style.left = Math.round(r.left + r.width / 2) + "px"; }
+    const r = t.getBoundingClientRect(); if (r.width) { b.style.left = ""; b.style.right = Math.max(16, Math.round(innerWidth - r.right + 24)) + "px"; } }
   addEventListener("resize", () => staða(document.getElementById("u4hug")));
   document.addEventListener("click", () => setTimeout(() => staða(document.getElementById("u4hug")), 350), true);
   function hnappur() {

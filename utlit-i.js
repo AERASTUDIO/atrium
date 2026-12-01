@@ -272,8 +272,9 @@
     const vp = !DETAIL ? null : dkk === "vara" && window.u1VaraPanel ? u1VaraPanel(dki) : window.UI1D?.[dkk] ? UI1D[dkk](dki) : null;
     // 2.145.15: þegar nýja útlitið teiknar listann (UI1V) er gamli listinn ekki smíðaður (__u1skip)
     const sk = r => { window.__u1skip = !!window.UI1V?.[tab]; try { r(); } finally { window.__u1skip = false; } };
-    if (vp) { DETAIL_K = DETAIL; const k = DETAIL; DETAIL = null; sk(_render); DETAIL = k; drawMenu(); det = vp; }
-    else if (DETAIL) { _render(); det = v.innerHTML; const k = DETAIL; DETAIL = null; sk(_render); DETAIL = k; drawMenu(); }
+    // 2.204.0: __u1det – listinn er teiknaður með DETAIL=null; render() á að líta á það sem sama skjá (annars hreyfðist spjaldið aftur við hverja endurteikningu)
+    if (vp) { DETAIL_K = DETAIL; const k = DETAIL; DETAIL = null; window.__u1det = k; try { sk(_render); } finally { window.__u1det = null; } DETAIL = k; drawMenu(); det = vp; }
+    else if (DETAIL) { _render(); det = v.innerHTML; const k = DETAIL; DETAIL = null; window.__u1det = k; try { sk(_render); } finally { window.__u1det = null; } DETAIL = k; drawMenu(); }
     else { full = false; sk(_render); }
     // Ekkert valið (2.36.0): listinn nær yfir allan skjáinn með fleiri dálkum; spjaldið birtist fyrst þegar atriði er valið (ekki í Pósti)
     const wide = !DETAIL && tab !== "postur"; window.u1Wide = wide && wideScr();
