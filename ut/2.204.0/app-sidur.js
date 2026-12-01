@@ -305,7 +305,7 @@ function render(){
   /* 2.145.15: __u1skip – nýja útlitið teiknar listann sjálft (UI1V), svo gamli listinn er ekki smíðaður til einskis (sparaði 1–1,5 s á Færslum með miklum gögnum) */
   v.innerHTML=(window.viewAsBanner?viewAsBanner():"")+(det||(window.__u1skip?"<i hidden></i>":0)||pageHead()+(window.deildMob?deildMob(tab):"")+({yfirlit:()=>(window.ORG?.pakkaval&&window.vHeim2?vHeim2():vYfirlit("heim")),hfrag:()=>vYfirlit("frag"),hfram:()=>vYfirlit("fram"),hnyl:()=>vYfirlit("nyl"),verk:vVerk,undir:vUndir,fundir:vFundir,timar:()=>vTimar("vikan"),tfaer:()=>vTimar("faer"),tskyr:()=>vTimar("skyr"),trk:()=>vTimar("rk"),vsk:vVsk,skjol:()=>window.vSkjolFyr?vSkjolFyr():(window.vSkjolNy?vSkjolNy():""),skjolmin:()=>window.vSkjolMin?vSkjolMin():"",skjolnyl:()=>window.vSkjolNyl?vSkjolNyl():"",postur:()=>window.vPostur?vPostur():"",spjall:()=>window.vSpjall?vSpjall():"",teymi:()=>window.vTeymi?vTeymi():"",dagatal:vCal,leit:vLeit,stillingar:vStillingar,meira:vMeira}[tab]||window.VIEWS_EXT?.[tab]||(()=>vYfirlit("heim")))()); drawSync();
   // Hreyfing aðeins þegar skipt er um síðu – ekki þegar gögn uppfærast
-  const key=tab+"|"+(DETAIL||"")+"|"+(window.STSUB||""); if(key!==RSTATE._k){const dv=!!DETAIL&&!String(RSTATE._k||"").includes("|"+DETAIL+"|"); RSTATE._k=key;
+  const key=tab+"|"+(DETAIL||window.__u1det||"")+"|"+(window.STSUB||""); if(key!==RSTATE._k){const dv=!!DETAIL&&!String(RSTATE._k||"").includes("|"+DETAIL+"|"); RSTATE._k=key;
     /* 2.124.0: sama hluta (t.d. Stillingar eða listi með spjaldi við hliðina) – aðeins spjaldið fær stutta hreyfingu, listinn stendur kyrr. Áður hreyfðist allur skjárinn við hvern smell (hikst). */
     const samiFlipi=RSTATE._t===tab; RSTATE._t=tab; const split=document.body.classList.contains("hassplit");
     v.classList.remove("anim","slide","anim-det"); void v.offsetWidth;
@@ -324,7 +324,7 @@ function renderDataNow(){const v=document.getElementById("view"), a=document.act
   const ed=a&&v&&v.contains(a)&&(a.isContentEditable||a.tagName==="TEXTAREA"||(a.tagName==="INPUT"&&!/^(button|submit|reset|checkbox|radio|range|color|file|image)$/i.test(a.type)));
   if(ed){if(renderData._el!==a){renderData._el=a; a.addEventListener("blur",()=>{if(renderData._el===a) renderData._el=null; setTimeout(renderData,0);},{once:true});} try{drawSync();}catch(e){} return;}
   renderData._el=null; if(!v){render(); return;}
-  const key=tab+"|"+(DETAIL||"")+"|"+(window.STSUB||""), same=key===RSTATE._k, fq='input:not([type=hidden]):not([type=button]):not([type=submit]),textarea,select';
+  const key=tab+"|"+(DETAIL||window.__u1det||"")+"|"+(window.STSUB||""), same=key===RSTATE._k, fq='input:not([type=hidden]):not([type=button]):not([type=submit]),textarea,select';
   const fk=(el,i)=>el.id?"#"+el.id:el.name?"n:"+el.name:"i:"+i, keep=[];
   if(same) [...v.querySelectorAll(fq)].forEach((el,i)=>{const k=fk(el,i); if(el.type==="checkbox"||el.type==="radio"){if(el.checked!==el.defaultChecked) keep.push([k,"c",el.checked]);}
     else if(el.tagName==="SELECT"){const d=[...el.options].find(o=>o.defaultSelected); if(d&&el.value!==d.value) keep.push([k,"s",el.value]);}

@@ -964,3 +964,73 @@ html[data-utlit="u4"] .kmx{display:none;border:0;background:none;color:var(--kac
   html[data-utlit="u4"] body.kerfi #view .smlc > .urow:is([data-open^="verk:"],[data-open^="time:"]){touch-action:pan-y}
   html[data-utlit="u4"] body.kerfi .u4sw button.red{background:#B13E36!important;color:#fff!important}
 }
+
+/* ---------- Huginn fljótandi neðst (2.201.0, staðsetning endurskoðuð 2.204.0) ----------
+   Tölva: neðst til hægri í því sem er opið (aðalsvæði eða opið atriði) – hylur ekki miðju efnisins.
+   Sími: neðst til vinstri, í sömu línu og „+“ hægra megin. */
+html[data-utlit="u4"] body.u4hugon :is(.u2claude,.smib.smclaude){display:none!important}
+html[data-utlit="u4"] #u4hug{position:fixed;z-index:40;bottom:calc(22px + env(safe-area-inset-bottom,0px));right:28px;left:auto;
+  display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 10px 0 13px;border:0;border-radius:20px;cursor:pointer;font:500 13.5px var(--u4-font);color:var(--ink);
+  background:var(--u4-svif,rgba(255,255,255,.9));-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);
+  box-shadow:0 0 0 1px var(--line),0 10px 28px -12px rgba(10,14,20,.45);transition:box-shadow .16s,transform .16s}
+html[data-utlit="u4"] #u4hug svg{width:17px;height:17px;color:var(--kacc);flex:none}
+html[data-utlit="u4"] #u4hug kbd{font:500 11px var(--u4-font);color:var(--muted);background:var(--u4-fill);border-radius:5px;padding:3px 6px}
+html[data-utlit="u4"] #u4hug:hover{box-shadow:0 0 0 1px color-mix(in srgb,var(--kacc) 45%,transparent),0 12px 30px -12px rgba(10,14,20,.5)}
+html[data-utlit="u4"] #u4hug:active{transform:scale(.97)}
+html[data-utlit="u4"] body:has(.adrw, .kmw, #sheetwrap:not([hidden]), #login:not([hidden]), #splash) #u4hug{display:none}
+@media (max-width:1023px){
+  html[data-utlit="u4"] #u4hug{right:auto;left:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));height:44px;padding:0 16px 0 14px;border-radius:22px}
+  html[data-utlit="u4"] #u4hug kbd{display:none}
+  html[data-utlit="u4"] body.smdet #u4hug{display:none}
+}
+@media (hover:none){html[data-utlit="u4"] #u4hug kbd{display:none}}
+@media (prefers-reduced-motion:reduce){html[data-utlit="u4"] #u4hug{transition:none}}
+@media print{html[data-utlit="u4"] #u4hug{display:none}}
+
+/* ---------- 2.203.0: tölvuapp án titilstiku (window-controls-overlay) í U4 ----------
+   Dráttarlínan efst var máluð í --bg (svartur kassi yfir norðurljósunum) og byrjaði við 272 px (U3-stikan).
+   Í U4 er hún gegnsæ og byrjar við stikuna (236 / 60 px); bjallan færist niður fyrir gluggahnappana. */
+@media (display-mode: window-controls-overlay){
+  html[data-utlit="u4"] #wcodrag{background:transparent!important;left:236px!important;width:calc(env(titlebar-area-x,0px) + env(titlebar-area-width,100%) - 236px)!important}
+  html[data-utlit="u4"] body.srail #wcodrag{left:60px!important;width:calc(env(titlebar-area-x,0px) + env(titlebar-area-width,100%) - 60px)!important}
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e) body.kerfi.pv.ui1 :is(.u2bell,.u2claude){margin-top:env(titlebar-area-height,0px)!important}
+}
+
+
+/* ---------- 2.204.0: heildaryfirferð (tölva og sími) – frágangur ---------- */
+/* Pláss neðst í öllu sem skrunar svo Huginn og „+“ hylji aldrei síðustu línu */
+html[data-utlit="u4"] body.u4hugon #view :is(.splist,.spdet){padding-bottom:84px!important}
+html[data-utlit="u4"] body.u4hugon #view:not(:has(.split)){padding-bottom:84px}
+@media (max-width:1023px){html[data-utlit="u4"] body.u4hugon #view .smbody,html[data-utlit="u4"] body.u4hugon #view:not(:has(.split)){padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))!important}}
+/* Flýtilyklalínan neðst í listum er tæknilegt hjálpartól, ekki hluti af útlitinu – falin (flýtilyklarnir virka áfram) */
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .spfoot{display:none!important}
+@media (min-width:1024px){
+  /* Haus síðu: aðalhnappur og flipar í sömu hæð (32 px) og hljóðlátir – voru 44 og 50 px */
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .phead .btn{height:32px!important;min-height:32px!important;padding:0 14px!important;font-size:13px!important;border-radius:8px!important}
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .phead .hdtabs{height:auto!important;padding:2px!important;border-radius:9px!important;gap:2px!important;background:var(--u4-fill)!important}
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .phead .hdtabs > *{height:28px!important;min-height:28px!important;padding:0 12px!important;font-size:13px!important;border-radius:7px!important;display:inline-flex!important;align-items:center!important}
+  /* Fellivöl í listum: 32 px, fylling án ramma eða innri línu */
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .splist select{height:32px!important;min-height:32px!important;border:0!important;box-shadow:none!important;background-color:var(--u4-fill)!important;border-radius:8px!important;font-size:13px!important}
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .spfilt{height:32px!important;min-height:32px!important;border:0!important;box-shadow:none!important;background:var(--u4-fill)!important;border-radius:8px!important}
+}
+/* Skrá tíma og aðrir gluggar: aðgerðaröðin neðst er heil (efnið sást í gegnum hana) */
+html[data-utlit="u4"] #sheetwrap .sheet .actions{background:var(--surface,#fff)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 -1px 0 var(--line)!important}
+html[data-utlit="u4"][data-theme="light"] #sheetwrap .sheet .actions{background:#FFFFFF!important}
+html[data-utlit="u4"]:not([data-theme="light"]) #sheetwrap .sheet .actions{background:#1A1C21!important}
+/* Stafahópar í lista (Viðskiptavinir A, B …): hljóðlátur texti, ekki grár borði */
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .ugrp{background:transparent!important;border:0!important;color:var(--muted)!important;font-size:12px!important;font-weight:600!important;padding-top:14px!important;padding-bottom:4px!important}
+/* Lykiltölur á yfirlitssíðum (Yfirlit reikninga, tilboða …): eitt spjald með línum á milli, eins og á Í dag */
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view :not(.spdet) .yfk,html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view > .yfk{gap:0!important;background:var(--surface)!important;border-radius:12px!important;box-shadow:inset 0 0 0 1px var(--line)!important;overflow:hidden}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view :not(.spdet) .yfk > .yfkp{background:transparent!important;box-shadow:none!important;border-radius:0!important;transform:none!important}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view :not(.spdet) .yfk > .yfkp + .yfkp{box-shadow:inset 1px 0 0 var(--line)!important}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view :not(.spdet) .yfk > .yfkp.tap:hover{background:var(--u4-hov)!important}
+@media (max-width:1023px){
+  /* Sími: „+“ er fljótandi neðst – ekki líka í hausnum */
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d) body.kerfi.sm.pv:has(.smbplus) .smhr .smib[data-act^="fabnew"]{display:none!important}
+  /* Aðgerðaröð neðst í opnu atriði: hnappar brotna ekki með „…“ */
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d) body.kerfi :is(.smact,.simact) > :is(.btn,button){flex:1 1 auto!important;min-width:0!important;white-space:nowrap!important;padding:0 12px!important;overflow:hidden;text-overflow:ellipsis}
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d) body.kerfi :is(.smact,.simact){gap:8px!important}
+}
+/* Aðskilnaðarpunktur („ · “) í línum fellur burt þegar undirtextinn fer í eigin línu (mjór listi við hlið opins atriðis) */
+html[data-utlit="u4"] #view .split:not(.nodet) .splist .urow .t > .m > .msep{display:none}
+html[data-utlit="u4"] .msep{font-style:normal}
