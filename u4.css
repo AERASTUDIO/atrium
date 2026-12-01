@@ -748,3 +748,58 @@ html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f
 }
 /* Flýtilyklar neðst í listum eiga ekki við á snertitækjum */
 @media (hover:none){html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d) body.kerfi #view .spfoot{display:none!important}}
+
+/* ---------- 2.194.0: innskráning í U4 ----------
+   Norðurljós í bakgrunni (kyrr – ekkert hreyfist), glerspjald í miðju, Jökull á aðalhnappi.
+   Fylgir völdu þema. Merki fyrirtækisins (ORG.merki) stendur áfram við hlið Atrium-merkisins. */
+html[data-utlit="u4"] body #login{--u4l-acc:#0E7C8A;--u4l-on:#FFFFFF;--u4l-card:rgba(255,255,255,.74);--u4l-edge:rgba(15,23,32,.08);--u4l-fill:rgba(15,23,32,.055);
+  background:
+    radial-gradient(60% 55% at 12% 8%,rgba(14,124,138,.20),transparent 70%),
+    radial-gradient(55% 50% at 92% 18%,rgba(43,99,166,.16),transparent 70%),
+    radial-gradient(70% 60% at 50% 110%,rgba(79,214,200,.16),transparent 70%),
+    #EDF0F3!important;font-family:var(--u4-font)!important}
+html[data-utlit="u4"]:not([data-theme="light"]) body #login{--u4l-acc:#4FD6C8;--u4l-on:#0B0D12;--u4l-card:rgba(20,23,29,.66);--u4l-edge:rgba(255,255,255,.08);--u4l-fill:rgba(255,255,255,.07);
+  background:
+    radial-gradient(60% 50% at 15% 0%,rgba(79,214,200,.22),transparent 70%),
+    radial-gradient(50% 45% at 85% 12%,rgba(43,99,166,.26),transparent 72%),
+    radial-gradient(45% 40% at 60% 35%,rgba(122,107,184,.12),transparent 70%),
+    radial-gradient(80% 60% at 50% 115%,rgba(23,98,92,.35),transparent 70%),
+    #0A0D12!important}
+html[data-utlit="u4"] body #login .login-in{width:min(400px,calc(100% - 32px))!important;max-width:none!important;padding:36px 32px 28px!important;box-sizing:border-box;
+  background:var(--u4l-card)!important;-webkit-backdrop-filter:blur(30px) saturate(1.6);backdrop-filter:blur(30px) saturate(1.6);
+  border-radius:16px!important;box-shadow:0 0 0 1px var(--u4l-edge),0 30px 70px -30px rgba(10,14,20,.45)!important;align-items:center!important;text-align:center}
+html[data-utlit="u4"] body #login .llogo{gap:12px!important;margin:0 auto 4px!important;transform:none!important;position:static!important}
+html[data-utlit="u4"] body #login .lmark{width:52px!important;height:52px!important}
+html[data-utlit="u4"] body #login .lword{width:112px!important}
+html[data-utlit="u4"] body #login .lpair{flex-direction:row!important;margin-bottom:4px}
+html[data-utlit="u4"] body #login .lpair .lsep{display:block!important;height:44px!important;margin:0 18px!important;background:var(--u4l-edge)!important}
+html[data-utlit="u4"] body #login .lpair .lco{height:52px!important;max-height:52px!important;max-width:110px!important}
+html[data-utlit="u4"] body #login .u4lh{margin:14px 0 4px;font:600 22px/1.25 var(--u4-font);letter-spacing:-.01em;color:var(--ink)}
+html[data-utlit="u4"] body #login .login-in > p{margin:0!important;font:400 14px/1.45 var(--u4-font)!important;color:var(--muted)!important}
+html[data-utlit="u4"] body #login .lval{flex-direction:column!important;width:100%!important;max-width:none!important;gap:8px!important;margin:24px 0 0!important}
+html[data-utlit="u4"] body #login .lval .lopt{flex:none!important;width:100%!important;min-height:42px!important;padding:0 14px!important;border-radius:10px!important;border:0!important;
+  font:600 14px/1 var(--u4-font)!important;gap:9px;background:var(--u4l-fill)!important;color:var(--ink)!important;transition:transform .16s,background .16s}
+html[data-utlit="u4"] body #login .lval .lopt.pri{background:var(--u4l-acc)!important;color:var(--u4l-on)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+html[data-utlit="u4"] body #login .lval .lopt:hover{background:color-mix(in srgb,var(--ink) 10%,transparent)!important}
+html[data-utlit="u4"] body #login .lval .lopt.pri:hover{background:color-mix(in srgb,var(--u4l-acc),#000 8%)!important}
+html[data-utlit="u4"] body #login .lval .lopt:active{transform:scale(.97)}
+html[data-utlit="u4"] body #login .lval .lopt:focus-visible{box-shadow:0 0 0 3px color-mix(in srgb,var(--u4l-acc) 45%,transparent)!important}
+html[data-utlit="u4"] body #login .lval .lopt svg{width:17px;height:17px;flex:none}
+html[data-utlit="u4"] body #login .u4lf{display:block;margin:18px 0 0;font:400 12.5px/1.5 var(--u4-font);color:var(--muted)}
+html[data-utlit="u4"] body #login #login-msg:not(:empty){margin-top:14px;font-size:13px;color:#B13E36}
+html[data-utlit="u4"]:not([data-theme="light"]) body #login #login-msg:not(:empty){color:#F08A80}
+@media (max-width:520px){html[data-utlit="u4"] body #login .login-in{padding:30px 22px 24px!important}}
+@media (prefers-reduced-transparency:reduce){html[data-utlit="u4"] body #login .login-in{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--surface,#fff)!important}}
+@media (prefers-reduced-motion:reduce){html[data-utlit="u4"] body #login .lval .lopt{transition:none}}
+@media (max-width:520px){html[data-utlit="u4"] body #login .lpair .lsep{margin:0 12px!important}html[data-utlit="u4"] body #login .lpair .lco{max-width:90px!important}}
+
+/* ---------- 2.194.0: iPad á skammhlið (700–1023 px) – símaútlitið nýtir breiddina ---------- */
+@media (min-width:700px) and (max-width:1023px){
+  /* Síur: ekki frá brún að brún eins og í síma, heldur í línu við efnið og aðeins eins breiðar og þarf */
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .uchips.smtrk2{margin-left:0!important;margin-right:0!important;width:fit-content!important;max-width:100%!important}
+  /* Lykiltölur á Í dag: fjórar í röð */
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .u4kpi{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  /* Flipastikan: liðir í miðju (eins og á iPad), ekki dreifðir yfir alla breiddina */
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #tbar.smbar{justify-content:center!important}
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #tbar.smbar > .tab{flex:0 0 120px!important;max-width:120px!important}
+}

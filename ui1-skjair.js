@@ -1460,6 +1460,16 @@
     d.querySelectorAll("[data-tkf]").forEach(b => b.onclick = () => u1Tilk(b.dataset.tkf));
     d.querySelector("[data-tkall]").onclick = e => { e.preventDefault(); u1MarkSeen(); u1Tilk(f); };
     d.querySelectorAll(".tkr").forEach(r => r.addEventListener("click", () => { const s0 = seenSet(); s0.add(r.dataset.tkid); try { localStorage.setItem(SEENK, JSON.stringify([...s0].slice(-500))); } catch (e) {} setTimeout(() => { atrDrawerClose(); u1Bell(); }, 0); })); };
+  /* ---------- 2.194.0 (U4): innskráning – fyrirsögn, skýrari hnappar og skýring. Sömu hnappar (login-ms / login-gestur), sama virkni. ---------- */
+  const u4Login = () => { const L = document.getElementById("login"); if (!L || L.dataset.u4 || typeof UTLIT === "undefined" || UTLIT !== "u4") return; L.dataset.u4 = "1";
+    const p = L.querySelector(".login-in > p"), ms = document.getElementById("login-ms"), g = document.getElementById("login-gestur"), co = window.ORG?.nafn || "";
+    if (p) { p.insertAdjacentHTML("beforebegin", `<h1 class="u4lh">Velkomin</h1>`); p.textContent = co ? `Skráðu þig inn hjá ${co}.` : "Skráðu þig inn."; }
+    const ico = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+    if (ms) ms.innerHTML = ico('<path d="M14 4.5h3.5a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H14M10 16l4-4-4-4M14 12H4.5"/>') + "Skrá inn með Microsoft";
+    if (g) g.textContent = "Ég er gestur";
+    L.querySelector(".lval")?.insertAdjacentHTML("afterend", `<small class="u4lf">Starfsfólk${co ? " " + E(co) : ""} notar vinnunetfangið sitt. Gestir nota netfangið sem þeim var boðið með.</small>`); };
+  u4Login(); document.addEventListener("DOMContentLoaded", u4Login);
+
   /* ---------- 2.192.0 (U4, áfangi 3): strjúkaðgerðir í síma ----------
      Strokið til vinstri á línu sýnir aðgerðir hægra megin (eins og í iOS):
      - Verkefni í gangi (Í dag): sömu flýtiaðgerðir og birtast við hover á tölvu (.u4q – Klukka / + Tími).
