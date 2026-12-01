@@ -803,3 +803,102 @@ html[data-utlit="u4"]:not([data-theme="light"]) body #login #login-msg:not(:empt
   html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #tbar.smbar{justify-content:center!important}
   html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #tbar.smbar > .tab{flex:0 0 120px!important;max-width:120px!important}
 }
+
+/* ---------- 2.195.0: innskráning – lifandi norðurljós og rétt staðsetning á iPad ----------
+   Spjaldið var staðsett eins og merkin á opnunarskjánum (brand.css 2.93.4: absolute, top 50 % − 48 px) og fór niður fyrir skjáinn
+   á iPad á langhlið án þess að hægt væri að skruna. Í U4 er það í miðju og skrunanlegt ef skjárinn er lágur. */
+html[data-utlit="u4"] body #login{overflow-y:auto!important;overflow-x:hidden!important;align-items:safe center!important;isolation:isolate}
+html[data-utlit="u4"] body #login .login-in,html[data-utlit="u4"] body.hasco #login .login-in,html[data-utlit="u4"] .hasco #login .login-in{
+  position:relative!important;left:auto!important;top:auto!important;transform:none!important;margin:auto!important;z-index:1}
+html[data-utlit="u4"] .hasco #login .login-in > :not(.lpair){max-width:none!important}
+/* Norðurljós: tvö lög af mjúkum ljósböndum sem líða hægt (40–60 s) */
+html[data-utlit="u4"] body #login::before,html[data-utlit="u4"] body #login::after{content:"";position:fixed;inset:-20%;z-index:0;pointer-events:none;filter:blur(60px);will-change:transform}
+html[data-utlit="u4"] body #login::before{
+  background:
+    radial-gradient(35% 22% at 30% 30%,rgba(14,124,138,.34),transparent 70%),
+    radial-gradient(30% 18% at 62% 22%,rgba(46,174,150,.26),transparent 70%),
+    radial-gradient(28% 20% at 80% 40%,rgba(43,99,166,.24),transparent 70%);
+  animation:u4lA 46s ease-in-out infinite alternate}
+html[data-utlit="u4"] body #login::after{
+  background:
+    radial-gradient(40% 16% at 45% 58%,rgba(79,214,200,.24),transparent 70%),
+    radial-gradient(26% 20% at 18% 72%,rgba(122,107,184,.16),transparent 70%),
+    radial-gradient(30% 18% at 78% 78%,rgba(14,124,138,.20),transparent 70%);
+  animation:u4lB 60s ease-in-out infinite alternate}
+html[data-utlit="u4"]:not([data-theme="light"]) body #login::before{
+  background:
+    radial-gradient(38% 20% at 28% 26%,rgba(79,214,200,.42),transparent 70%),
+    radial-gradient(30% 16% at 60% 18%,rgba(72,214,140,.30),transparent 70%),
+    radial-gradient(30% 22% at 82% 36%,rgba(43,99,166,.40),transparent 70%)}
+html[data-utlit="u4"]:not([data-theme="light"]) body #login::after{
+  background:
+    radial-gradient(42% 15% at 46% 56%,rgba(79,214,200,.26),transparent 70%),
+    radial-gradient(28% 22% at 16% 70%,rgba(122,107,184,.30),transparent 70%),
+    radial-gradient(32% 18% at 80% 80%,rgba(23,98,92,.45),transparent 70%)}
+@keyframes u4lA{0%{transform:translate3d(-4%,-2%,0) rotate(-6deg) scale(1)}50%{transform:translate3d(5%,3%,0) rotate(3deg) scale(1.08)}100%{transform:translate3d(-2%,6%,0) rotate(8deg) scale(1.03)}}
+@keyframes u4lB{0%{transform:translate3d(4%,3%,0) rotate(4deg)}50%{transform:translate3d(-6%,-2%,0) rotate(-5deg) scale(1.1)}100%{transform:translate3d(3%,-5%,0) rotate(-1deg)}}
+/* Spjaldið birtist mjúklega einu sinni */
+html[data-utlit="u4"] body #login:not([hidden]) .login-in{animation:u4lIn .5s cubic-bezier(.23,1,.32,1) both}
+@keyframes u4lIn{from{opacity:0;transform:translateY(10px) scale(.985)}}
+@media (prefers-reduced-motion:reduce){
+  html[data-utlit="u4"] body #login::before,html[data-utlit="u4"] body #login::after,html[data-utlit="u4"] body #login .login-in{animation:none!important}}
+/* Merki og texti birtast með spjaldinu – ekki hvert á eftir öðru með allt að 2 s töf (brand.css) */
+html[data-utlit="u4"] body #login .login-in *{animation:none!important}
+@media (max-width:520px){
+  html[data-utlit="u4"] body #login .lmark{width:44px!important;height:44px!important}
+  html[data-utlit="u4"] body #login .lword{width:96px!important}
+  html[data-utlit="u4"] body #login .lpair .lco{height:44px!important;max-height:44px!important;max-width:80px!important}
+  html[data-utlit="u4"] body #login .llogo{gap:10px!important}
+}
+
+/* ---------- 2.196.0: innskráning alltaf dökk í U4 (eins og opnunarskjárinn – engin ljós/dökk skipti þegar hann hverfur) ---------- */
+html[data-utlit="u4"][data-utlit] body #login{--ink:#E8EDF2;--muted:#9AA6B2;--line2:rgba(255,255,255,.12);
+  --u4l-acc:#4FD6C8;--u4l-on:#0B0D12;--u4l-card:rgba(20,23,29,.62);--u4l-edge:rgba(255,255,255,.09);--u4l-fill:rgba(255,255,255,.08);
+  color:var(--ink)!important;
+  background:
+    radial-gradient(60% 50% at 15% 0%,rgba(79,214,200,.20),transparent 70%),
+    radial-gradient(50% 45% at 85% 12%,rgba(43,99,166,.24),transparent 72%),
+    radial-gradient(80% 60% at 50% 115%,rgba(23,98,92,.32),transparent 70%),
+    #0A0D12!important}
+html[data-utlit="u4"][data-utlit] body #login::before{
+  background:
+    radial-gradient(38% 20% at 28% 26%,rgba(79,214,200,.42),transparent 70%),
+    radial-gradient(30% 16% at 60% 18%,rgba(72,214,140,.30),transparent 70%),
+    radial-gradient(30% 22% at 82% 36%,rgba(43,99,166,.40),transparent 70%)}
+html[data-utlit="u4"][data-utlit] body #login::after{
+  background:
+    radial-gradient(42% 15% at 46% 56%,rgba(79,214,200,.26),transparent 70%),
+    radial-gradient(28% 22% at 16% 70%,rgba(122,107,184,.30),transparent 70%),
+    radial-gradient(32% 18% at 80% 80%,rgba(23,98,92,.45),transparent 70%)}
+html[data-utlit="u4"][data-utlit] body #login #login-msg:not(:empty){color:#F08A80}
+/* Atrium-merkið í upprunalegum litum (U2d dekkir það í ljósu þema) */
+html[data-utlit="u4"][data-theme="light"] body #login .lmark polygon[fill="#DFE5EA"]{fill:#DFE5EA}
+html[data-utlit="u4"][data-theme="light"] body #login .lmark polygon[fill="#93A0AD"]{fill:#93A0AD}
+html[data-utlit="u4"][data-theme="light"] body #login .lmark polygon[fill="#4B5664"]{fill:#4B5664}
+html[data-utlit="u4"][data-theme="light"] body #login .lmark polygon{stroke:none}
+/* Opnunarskjárinn sami grunnur og innskráningin */
+html[data-utlit="u4"] #splash{background:#0A0D12!important}
+/* Spjaldið bíður þar til merkin eru hlaðin (u4Login) – þá birtist allt í einu */
+html[data-utlit="u4"] body #login.u4wait .login-in{opacity:0;animation:none!important}
+
+/* ---------- 2.197.0: opnunarskjárinn í U4 – sami grunnur og norðurljós og innskráningin, minni merki, engin teikni-hreyfing ---------- */
+html[data-utlit="u4"] #splash{background:#0A0D12!important;overflow:hidden}
+html[data-utlit="u4"] #splash::before,html[data-utlit="u4"] #splash::after{content:"";position:absolute;inset:-20%;pointer-events:none;filter:blur(60px)}
+html[data-utlit="u4"] #splash::before{background:
+    radial-gradient(38% 20% at 28% 26%,rgba(79,214,200,.42),transparent 70%),
+    radial-gradient(30% 16% at 60% 18%,rgba(72,214,140,.30),transparent 70%),
+    radial-gradient(30% 22% at 82% 36%,rgba(43,99,166,.40),transparent 70%);animation:u4lA 46s ease-in-out infinite alternate}
+html[data-utlit="u4"] #splash::after{background:
+    radial-gradient(42% 15% at 46% 56%,rgba(79,214,200,.26),transparent 70%),
+    radial-gradient(28% 22% at 16% 70%,rgba(122,107,184,.30),transparent 70%),
+    radial-gradient(32% 18% at 80% 80%,rgba(23,98,92,.45),transparent 70%);animation:u4lB 60s ease-in-out infinite alternate}
+html[data-utlit="u4"] #splash .spl-in{position:relative;z-index:1;gap:14px!important;animation:u4sIn .35s ease-out both}
+html[data-utlit="u4"] #splash .spl-in *{animation:none!important}
+html[data-utlit="u4"] #splash .lmark{width:60px!important;height:60px!important}
+html[data-utlit="u4"] #splash .lmark polygon{stroke:none!important;fill-opacity:1!important}
+html[data-utlit="u4"] #splash .lword{width:128px!important}
+html[data-utlit="u4"] #splash .spl-sep{height:52px!important;margin:0 8px!important;background:rgba(255,255,255,.12)!important}
+html[data-utlit="u4"] #splash .spl-co{height:60px!important;max-width:120px!important}
+@media (max-width:600px){html[data-utlit="u4"] #splash.hasco2 .spl-in{flex-wrap:nowrap!important;max-width:none!important}html[data-utlit="u4"] #splash.hasco2 .spl-sep{display:block!important}html[data-utlit="u4"] #splash.hasco2 .spl-co{flex-basis:auto!important;height:48px!important;max-width:90px!important}html[data-utlit="u4"] #splash .lmark{width:48px!important;height:48px!important}html[data-utlit="u4"] #splash .lword{width:104px!important}}
+@keyframes u4sIn{from{opacity:0;transform:scale(.98)}}
+@media (prefers-reduced-motion:reduce){html[data-utlit="u4"] #splash::before,html[data-utlit="u4"] #splash::after,html[data-utlit="u4"] #splash .spl-in{animation:none!important}}

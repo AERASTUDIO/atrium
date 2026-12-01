@@ -1467,6 +1467,10 @@
     const ico = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
     if (ms) ms.innerHTML = ico('<path d="M14 4.5h3.5a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H14M10 16l4-4-4-4M14 12H4.5"/>') + "Skrá inn með Microsoft";
     if (g) g.textContent = "Ég er gestur";
+    // Merkin (myndir) hlaðin áður en spjaldið birtist – annars birtast þau hvert á eftir öðru (allt að 1,2 s bið)
+    const im = [...L.querySelectorAll(".login-in img")].filter(i => i.getAttribute("src"));
+    if (im.some(i => !i.complete)) { L.classList.add("u4wait"); const done = () => L.classList.remove("u4wait");
+      Promise.all(im.map(i => i.decode ? i.decode().catch(() => {}) : Promise.resolve())).then(done); setTimeout(done, 1200); }
     L.querySelector(".lval")?.insertAdjacentHTML("afterend", `<small class="u4lf">Starfsfólk${co ? " " + E(co) : ""} notar vinnunetfangið sitt. Gestir nota netfangið sem þeim var boðið með.</small>`); };
   u4Login(); document.addEventListener("DOMContentLoaded", u4Login);
 
