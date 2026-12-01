@@ -662,3 +662,40 @@ html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e) body.ker
 html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e) body.kerfi #view .utiles .utile.utile.on{background:color-mix(in srgb,var(--kacc) 9%,transparent)!important;box-shadow:inset 0 0 0 1.5px var(--kacc)!important}
 html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e) body.kerfi #view .utiles .utile.utile.on b{color:var(--ink)!important}
 html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e) body.kerfi #view .utiles .utile.utile.on :is(span,small){color:var(--muted)!important}
+
+/* ---------- 2.190.0 (áfangi 3): ⌘K – skipanaspjald ---------- */
+html[data-utlit="u4"] .kmw{position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,32,.10);display:flex;justify-content:center;align-items:flex-start;padding:min(14vh,120px) 16px 16px;animation:kmf .16s ease-out}
+html[data-utlit="u4"]:not([data-theme="light"]) .kmw{background:rgba(0,0,0,.28)}
+html[data-utlit="u4"] .kmw.out{opacity:0;transition:opacity .14s}
+html[data-utlit="u4"] .kmd{width:min(640px,100%);max-height:min(560px,72vh);display:flex;flex-direction:column;overflow:hidden;
+  background:var(--u4-svif,#fff);-webkit-backdrop-filter:blur(34px) saturate(1.7);backdrop-filter:blur(34px) saturate(1.7);
+  border-radius:14px;box-shadow:0 0 0 1px var(--line,rgba(15,23,32,.08)),0 24px 64px -16px rgba(15,23,32,.35);color:var(--ink);font-family:var(--u4-font);animation:kmd .2s cubic-bezier(.23,1,.32,1)}
+html[data-utlit="u4"] .kmin{display:flex;align-items:center;gap:10px;padding:0 14px;height:52px;border-bottom:1px solid var(--line)}
+html[data-utlit="u4"] .kmin svg{width:18px;height:18px;color:var(--muted);flex:none}
+html[data-utlit="u4"] .kmin input{flex:1;min-width:0;border:0!important;outline:0!important;background:none!important;box-shadow:none!important;font:inherit;font-size:16px;color:var(--ink);padding:0!important;height:auto!important}
+html[data-utlit="u4"] .kmin input::placeholder{color:var(--muted)}
+html[data-utlit="u4"] :is(.kmd,.kmhint) kbd,html[data-utlit="u4"] .kmhint{font:500 11.5px/1 var(--u4-font);color:var(--muted);background:var(--u4-fill);border-radius:5px;padding:3px 6px;min-width:18px;text-align:center;display:inline-block}
+html[data-utlit="u4"] .kml{overflow:auto;padding:6px;overscroll-behavior:contain}
+html[data-utlit="u4"] .kmh{font-size:12px;color:var(--muted);padding:10px 10px 4px}
+html[data-utlit="u4"] .kmh0{padding:4px 0 0;margin:4px 10px 4px;border-top:1px solid var(--line)}
+html[data-utlit="u4"] .kmi{display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border-radius:8px;cursor:pointer;font-size:13.5px;min-width:0}
+html[data-utlit="u4"] .kmi[aria-selected="true"]{background:var(--u4-sel,rgba(15,23,32,.07))}
+html[data-utlit="u4"] .kmic{width:18px;display:inline-flex;justify-content:center;color:var(--muted);flex:none}
+html[data-utlit="u4"] .kmic svg{width:16px;height:16px;stroke-width:1.75}
+html[data-utlit="u4"] .kmi.hug .kmic,html[data-utlit="u4"] .kmi[aria-selected="true"] .kmic{color:var(--kacc)}
+html[data-utlit="u4"] .kmt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500;flex:0 1 auto}
+html[data-utlit="u4"] .kms{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted);font-size:12.5px;flex:1 1 0;min-width:0}
+html[data-utlit="u4"] .kmk{margin-left:auto;flex:none}
+html[data-utlit="u4"] .kme{padding:28px 12px;text-align:center;color:var(--muted);font-size:13.5px}
+html[data-utlit="u4"] .kmf{display:flex;gap:16px;padding:8px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+html[data-utlit="u4"] .kmf kbd{margin-right:2px}
+html[data-utlit="u4"] .kmhint{margin-left:auto;flex:none;cursor:pointer;padding:2px 5px;font-size:11px}
+@media (max-width:1023px){
+  html[data-utlit="u4"] .kmw{padding:max(10px,env(safe-area-inset-top)) 10px 10px}
+  html[data-utlit="u4"] .kmd{max-height:80vh}
+  html[data-utlit="u4"] .kmf{display:none}
+  html[data-utlit="u4"] .kmi{height:44px;font-size:15px}
+}
+@keyframes kmf{from{opacity:0}}
+@keyframes kmd{from{opacity:0;transform:translateY(-6px) scale(.985)}}
+@media (prefers-reduced-motion:reduce){html[data-utlit="u4"] :is(.kmw,.kmd){animation:none}}

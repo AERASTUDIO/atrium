@@ -271,3 +271,147 @@
   document.addEventListener("DOMContentLoaded", () => { wrapBell(); wrapSM(); });
   setInterval(() => { wrapBell(); wrapSM(); hnappur(); }, 1500);
 })();
+
+/* ---------- 2.190.0 (U4, áfangi 3): ⌘K – skipanaspjald ----------
+   ⌘K / Ctrl+K í nýja útlitinu opnar spjald efst á skjánum: leit í verkefnum, viðskiptavinum, tilboðum, fundum og reikningum,
+   aðgerðir (Skrá tíma, klukka, nýtt …), „Fara í“ hluta appsins – og „Spyrja Hugin“ þar sem Huginn er virkur.
+   Ekkert er vistað hér; hver liður kallar á sömu föll og hnapparnir í appinu (openSheet, doAct, openDetail, claudeOpna).
+   Í eldri útlitum heldur ⌘K áfram að setja bendilinn í leitina. */
+(function () {
+  const E = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const tr = (f, d) => { try { return f(); } catch (e) { return d; } };
+  const U4 = () => tr(() => typeof UTLIT !== "undefined" && UTLIT === "u4", false);
+  const fo = t => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ð/g, "d").replace(/þ/g, "th").replace(/æ/g, "ae").replace(/ö/g, "o");
+  const ic = d => `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const I = {
+    leit: ic('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>'),
+    hug: ic('<path d="M12 3.5l1.9 4.6 4.6 1.9-4.6 1.9L12 16.5l-1.9-4.6L5.5 10l4.6-1.9z"/><path d="M18.5 15.5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z"/>'),
+    timi: ic('<circle cx="12" cy="12.5" r="8"/><path d="M12 8v5l3 2M9.5 2.5h5"/>'),
+    play: ic('<path d="M8 5.5v13l11-6.5z"/>'), stop: ic('<rect x="6.5" y="6.5" width="11" height="11" rx="2"/>'),
+    plus: ic('<path d="M12 5v14M5 12h14"/>'), fara: ic('<path d="M5 12h12M13 6l6 6-6 6"/>'),
+    verk: ic('<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>'),
+    vsk: ic('<path d="M4 20.5V5.5a1.5 1.5 0 0 1 1.5-1.5h7A1.5 1.5 0 0 1 14 5.5v15M14 10h4.5a1.5 1.5 0 0 1 1.5 1.5v9M2.5 20.5h19"/>'),
+    tb: ic('<path d="M6 3.5h9l3.5 3.5v13.5H6zM9 11h6M9 14.5h6"/>'), fund: ic('<circle cx="8" cy="9" r="3"/><circle cx="16.5" cy="9.5" r="2.5"/><path d="M2.5 19c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5M14 15c2.8-.6 6 .6 7 4"/>'),
+    rk: ic('<path d="M3.5 6h17v12h-17zM3.5 10h17"/>'), bell: ic('<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15zM10 20.5h4"/>')
+  };
+  const hugOn = () => tr(() => !!window.ORG?.claude && ON("claude") && !!window.USER && typeof claudeOpna === "function", false);
+  const can0 = k => tr(() => !window.can || can(k), true);
+  const edit = () => tr(() => !!MCP, false);
+  const run = js => () => { tr(js); };
+
+  /* Aðgerðir – aðeins það sem notandinn má og einingarnar leyfa */
+  function adgerdir() {
+    const A = [], on = k => tr(() => ON(k), true), kOn = k => tr(() => !window.kindOn || kindOn(k), true), kl = tr(() => klukka(), null);
+    if (!edit()) return A;
+    if (on("timar")) {
+      A.push({ i: I.timi, l: "Skrá tíma", k: "skra timi timar", f: run(() => { kind = "tima"; PREFILL = null; openSheet(); }) });
+      A.push(kl ? { i: I.stop, l: "Stöðva klukku og skrá", k: "klukka stodva", f: run(() => doAct("kstop")) }
+                : { i: I.play, l: "Byrja klukku", k: "klukka byrja timer", f: run(() => { kind = "tima"; PREFILL = { timer: true }; openSheet(); }) });
+      if (on("kostnadur")) A.push({ i: I.plus, l: "Útlagður kostnaður", k: "kostnadur utlagdur nyr", f: run(() => { kind = "kostn"; openSheet(); }) });
+    }
+    if (kOn("verk")) A.push({ i: I.plus, l: "Nýtt verkefni", k: "nytt verkefni", f: run(() => { kind = "verk"; openSheet(); }) });
+    if (kOn("vsk")) A.push({ i: I.plus, l: "Nýr viðskiptavinur", k: "nyr vidskiptavinur", f: run(() => { kind = "vsk"; openSheet(); }) });
+    if (kOn("fund")) A.push({ i: I.plus, l: "Nýr fundur", k: "nyr fundur", f: run(() => { kind = "fund"; openSheet(); }) });
+    if (window.FAB_EXT?.ltilbod && tr(() => !window.tbOK || tbOK(), true)) A.push({ i: I.plus, l: "Nýtt tilboð", k: "nytt tilbod", f: run(() => FAB_EXT.ltilbod()) });
+    if (window.FAB_EXT?.pantanir) A.push({ i: I.plus, l: "Ný pöntun", k: "ny pontun", f: run(() => FAB_EXT.pantanir()) });
+    if (window.poCompose && on("postur")) A.push({ i: I.plus, l: "Nýr póstur", k: "nyr postur tolvupostur", f: run(() => poCompose({})) });
+    if (window.u1Tilk) A.push({ i: I.bell, l: "Tilkynningar", k: "tilkynningar bjalla", f: run(() => u1Tilk()) });
+    return A;
+  }
+  /* Fara í – hlutar og undirsíður sem sjást í stikunni */
+  function fara() {
+    const L = [], SEC = tr(() => SECTIONS, []);
+    SEC.forEach(x => (x.tabs || []).filter(t => !t[2]).forEach(([k, l], i) => {
+      if (tr(() => window.tabOn && !tabOn(k), false)) return;
+      const lab = i === 0 || l === x.l ? x.l : x.l + " › " + l;
+      L.push({ i: x.ic ? x.ic.replace(/width="\d+"/, 'width="16"').replace(/height="\d+"/, 'height="16"') : I.fara, l: lab, k: "fara " + x.l + " " + l, f: run(() => doAct("tab:" + k)) });
+    }));
+    return L;
+  }
+  /* Leit í gögnum – sama efni og leitin í appinu, styttri listar */
+  function gogn(q) {
+    const w = fo(q).split(/\s+/).filter(Boolean); if (!w.length) return [];
+    const hit = (...xs) => { const t = fo(xs.filter(Boolean).join(" ")); return w.every(x => t.includes(x)); };
+    const open = key => run(() => { DETAIL = null; openDetail(key); });
+    const G = [];
+    const P = tr(() => verkefni(), []).filter(p => hit(p.nr, p.nafn, p.stutt, p.vidskiptavinur, p.verkkaupi)).sort((a, b) => (tr(() => isDone(a) - isDone(b), 0)) || String(b.nr).localeCompare(String(a.nr))).slice(0, 5);
+    if (P.length) G.push(["Verkefni", P.map(p => ({ i: I.verk, l: (p.nr ? p.nr + "  " : "") + (p.stutt || p.nafn || ""), s: [p.vidskiptavinur, p.stada].filter(Boolean).join(" · "), f: open("verk:" + p.id) }))]);
+    const V = tr(() => vskList(), []).filter(c => hit(c.name, c.tengilidur, c.netfang, c.kennitala)).slice(0, 4);
+    if (V.length) G.push(["Viðskiptavinir", V.map(c => ({ i: I.vsk, l: c.name || "", s: [c.tengilidur, c.stadur].filter(Boolean).join(" · "), f: open("vsk:" + c.id) }))]);
+    if (window.salaAPI && tr(() => !window.tbOK || tbOK(), true)) {
+      const T = tr(() => [...salaAPI.TB(), ...(salaAPI.PN ? salaAPI.PN() : [])], []).filter(t => hit(t.nr, t.heiti, t.vidskiptavinur)).sort((a, b) => String(b.nr || "").localeCompare(String(a.nr || ""))).slice(0, 4);
+      if (T.length) G.push(["Tilboð og pantanir", T.map(t => ({ i: I.tb, l: [t.nr, t.heiti].filter(Boolean).join("  "), s: [t.vidskiptavinur, t.stada].filter(Boolean).join(" · "), f: open("tb:" + t.id) }))]);
+    }
+    const F = (tr(() => S.fundir, null) || []).filter(f => hit(f.name, f.verknr, f.stadsetning)).sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 3);
+    if (F.length) G.push(["Fundir", F.map(f => ({ i: I.fund, l: f.name || "Fundur", s: [tr(() => fmtDate(f.date), f.date), f.stadsetning].filter(Boolean).join(" · "), f: open("fund:" + f.id) }))]);
+    if (can0("fjarmal")) {
+      const R = (tr(() => S.reikningar, null) || []).filter(r => hit(String(r.nr || ""), r.kaupandi?.name, r.vidskiptavinur)).sort((a, b) => (b.nr || 0) - (a.nr || 0)).slice(0, 3);
+      if (R.length) G.push(["Reikningar", R.map(r => ({ i: I.rk, l: "Nr. " + (r.nr || "") + "  " + (r.kaupandi?.name || r.vidskiptavinur || ""), s: [tr(() => fmtDate(r.dags), r.dags), r.stada].filter(Boolean).join(" · "), f: open("reikn:" + r.id) }))]);
+    }
+    return G;
+  }
+  const spurning = q => /\?\s*$/.test(q) || q.trim().split(/\s+/).length >= 4 || /^(hvað|hver|hverj|hvenær|hvernig|hve |hvaða|hvar|af hverju|skráðu|búðu|semdu|teldu|berðu|sýndu)/i.test(q.trim());
+
+  let K = null; // { el, items, sel }
+  function teikna() {
+    if (!K) return; const q = K.inp.value, w = fo(q).trim(), G = [];
+    // samsvörun: hvert orð finnst í heiti/lyklum – eða sem stafaröð í heitinu (t.d. „ská“ → Skrá tíma)
+    const sub = (x, t) => { let j = 0; for (const ch of t) if (ch === x[j]) j++; return j === x.length; };
+    const m = it => { if (!w) return true; const t = fo(it.l + " " + (it.k || "")), ws = w.split(/\s+/); return ws.every(x => t.includes(x)) || ws.every(x => x.length >= 2 && fo(it.l).split(/[^a-z0-9]+/).some(t => t[0] === x[0] && sub(x, t))); };
+    const hug = hugOn() ? [{ i: I.hug, l: q.trim() ? `Spyrja Hugin: „${q.trim()}“` : "Spyrja Hugin…", s: q.trim() ? "" : "Spurningar um verkefni, tíma, reikninga – eða skráning í mæltu máli", hug: 1, f: () => claudeOpna(q.trim() || undefined) }] : [];
+    const D = gogn(q), A = adgerdir().filter(m), Fr = fara().filter(m).slice(0, w ? 5 : 8);
+    if (w && hug.length && spurning(q)) G.push(["Huginn", hug]);
+    D.forEach(g => G.push(g));
+    if (A.length) G.push(["Aðgerðir", A]);
+    if (Fr.length) G.push(["Fara í", Fr]);
+    if (w && hug.length && !spurning(q)) G.push(["Huginn", hug]);
+    if (!w && hug.length) G.unshift(["Huginn", hug]);
+    if (w) G.push(["", [{ i: I.leit, l: `Leita að „${q.trim()}“ í öllu`, f: run(() => { leitQ = q.trim(); const t = document.getElementById("topq"); if (t) t.value = leitQ; tab = "leit"; DETAIL = null; render(); }) }]]);
+    K.items = G.flatMap(g => g[1]); K.sel = Math.min(K.sel, Math.max(0, K.items.length - 1));
+    let n = 0;
+    K.list.innerHTML = G.map(([h, L]) => (h ? `<div class="kmh" role="presentation">${E(h)}</div>` : `<div class="kmh kmh0" role="presentation"></div>`) + L.map(it => { const i = n++;
+      return `<div class="kmi${it.hug ? " hug" : ""}" role="option" id="kmi${i}" data-i="${i}" aria-selected="${i === K.sel}"><span class="kmic">${it.i || ""}</span><span class="kmt">${E(it.l)}</span>${it.s ? `<span class="kms">${E(it.s)}</span>` : ""}${i === K.sel ? '<kbd class="kmk">↵</kbd>' : ""}</div>`; }).join("")).join("")
+      || `<div class="kme">Ekkert fannst${w ? ` fyrir „${E(q.trim())}“` : ""}.</div>`;
+    K.inp.setAttribute("aria-activedescendant", K.items.length ? "kmi" + K.sel : "");
+    K.list.querySelector(`[data-i="${K.sel}"]`)?.scrollIntoView({ block: "nearest" });
+  }
+  function velja(i) { const it = K?.items[i]; if (!it) return; loka(true); setTimeout(() => it.f(), 0); }
+  function loka(quick) {
+    if (!K) return; const { el, prev } = K; K = null; document.removeEventListener("keydown", lykill, true);
+    if (quick) el.remove(); else { el.classList.add("out"); setTimeout(() => el.remove(), 160); }
+    if (!quick && prev && document.contains(prev)) tr(() => prev.focus());
+  }
+  function lykill(e) {
+    if (!K) return;
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); loka(); return; }
+    if (e.key === "ArrowDown" || e.key === "ArrowUp" || (e.ctrlKey && (e.key === "n" || e.key === "p"))) { e.preventDefault(); const d = e.key === "ArrowDown" || e.key === "n" ? 1 : -1; K.sel = (K.sel + d + K.items.length) % Math.max(1, K.items.length); teikna(); return; }
+    if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); e.stopPropagation(); velja(K.sel); }
+  }
+  window.skipunOpna = function (q) {
+    if (K) { K.inp.focus(); K.inp.select(); return; }
+    const el = document.createElement("div"); el.className = "kmw";
+    el.innerHTML = `<div class="kmd" role="dialog" aria-modal="true" aria-label="Skipanir og leit"><div class="kmin">${I.leit}<input type="text" role="combobox" aria-expanded="true" aria-controls="kml" autocomplete="off" spellcheck="false" placeholder="${hugOn() ? "Leita, skipun eða spurning til Hugins…" : "Leita eða skipun…"}"><kbd>esc</kbd></div><div class="kml" id="kml" role="listbox"></div>
+      <div class="kmf"><span><kbd>↑</kbd><kbd>↓</kbd> velja</span><span><kbd>↵</kbd> opna</span><span><kbd>esc</kbd> loka</span></div></div>`;
+    document.body.append(el);
+    K = { el, inp: el.querySelector("input"), list: el.querySelector(".kml"), items: [], sel: 0, prev: document.activeElement };
+    K.inp.value = q || "";
+    K.inp.addEventListener("input", () => { K.sel = 0; teikna(); });
+    el.addEventListener("mousedown", e => { if (e.target === el) { e.preventDefault(); loka(); } });
+    K.list.addEventListener("mousemove", e => { const r = e.target.closest("[data-i]"); if (r && +r.dataset.i !== K.sel) { K.sel = +r.dataset.i; K.list.querySelectorAll(".kmi").forEach(x => { const s = +x.dataset.i === K.sel; x.setAttribute("aria-selected", s); x.querySelector(".kmk")?.remove(); if (s) x.insertAdjacentHTML("beforeend", '<kbd class="kmk">↵</kbd>'); }); } });
+    K.list.addEventListener("click", e => { const r = e.target.closest("[data-i]"); if (r) velja(+r.dataset.i); });
+    document.addEventListener("keydown", lykill, true);
+    teikna(); K.inp.focus();
+  };
+  /* Vísbending í leitarreitnum í stikunni (tölva, U4): „⌘K“ – smellur opnar spjaldið */
+  const MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || "");
+  setInterval(() => { const l = document.querySelector(".side .topsearch"); if (!l) return; let h = l.querySelector(".kmhint");
+    if (!U4()) { h?.remove(); return; }
+    if (!h) { h = document.createElement("kbd"); h.className = "kmhint"; h.title = "Skipanir og leit"; h.textContent = MAC ? "⌘K" : "Ctrl K";
+      h.addEventListener("mousedown", e => { e.preventDefault(); e.stopPropagation(); const v = l.querySelector("input")?.value || ""; skipunOpna(v); }); l.append(h); } }, 1500);
+  window.addEventListener("keydown", e => {
+    if (!((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && String(e.key).toLowerCase() === "k")) return;
+    if (!U4() || !window.USER || typeof S === "undefined" || !S) return;      // eldri útlit: ⌘K fer í leitina eins og áður
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (K) loka(); else skipunOpna();
+  }, true);
+})();
