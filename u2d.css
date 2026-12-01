@@ -1819,6 +1819,12 @@ html body.kerfi :is(.srefbtn,[data-atrrel]).atrspin{pointer-events:none}
 .clp p{margin:2px 0 0;font-size:13.5px}
 .clp .clperr{font-size:12.5px;color:#B13E36}
 .clp .clpb{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
+/* 2.191.0: drög að pósti frá Hugin */
+.cld{align-self:stretch;border:1px solid var(--line);border-left:3px solid var(--kacc,#2B63A6);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;background:var(--surface,#fff)}
+.cld small{font-size:12px;color:var(--muted)}
+.cld .cldh{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:13px}.cld .cldh span{color:var(--muted)}.cld .cldh b{font-weight:600;min-width:0;overflow-wrap:anywhere}
+.cld .cldt{white-space:pre-wrap;font-size:13.5px;line-height:1.5;border-top:1px solid var(--line);padding-top:8px;max-height:280px;overflow:auto}
+.cld .clpb{display:flex;gap:8px;justify-content:flex-end;margin-top:2px}
 .clp.vistad{border-left-color:#2C7A57}.clp.vistad>small{color:#2C7A57}
 .clp.breytt{opacity:.7}
 .adrw.cldrw .clin{display:flex;align-items:flex-end;gap:8px;margin:0 16px;padding:8px 8px 8px 16px;border:1px solid var(--line);border-radius:var(--r-svif);background:var(--surface,#fff)}

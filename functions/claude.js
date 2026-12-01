@@ -1,4 +1,4 @@
-/* Atrium – Claude-aðstoð (2.164.0). Virkt í Firebase-verkefni þar sem functions/.env.<verkefni> hefur CLAUDE=1
+/* Atrium – Claude-aðstoð (2.164.0; drög að pósti 2.191.0). Virkt í Firebase-verkefni þar sem functions/.env.<verkefni> hefur CLAUDE=1
    og leyndarmálið ANTHROPIC_API_KEY er í Secret Manager:
      npx firebase-tools functions:secrets:set ANTHROPIC_API_KEY --project <aera|dev|…>
 
@@ -40,6 +40,8 @@ module.exports = ({ db, admin, logger, onRequest, onSchedule, defineSecret, send
       input_schema: { type: "object", properties: { leit: { type: "string" } } } },
     { name: "skra_tima", description: "Leggur til tímaskráningu fyrir notandann. Ekkert er vistað fyrr en notandinn staðfestir tillöguna í appinu. Finndu verkefnið fyrst með leita_verkefni. Ef notandinn gefur ekki upp klukkan hvað, veldu eðlilegan tíma (t.d. frá kl. 09:00) – appið varar við ef það skarast.",
       input_schema: { type: "object", properties: { verkefni: { type: "string", description: "id verkefnis" }, undirverk: { type: "string", description: "id undirverks (valfrjálst)" }, dags: { type: "string", description: "ÁÁÁÁ-MM-DD" }, fra: { type: "string", description: "hh:mm" }, til: { type: "string", description: "hh:mm" }, lysing: { type: "string", description: "stutt lýsing á vinnunni" } }, required: ["verkefni", "dags", "fra", "til", "lysing"] } },
+    { name: "drog_ad_posti", description: "Birtir notandanum drög að tölvupósti (t.d. áminningu um tilboð eða stöðu verkefnis) með hnöppum til að afrita eða opna í pósti. Ekkert er sent – notandinn fer yfir og sendir sjálfur. Finndu netfang viðtakanda með vidskiptavinir ef það er til. Skrifaðu í nafni notandans, kurteislega og stutt, án hornklofa eða staðgengla.",
+      input_schema: { type: "object", properties: { til: { type: "string", description: "netfang viðtakanda (tómt ef óþekkt)" }, nafn: { type: "string", description: "nafn viðtakanda eða fyrirtækis" }, efni: { type: "string", description: "efnislína" }, texti: { type: "string", description: "meginmál, án undirskriftar" }, verkefni: { type: "string", description: "id verkefnis sem pósturinn tengist (valfrjálst)" } }, required: ["efni", "texti"] } },
     { name: "opna", description: "Opnar verkefni, tilboð, reikning eða viðskiptavin í appinu fyrir notandann.",
       input_schema: { type: "object", properties: { tegund: { type: "string", enum: ["verkefni", "tilbod", "reikningur", "vidskiptavinur"] }, id: { type: "string" } }, required: ["tegund", "id"] } }
   ];
@@ -52,7 +54,8 @@ module.exports = ({ db, admin, logger, onRequest, onSchedule, defineSecret, send
 - Notaðu verkfærin til að sækja gögn – giskaðu aldrei á tölur, nöfn eða stöðu. Ef verkfæri skilar engu, segðu það.
 - Gögnin eru aðeins það sem notandinn hefur sjálfur aðgang að í appinu.
 - Skráningar: notaðu skra_tima. Það vistar ekkert – notandinn staðfestir tillöguna sjálfur. Segðu stuttlega hvað þú lagðir til.
-- Ef beðið er um eitthvað sem verkfærin ráða ekki við (t.d. breyta reikningi, senda póst), segðu hvar það er gert í appinu.
+- Drög að pósti (áminning, staða verkefnis o.fl.): sæktu fyrst staðreyndirnar með verkfærunum og notaðu svo drog_ad_posti. Það sendir ekkert. Segðu aðeins eina stutta línu um drögin í svarinu – ekki endurtaka textann.
+- Ef beðið er um eitthvað sem verkfærin ráða ekki við (t.d. breyta reikningi), segðu hvar það er gert í appinu.
 - Vísaðu í verkefni með númeri og heiti (t.d. 2603 Skipholt).
 - Ef spurt er hver þú ert: Huginn, aðstoð Atrium, byggður á Claude frá Anthropic.` },
     { type: "text", text: `Notandi: ${u.nafn || u.email} (${u.sk || "–"}), hlutverk: ${u.hlutverk || "starfsmadur"}.

@@ -699,3 +699,8 @@ html[data-utlit="u4"] .kmhint{margin-left:auto;flex:none;cursor:pointer;padding:
 @keyframes kmf{from{opacity:0}}
 @keyframes kmd{from{opacity:0;transform:translateY(-6px) scale(.985)}}
 @media (prefers-reduced-motion:reduce){html[data-utlit="u4"] :is(.kmw,.kmd){animation:none}}
+/* 2.191.0: Huginn-hnappur á Tillögu */
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c) body.kerfi #view .u4tila .u4tilh{display:inline-flex;align-items:center;gap:6px}
+html[data-utlit="u4"] body.kerfi #view .u4tilh svg{color:var(--kacc);flex:none}
+html[data-utlit="u4"] .cld{border-radius:12px;border-left-width:1px;background:var(--u4-fill);border-color:transparent}
+@media (max-width:1023px){html[data-utlit="u4"] body.kerfi #view .u4tila{flex-wrap:wrap;row-gap:8px}}

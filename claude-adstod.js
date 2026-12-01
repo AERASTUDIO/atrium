@@ -23,6 +23,13 @@
   const done = p => /lokið|done|klárað|afhent|lokað/i.test(p.stada || "");
   const range = (a, b) => { const f = String(a || "0000"), t = String(b || "9999"); return x => { const d = String(x || "").slice(0, 10); return d >= f && d <= t; }; };
   const TOOLS = {
+    // 2.191.0: drög að pósti – birt sem spjald (Afrita / Opna í pósti); ekkert sent
+    drog_ad_posti(a) {
+      const id = "dr" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), p = a.verkefni ? findP(a.verkefni) : null;
+      C.drafts = C.drafts || {}; C.drafts[id] = { id, til: String(a.til || "").trim(), nafn: String(a.nafn || "").trim(), efni: String(a.efni || "").trim(), texti: String(a.texti || "").trim(), pid: p?.id || "" };
+      C.ui.push({ drog: id });
+      return { birt: "Drögin eru birt notandanum – ekkert sent." };
+    },
     leita_verkefni({ leit, stada }) {
       const q = String(leit || "").toLowerCase(), s = String(stada || "").toLowerCase();
       const L = VK().filter(p => !q || [p.nr, p.stutt, p.nafn, p.vidskiptavinur, p.verkkaupi].join(" ").toLowerCase().includes(q))
@@ -59,7 +66,7 @@
     tilbod({ stada, leit }) {
       const q = String(leit || "").toLowerCase(), s = String(stada || "").toLowerCase();
       const L = (st()?.tilbod || []).filter(t => (!q || [t.nr, t.heiti, t.vidskiptavinur].join(" ").toLowerCase().includes(q)) && (!s || String(t.stada || "").toLowerCase().includes(s)));
-      return { fjoldi: L.length, tilbod: L.slice(0, 40).map(t => ({ id: t.id, nr: t.nr, heiti: t.heiti, vidskiptavinur: t.vidskiptavinur, stada: t.stada, upphaed_med_vsk: +t.tot || +t.samtals || null, dags: t.dags || t.stofnad || null, gildir_til: t.gildir || t.gildirTil || null })) };
+      return { fjoldi: L.length, tilbod: L.slice(0, 40).map(t => ({ id: t.id, nr: t.nr, heiti: t.heiti, vidskiptavinur: t.vidskiptavinur, tengilidur: t.tengilidur || null, netfang: t.netfang || null, sent: t.sent || null, stada: t.stada, upphaed_med_vsk: +t.tot || +t.samtals || null, dags: t.dags || t.stofnad || null, gildir_til: t.gildir || t.gildirTil || null })) };
     },
     dagskra({ fra, til }) {
       const a = new Date(fra), b = new Date(til); if (isNaN(a) || isNaN(b)) return { villa: "Ógild dagsetning" };
@@ -114,7 +121,10 @@
   // Sýniútgáfan er ekki tengd Claude – stutt skýring í stað svars
   function demoSvar(messages) {
     const last = messages[messages.length - 1]; const txt = typeof last.content === "string" ? last.content : "";
+    if (/áminning|drög|semdu/i.test(txt) && messages.length === 1) { const L0 = tr(() => window.salaAPI?.TB() || [], []), T = L0.find(x => txt.includes(x.id)) || L0.find(x => x.stada === "Sent");
+      return Promise.resolve({ content: [{ type: "text", text: "Í sýniútgáfunni er Huginn ekki tengdur, en svona líta drög að pósti út:" }, { type: "tool_use", id: "demo2", name: "drog_ad_posti", input: { til: T?.netfang || "", nafn: T?.tengilidur || T?.vidskiptavinur || "", efni: "Tilboð " + (T?.nr || "") + (T?.heiti ? " – " + T.heiti : ""), texti: "Sæl/l,\n\nÉg vildi fylgja eftir tilboðinu sem við sendum ykkur. Endilega látið mig vita ef einhverjar spurningar vakna eða ef þið viljið breyta einhverju.\n\nBestu kveðjur" } }], stop_reason: "tool_use" }); }
     if (/tím|skrá/i.test(txt) && messages.length === 1) { const p = VK()[0]; return Promise.resolve({ content: [{ type: "text", text: "Í sýniútgáfunni er Huginn ekki tengdur, en svona lítur tillaga að skráningu út:" }, { type: "tool_use", id: "demo1", name: "skra_tima", input: { verkefni: p?.id, dags: iso(new Date()), fra: "09:00", til: "11:30", lysing: "Teiknivinna" } }], stop_reason: "tool_use" }); }
+    if (messages.length > 1 && /drog_ad_posti|birt/.test(JSON.stringify(last))) return Promise.resolve({ content: [{ type: "text", text: "Drögin eru tilbúin – farðu yfir þau og sendu þegar þér hentar." }], stop_reason: "end_turn" });
     if (messages.length > 1) return Promise.resolve({ content: [{ type: "text", text: "Ég lagði til **2,5 klst.** á " + (VK()[0] ? pName(VK()[0]) : "verkefnið") + " í dag. Staðfestu hér fyrir ofan eða breyttu." }], stop_reason: "end_turn" });
     return Promise.resolve({ content: [{ type: "text", text: "Í sýniútgáfunni er Huginn ekki tengdur. Í raunverulegu appi svarar hann spurningum um verkefni, tíma, reikninga, tilboð og dagskrá – og leggur til tímaskráningar sem þú staðfestir." }], stop_reason: "end_turn" });
   }
@@ -138,11 +148,11 @@
     } catch (e) { C.ui.push({ err: String(e.message || e) }); C.msgs.length = n0; /* spurningin stendur eftir svo hægt sé að reyna aftur */ }
     C.busy = false; draw();
   }
-  function spyrja(t) {
+  function spyrja(t, synt) {   // synt: styttri texti sem birtist notandanum (t.d. frá Tillögu); t fer til Hugins
     t = String(t || "").trim(); if (!t || C.busy) return;
     // samtal verður að enda á svari Claude áður en ný spurning bætist við
     while (C.msgs.length && C.msgs[C.msgs.length - 1].role === "user") C.msgs.pop();
-    C.ctx = null; C.msgs.push({ role: "user", content: t }); C.ui.push({ u: t }); run();
+    C.ctx = null; C.msgs.push({ role: "user", content: t }); C.ui.push({ u: synt || t }); run();
   }
 
   /* ---------- Staðfesta / breyta tillögu ---------- */
@@ -189,9 +199,18 @@
       ${P.villa ? `<div class="clperr">${E(P.villa)}</div>` : ""}
       ${P.stada === "bidur" || P.stada === "vistar" ? `<div class="clpb"><button type="button" class="btn" data-clb="${E(P.id)}">Breyta</button><button type="button" class="btn primary" data-cls="${E(P.id)}"${P.stada === "vistar" ? " disabled" : ""}>${P.stada === "vistar" ? "Vista…" : "Staðfesta"}</button></div>` : ""}</div>`;
   };
+  const drogHTML = D => `<div class="cld" data-did="${E(D.id)}"><small>Drög að pósti</small>
+      <div class="cldh">${D.til || D.nafn ? `<span>Til</span><b>${E([D.nafn, D.til ? "<" + D.til + ">" : ""].filter(Boolean).join(" "))}</b>` : ""}<span>Efni</span><b>${E(D.efni)}</b></div>
+      <div class="cldt">${E(D.texti)}</div>
+      <div class="clpb"><button type="button" class="btn" data-cldc="${E(D.id)}">${D.afritad ? "Afritað" : "Afrita"}</button><button type="button" class="btn primary" data-cldo="${E(D.id)}">Opna í pósti</button></div></div>`;
+  async function drogAfrita(id) { const D = C.drafts?.[id]; if (!D) return; try { await navigator.clipboard.writeText((D.efni ? D.efni + "\n\n" : "") + D.texti); D.afritad = 1; draw(); } catch (e) { tr(() => toast("Gat ekki afritað")); } }
+  function drogOpna(id) { const D = C.drafts?.[id]; if (!D) return;
+    const ms = tr(() => window.poCompose && window.MS && MS.on(), false);
+    if (ms) { tr(() => atrDrawerClose(true)); poCompose({ to: D.til, subject: D.efni, body: D.texti + tr(() => "\n\n" + (window.poSig ? poSig() : ""), ""), pid: D.pid }); return; }
+    location.href = "mailto:" + encodeURIComponent(D.til || "") + "?subject=" + encodeURIComponent(D.efni) + "&body=" + encodeURIComponent(D.texti); }
   const TIL = ["Hvað á ég eftir að reikningsfæra?", "Hvernig er vikan mín?", "Skráðu 2 tíma í dag á …", "Hvaða verkefni eru með skil í þessari viku?"];
   function bodyHTML() {
-    const L = C.ui.map(x => x.u ? `<div class="clm u">${E(x.u)}</div>` : x.a ? `<div class="clm a">${md(x.a)}</div>` : x.err ? `<div class="clm e">${E(x.err)}<button type="button" class="smlnk" data-clretry>Reyna aftur</button></div>` : x.prop && C.props[x.prop] ? propHTML(C.props[x.prop]) : "").join("");
+    const L = C.ui.map(x => x.u ? `<div class="clm u">${E(x.u)}</div>` : x.a ? `<div class="clm a">${md(x.a)}</div>` : x.err ? `<div class="clm e">${E(x.err)}<button type="button" class="smlnk" data-clretry>Reyna aftur</button></div>` : x.prop && C.props[x.prop] ? propHTML(C.props[x.prop]) : x.drog && C.drafts?.[x.drog] ? drogHTML(C.drafts[x.drog]) : "").join("");
     const empty = `<div class="cle"><div class="clei">${IC}</div><b>Hvað get ég gert fyrir þig?</b><span>Spurðu um verkefni, tíma, reikninga, tilboð eða dagskrá – eða biddu mig að skrá tíma.</span><div class="clsug">${TIL.map(t => `<button type="button" data-clq="${E(t)}">${E(t)}</button>`).join("")}</div></div>`;
     return (L || empty) + (C.busy ? `<div class="clm a cldots"><i></i><i></i><i></i></div>` : "");
   }
@@ -201,7 +220,7 @@
     const s = d.querySelector(".clsend"); if (s) s.disabled = C.busy;
     const n = d.querySelector(".clnk"); if (n) n.textContent = C.notkun && tr(() => can("stillingar"), false) ? `${KRf(C.notkun.kr)} af ${KRf(C.notkun.thak)} í mánuðinum` : "";
   }
-  window.claudeOpna = function (q) {
+  window.claudeOpna = function (q, synt) {
     if (!on()) return;
     const html = `<div class="adh"><h2><span class="clhi">${IC}</span>Huginn</h2><span><button type="button" class="smlnk" data-clnew>Nýtt samtal</button><button type="button" class="adx" aria-label="Loka" data-adclose>✕</button></span></div>
       <div class="clbody" aria-live="polite"></div>
@@ -212,16 +231,34 @@
     ta.addEventListener("input", fit);
     ta.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); d.querySelector(".clin").requestSubmit(); } });
     d.querySelector(".clin").onsubmit = e => { e.preventDefault(); const t = ta.value; ta.value = ""; fit(); spyrja(t); };
-    d.querySelector("[data-clnew]").onclick = () => { if (C.busy) return; C.msgs = []; C.ui = []; C.props = {}; draw(); ta.focus(); };
+    d.querySelector("[data-clnew]").onclick = () => { if (C.busy) return; C.msgs = []; C.ui = []; C.props = {}; C.drafts = {}; draw(); ta.focus(); };
     d.addEventListener("click", e => {
       const q0 = e.target.closest("[data-clq]"); if (q0) { const t = q0.dataset.clq; if (t.endsWith("…")) { ta.value = t.slice(0, -1); ta.focus(); fit(); } else spyrja(t); return; }
+      const dc = e.target.closest("[data-cldc]"); if (dc) { drogAfrita(dc.dataset.cldc); return; }
+      const dO = e.target.closest("[data-cldo]"); if (dO) { drogOpna(dO.dataset.cldo); return; }
       const s = e.target.closest("[data-cls]"); if (s) { stadfesta(s.dataset.cls); return; }
       const b = e.target.closest("[data-clb]"); if (b) { breyta(b.dataset.clb); return; }
       if (e.target.closest("[data-clretry]") && !C.busy) { C.ui = C.ui.filter(x => !x.err); if (C.msgs.length && C.msgs[C.msgs.length - 1].role === "user") run(); }
     });
     draw(); setTimeout(() => ta.focus(), 60);
-    if (q) spyrja(q);
+    if (q) spyrja(q, synt);
   };
+
+  /* ---------- 2.191.0 (U4): Huginn á Tillögu – semur texta út frá ábendingunni ----------
+     data-act="u4hug:<tegund>:<id>" á Tillaga-spjaldinu (ui1-skjair.js). Spurningin vísar í id svo Huginn sæki staðreyndirnar sjálfur. */
+  window.hugOnTill = () => on();
+  const hugL = (t, id) => { const p = id ? findP(id) : null, T = t === "tb7" ? tr(() => [...salaAPI.TB()].find(x => x.id === id || x.nr === id), null) : null;
+    return t === "tb7" && T ? `Semja áminningu um tilboð ${[T.nr, T.heiti].filter(Boolean).join(" ")}` : t === "seint" && p ? `Semja póst um stöðu ${pName(p)}` : t === "aetl" && p ? `Taka saman stöðu ${pName(p)}` : ""; };
+  const hugQ = (t, id) => {
+    const p = id ? findP(id) : null, T = t === "tb7" ? tr(() => [...salaAPI.TB()].find(x => x.id === id || x.nr === id), null) : null;
+    if (t === "tb7" && T) return `Semdu stutta og kurteisa áminningu til viðskiptavinarins um tilboð ${T.nr || ""}${T.heiti ? " " + T.heiti : ""} (id ${T.id}) sem var sent ${T.sent || T.dags || ""} og hefur ekki verið svarað. Notaðu drog_ad_posti.`;
+    if (t === "seint" && p) return `Verkefnið ${pName(p)} (id ${p.id}) er komið fram yfir skiladag. Skoðaðu stöðuna og semdu stuttan póst til viðskiptavinarins um stöðu og hvenær má búast við skilum (skildu dagsetninguna eftir opna ef hún liggur ekki fyrir). Notaðu drog_ad_posti.`;
+    if (t === "aetl" && p) return `Taktu saman stöðu verkefnisins ${pName(p)} (id ${p.id}) sem er komið yfir áætlun: tímar á móti áætlun, hverjir hafa unnið, óreikningsfært – og leggðu til næstu skref í 3–4 punktum.`;
+    if (t === "oi") return "Hvað á ég eftir að reikningsfæra? Raðaðu eftir verkefnum, stærst fyrst, og nefndu hvað er elst.";
+    return "";
+  };
+  const addHug = () => { if (!window.ACT_EXT) return false; ACT_EXT.u4hug = (k, r) => { const q = hugQ(r[0], r.slice(1).join(":")); if (q) claudeOpna(q, hugL(r[0], r.slice(1).join(":")) || undefined); }; return true; };
+  if (!addHug()) { const iv2 = setInterval(() => { if (addHug()) clearInterval(iv2); }, 200); setTimeout(() => clearInterval(iv2), 10000); }
 
   /* ---------- Stillingar › Claude-aðstoð (admin): þak, líkan og notkun ---------- */
   let NK = null, NKerr = "", NKt = 0;
