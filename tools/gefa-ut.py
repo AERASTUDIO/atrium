@@ -44,6 +44,15 @@ def main():
         os.makedirs(dest)
         for f in ns["kodaskrar"](src) + ["app.html"]:
             os.makedirs(os.path.dirname(os.path.join(dest, f)), exist_ok=True); shutil.copy2(os.path.join(ROT, f), os.path.join(dest, f))
+        # 2.194.0: url() í CSS vísar á sameiginleg letur og merki (fonts/, icons/) miðað við staðsetningu CSS-skrárinnar –
+        # í ut/<útgáfa>/ þarf því að fara tvær möppur upp, annars finnast Manrope og Atrium-merkin ekki
+        for root, _, fs in os.walk(dest):
+            for f in fs:
+                if not f.endswith(".css"): continue
+                fp = os.path.join(root, f); t = open(fp, encoding="utf-8").read()
+                up = "../" * (os.path.relpath(fp, ROT).count(os.sep))
+                t2 = re.sub(r'url\((["\']?)(fonts|icons)/', lambda m: f"url({m.group(1)}{up}{m.group(2)}/", t)
+                if t2 != t: open(fp, "w", encoding="utf-8").write(t2)
         print(f"Afritað í ut/{ver}/ ({len(os.listdir(dest))} skrár/möppur)")
     bad = [m for m in ms if m not in FEST]; assert not bad, f"Óþekkt uppsetning: {bad} (dev fylgir alltaf nýjasta)"
     for m in ms: d[m] = ver
