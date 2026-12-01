@@ -1481,6 +1481,12 @@
      Aðeins snerting (touch), aðeins U4. Smellur á línu virkar eins og áður; strokur opnar ekki línuna. */
   const SWP = [
     { sel: "#view .u4r", acts: r => [...r.querySelectorAll(".u4q button[data-act]")].map((b, i) => ({ l: b.textContent.trim() || "Aðgerð", t: i === 0 ? "acc" : "", run: () => doAct(b.dataset.act, b) })) },
+    // 2.200.0: verkefnalisti og tímafærslur í síma
+    { sel: "#view .smlc > .urow[data-open^='verk:']", acts: r => { const id = r.dataset.open.slice(5), k = (() => { try { return klukka(); } catch (e) { return null; } })();
+        if (!MCP || !ON("timar")) return [];
+        return [...(k ? [] : [{ l: "Klukka", t: "acc", run: () => doAct("kstart:" + id) }]), { l: "+ Tími", t: "", run: () => doAct("u1pjt:" + id) }]; } },
+    { sel: "#view .smlc > .urow[data-open^='time:']", acts: r => { const id = r.dataset.open.slice(5); if (!MCP) return [];
+        return [{ l: "Afrita", t: "", run: () => doAct("u1tcp:" + id) }, { l: "Eyða", t: "red", run: () => doAct("del:time:" + id) }]; } },
     { sel: ".adrw .tkr.un", acts: r => [{ l: "Lesið", t: "acc", run: () => { const s0 = seenSet(); s0.add(r.dataset.tkid); try { localStorage.setItem(SEENK, JSON.stringify([...s0].slice(-500))); } catch (e) {}
         const f = r.closest(".adrw")?.querySelector("[data-tkf].on")?.dataset.tkf || ""; u1Bell(); u1Tilk(f); } }] }
   ];

@@ -427,13 +427,14 @@
   window.skipunOpna = function (q) {
     if (K) { K.inp.focus(); K.inp.select(); return; }
     const el = document.createElement("div"); el.className = "kmw";
-    el.innerHTML = `<div class="kmd" role="dialog" aria-modal="true" aria-label="Skipanir og leit"><div class="kmin">${I.leit}<input type="text" role="combobox" aria-expanded="true" aria-controls="kml" autocomplete="off" spellcheck="false" placeholder="${hugOn() ? "Leita, skipun eða spurning til Hugins…" : "Leita eða skipun…"}"><kbd>esc</kbd></div><div class="kml" id="kml" role="listbox"></div>
+    el.innerHTML = `<div class="kmd" role="dialog" aria-modal="true" aria-label="Skipanir og leit"><div class="kmin">${I.leit}<input type="text" role="combobox" aria-expanded="true" aria-controls="kml" autocomplete="off" spellcheck="false" placeholder="${hugOn() ? "Leita, skipun eða spurning til Hugins…" : "Leita eða skipun…"}"><kbd>esc</kbd><button type="button" class="kmx">Hætta</button></div><div class="kml" id="kml" role="listbox"></div>
       <div class="kmf"><span><kbd>↑</kbd><kbd>↓</kbd> velja</span><span><kbd>↵</kbd> opna</span><span><kbd>esc</kbd> loka</span></div></div>`;
     document.body.append(el);
     K = { el, inp: el.querySelector("input"), list: el.querySelector(".kml"), items: [], sel: 0, prev: document.activeElement };
     K.inp.value = q || "";
     K.inp.addEventListener("input", () => { K.sel = 0; teikna(); });
     el.addEventListener("mousedown", e => { if (e.target === el) { e.preventDefault(); loka(); } });
+    el.querySelector(".kmx").addEventListener("click", () => loka());
     K.list.addEventListener("mousemove", e => { const r = e.target.closest("[data-i]"); if (r && +r.dataset.i !== K.sel) { K.sel = +r.dataset.i; K.list.querySelectorAll(".kmi").forEach(x => { const s = +x.dataset.i === K.sel; x.setAttribute("aria-selected", s); x.querySelector(".kmk")?.remove(); if (s) x.insertAdjacentHTML("beforeend", '<kbd class="kmk">↵</kbd>'); }); } });
     K.list.addEventListener("click", e => { const r = e.target.closest("[data-i]"); if (r) velja(+r.dataset.i); });
     document.addEventListener("keydown", lykill, true);
@@ -445,6 +446,11 @@
     if (!U4()) { h?.remove(); return; }
     if (!h) { h = document.createElement("kbd"); h.className = "kmhint"; h.title = "Skipanir og leit"; h.textContent = MAC ? "⌘K" : "Ctrl K";
       h.addEventListener("mousedown", e => { e.preventDefault(); e.stopPropagation(); const v = l.querySelector("input")?.value || ""; skipunOpna(v); }); l.append(h); } }, 1500);
+  /* 2.200.0: í síma og á iPad (U4) opnar leitarhnappurinn í hausnum þetta spjald – leit, aðgerðir og Huginn á einum stað */
+  window.addEventListener("click", e => {
+    if (!e.target.closest?.(".smib[data-tab=\"leit\"], #searchbtn") || !U4() || innerWidth >= 1024 || !window.USER) return;
+    e.preventDefault(); e.stopImmediatePropagation(); skipunOpna();
+  }, true);
   window.addEventListener("keydown", e => {
     if (!((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && String(e.key).toLowerCase() === "k")) return;
     if (!U4() || !window.USER || typeof S === "undefined" || !S) return;      // eldri útlit: ⌘K fer í leitina eins og áður
