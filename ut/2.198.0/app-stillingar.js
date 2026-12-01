@@ -35,7 +35,7 @@ function vStillingarAll(){
   return `<h2 class="big">Stillingar</h2>
   ${window.nuAccountHTML?nuAccountHTML():""}
   <div class="viewtitle">Útlit</div><div class="stat-row" role="group" aria-label="Útgáfa útlits">${[["u4","Nýtt útlit"],["u3","Fyrra útlit"]].map(([k,l])=>`<button type="button" class="chipbtn" data-act="utlit:${k}" aria-pressed="${UTLIT===k}">${l}</button>`).join("")}</div>
-  <p class="hint">${UTLIT==="u4"?"Nýja útlitið er í prófun á dev. Fyrra útlitið (U3) er áfram í boði.":"Fyrra útlitið (U3). Nýja útlitið er í prófun á dev."}</p>
+  <p class="hint">${UTLIT==="u4"?"Nýja útlitið. Fyrra útlitið er áfram í boði ef þú vilt það frekar.":"Fyrra útlitið. Veldu Nýtt útlit til að prófa það – þú getur alltaf skipt til baka."}</p>
   ${UTLIT==="u4"?`<div class="stat-row" role="group" aria-label="Bakgrunnur">${[["lif","Dagsbirta og norðurljós"],["hlut","Hlutlaus"]].map(([k,l])=>`<button type="button" class="chipbtn" data-act="bakgr:${k}" aria-pressed="${BAKGR===k}">${l}</button>`).join("")}</div>
   <p class="hint">Dagsbirta í ljósu útliti og norðurljós í dökku, á bak við spjöldin. Hlutlaus er einlitur grunnur.</p>`:""}
   <div class="stat-row" role="group" aria-label="Þema">${[["auto","Sjálfvirkt"],["light","Ljóst"],["dark","Dökkt"]].map(([k,l])=>`<button type="button" class="chipbtn" data-act="theme:${k}" aria-pressed="${THEME===k}">${l}</button>`).join("")}</div>
