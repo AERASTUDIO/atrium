@@ -54,7 +54,7 @@
   // Aðalstarfsemin fremst (2.68.1): röðin er reiknuð í hvert sinn sem stikan er teiknuð (einingar geta breyst þegar stillingar hlaðast)
   const secRank = () => { let rent = false; try { rent = ON("pantanir") && (ON("leiga") || ON("sala")); } catch (e) {}
     // 2.127.0: ferillinn í sömu röð alls staðar – Tilboð → Pantanir → Verkefni – svo vinnan (Tímar, Reikningar, dagatöl); Samskipti og Skrár neðst
-    const ORD = ["heim", "tilbod", "pantanir", "verkefni", "timar", "fjarmal", "dagatal", "verkdag", "postur", "spjall", "vidsk", "bunadur", "folk", "skjol"];
+    const ORD = ["heim", "tilbod", "pantanir", "verkefni", "timar", "fjarmal", "dagatal", "verkdag", "erindi", "postur", "spjall", "vidsk", "bunadur", "folk", "skjol"];
     return x => { const i = ORD.indexOf(x.k); return i < 0 ? (x.k === "meira" ? 999 : 500) : i; }; };
   { const r = secRank(), sorted = SECTIONS_ALL.slice().sort((x, y) => r(x) - r(y)); SECTIONS_ALL.length = 0; sorted.forEach(x => SECTIONS_ALL.push(x)); }
   window.secRank = secRank;
@@ -70,9 +70,9 @@
 
   // 2.68.1: Heim, Dagatal og Tímar efst án fyrirsagnar · Starfsemi · Viðskipti · Samskipti (hlutverk, ekki einingar – passar öllum tegundum starfsemi)
   // 2.127.0: aðalliðirnir án fyrirsagnar · Samskipti · Skrár (uppflettiskrár)
-  const GRP = { postur: "Samskipti", spjall: "Samskipti", vidsk: "Skrár", bunadur: "Skrár", folk: "Skrár", skjol: "Skrár" };
+  const GRP = { erindi: "Samskipti", postur: "Samskipti", spjall: "Samskipti", vidsk: "Skrár", bunadur: "Skrár", folk: "Skrár", skjol: "Skrár" };
   // Tala í stikunni = eitthvað bíður þín (sama og í Óklárað), aldrei fjöldi opinna atriða. Heim sýnir summuna.
-  const BK = { "Tilboð": "tilbod", "Pöntun": "pantanir", "Verkefni": "verkefni", "Lager": "bunadur", "Póstur": "postur" };
+  const BK = { "Tilboð": "tilbod", "Pöntun": "pantanir", "Verkefni": "verkefni", "Lager": "bunadur", "Póstur": "postur", "Erindi": "erindi" };
   // 2.144.6: atriði sem eru komin fram yfir teljast þar sem þau eiga heima (reikningur → Reikningar, tilboð/pöntun → þar), ekki öll á Verkefni
   const bKey = i => { const o = String(i.open || ""), t = o.split(":")[0];
     if (i.grp === "Komið fram yfir" && t) { if (t === "reikn") return "fjarmal"; if (t === "tb") return (window.salaAPI?.PN?.() || []).some(P => P.id === o.slice(3)) ? "pantanir" : "tilbod"; if (t === "fund") return ""; }
@@ -175,6 +175,7 @@
       ["Verkefni", "Nýtt verkefni fyrir viðskiptavin", I('<path d="M3.5 7h17v12.5h-17zM8 7V4.5h8V7"/>'), "kind='verk';PREFILL=null;openSheet()", !vett],
       ["Tilboð", "Leiga, sala eða þjónusta", I('<path d="M6 3.5h9l3.5 3.5v13.5H6z"/><path d="M9 11h6M9 14.5h6"/>'), "FAB_EXT.ltilbod()", !vett && window.tbOK && tbOK() && window.FAB_EXT?.ltilbod],
       ["Pöntun", "Afhending og skil", I('<path d="M5 7.5h14l-1.3 11a1.5 1.5 0 0 1-1.5 1.3H7.8a1.5 1.5 0 0 1-1.5-1.3z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/>'), "FAB_EXT.pantanir()", on("pantanir") && window.FAB_EXT?.pantanir],
+      ["Erindi", "Símtal, heimsókn eða skilaboð", I('<path d="M4 6.5h16v9.5H9.5L5 19.5V16H4z"/><path d="M8.5 10h7M8.5 12.8h4.5"/>'), "FAB_EXT.erindi()", on("erindi") && !vett && window.FAB_EXT?.erindi],   // 2.201.0
       ["Undirverk", "Hluti af verkefni", I('<path d="M5 5h14v4H5zM8 13h11v4H8z"/><path d="M5 9v6h3"/>'), "kind='undir';PREFILL=null;openSheet()", on("undirverk") && !vett],
       ["Tími", "Skrá unna tíma", I('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'), "kind='tima';PREFILL=null;openSheet()", on("timar")],
       ["Fundur", "Með þátttakendum og fundarboði", I('<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'), "kind='fund';PREFILL=null;openSheet()", on("fundir") && !vett],

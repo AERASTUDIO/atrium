@@ -68,6 +68,19 @@
       const L = (st()?.tilbod || []).filter(t => (!q || [t.nr, t.heiti, t.vidskiptavinur].join(" ").toLowerCase().includes(q)) && (!s || String(t.stada || "").toLowerCase().includes(s)));
       return { fjoldi: L.length, tilbod: L.slice(0, 40).map(t => ({ id: t.id, nr: t.nr, heiti: t.heiti, vidskiptavinur: t.vidskiptavinur, tengilidur: t.tengilidur || null, netfang: t.netfang || null, sent: t.sent || null, stada: t.stada, upphaed_med_vsk: +t.tot || +t.samtals || null, dags: t.dags || t.stofnad || null, gildir_til: t.gildir || t.gildirTil || null })) };
     },
+    // 2.201.0 (Erindi): pantanir og hvað er laust af búnaði – svo Huginn geti lagt til pöntun eða svar við erindi
+    pantanir({ leit, stada }) {
+      const q = String(leit || "").toLowerCase(), s = String(stada || "").toLowerCase(), A = window.salaAPI; if (!A) return { villa: "Pantanir eru ekki virkar" };
+      const L = A.PN().filter(P => (!q || [P.nr, P.heiti, P.vidskiptavinur, P.tengilidur, P.netfang].join(" ").toLowerCase().includes(q)) && (!s || (s === "opnar" ? !["Skilað", "Lokið"].includes(P.stada) : String(P.stada || "").toLowerCase().includes(s))));
+      return { fjoldi: L.length, pantanir: L.slice(0, 30).map(P => ({ id: P.id, nr: P.nr, heiti: P.heiti, vidskiptavinur: P.vidskiptavinur || null, tengilidur: P.tengilidur || null, netfang: P.netfang || null, stada: P.stada, afhending: P.fra || null, skil: P.til || null, uppruni: P.uppruni || null, linur: (P.linur || []).slice(0, 15).map(l => (+l.magn || 1) + " × " + l.heiti) })) };
+    },
+    bunadur({ leit, fra, til }) {
+      const A = window.salaAPI; if (!A) return { villa: "Vörulisti er ekki virkur" };
+      const q = String(leit || "").toLowerCase().split(/\s+/).filter(Boolean), f = /^\d{4}-\d\d-\d\d$/.test(fra || "") ? fra : iso(new Date()), t = /^\d{4}-\d\d-\d\d$/.test(til || "") ? til : f;
+      const L = A.VR().filter(v => v.tegund !== "vinna" && (!q.length || q.every(w => [v.nr, v.heiti, v.flokkur].join(" ").toLowerCase().includes(w))));
+      return { fra: f, til: t, fjoldi: L.length, bunadur: L.slice(0, 30).map(v => { const fj = +v.fjoldi || 0, u = tr(() => A.upptekid(v.id, f, t).max, 0) || 0;
+        return { id: v.id, nr: v.nr || null, heiti: v.heiti, flokkur: v.flokkur || null, deild: tr(() => A.vDeild(v), null), tegund: v.tegund || "hlutur", til_alls: fj, fratekid: u, laust: Math.max(0, fj - u), verd: +v.verd || null, eining: v.eining || null }; }) };
+    },
     dagskra({ fra, til }) {
       const a = new Date(fra), b = new Date(til); if (isNaN(a) || isNaN(b)) return { villa: "Ógild dagsetning" };
       const out = [], m = tr(() => calItems(), new Map()), P = tr(() => window.salaAPI?.PN?.() || [], []);
@@ -351,6 +364,7 @@
     if (kOn("fund")) A.push({ i: I.plus, l: "Nýr fundur", k: "nyr fundur", f: run(() => { kind = "fund"; openSheet(); }) });
     if (window.FAB_EXT?.ltilbod && tr(() => !window.tbOK || tbOK(), true)) A.push({ i: I.plus, l: "Nýtt tilboð", k: "nytt tilbod", f: run(() => FAB_EXT.ltilbod()) });
     if (window.FAB_EXT?.pantanir) A.push({ i: I.plus, l: "Ný pöntun", k: "ny pontun", f: run(() => FAB_EXT.pantanir()) });
+    if (window.FAB_EXT?.erindi && tr(() => ON("erindi"), false)) A.push({ i: I.plus, l: "Nýtt erindi", k: "nytt erindi simtal heimsokn", f: run(() => FAB_EXT.erindi()) });   // 2.201.0
     if (window.poCompose && on("postur")) A.push({ i: I.plus, l: "Nýr póstur", k: "nyr postur tolvupostur", f: run(() => poCompose({})) });
     if (window.u1Tilk) A.push({ i: I.bell, l: "Tilkynningar", k: "tilkynningar bjalla", f: run(() => u1Tilk()) });
     return A;

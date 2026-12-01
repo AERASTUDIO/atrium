@@ -85,6 +85,7 @@ exports.vidskStadfestir = onDocumentUpdated("opinber/{t}", async ev => {
   if (nyHafn || nSv > nSa) {
     const nm = [b.nr, b.heiti].filter(Boolean).join(" "), sv = nyHafn ? b.hafnad : b.svor[nSv - 1], hver = sv.nafn || b.tengilidur || b.vidskiptavinur || "Viðskiptavinur";
     let id = "", d0 = null; try { const q = await db.collection(b.teg === "tilbod" ? "tilbod" : "pantanir").where("opinber", "==", ev.params.t).limit(1).get(); if (!q.empty) { d0 = q.docs[0].data(); id = d0.id || q.docs[0].id; } } catch (e) {}
+    if (!nyHafn) await ER.erindiUrSpurn(ev.params.t, b, sv, d0, nSv);   // 2.201.0: spurning af síðunni verður erindi
     await send(await mennOf(d0), "vidsvar", { title: nyHafn ? `${hver} hafnaði tilboði` : `Spurning frá ${hver}`, body: nm + (sv.texti || sv.astaeda ? ` – „${String(sv.texti || sv.astaeda).slice(0, 120)}“` : ""), link: id ? link("tilbod", "tb:" + id) : "", tag: "sv-" + ev.params.t + "-" + nSv });
     return;
   }
@@ -226,7 +227,7 @@ exports.posturVinnsla = onDocumentCreated({ document: "postbox/{id}", secrets: [
   try {
     if (q.teg === "lifecycle") { await syncSubs(); return; }
     const ks = await KREF().get(), sub = ks.exists && (ks.data().subs || {})[q.sub]; if (!sub) return;
-    const m = await graph(`/users/${encodeURIComponent(sub.mailbox)}/messages/${encodeURIComponent(q.msg)}?$select=subject,from,isDraft,receivedDateTime`);
+    const m = await graph(`/users/${encodeURIComponent(sub.mailbox)}/messages/${encodeURIComponent(q.msg)}?$select=subject,from,isDraft,receivedDateTime,conversationId,bodyPreview`);
     if (!m || m.isDraft) return;
     const fa = lc(m.from && m.from.emailAddress && m.from.emailAddress.address), fn = (m.from && m.from.emailAddress && m.from.emailAddress.name) || fa;
     if (!fa || fa === lc(sub.mailbox)) return;
@@ -242,6 +243,7 @@ exports.posturVinnsla = onDocumentCreated({ document: "postbox/{id}", secrets: [
           const r = await db.collection("verkefni").where("vskId", "==", c.id || v.docs[0].id).get(); const op = r.docs.map(d => d.data()).filter(x => !x.lokid && x.stada !== "Lokið"); if (op.length === 1) p = op[0]; } }
       if (p) um = [p.nr, p.stutt || p.nafn].filter(Boolean).join(" ");
     } catch (e) { logger.warn("verkefnaleit", e.message); }
+    await ER.erindiUrPosti(sub, q.msg, m);   // 2.201.0: erindi (aðeins ef einingin er virk)
     const to = sub.teg === "sameig" ? (await activeUsers()).map(u => u.email) : [sub.mailbox];
     await send(to, sub.teg === "sameig" ? "postur" : "minnpostur", {
       title: (sub.teg === "sameig" ? "✉ " + sub.mailbox.split("@")[0] + " · " : "✉ ") + fn,
@@ -831,6 +833,10 @@ exports.tollgengi = onRequest({ cors: true, maxInstances: 2 }, async (req, res) 
 
 /* 2.164.0: Claude-aðstoð (functions/claude.js) – aðeins þar sem .env.<verkefni> hefur CLAUDE=1 og ANTHROPIC_API_KEY er í Secret Manager */
 if (process.env.CLAUDE === "1") Object.assign(exports, require("./claude")({ db, admin, logger, onRequest, onSchedule, defineSecret, send, lc, TZ }));
+
+/* 2.201.0: Erindi (functions/erindi.js) – póstur og spurningar af síðum verða erindi; flokkun Hugins þar sem CLAUDE=1 */
+const ER = require("./erindi")({ db, admin, logger, onDocumentWritten, defineSecret, graph, MS_SECRET, lc, TZ });
+if (ER.erindiFlokka) exports.erindiFlokka = ER.erindiFlokka;
 
 /* ---------- 2.171.0 (persónuvernd): varðveisla pöntunarsíðunnar (opinber/{t}) ----------
    Einu sinni á dag:
