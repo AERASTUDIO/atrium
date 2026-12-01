@@ -902,3 +902,8 @@ html[data-utlit="u4"] #splash .spl-co{height:60px!important;max-width:120px!impo
 @media (max-width:600px){html[data-utlit="u4"] #splash.hasco2 .spl-in{flex-wrap:nowrap!important;max-width:none!important}html[data-utlit="u4"] #splash.hasco2 .spl-sep{display:block!important}html[data-utlit="u4"] #splash.hasco2 .spl-co{flex-basis:auto!important;height:48px!important;max-width:90px!important}html[data-utlit="u4"] #splash .lmark{width:48px!important;height:48px!important}html[data-utlit="u4"] #splash .lword{width:104px!important}}
 @keyframes u4sIn{from{opacity:0;transform:scale(.98)}}
 @media (prefers-reduced-motion:reduce){html[data-utlit="u4"] #splash::before,html[data-utlit="u4"] #splash::after,html[data-utlit="u4"] #splash .spl-in{animation:none!important}}
+/* 2.198.0: spjaldið undir opnunarskjánum er kyrrt (merkin renna í það) – aðeins innihaldið fyrir neðan merkin dofnar inn */
+html[data-utlit="u4"] body #login:not([hidden]) .login-in{animation:none}
+html[data-utlit="u4"] body #login:not([hidden]) .login-in > :not(.lpair):not(.llogo):not(.lco){animation:u4lTx .45s .35s ease-out both!important}
+@keyframes u4lTx{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){html[data-utlit="u4"] body #login .login-in > *{animation:none!important}}
