@@ -245,10 +245,11 @@
 
   /* ---------- Stofna verkefni, pöntun eða tilboð úr pósti (2.83.0) ----------
      Formið opnast í hliðarspjaldi (ekki yfir póstinum) svo hægt er að lesa póstinn á meðan. Fyllt út frá sendanda og efni. */
-  const stofnaOpts = () => [["verk", "Verkefni"], ...(window.ON && ON("pantanir") && window.FAB_EXT?.pantanir ? [["pontun", "Pöntun"]] : []), ...(window.tbOK && tbOK() && window.FAB_EXT?.ltilbod ? [["tilbod", "Tilboð"]] : [])];
+  const stofnaOpts = () => [...(window.erindiAPI && window.ON && ON("erindi") ? [["erindi", "Erindi"]] : []), ["verk", "Verkefni"], ...(window.ON && ON("pantanir") && window.FAB_EXT?.pantanir ? [["pontun", "Pöntun"]] : []), ...(window.tbOK && tbOK() && window.FAB_EXT?.ltilbod ? [["tilbod", "Tilboð"]] : [])];
   const OPINN = ["gmail.com", "hotmail.com", "outlook.com", "live.com", "icloud.com", "yahoo.com", "simnet.is", "internet.is", "visir.is", "mi.is", "talnet.is"];
   function stofna(typ, mid) {
     const m = MSG[mid]; if (!m) return;
+    if (typ === "erindi") { window.erindiAPI.urPosti(m, mb(mid)); return; }   // 2.202.0: póstur í eigin pósthólfi (eða sameiginlega) gerður að erindi
     const me = String(MS.user()?.email || "").toLowerCase(), fromMe = String(m.from?.emailAddress?.address || "").toLowerCase() === me;
     const who = fromMe ? (m.toRecipients || [])[0]?.emailAddress || {} : m.from?.emailAddress || {};
     const em = String(who.address || "").toLowerCase(), nm = who.name && who.name !== who.address ? who.name : "", dom = em.split("@")[1] || "";

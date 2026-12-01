@@ -109,7 +109,7 @@
     const titill = x.efni || fg.samantekt || String(x.texti || "").split("\n")[0].slice(0, 90) || "Erindi";
     const kontakt = [x.fra?.nafn ? E_(x.fra.nafn) : "", x.fra?.netfang ? `<a class="plink" href="mailto:${E_(x.fra.netfang)}">${E_(x.fra.netfang)}</a>` : "", x.fra?.simi ? `<a class="plink" href="tel:${E_(x.fra.simi)}">${E_(x.fra.simi)}</a>` : ""].filter(Boolean).join(" · ");
     const vskH = v ? `<a class="plink" data-open="vsk:${E_(v.id)}">${E_(v.name)}</a>` : x.vidskiptavinur ? E_(x.vidskiptavinur) : '<span class="ls">Ekki tengt viðskiptavini</span>';
-    const mail = x.uppruni === "postur" && x.post?.conv;
+    const mail = x.uppruni === "postur" && x.post?.conv, naer = mail && naePost(x);
     let h = tr(() => backBar(), "") + `<div class="kicker">${kick}</div><h2 class="big" style="margin-top:6px">${E_(titill)}</h2>
       <div class="card ergrid">${fg.tegund || fg.samantekt || x.flokka ? `<span>Huginn</span><div>${x.flokka ? '<span class="erhug">Flokkar…</span>' : `${fg.tegund ? `<b>${E_(fg.tegund)}</b>` : ""}${fg.forgangur === "Hár" && OPIN(x) ? ' · <b>Áríðandi</b>' : fg.forgangur === "Lágur" ? " · lágur forgangur" : ""}${fg.samantekt && fg.samantekt !== titill ? `<div class="ersam">${E_(fg.samantekt)}</div>` : ""}`}</div>` : ""}<span>Frá</span><div>${kontakt || '<span class="ls">Óþekkt</span>'}</div>
         <span>Viðskiptavinur</span><div>${vskH}${M && !v ? ` <select class="fsel ervsk" data-actsel aria-label="Tengja viðskiptavin"><option value="">Tengja…</option>${tr(() => vskList(), []).map(c => `<option value="eri:vsk:${E_(x.id)}:${E_(c.id)}">${E_(c.name)}</option>`).join("")}</select>` : ""}</div>
@@ -119,14 +119,14 @@
         <label>Ábyrgð${fsel([[`eri:ab:${x.id}:`, "Óúthlutað", !x.abyrgd], ...ST.map(p => [`eri:ab:${x.id}:${p.sk}`, p.nafn || p.sk, x.abyrgd === p.sk])], "Ábyrgð")}</label></div>
       <div class="links">${x.abyrgd !== me() ? `<button type="button" class="btn" data-act="eri:min:${E_(x.id)}">Taka að mér</button>` : ""}
         ${hugOn() ? `<button type="button" class="btn primary erhugb" data-act="eri:hug:${E_(x.id)}">${I(IC.hug)}Huginn leggur til</button>` : ""}
-        ${mail && tr(() => typeof poReplyConv === "function", false) ? `<button type="button" class="btn" data-act="eri:svara:${E_(x.id)}">${I(IC.svara)}Svara</button>` : ""}
+        ${naer && tr(() => typeof poReplyConv === "function", false) ? `<button type="button" class="btn" data-act="eri:svara:${E_(x.id)}">${I(IC.svara)}Svara</button>` : ""}
         ${stofnaOpts(x).length ? `<select class="fsel" data-actsel aria-label="Stofna úr erindi"><option value="">Stofna…</option>${stofnaOpts(x).map(([k, l]) => `<option value="eri:ny:${E_(x.id)}:${k}">${l}</option>`).join("")}</select>` : ""}
         ${tengjaOpts(x).length ? `<select class="fsel" data-actsel aria-label="Tengja við"><option value="">Tengja við…</option>${tengjaOpts(x).map(([k, l]) => `<option value="eri:tg:${E_(x.id)}:${E_(k)}">${E_(l)}</option>`).join("")}</select>` : ""}
         ${x.stada !== "Lokið" ? `<button type="button" class="btn" data-act="eri:st:${E_(x.id)}:Lokið">Loka erindi</button>` : ""}</div>`;
     if (fg.villa) h += `<p class="hint">${E_(fg.villa)}</p>`;
     // Innihald: póstþráðurinn sjálfur (Microsoft) eða textinn sem var skráður / kom af síðunni
-    if (mail && tr(() => typeof poConvHTML === "function" && MS.on && MS.on(), false)) h += `<div class="card smsvor erpost"><b>Póstþráðurinn</b>${poConvHTML(x.post.conv, "", true)}</div>`;
-    else if (x.texti) h += `<div class="card ertexti"><b>${mail ? "Úr póstinum" : "Erindið"}</b><p>${E_(x.texti).replace(/\n/g, "<br>")}</p>${mail ? '<p class="hint">Tengdu Microsoft til að sjá allan póstþráðinn.</p>' : ""}</div>`;
+    if (naer && tr(() => typeof poConvHTML === "function" && MS.on && MS.on(), false)) h += `<div class="card smsvor erpost"><b>Póstþráðurinn</b>${poConvHTML(x.post.conv, "", true)}</div>`;
+    else if (x.texti) h += `<div class="card ertexti"><b>${mail ? "Úr póstinum" : "Erindið"}</b><p>${E_(x.texti).replace(/\n/g, "<br>")}</p>${mail && !naer ? `<p class="hint">Pósturinn er í pósthólfi ${E_(x.post.box)} – aðeins útdráttur sést hér. ${E_(skNafn(x.abyrgd) || "Sá sem á pósthólfið")} svarar úr því.</p>` : mail ? '<p class="hint">Tengdu Microsoft til að sjá allan póstþráðinn.</p>' : ""}</div>`;
     // Ferill og innri athugasemdir
     const sk = (x.skraning || []).slice().reverse();
     h += `<div class="viewtitle">Athugasemdir og ferill</div>${M ? `<form class="erath" data-erath="${E_(x.id)}"><input placeholder="Innri athugasemd – sést aðeins starfsfólki" aria-label="Innri athugasemd"><button class="btn" type="submit">Skrá</button></form>` : ""}
@@ -193,7 +193,7 @@
 
   /* ---------- Huginn leggur til ---------- */
   async function hugTexti(x) {
-    if (x.uppruni !== "postur" || !x.post?.msg || !x.post?.box) return x.texti || "";
+    if (x.uppruni !== "postur" || !x.post?.msg || !x.post?.box || !naePost(x)) return x.texti || "";
     try { const g = await MS.g(`/users/${encodeURIComponent(x.post.box)}/messages/${encodeURIComponent(x.post.msg)}?$select=uniqueBody`);
       const div = document.createElement("div"); div.innerHTML = g?.uniqueBody?.content || ""; div.querySelectorAll("style,script").forEach(n => n.remove());
       return (div.innerText || div.textContent || "").replace(/\n{3,}/g, "\n\n").trim().slice(0, 6000) || x.texti || ""; } catch (e) { return x.texti || ""; }
@@ -240,7 +240,29 @@ Leggðu til næsta skref í 2–4 stuttum punktum. Athugaðu fyrst með verkfær
   Object.assign(window.VIEWS_EXT = window.VIEWS_EXT || {}, { erindi: vErindi });
   Object.assign(window.DETAIL_EXT = window.DETAIL_EXT || {}, { er: dErindi });
   Object.assign(window.FAB_EXT = window.FAB_EXT || {}, { erindi: () => nyttForm() });
-  window.erindiAPI = { ER, findE, nyttForm, on, opin: () => ER().filter(OPIN) };
+  /* 2.202.0: Gera póst að erindi (Póstur › Stofna… › Erindi) – líka póst í eigin pósthólfi starfsmanns.
+     Sama auðkenni og netþjónninn notar (p + sha1(conversationId)), svo þráðurinn verður aldrei tvö erindi. */
+  const sha1 = async t => [...new Uint8Array(await crypto.subtle.digest("SHA-1", new TextEncoder().encode(String(t))))].map(b => b.toString(16).padStart(2, "0")).join("");
+  const boxAf = path => { const p = String(path || "/me"); if (p === "/me") return String(tr(() => MS.user().email, "") || "").toLowerCase(); const mm = p.match(/^\/users\/(.+)$/); return mm ? decodeURIComponent(mm[1]).toLowerCase() : ""; };
+  async function urPosti(m, path) {
+    if (!m?.conversationId) return toast("Fann ekki þráð póstsins.");
+    const id = "p" + (await sha1(m.conversationId)).slice(0, 24), til = findE(id);
+    if (til) { toast("Þráðurinn er þegar erindi"); return openDetail("er:" + id); }
+    const box = boxAf(path), meE = String(tr(() => MS.user().email, "") || "").toLowerCase(), fromMe = String(m.from?.emailAddress?.address || "").toLowerCase() === meE;
+    const w = fromMe ? (m.toRecipients || [])[0]?.emailAddress || {} : m.from?.emailAddress || {}, em = String(w.address || "").toLowerCase();
+    const v = em ? tr(() => vskList(), []).find(c => [c.netfang, c.netfangT].some(x => x && String(x).toLowerCase() === em)) : null;
+    const tengt = [...tr(() => salaAPI.PN(), []).filter(P => P.postConv === m.conversationId).map(P => ({ teg: "pontun", id: P.id })), ...tr(() => salaAPI.TB(), []).filter(T => T.postConv === m.conversationId).map(T => ({ teg: "tilbod", id: T.id }))];
+    const t = nowIso(), x = { id, uppruni: "postur", stada: "Í vinnslu", fra: { nafn: w.name && w.name !== w.address ? w.name : "", netfang: em, simi: "" },
+      efni: String(m.subject || "(ekkert efni)").slice(0, 200), texti: String(m.bodyPreview || "").slice(0, 600), post: { box, msg: m.id, conv: m.conversationId },
+      vskId: v?.id || null, vidskiptavinur: v?.name || null, tengt, abyrgd: me(), barst: m.receivedDateTime || t, sidast: m.receivedDateTime || t, nyttInn: false,
+      skraning: [{ t, af: me(), texti: "Gert að erindi úr pósti" + (box && box !== String(tr(() => ORG.postholf, "") || "").toLowerCase() ? " (" + (box === meE ? "mitt pósthólf" : box) + ")" : "") }],
+      ...(hugOn() && !window.AERA_DEMO ? { flokka: true } : {}) };
+    try { await saveSnapshot(s => { if (!(s.erindi || []).some(y => y.id === id)) (s.erindi = s.erindi || []).push(x); }); toast("Pósturinn er orðinn erindi"); openDetail("er:" + id); }
+    catch (e) { toast(tr(() => errText(e), "Villa")); }
+  }
+  // Póstþráðurinn sést aðeins þeim sem hafa aðgang að pósthólfinu (sameiginlega eða sínu eigin) – aðrir sjá útdráttinn
+  const naePost = x => { const b = String(x.post?.box || "").toLowerCase(); return !b || b === String(tr(() => ORG.postholf, "") || "").toLowerCase() || b === String(tr(() => MS.user().email, "") || "").toLowerCase(); };
+  window.erindiAPI = { ER, findE, nyttForm, on, urPosti, opin: () => ER().filter(OPIN) };
 
   /* ---------- Sýniútgáfa: dæmi um erindi ---------- */
   window.erindiPrufa = st => {

@@ -38,13 +38,16 @@ module.exports = ({ db, admin, logger, onDocumentWritten, defineSecret, graph, M
   /* ---------- 1. Póstur → erindi ---------- */
   out.erindiUrPosti = async (sub, msgId, m) => {
     try {
-      if (sub.teg !== "sameig" || !m || !m.conversationId) return;
+      if (!m || !m.conversationId) return;
       if (!(await virk()).erindi) return;
       const ref = db.doc("erindi/" + idOf(m.conversationId)), s = await ref.get(), t = now();
+      // 2.202.0: eigið pósthólf (starfsmaður með „Mitt pósthólf“) – aðeins erindi sem starfsmaðurinn hefur sjálfur gert úr þræðinum uppfærast
+      if (sub.teg !== "sameig" && !s.exists) return;
       const fa = lc(m.from?.emailAddress?.address), fn = m.from?.emailAddress?.name || fa;
       const inn = { t: m.receivedDateTime || t, msg: msgId };
       if (s.exists) {
-        const E = s.data(), upp = { sidast: inn.t, nyttInn: true, "post.msg": msgId, breytt_t: t, breytt_af: "kerfi" };
+        const E = s.data(), upp = { sidast: inn.t, nyttInn: true, breytt_t: t, breytt_af: "kerfi" };
+        if (lc(E.post?.box) === lc(sub.mailbox)) upp["post.msg"] = msgId;   // nýjasti póstur – aðeins ef hann er í sama pósthólfi
         if (["Lokið", "Bíður svars"].includes(E.stada)) { upp.stada = "Nýtt"; upp.skraning = admin.firestore.FieldValue.arrayUnion({ t, af: "kerfi", texti: "Nýr póstur frá " + fn + " – erindið opnað aftur" }); }
         await ref.update(upp); return;
       }
