@@ -310,7 +310,25 @@
   if (!addSt()) { const iv = setInterval(() => { if (addSt()) clearInterval(iv); }, 200); setTimeout(() => clearInterval(iv), 10000); }
 
   /* ---------- Hnappar: við bjölluna (tölva) og í haus símans ---------- */
+  /* 2.201.0 (U4): Huginn fljótandi neðst – glerpilla fyrir miðju (tölva) og fyrir ofan flipastikuna (sími). Kemur í stað hnappanna í hausnum. */
+  const U4h = () => tr(() => typeof UTLIT !== "undefined" && UTLIT === "u4", false);
+  function pilla() {
+    let b = document.getElementById("u4hug");
+    if (!on() || !U4h()) { b?.remove(); document.body.classList.remove("u4hugon"); return; }
+    document.body.classList.add("u4hugon");
+    if (!b) { b = document.createElement("button"); b.type = "button"; b.id = "u4hug"; b.setAttribute("aria-label", "Spyrja Hugin");
+      const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || "");
+      b.innerHTML = IC + `<span>Spyrja Hugin</span><kbd>${mac ? "⌘K" : "Ctrl K"}</kbd>`; b.onclick = () => claudeOpna(); document.body.append(b); }
+    staða(b);
+  }
+  // Fyrir miðju þess sem er opið: hliðarspjaldsins ef atriði er opið, annars aðalsvæðisins (tölva)
+  function staða(b) { if (!b || innerWidth < 1024) { if (b) b.style.left = ""; return; }
+    const t = document.querySelector("#view .split:not(.nodet) > .spdet:not(:has(.u2emp))") || document.getElementById("view"); if (!t) return;
+    const r = t.getBoundingClientRect(); if (r.width) b.style.left = Math.round(r.left + r.width / 2) + "px"; }
+  addEventListener("resize", () => staða(document.getElementById("u4hug")));
+  document.addEventListener("click", () => setTimeout(() => staða(document.getElementById("u4hug")), 350), true);
   function hnappur() {
+    pilla();
     let b = document.getElementById("u2claude");
     if (!on()) { b?.remove(); return; }
     if (!b) { b = document.createElement("button"); b.type = "button"; b.id = "u2claude"; b.className = "u2claude"; b.setAttribute("aria-label", "Huginn"); b.title = "Huginn"; b.innerHTML = IC; b.onclick = () => claudeOpna(); document.body.append(b); }

@@ -964,3 +964,38 @@ html[data-utlit="u4"] .kmx{display:none;border:0;background:none;color:var(--kac
   html[data-utlit="u4"] body.kerfi #view .smlc > .urow:is([data-open^="verk:"],[data-open^="time:"]){touch-action:pan-y}
   html[data-utlit="u4"] body.kerfi .u4sw button.red{background:#B13E36!important;color:#fff!important}
 }
+
+/* ---------- 2.201.0: Huginn fljótandi neðst (glerpilla) – kemur í stað Huginn-hnappanna í hausnum ---------- */
+html[data-utlit="u4"] body.u4hugon :is(.u2claude,.smib.smclaude){display:none!important}
+html[data-utlit="u4"] #u4hug{position:fixed;z-index:40;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:calc(var(--u4side,236px) + (100vw - var(--u4side,236px)) / 2);transform:translateX(-50%);
+  display:inline-flex;align-items:center;gap:9px;height:42px;padding:0 10px 0 14px;border:0;border-radius:21px;cursor:pointer;font:500 14px var(--u4-font);color:var(--ink);
+  background:var(--u4-svif,rgba(255,255,255,.85));-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);
+  box-shadow:0 0 0 1px var(--line),0 12px 30px -12px rgba(10,14,20,.45);transition:transform .16s,box-shadow .16s}
+html[data-utlit="u4"] #u4hug svg{width:18px;height:18px;color:var(--kacc)}
+html[data-utlit="u4"] #u4hug kbd{font:500 11px var(--u4-font);color:var(--muted);background:var(--u4-fill);border-radius:5px;padding:3px 6px}
+html[data-utlit="u4"] #u4hug:hover{box-shadow:0 0 0 1px color-mix(in srgb,var(--kacc) 45%,transparent),0 14px 34px -12px rgba(10,14,20,.5)}
+html[data-utlit="u4"] #u4hug:active{transform:translateX(-50%) scale(.97)}
+html[data-utlit="u4"] body.srail{--u4side:60px}
+/* Falin þegar Huginn, gluggi, skipanaspjald eða tilkynningar eru opin */
+html[data-utlit="u4"] body:has(.adrw, .kmw, #sheetwrap:not([hidden]), #login:not([hidden]), #splash) #u4hug{display:none}
+@media (max-width:1023px){
+  html[data-utlit="u4"] #u4hug{--u4side:0px;bottom:calc(70px + env(safe-area-inset-bottom,0px));height:44px;padding:0 16px 0 14px}
+  html[data-utlit="u4"] #u4hug kbd{display:none}
+  /* Opið atriði í síma hefur aðgerðir neðst – þá víkur Huginn */
+  html[data-utlit="u4"] body.smdet #u4hug{display:none}
+}
+@media (hover:none){html[data-utlit="u4"] #u4hug kbd{display:none}}
+@media (prefers-reduced-motion:reduce){html[data-utlit="u4"] #u4hug{transition:none}}
+@media print{html[data-utlit="u4"] #u4hug{display:none}}
+
+/* ---------- 2.203.0: tölvuapp án titilstiku (window-controls-overlay) í U4 ----------
+   Dráttarlínan efst var máluð í --bg (svartur kassi yfir norðurljósunum) og byrjaði við 272 px (U3-stikan).
+   Í U4 er hún gegnsæ og byrjar við stikuna (236 / 60 px); bjallan færist niður fyrir gluggahnappana. */
+@media (display-mode: window-controls-overlay){
+  html[data-utlit="u4"] #wcodrag{background:transparent!important;left:236px!important;width:calc(env(titlebar-area-x,0px) + env(titlebar-area-width,100%) - 236px)!important}
+  html[data-utlit="u4"] body.srail #wcodrag{left:60px!important;width:calc(env(titlebar-area-x,0px) + env(titlebar-area-width,100%) - 60px)!important}
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e) body.kerfi.pv.ui1 :is(.u2bell,.u2claude){margin-top:env(titlebar-area-height,0px)!important}
+}
+/* Pláss neðst svo síðasta lína skruni upp fyrir Hugin */
+html[data-utlit="u4"] body.u4hugon #view :is(.splist,.spdet,.uwrap,.u2grid){padding-bottom:max(var(--u4hugpb,72px),0px)}
+@media (max-width:1023px){html[data-utlit="u4"] body.u4hugon #view{padding-bottom:calc(140px + env(safe-area-inset-bottom,0px))!important}}
