@@ -850,3 +850,33 @@ html[data-utlit="u4"] body #login .login-in *{animation:none!important}
   html[data-utlit="u4"] body #login .lpair .lco{height:44px!important;max-height:44px!important;max-width:80px!important}
   html[data-utlit="u4"] body #login .llogo{gap:10px!important}
 }
+
+/* ---------- 2.196.0: innskráning alltaf dökk í U4 (eins og opnunarskjárinn – engin ljós/dökk skipti þegar hann hverfur) ---------- */
+html[data-utlit="u4"][data-utlit] body #login{--ink:#E8EDF2;--muted:#9AA6B2;--line2:rgba(255,255,255,.12);
+  --u4l-acc:#4FD6C8;--u4l-on:#0B0D12;--u4l-card:rgba(20,23,29,.62);--u4l-edge:rgba(255,255,255,.09);--u4l-fill:rgba(255,255,255,.08);
+  color:var(--ink)!important;
+  background:
+    radial-gradient(60% 50% at 15% 0%,rgba(79,214,200,.20),transparent 70%),
+    radial-gradient(50% 45% at 85% 12%,rgba(43,99,166,.24),transparent 72%),
+    radial-gradient(80% 60% at 50% 115%,rgba(23,98,92,.32),transparent 70%),
+    #0A0D12!important}
+html[data-utlit="u4"][data-utlit] body #login::before{
+  background:
+    radial-gradient(38% 20% at 28% 26%,rgba(79,214,200,.42),transparent 70%),
+    radial-gradient(30% 16% at 60% 18%,rgba(72,214,140,.30),transparent 70%),
+    radial-gradient(30% 22% at 82% 36%,rgba(43,99,166,.40),transparent 70%)}
+html[data-utlit="u4"][data-utlit] body #login::after{
+  background:
+    radial-gradient(42% 15% at 46% 56%,rgba(79,214,200,.26),transparent 70%),
+    radial-gradient(28% 22% at 16% 70%,rgba(122,107,184,.30),transparent 70%),
+    radial-gradient(32% 18% at 80% 80%,rgba(23,98,92,.45),transparent 70%)}
+html[data-utlit="u4"][data-utlit] body #login #login-msg:not(:empty){color:#F08A80}
+/* Atrium-merkið í upprunalegum litum (U2d dekkir það í ljósu þema) */
+html[data-utlit="u4"][data-theme="light"] body #login .lmark polygon[fill="#DFE5EA"]{fill:#DFE5EA}
+html[data-utlit="u4"][data-theme="light"] body #login .lmark polygon[fill="#93A0AD"]{fill:#93A0AD}
+html[data-utlit="u4"][data-theme="light"] body #login .lmark polygon[fill="#4B5664"]{fill:#4B5664}
+html[data-utlit="u4"][data-theme="light"] body #login .lmark polygon{stroke:none}
+/* Opnunarskjárinn sami grunnur og innskráningin */
+html[data-utlit="u4"] #splash{background:#0A0D12!important}
+/* Spjaldið bíður þar til merkin eru hlaðin (u4Login) – þá birtist allt í einu */
+html[data-utlit="u4"] body #login.u4wait .login-in{opacity:0;animation:none!important}
