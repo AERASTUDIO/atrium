@@ -47,6 +47,8 @@
     innflutningur:  ["Innflutningur og kostnaðarverð", "Tilboð reiknuð úr verðum erlendra birgja (tollverð, tollgengi, aukagjöld, flutningur, álagning), innkaup á pöntunum og tollskýrsla borin saman við áætlun", "sala", 1],
     // 2.164.0: Claude-aðstoð (claude-adstod.js + Cloud Function claude) – aðeins þar sem ORG.claude = true; sjálfgefið óvirk
     ...(window.ORG?.claude ? { claude: ["Huginn", "Aðstoð í mæltu máli – Huginn (byggður á Claude) les það sem notandinn hefur aðgang að og leggur til tímaskráningar", null, 1] } : {}),
+    // 2.201.0: Erindi (erindi.js + functions/erindi.js) – póstur, símtöl og spurningar af síðum í einu innhólfi; Huginn flokkar og leggur til. Sjálfgefið óvirk
+    erindi:         ["Erindi", "Eitt innhólf fyrir erindi viðskiptavina: tölvupóstur í sameiginlega pósthólfið, símtöl, heimsóknir og spurningar af tilboðssíðum – ábyrgð, staða og tillögur Hugins", null, 1],
     deildir:        ["Deildir", "Leiga og Sala sem deildir: deildarval efst, verkefni merkt deild og Heim, verkefni og dagatal síuð", null, 1]
   };
   // Pakkar og tengingar (frá 2.14.0, einingatillagan 21.10.2026): einingarnar flokkaðar í kjarna, fimm pakka og tengingar.
@@ -71,7 +73,7 @@
   };
   // Einingar kjarnans sem admin getur slökkt á (verkefni og viðskiptavinir eru alltaf virk)
   // 2.115.0: aukaverk fylgja öllum leiðum (áður í Yfirsýn)
-  const KJARNI_EIN = ["undirverk", "dagatal", "fundir", "timar", "kostnadur", "tilbod", "aukaverk", "verdskra", "reikningar"];
+  const KJARNI_EIN = ["undirverk", "dagatal", "fundir", "timar", "kostnadur", "tilbod", "aukaverk", "verdskra", "reikningar", "erindi"];   // 2.201.0: erindi
   // Eldri pakkar (2.14–2.96): ef admin slökkti á gömlum pakka teljast einingar hans óvirkar þar til kveikt er á þeim aftur
   const GAMLIR = { verkstjorn: ["undirverk", "dagatal", "fundir"], timar: ["timar", "kostnadur"], tilbod: ["tilbod", "verdskra"], bunadur: ["leiga", "sala", "qr"], fjarmal: ["reikningar"] };
   const TENGINGAR = {

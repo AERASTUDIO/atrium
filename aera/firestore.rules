@@ -93,6 +93,10 @@ service cloud.firestore {
     function minPontun() { return !vett() || em() in resource.data.menn; }
     match /pantanir/{id}       { allow read, update: if active() && minPontun(); allow create: if skrif(); allow delete: if admin(); }
 
+    // 2.201.0: Erindi (erindi.js, functions/erindi.js) – starfsfólk á skrifstofu les og skrifar; vettvangsnotendur aðeins erindi sem þeir eru
+    // skráðir á (menn, array-contains – tómt í dag); aðeins admin eyðir. Netþjónninn (Cloud Functions) skrifar framhjá reglunum.
+    match /erindi/{id}         { allow read: if skrif() || (vett() && em() in resource.data.get("menn", [])); allow create, update: if skrif(); allow delete: if admin(); }
+
     // Reikningar: aðeins fjármál (admin) lesa og skrifa (lestur takmarkaður 2.94.2); aðeins admin eyðir (frá 1.9.0).
     match /reikningar/{id} {
       allow read: if fjarmal();

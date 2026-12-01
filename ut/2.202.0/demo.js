@@ -220,6 +220,8 @@ if (window.salaPrufa && window.ON && (ON("leiga") || ON("sala"))) { const st = s
 else if (window.salaPrufa && window.ON && ON("tilbod")) { const st = store["app/state"], p = salaPrufa(st.vidskiptavinir);
   st.vorur = p.vorur.filter(v => v.tegund === "vinna"); st.tilbod = p.tilbod.map(t => ({ ...t, deild: "blandad", linur: (t.linur || []).filter(l => l.teg === "vinna") })).filter(t => t.linur.length);
   [...st.vorur, ...st.tilbod].forEach(x => { delete x.prufa; }); const L = { "L-0901": "p3", "L-0902": "p8", "S-0901": "p7", "S-0902": "p10", "L-0884": "p11", "T-0815": "p12" }; st.tilbod.forEach(t => { if (L[t.nr]) t.verkefniId = L[t.nr]; }); }
+// 2.201.0: Erindi í sýniútgáfu (erindi.js) – aðeins þar sem einingin er virk (dev)
+if (window.erindiPrufa && window.ON && ON("erindi")) { const st = store["app/state"]; st.erindi = erindiPrufa(st); }
 // Spjall í sýniútgáfu
 [["s1", "almennt", [], "gunnar@demo.example", "Gunnar Gunnarsson", "Er einhver með gögnin frá síðasta fundi?", -1],
  ["s2", "almennt", [], "jona@demo.example", "Jóna Jónsdóttir", "Þau eru í möppu verkefnisins 👍", -1],
@@ -255,7 +257,7 @@ else if (window.salaPrufa && window.ON && ON("tilbod")) { const st = store["app/
     const S2 = st.stillingar?.starfsmenn; if (S2) [["ÁÞ", "Ásdís Þórunn Ármannsdóttir-Wiśniewska"], ["ÓK", "Óli"], ["ÆB", "Æsa Björk"], ["ÐÖ", "Daði Örn"], ["ÝR", "Ýr"], ["EÁ", "Einar Ágúst"], ["ÞÞ", "Þór Þórsson"], ["ÚL", "Úlfur Logi"]].forEach(([sk, nafn]) => { if (!S2.some(x => x.sk === sk)) S2.push({ sk, nafn }); });
     notendur.notendur["gunnar@demo.example"].nafn = "Guðmundur Sigurbjörn Þorvaldsson-Kjartansson";
   }
-  if (QV.has("tomt")) { ["verkefni", "fundir", "kostnadur", "reikningar", "tilbod", "pantanir", "skjol", "postar", "thraedir", "dagsverk"].forEach(k => { if (Array.isArray(st[k])) st[k] = []; }); if (st.timar) st.timar.faerslur = [];
+  if (QV.has("tomt")) { ["verkefni", "fundir", "kostnadur", "reikningar", "tilbod", "pantanir", "skjol", "postar", "thraedir", "dagsverk", "erindi"].forEach(k => { if (Array.isArray(st[k])) st[k] = []; }); if (st.timar) st.timar.faerslur = [];
     Object.keys(store).filter(k => k.startsWith("spjall/")).forEach(k => delete store[k]); }
 })();
 const watchers = {}, colw = {};
