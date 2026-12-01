@@ -1020,10 +1020,10 @@ html[data-utlit="u4"]:not([data-theme="light"]) #sheetwrap .sheet .actions{backg
 /* Stafahópar í lista (Viðskiptavinir A, B …): hljóðlátur texti, ekki grár borði */
 html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .ugrp{background:transparent!important;border:0!important;color:var(--muted)!important;font-size:12px!important;font-weight:600!important;padding-top:14px!important;padding-bottom:4px!important}
 /* Lykiltölur á yfirlitssíðum (Yfirlit reikninga, tilboða …): eitt spjald með línum á milli, eins og á Í dag */
-html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view :not(.spdet) .yfk,html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view > .yfk{gap:0!important;background:var(--surface)!important;border-radius:12px!important;box-shadow:inset 0 0 0 1px var(--line)!important;overflow:hidden}
-html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view :not(.spdet) .yfk > .yfkp{background:transparent!important;box-shadow:none!important;border-radius:0!important;transform:none!important}
-html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view :not(.spdet) .yfk > .yfkp + .yfkp{box-shadow:inset 1px 0 0 var(--line)!important}
-html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view :not(.spdet) .yfk > .yfkp.tap:hover{background:var(--u4-hov)!important}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .yfk:not(.spdet .yfk){gap:0!important;background:var(--surface)!important;border-radius:12px!important;box-shadow:inset 0 0 0 1px var(--line)!important;overflow:hidden}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .yfk:not(.spdet .yfk) > .yfkp{background:transparent!important;box-shadow:none!important;border-radius:0!important;transform:none!important}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .yfk:not(.spdet .yfk) > .yfkp + .yfkp{box-shadow:inset 1px 0 0 var(--line)!important}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .yfk:not(.spdet .yfk) > .yfkp.tap:hover{background:var(--u4-hov)!important}
 @media (max-width:1023px){
   /* Sími: „+“ er fljótandi neðst – ekki líka í hausnum */
   html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d) body.kerfi.sm.pv:has(.smbplus) .smhr .smib[data-act^="fabnew"]{display:none!important}
@@ -1034,3 +1034,36 @@ html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f
 /* Aðskilnaðarpunktur („ · “) í línum fellur burt þegar undirtextinn fer í eigin línu (mjór listi við hlið opins atriðis) */
 html[data-utlit="u4"] #view .split:not(.nodet) .splist .urow .t > .m > .msep{display:none}
 html[data-utlit="u4"] .msep{font-style:normal}
+
+/* ---------- 2.205.0: heildaryfirferð, annar skammtur ---------- */
+/* Fyrstu skref: kláruð skref falin – aðeins það sem er eftir */
+html[data-utlit="u4"] #view .fsk .fsk-l li.ok{display:none!important}
+/* Hnappar í haus síðu (t.d. ‹ Í dag › í Tímum): 32 px eins og aðrir hnappar í haus */
+@media (min-width:1024px){html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view :is(.uhr,.phrow) > .btn{height:32px!important;min-height:32px!important;padding:0 12px!important;font-size:13px!important;border-radius:8px!important;min-width:32px!important}}
+@media (max-width:1023px){html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .uhr > .btn{height:36px!important;min-height:36px!important;padding:0 12px!important;font-size:14px!important;border-radius:9px!important;min-width:36px!important}}
+/* Stillingar: val (Nýtt/Fyrra útlit, Sjálfvirkt/Ljóst/Dökkt …) sem tvískiptur rofi, ekki stakir kassar */
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .stat-row:has(> .chipbtn){display:inline-flex!important;flex-wrap:wrap;gap:2px!important;padding:2px!important;background:var(--u4-fill)!important;border-radius:9px!important;width:auto!important}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .stat-row > .chipbtn{height:30px!important;min-height:30px!important;padding:0 14px!important;border:0!important;border-radius:7px!important;background:transparent!important;color:var(--ink)!important;box-shadow:none!important;font-size:13px!important;font-weight:500!important}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .stat-row > .chipbtn:is(.on,[aria-pressed="true"]){background:var(--surface)!important;box-shadow:0 1px 2px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.06)!important;font-weight:600!important}
+html[data-utlit="u4"]:not([data-theme="light"]):not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .stat-row > .chipbtn:is(.on,[aria-pressed="true"]){background:rgba(255,255,255,.14)!important}
+/* Starfsmaður opinn (sími): engin auð hæð undir nafninu */
+html[data-utlit="u4"] body.kerfi #view .fkhead{height:auto!important;align-content:flex-start!important}
+html[data-utlit="u4"] body.kerfi #view .fkhead > .udl{flex-basis:auto!important}
+/* Lykiltölur í opnu atriði í síma: jafnar raðir, þrjár í röð ef þær rúmast */
+@container (max-width:560px){
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .spdet .yfk{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .spdet .yfkp{padding:10px 10px!important}
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .spdet .yfkp:first-child{padding-left:0!important}
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .spdet .yfkp > b{font-size:20px!important}
+}
+@container (max-width:560px){
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .spdet .yfk:has(> .yfkp:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .spdet .yfk:has(> .yfkp:nth-child(4)) > .yfkp:nth-child(odd){padding-left:0!important;box-shadow:none!important}
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .spdet .yfk:has(> .yfkp:nth-child(4)) > .yfkp:nth-child(n+3){border-top:1px solid var(--line)!important}
+}
+/* Starfsmaður opinn: mynd í línu við nafnið (vinstri), ekki fyrir miðju */
+html[data-utlit="u4"] body.kerfi #view .fkhead > .fkav{margin-left:0!important;margin-right:auto!important;justify-self:start!important}
+@container u4spl (max-width:470px){
+  /* Línur sem byrja á heiti (Viðskiptavinir o.fl.): heiti og staða í sömu línu */
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .splist .urow:has(> .t:first-child) > .t{grid-row:1!important;grid-column:1!important}
+}
