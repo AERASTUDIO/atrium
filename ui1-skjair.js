@@ -1460,6 +1460,48 @@
     d.querySelectorAll("[data-tkf]").forEach(b => b.onclick = () => u1Tilk(b.dataset.tkf));
     d.querySelector("[data-tkall]").onclick = e => { e.preventDefault(); u1MarkSeen(); u1Tilk(f); };
     d.querySelectorAll(".tkr").forEach(r => r.addEventListener("click", () => { const s0 = seenSet(); s0.add(r.dataset.tkid); try { localStorage.setItem(SEENK, JSON.stringify([...s0].slice(-500))); } catch (e) {} setTimeout(() => { atrDrawerClose(); u1Bell(); }, 0); })); };
+  /* ---------- 2.192.0 (U4, áfangi 3): strjúkaðgerðir í síma ----------
+     Strokið til vinstri á línu sýnir aðgerðir hægra megin (eins og í iOS):
+     - Verkefni í gangi (Í dag): sömu flýtiaðgerðir og birtast við hover á tölvu (.u4q – Klukka / + Tími).
+     - Tilkynningar: „Lesið“ á ólesinni tilkynningu.
+     Aðeins snerting (touch), aðeins U4. Smellur á línu virkar eins og áður; strokur opnar ekki línuna. */
+  const SWP = [
+    { sel: "#view .u4r", acts: r => [...r.querySelectorAll(".u4q button[data-act]")].map((b, i) => ({ l: b.textContent.trim() || "Aðgerð", t: i === 0 ? "acc" : "", run: () => doAct(b.dataset.act, b) })) },
+    { sel: ".adrw .tkr.un", acts: r => [{ l: "Lesið", t: "acc", run: () => { const s0 = seenSet(); s0.add(r.dataset.tkid); try { localStorage.setItem(SEENK, JSON.stringify([...s0].slice(-500))); } catch (e) {}
+        const f = r.closest(".adrw")?.querySelector("[data-tkf].on")?.dataset.tkf || ""; u1Bell(); u1Tilk(f); } }] }
+  ];
+  const swOn = () => typeof UTLIT !== "undefined" && UTLIT === "u4" && innerWidth < 1024;
+  let SW = null, swOpen = null, swEat = 0;
+  const swSet = (r, x, anim) => { r.classList.toggle("u4swa", !!anim); r.style.setProperty("--sw", x + "px"); const t = r.querySelector(":scope > .u4sw"); if (t) t.style.width = Math.max(0, -x) + "px"; };
+  const swClose = (r, anim = true) => { if (!r) return; swSet(r, 0, anim); setTimeout(() => { if (r !== swOpen && r !== SW?.r) { r.querySelector(":scope > .u4sw")?.remove(); r.classList.remove("u4swon", "u4swa"); } }, anim ? 260 : 0); if (swOpen === r) swOpen = null; };
+  document.addEventListener("touchstart", e => {
+    if (!swOn() || e.touches.length !== 1) return; const t0 = e.touches[0];
+    if (swOpen && !e.target.closest(".u4sw")) { const o = swOpen; swClose(o); if (o.contains(e.target)) { swEat = Date.now(); return; } }
+    const cfg = SWP.find(c => e.target.closest(c.sel)); if (!cfg || e.target.closest(".u4sw")) return;
+    const r = e.target.closest(cfg.sel), A = cfg.acts(r); if (!A.length) return;
+    SW = { r, A, x0: t0.clientX, y0: t0.clientY, dx: 0, on: false, dead: false };
+  }, { passive: true });
+  document.addEventListener("touchmove", e => {
+    if (!SW || SW.dead) return; const t0 = e.touches[0], dx = t0.clientX - SW.x0, dy = t0.clientY - SW.y0;
+    if (!SW.on) { if (Math.abs(dy) > 8 && Math.abs(dy) > Math.abs(dx)) { SW.dead = true; return; } if (Math.abs(dx) < 10) return;
+      SW.on = true; const r = SW.r; if (!r.querySelector(":scope > .u4sw")) { const tr0 = document.createElement("div"); tr0.className = "u4sw"; tr0.setAttribute("role", "group"); tr0.setAttribute("aria-label", "Aðgerðir");
+        tr0.innerHTML = SW.A.map((a, i) => `<button type="button" class="${a.t}" data-swi="${i}">${E(a.l)}</button>`).join(""); tr0._A = SW.A; r.append(tr0); }
+      r.classList.add("u4swon"); SW.w = SW.A.length * 84; }
+    const base = swOpen === SW.r ? -SW.w : 0; let x = Math.min(0, base + dx); if (x < -SW.w) x = -SW.w - (-SW.w - x) * 0.25;
+    SW.dx = x; swSet(SW.r, x, false);
+  }, { passive: true });
+  document.addEventListener("touchend", () => {
+    if (!SW) return; const s = SW; SW = null; if (!s.on) return; swEat = Date.now();
+    if (s.dx < -Math.min(56, s.w / 2)) { swSet(s.r, -s.w, true); swOpen = s.r; } else swClose(s.r);
+  }, { passive: true });
+  document.addEventListener("touchcancel", () => { if (SW?.on) swClose(SW.r); SW = null; }, { passive: true });
+  document.addEventListener("click", e => {
+    const b = e.target.closest(".u4sw [data-swi]");
+    if (b) { e.preventDefault(); e.stopPropagation(); const tr0 = b.closest(".u4sw"), a = tr0._A?.[+b.dataset.swi], r = tr0.parentElement; swClose(r, false); try { a?.run(); } catch (x) { console.warn("swipe", x); } return; }
+    if (Date.now() - swEat < 400) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
+  window.addEventListener("scroll", () => { if (swOpen) swClose(swOpen); }, { passive: true, capture: true });
+
   // Dagskrá dagsins neðst á Heim › Yfirlit (2.52.1): fundir, skil og viðburðir dagsins + afhendingar og skil pantana, í tímaröð
   function dagskraHTML() {
     const t = isoD(today), hm = w => { const m = String(w || "").match(/T(\d\d:\d\d)/) || String(w || "").match(/^(\d\d:\d\d)/); return m ? m[1] : ""; }, ag = [];

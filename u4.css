@@ -704,3 +704,16 @@ html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c) body.kerfi #view .u4tila .u4
 html[data-utlit="u4"] body.kerfi #view .u4tilh svg{color:var(--kacc);flex:none}
 html[data-utlit="u4"] .cld{border-radius:12px;border-left-width:1px;background:var(--u4-fill);border-color:transparent}
 @media (max-width:1023px){html[data-utlit="u4"] body.kerfi #view .u4tila{flex-wrap:wrap;row-gap:8px}}
+
+/* ---------- 2.192.0 (áfangi 3): strjúkaðgerðir í síma ---------- */
+@media (max-width:1023px){
+  html[data-utlit="u4"] body.kerfi :is(#view .u4r,.adrw .tkr.un){touch-action:pan-y}
+  html[data-utlit="u4"] body.kerfi .u4swon{position:relative!important;overflow:hidden!important}
+  html[data-utlit="u4"] body.kerfi .u4swon > :not(.u4sw),html[data-utlit="u4"] body.kerfi .u4swon::before,html[data-utlit="u4"] body.kerfi .u4swon::after{transform:translateX(var(--sw,0px))}
+  html[data-utlit="u4"] body.kerfi .u4swon.u4swa > :not(.u4sw),html[data-utlit="u4"] body.kerfi .u4swon.u4swa::before,html[data-utlit="u4"] body.kerfi .u4swon.u4swa::after{transition:transform .26s cubic-bezier(.23,1,.32,1)}
+  html[data-utlit="u4"] body.kerfi .u4sw{position:absolute;top:0;right:0;bottom:0;width:0;display:flex;justify-content:flex-end;overflow:hidden;z-index:1}
+  html[data-utlit="u4"] body.kerfi .u4swon.u4swa > .u4sw{transition:width .26s cubic-bezier(.23,1,.32,1)}
+  html[data-utlit="u4"] body.kerfi .u4sw button{flex:0 0 84px;height:100%;border:0;border-radius:0;margin:0;padding:0 8px;font:600 13px/1.2 var(--u4-font);background:var(--u4-fill);color:var(--ink);white-space:nowrap}
+  html[data-utlit="u4"] body.kerfi .u4sw button.acc{background:var(--kacc);color:var(--on-kacc,#fff)}
+}
+@media (prefers-reduced-motion:reduce){html[data-utlit="u4"] body.kerfi .u4swon.u4swa :is(> :not(.u4sw),> .u4sw){transition:none}}
