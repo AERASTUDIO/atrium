@@ -19,14 +19,18 @@
   SM.track = (t, s = secFor(t)) => {
     const vis = (s?.tabs || []).filter(q => !q[2] && okT(q[0]));
     if (vis.length < 2) return "";
-    return `<nav class="smtrack" aria-label="${E(s.l)}">${vis.map(q => `<button type="button" class="${q[0] === t ? "on" : ""}" data-tab="${E(q[0])}"${q[0] === t ? ' aria-current="page"' : ""}>${E(q[1])}</button>`).join("")}</nav>`;
+    requestAnimationFrame(() => tr(() => document.querySelector("#view .smtrack .on")?.scrollIntoView({ block: "nearest", inline: "nearest" }), 0));
+    return `<nav class="smtrack" aria-label="${E(s.l)}">${vis.map(q => `<button type="button" class="${q[0] === t ? "on" : ""}" data-tab="${E(q[0])}"${q[0] === t ? ' aria-current="page"' : ""}>${E(String(q[1]).replace(/^Yfirlit \S+$/, "Yfirlit").replace(/ – (OneDrive|SharePoint)$/, ""))}</button>`).join("")}</nav>`;
   };
   SM.frameHead = (t, plusAttr = "", plusLabel = "Nýtt") => {
     const s = secFor(t), lab = labOf(s, t);
     const ALL = { "Öll": "Öll " + String(s?.l || "").toLowerCase(), "Allar": "Allar " + String(s?.l || "").toLowerCase(), "Allir": "Allir " + String(s?.l || "").toLowerCase(), "Listi": "Öll " + String(s?.l || "").toLowerCase() };
-    const title = (ALL[lab] && ALL[lab].length <= 16 ? ALL[lab] : ALL[lab] ? s.l : "") || lab.replace(/^Yfirlit (verkefna|tilboða|reikninga|tíma)$/, "Yfirlit") || s?.l;
-    const sup = s && title !== s.l ? s.l : "";
-    return SM.head(E(sup), E(title), `<div class="smhr">${plusAttr ? `<button type="button" class="smib gr" aria-label="${E(plusLabel)}" ${plusAttr}>${ic("plus", 20, 2)}</button>` : ""}${SM.bell()}</div>`);
+    let title = (ALL[lab] && ALL[lab].length <= 16 ? ALL[lab] : ALL[lab] ? s.l : "") || lab.replace(/^Yfirlit (verkefna|tilboða|reikninga|tíma)$/, "Yfirlit") || s?.l;
+    if (s && title.length > 16) title = s.l; // langt flipaheiti („Fyrirtækið – SharePoint“) – flipinn sést í ferlinum undir
+    // 2.207.0: alltaf smámerki ofan við titilinn svo allir skjáir byrji eins – hluti, eða hópurinn úr Meira ef titillinn er heiti hlutans
+    const GRP = { tilbod: "Vinna", pantanir: "Vinna", verkefni: "Vinna", timar: "Vinna", fjarmal: "Vinna", dagatal: "Vinna", verkdag: "Vinna", erindi: "Samskipti", postur: "Samskipti", spjall: "Samskipti" };
+    const sup = s && title !== s.l ? s.l : s ? (GRP[s.k] || "Skrár") : "";
+    return SM.head(E(sup), E(title), `<div class="smhr">${plusAttr ? `<button type="button" class="smib gr" aria-label="${E(plusLabel || "Nýtt")}" ${plusAttr}>${ic("plus", 20, 2)}</button>` : ""}${SM.bell()}</div>`);
   };
   const plusFrom = btn => {
     if (!btn) return "";
@@ -42,6 +46,9 @@
     const tm = t ? [...t.querySelectorAll(".m")].map(txt) : [];
     let title = t ? txt([...t.childNodes].filter(n => !(n.nodeType === 1 && n.matches(".m"))).reduce((d, n) => (d.append(n.cloneNode(true)), d), document.createElement("span"))) : txt(kids[0]);
     const subs = [...tm, ...kids.filter(k => k !== t && k !== right && !k.matches(".ubox,.ufree") && txt(k)).map(txt)].map(x => x.replace(/^[·•|\s]+|[·•|\s]+$/g, "")).filter(Boolean);
+    // 2.207.0: Vörulisti – „HL-101 · 14 af 16 laus“ (flokkurinn er í hópfyrirsögninni, tölurnar án skýringa voru óljósar)
+    if (r.matches(".ul") && kids.length >= 4) { const nr = txt(kids[0]), tot = txt(kids[2]), fr = txt(r.querySelector(":scope > .ufree"));
+      subs.length = 0; if (nr) subs.push(nr); if (tot) subs.push(fr !== "" && fr !== tot ? `${fr} af ${tot} laus` : `${tot} stk.`); r.querySelector(":scope > .ufree")?.remove(); }
     const pill = right?.querySelector(".upill"), rr = right ? (pill ? pill.outerHTML : `<b>${E(txt(right))}</b>`) : "";
     const free = r.querySelector(":scope > .ufree");
     const all = txt(r);

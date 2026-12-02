@@ -397,7 +397,7 @@
     if (kind === "vsk" && window.u1VskTabs) {
       const r = u1VskTabs(id);
       if (r) { const c = (S?.vidskiptavinir || []).find(x => String(x.id) === String(id));
-        if (c) { hd.querySelector(".spsup").textContent = "Viðskiptavinur" + (c.kennitala ? " · kt. " + c.kennitala : ""); const us = hd.querySelector(".usub"); if (us) { const ad = [c.heimilisfang, [c.postnumer, c.stadur].filter(Boolean).join(" ")].filter(Boolean).join(", "); us.innerHTML = [ad && window.mapLink ? mapLink(ad) : esc(ad), esc(c.netfang || "")].filter(Boolean).join(" · "); } }
+        if (c) { hd.querySelector(".spsup").textContent = "Viðskiptavinur" + (c.kennitala ? " · kt. " + c.kennitala : ""); const us = hd.querySelector(".usub"); if (us) { const ad = [c.heimilisfang, [c.postnumer, c.stadur].filter(Boolean).join(" ")].filter(Boolean).join(", "); us.innerHTML = [ad && window.mapLink ? mapLink(ad) : esc(ad), esc(c.netfang || "")].filter(Boolean).join('<i class="msep"> · </i>'); } }
         const ed = el.querySelector('[data-act^="edit:vsk:"]'), nv = [...el.querySelectorAll("button")].find(b => /\+ Verkefni/.test(b.textContent));
         if (ed) act.append(ed); if (nv) { nv.classList.add("primary"); act.append(nv); }
         { const dl = el.querySelector('[data-act^="del:vsk:"]'); if (dl && MCP) { act.insertAdjacentHTML("beforeend", `<details class="umore"><summary aria-label="Fleiri aðgerðir">⋯</summary><div></div></details>`); dl.className = ""; dl.textContent = "Eyða"; act.querySelector(".umore:last-child>div").append(dl); } }   // 2.113.2: Eyða viðskiptavini týndist

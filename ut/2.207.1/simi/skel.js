@@ -100,7 +100,7 @@
     const cnt = tr(() => window.u2Counts ? u2Counts() : {}, {});
     const first = x => (x.tabs.find(t => tr(() => !window.tabOn || tabOn(t[0]), true)) || x.tabs[0])[0];
     const grp = (title, xs) => xs.length ? SM.card(title, `<div class="smrows">${xs.map(x => `<a class="smr smrl" role="button" tabindex="0" data-tab="${E(first(x))}"><span class="smri">${ic(SIC[x.k] || "list", 18)}</span><span class="smrt"><b>${E(x.l)}</b></span>${cnt[x.k] ? `<span class="smn">${cnt[x.k]}</span>` : ""}${ic("chev", 16)}</a>`).join("")}</div>`) : "";
-    const VINNA = ["idag", "tilbod", "pantanir", "verkefni", "timar", "fjarmal", "dagatal", "verkdag"], SAM = ["postur", "spjall"];
+    const VINNA = ["idag", "tilbod", "pantanir", "verkefni", "timar", "fjarmal", "dagatal", "verkdag"], SAM = ["erindi", "postur", "spjall"];
     const U = window.VIEWAS || window.USER || {}, sk = String(U.sk || tr(() => ME(), "") || "?").slice(0, 2).toUpperCase();
     const role = tr(() => ({ admin: "Admin", starfsmadur: "Starfsmaður", vettvangur: "Vettvangur" })[window.nh ? nh(window.ROLE || U.hlutverk) : (window.ROLE || U.hlutverk)] || "", "");
     const stOk = tr(() => !window.tabOn || tabOn("stillingar"), true);
@@ -108,7 +108,7 @@
       + grp("Vinna", secs.filter(x => VINNA.includes(x.k))) + grp("Samskipti", secs.filter(x => SAM.includes(x.k))) + grp("Skrár", secs.filter(x => !VINNA.includes(x.k) && !SAM.includes(x.k)))
       + SM.card("Þú", `<div class="smme"><span class="smav">${E(sk)}</span><span class="smrt"><b>${E(U.nafn || "")}</b><small>${E([role, U.email].filter(Boolean).join(" · "))}</small></span></div><div class="smrows">`
         + (stOk ? `<a class="smr smrl" role="button" tabindex="0" data-tab="stillingar"><span class="smri">${ic("gear", 18)}</span><span class="smrt"><b>Stillingar</b></span>${ic("chev", 16)}</a>` : "")
-        + `<a class="smr smrl" role="button" tabindex="0" onclick="window.u2Utlit?u2Utlit():doAct('tab:stillingar')"><span class="smri">${ic("sun", 18)}</span><span class="smrt"><b>Útlit</b><small>Ljóst, dökkt eða sjálfvirkt</small></span>${ic("chev", 16)}</a>`
+        + `<a class="smr smrl" role="button" tabindex="0" onclick="setTheme(THEME==='dark'?'light':'dark')"><span class="smri">${ic("sun", 18)}</span><span class="smrt"><b>Útlit</b><small>${tr(() => THEME, "") === "dark" ? "Dökkt · ýttu fyrir ljóst" : "Ljóst · ýttu fyrir dökkt"}</small></span></a>`
         + `<a class="smr smrl" role="button" tabindex="0" data-atrrel onclick="window.atrEndurhlada?atrEndurhlada():location.reload()"><span class="smri">${ic("reload", 18)}</span><span class="smrt"><b>Endurhlaða</b><small>Útgáfa ${E(window.APP_VERSION || "")}</small></span></a>`
         + (window.signOut || window.logout ? `<a class="smr smrl" role="button" tabindex="0" onclick="(window.signOut||window.logout)()"><span class="smri">${ic("out", 18)}</span><span class="smrt"><b>Skrá út</b></span></a>` : "")
         + `</div>`) + `</div></div>`;
