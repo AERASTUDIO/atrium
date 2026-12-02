@@ -1151,3 +1151,53 @@ html[data-utlit="u4"] body.kerfi #view .dtleg i.dwe-t{background:color-mix(in sr
   html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f):not(#u4g) body.kerfi #view .card.vpwk{margin:0!important}
   html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f):not(#u4g) body.kerfi #view .vpwk .vpcol{padding:10px 12px 12px!important}
 }
+
+/* ===== 2.207.0 – Heildaryfirferð, fjórði skammtur: síminn ===== */
+/* Engir punktar á undan fyrirsögnum (Meira › Vinna, Samskipti, Skrár …) */
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c) body.kerfi.sm .smct > i{display:none}
+/* „Tengjast Microsoft“ fyrir miðju eins og textinn fyrir ofan (Póstur, Skjöl) */
+html[data-utlit="u4"] body.kerfi #view .empty > .links{display:flex;justify-content:center}
+/* Tölva: Huginn-pillan lá yfir Senda-hnappinum í Spjalli – þar er Huginn í ⌘K */
+@media (min-width:1024px){html[data-utlit="u4"] body:has(#view .spwrap) #u4hug{display:none}}
+@media (max-width:1023px){
+  /* Sími: Huginn er hringhnappur (48 px) í stað breiðrar pillu – hylur ekki lykiltölur og línur */
+  html[data-utlit="u4"] #u4hug{width:48px;height:48px;padding:0;justify-content:center;border-radius:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+  html[data-utlit="u4"] #u4hug span{display:none}
+  html[data-utlit="u4"] #u4hug svg{width:20px;height:20px}
+  /* „Síðast breytt …“ flaut á miðjum skjá á styttri síðum – útgáfan og staðan eru í Meira og Stillingum */
+  html[data-utlit="u4"] body.kerfi.sm .foot #foot{display:none}
+}
+@media (max-width:699px){
+  /* Heimilisfang í eigin línu – netfangið byrjar ekki á „·“ */
+  html[data-utlit="u4"] body.kerfi #view .usub .maplnk + .msep{display:none}
+  html[data-utlit="u4"] body.kerfi #view .usub .maplnk{display:flex}
+}
+@media (max-width:699px){
+  /* Fellilistasíur (Erindi, Skjöl): ein lína af þéttum listum sem flettist, í stað stórra reita í tveimur línum */
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c) body.kerfi.sm #view .fsels{display:flex!important;flex-wrap:nowrap;gap:8px;overflow-x:auto;scrollbar-width:none;margin:2px -16px 14px!important;padding:0 16px}
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c) body.kerfi.sm #view .fsels::-webkit-scrollbar{display:none}
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c) body.kerfi.sm #view .fsels > select{flex:none;width:auto!important;max-width:220px;height:38px!important;min-height:38px!important;font-size:14px!important;padding:0 32px 0 12px!important;margin:0!important}
+  /* Lykiltölur Erinda: þrjár jafnbreiðar */
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c) body.kerfi.sm #view > .kpis{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 6px}
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c) body.kerfi.sm #view > .kpis > .card{margin:0!important;min-width:0;width:auto!important}
+}
+@media (max-width:699px){
+  /* Flokkalisti í síuröðinni (Vörulisti): sama hæð og pillurnar, ekki 44 px reitur sem skerst */
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d) body.kerfi.sm #view .smflt .smtrk2 .smsel{flex:none;margin:0!important;display:block}
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d) body.kerfi.sm #view .smflt .smtrk2 .smsel select{height:30px!important;min-height:30px!important;padding:0 28px 0 11px!important;border-radius:7px!important;font-size:13px!important;font-weight:500;border:0!important;background-color:var(--u4-fill)!important;width:auto!important}
+  /* Erindi: staðan er í hópfyrirsögninni – pillan endurtók hana og skar tímann af */
+  html[data-utlit="u4"] body.kerfi.sm #view .errow .lr > .pill{display:none}
+}
+/* Svið sem kemur úr línum pöntunar: enginn punktur í merkinu (skýringin er í title) */
+html[data-utlit="u4"] body.kerfi #view button.upill.svtog.lock::after{display:none}
+/* Fundur › Hvar: staðurinn er tengill í venjulegri stærð, ekki 30 px lykiltala */
+html[data-utlit="u4"] body.kerfi #view .ukp b .maplnk{font-size:15px;font-weight:600;line-height:1.35;display:inline-flex;align-items:flex-start;gap:4px}
+@media (max-width:699px){
+  /* Línur reiknings: Magn · Verð · Upphæð í þremur dálkum, tölur hægrijafnaðar */
+  html:not(#u2a):not(#u2b):not(#u2c) body.kerfi #view .utb .utbr.r4{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  html:not(#u2a):not(#u2b):not(#u2c) body.kerfi #view .utb .utbr.r4 > :not(:first-child){text-align:right}
+}
+/* Vörulisti við hlið opins atriðis: flokkurinn er í hópfyrirsögninni – ekki aftur í hverri línu */
+@media (min-width:1024px){
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d) body.kerfi #view .split:not(.nodet) .splist .urow.ul > .t > .m{display:none!important}
+}

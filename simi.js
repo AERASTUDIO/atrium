@@ -154,7 +154,7 @@
     void lq; return `<div class="sd"><div class="sdh"><h1>Allt</h1></div>${rows}<div class="sdsec">Þú</div><section class="sdlist">
       <div class="sdrow"><div class="sdmain"><span class="sdav">${E(String(me() || "?").slice(0, 2))}</span><span class="sdtx"><b>${E(nm)}</b><small>${E(U.email || "")}</small></span></div></div>
       <div class="sdrow"><a class="sdmain sdnav" data-act="tab:stillingar" role="button" tabindex="0"><span class="sdtx"><b>Stillingar</b></span>${ico("chev", 15)}</a></div>
-      <div class="sdrow"><a class="sdmain sdnav" role="button" tabindex="0" onclick="document.getElementById('themebtn')?.click()"><span class="sdtx"><b>Útlit</b><small>Ljóst · dökkt · eftir tæki</small></span></a></div>
+      <div class="sdrow"><a class="sdmain sdnav" role="button" tabindex="0" onclick="document.getElementById('themebtn')?.click()"><span class="sdtx"><b>Útlit</b><small>Ljóst eða dökkt</small></span></a></div>
       <div class="sdrow"><a class="sdmain sdnav" role="button" tabindex="0" data-atrrel onclick="window.atrEndurhlada?atrEndurhlada():location.reload()"><span class="sdtx"><b>Endurhlaða</b><small>Sækja nýjustu útgáfu og gögn</small></span></a></div>
       <div class="sdrow"><a class="sdmain sdnav" role="button" tabindex="0" onclick="window.aeraSignOut&&aeraSignOut()"><span class="sdtx"><b>Skrá út</b></span></a></div></section></div>`;
   }
@@ -352,7 +352,7 @@
     // Samstarfsfólk: í tölvu er fyrsta manneskjan valin sjálfkrafa – í síma listinn fyrst
     if (t === "teymi") {
       if (!window.SIMTM) { sp.classList.add("nodet"); sp.querySelector(".spdet")?.remove(); }
-      else if (!sp.querySelector(".spdet .simback")) sp.querySelector(".spdet .spdetin, .spdet")?.insertAdjacentHTML("afterbegin", `<button type="button" class="uback simback" data-simtm="0">${ico("chev", 14).replace("M9 6l6 6-6 6", "M15 6l-6 6 6 6")}Samstarfsfólk</button>`);
+      else if (!sp.querySelector(".spdet .simback")) sp.querySelector(".spdet .spdetin, .spdet")?.insertAdjacentHTML("afterbegin", `<div class="smdnav simback"><button type="button" class="smback" data-simtm="0" aria-label="Til baka – Starfsfólk">${ico("chev", 20).replace("M9 6l6 6-6 6", "M15 6l-6 6 6 6")}<span>Starfsfólk</span></button></div>`); // 2.207.0: sami „‹ Starfsfólk“ og á öðrum opnum atriðum
     }
   }
   // Spjall í síma: rásalistinn fyrst; samtalið opnast þegar rás er valin, með „Til baka“ í listann
