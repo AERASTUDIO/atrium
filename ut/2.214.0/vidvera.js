@@ -57,9 +57,10 @@
   const verkIdag = () => { const d = dISO(new Date()), me = tr(() => ME(), ""); return tr(() => faerslur().filter(e => !e.live && e.date === d && (e.starfsmadur || me) === me).reduce((s, e) => s + (+e.timar || 0), 0), 0); };
   function bar() {
     if (!on()) return "";
-    const o = opin(), d = dISO(new Date()), dag = VV().filter(x => x.eigandi === meEm() && x.date === d), alls = dag.reduce((s, x) => s + klst(x), 0), vk = verkIdag();
+    const o = opin(), d = dISO(new Date()), dag = VV().filter(x => x.eigandi === meEm() && (x.date === d || x === o)), alls = dag.reduce((s, x) => s + klst(x), 0), vk = verkIdag();
     const verk = tr(() => ON("timar"), false) && (alls || vk) ? ` · skráð á verk ${fD(vk)} klst.` : "";
-    if (o) return `<section class="card vvbar on" aria-label="Stimpilklukka"><div class="vvx"><small>Inni síðan kl. ${E(HM(o.inn))}</small><b class="vvt" data-inn="${E(o.inn)}" data-fyrr="${dag.filter(x => x.ut).reduce((s, x) => s + klst(x), 0)}">${fH(alls)}</b><span>í vinnu í dag${verk}</span></div><button type="button" class="btn" data-act="vidv:ut">Stimpla út</button></section>`;
+    const lengi = o && klst(o) >= 10, igaer = o && o.date !== d;   // 2.214.0: gleymdist að stimpla út?
+    if (o) return `<section class="card vvbar on${lengi ? " warn" : ""}" aria-label="Stimpilklukka"><div class="vvx"><small>${igaer ? "Inni síðan " + E(dTxt(o.date)) + " kl. " + E(HM(o.inn)) + " – gleymdist að stimpla út?" : lengi ? "Inni síðan kl. " + E(HM(o.inn)) + " – yfir 10 klst." : "Inni síðan kl. " + E(HM(o.inn))}</small><b class="vvt" data-inn="${E(o.inn)}" data-fyrr="${dag.filter(x => x.ut).reduce((s, x) => s + klst(x), 0)}">${fH(alls)}</b><span>${igaer ? "samfellt frá innstimplun" : "í vinnu í dag" + verk}</span></div>${igaer || lengi ? `<button type="button" class="btn" data-act="vidv:brt:${E(o.id)}">Leiðrétta</button>` : ""}<button type="button" class="btn" data-act="vidv:ut">Stimpla út</button></section>`;
     const sid = dag.filter(x => x.ut).sort((a, b) => String(a.inn).localeCompare(String(b.inn)));
     const txt = sid.length ? `Í dag: ${sid.map(x => HM(x.inn) + "–" + HM(x.ut)).join(", ")} · ${fH(alls)}${verk}` : "Þú ert ekki stimplaður inn";
     return `<section class="card vvbar" aria-label="Stimpilklukka"><div class="vvx"><small>Stimpilklukka</small><b>${E(txt)}</b></div><button type="button" class="btn primary" data-act="vidv:inn">Stimpla inn</button></section>`;
@@ -67,6 +68,15 @@
   window.vidveraBar = bar;
   // Klukkan á línunni telur á hálfrar mínútu fresti (án þess að teikna skjáinn aftur)
   setInterval(() => document.querySelectorAll(".vvt[data-inn]").forEach(el => { el.textContent = fH(+el.dataset.fyrr + klst({ inn: el.dataset.inn })); }), 30000);
+
+  /* ---------- Bíður mín (2.214.0): gleymd útstimplun ---------- */
+  (window.BM_EXT = window.BM_EXT || []).push(() => {
+    if (!on()) return []; const d = dISO(new Date()), R = [], o = opin();
+    if (o && o.date !== d) R.push({ grp: "Tímar", k: "Stimpilklukka", title: "Þú ert enn stimplaður inn síðan " + dTxt(o.date), sub: "Gleymdist að stimpla út? Leiðréttu svo launin verði rétt.", date: o.date, pill: "Leiðrétta", dark: 1, act: "vidv:brt:" + o.id });
+    if (isAdm()) { const gl = VV().filter(x => !x.ut && x.date !== d && x.eigandi !== meEm());
+      if (gl.length) R.push({ grp: "Tímar", k: "Laun", title: gl.length + (gl.length === 1 ? " opin stimplun" : " opnar stimplanir") + " frá fyrri dögum", sub: [...new Set(gl.map(x => nafnAf(x.eigandi)))].join(", "), date: "", pill: "Skoða", act: "tab:vidvera" }); }
+    return R;
+  });
 
   /* ---------- Tímabil ---------- */
   const F = { m: null, em: null };
@@ -99,6 +109,8 @@
       xs.forEach(x => { if (!by.has(x.eigandi)) by.set(x.eigandi, []); by.get(x.eigandi).push(x); });
       notendur().filter(u => u.virkur !== false && u.email).forEach(u => { const k = String(u.email).toLowerCase(); if (!by.has(k)) by.set(k, []); });
       const L = [...by].map(([k, ys]) => ({ k, n: nafnAf(k), h: ys.reduce((s, x) => s + klst(x), 0), d: new Set(ys.map(x => x.date)).size, inni: ys.some(x => !x.ut), lag: ys.some(x => x.lagfaert?.length || x.handvirkt) })).sort((a, b) => a.n.localeCompare(b.n, "is"));
+      const inniN = VV().filter(x => !x.ut).sort((a, b) => String(a.inn).localeCompare(String(b.inn)));   // 2.214.0: hver er inni núna
+      if (F.m === nuM()) h += `<section class="card vvsum vvnow"><div class="uhch"><h3>Inni núna</h3><span class="m">${inniN.length} af ${notendur().filter(u => u.virkur !== false && u.email).length}</span></div>${inniN.length ? inniN.map(x => `<div class="vvper" role="button" tabindex="0" data-act="vidv:p:${E(x.eigandi)}"><span class="vvpn"><b>${E(nafnAf(x.eigandi))}</b><small>síðan kl. ${E(HM(x.inn))}${x.date !== dISO(new Date()) ? " · " + E(dTxt(x.date)) : ""}</small></span><span class="vvph">${fH(klst(x))}</span></div>`).join("") : `<div class="uempty">Enginn stimplaður inn.</div>`}</section>`;
       h += `<section class="card vvsum"><div class="uhch"><h3>Starfsfólk</h3><span class="m">${fD(L.reduce((s, x) => s + x.h, 0))} klst. alls</span></div>` + L.map(x =>
         `<div class="vvper" role="button" tabindex="0" data-act="vidv:p:${E(x.k)}"><span class="vvpn"><b>${E(x.n)}</b><small>${x.d} ${x.d === 1 ? "dagur" : "dagar"}${x.inni ? " · inni núna" : ""}${x.lag ? " · leiðréttingar" : ""}</small></span><span class="vvph">${fD(x.h)} klst.</span></div>`).join("") + `</section>`;
       h += `<p class="hint">Upphaf launatímabils: <select class="fsel vvup" data-actsel aria-label="Upphaf launatímabils">${[1, 16, 20, 21, 25, 26].map(d => `<option value="vidv:up:${d}"${upphaf() === d ? " selected" : ""}>${d === 1 ? "1. hvers mánaðar (almanaksmánuður)" : d + ". hvers mánaðar"}</option>`).join("")}</select></p>`;
@@ -171,6 +183,21 @@
     if (a === "csv") return csv();
     if (a === "up") return saveSnapshot(s => { s.stillingar = s.stillingar || {}; s.stillingar.vidvera = { ...(s.stillingar.vidvera || {}), upphaf: +v || 1 }; }).then(() => { F.m = null; render(); }).catch(e => toast(tr(() => errText(e), "Villa")));
   } });
+
+  /* ---------- 2.213.0: Verktímar á tilboði eða pöntun (t.d. tilboðsgerð) ---------- */
+  function tbTimar(id) {
+    if (!tr(() => ON("timar"), false)) return "";
+    const es = tr(() => faerslur().filter(e => !e.live && e.tbId === id), []), h = es.reduce((s, e) => s + (+e.timar || 0), 0);
+    const rows = es.slice(0, 8).map(e => `<div class="vvrow"><span class="vvtm">${E(tr(() => fmtDate(e.date), e.date))}</span><span class="vvnote">${E(tr(() => starfName(e.starfsmadur), e.starfsmadur || ""))}${e.lysing ? " · " + E(tr(() => cleanLys(e.lysing), e.lysing)) : ""}</span><span class="vvph">${fD(+e.timar || 0)} klst.</span></div>`).join("");
+    return `<section class="card vvtbt"><div class="uhch"><h3>Tímar</h3><span class="m">${es.length ? fD(h) + " klst." : "Engir tímar skráðir"}</span></div>${rows}${tr(() => MCP, false) ? `<div class="links" style="margin-top:10px"><button type="button" class="btn" onclick="vvTbTimi('${E(id)}')">+ Skrá tíma</button></div>` : ""}</section>`;
+  }
+  window.tbTimarHTML = tbTimar;
+  // Opnar Skrá tíma með tilboðinu/pöntuninni valinni – og verkefni hennar (eða „Ekkert verkefni“), ekki síðasta verkefni notandans
+  window.vvTbTimi = id => { const T = tr(() => [...salaAPI.TB(), ...salaAPI.PN()].find(x => x.id === id), null);
+    window.kind = "tima"; tr(() => { kind = "tima"; PREFILL = { tbId: id }; }, 0); openSheet();
+    setTimeout(() => { const s = document.getElementById("f-proj"); if (!s) return; const v = T?.verkefniId && [...s.options].some(o => o.value === T.verkefniId) ? T.verkefniId : ""; if (s.value !== v) { s.value = v; s.dispatchEvent(new Event("change", { bubbles: true })); } }, 60); };
+  const wrapTb = () => { const D = window.DETAIL_EXT; if (!D?.tb || D.tb.__vv) return; const o = D.tb; D.tb = id => { const h = o(id); return h ? h + tbTimar(id) : h; }; D.tb.__vv = 1; };
+  wrapTb(); setTimeout(wrapTb, 0);
 
   /* ---------- Sýniútgáfan ---------- */
   window.vidveraPrufa = st => {

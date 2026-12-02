@@ -1144,7 +1144,7 @@ html[data-utlit="u4"] body.kerfi #view .dtleg i.dwe-t{background:color-mix(in sr
   html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f):not(#u4g) body.kerfi #view .smxtra:has(> .dtnd) > .seg{height:36px!important;padding:3px!important;align-items:center}
   html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f):not(#u4g) body.kerfi #view .smxtra:has(> .dtnd) > .dtrng{flex:1 1 140px;min-width:0;margin:0 0 0 4px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px!important;font-weight:600}
   /* Dagatal › Verk í síma: engin tvöföld spássía; síur fletta, leit og „+ Verk“ í einni línu */
-  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f):not(#u4g) body.kerfi #view .vpbar{margin:0 0 12px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;flex-wrap:wrap!important;gap:8px!important;overflow:visible!important}
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f):not(#u4g) body.kerfi #view .vpbar{margin:0 0 12px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;flex-wrap:nowrap!important;overflow-x:auto!important;scrollbar-width:none;gap:8px!important;overflow-y:hidden!important}   /* 2.213.0: ein lína sem skrunast */
   html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f):not(#u4g) body.kerfi #view .vpbar > .uchip{height:30px!important;min-height:30px!important;padding:0 11px!important;border-radius:7px!important;font-size:12.5px!important}
   html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f):not(#u4g) body.kerfi #view .vpbar > .vpq{order:10;flex:1 1 200px!important;min-width:0!important;width:auto!important;height:38px!important}
   html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f):not(#u4g) body.kerfi #view .vpbar > .vpnew{order:11;margin:0!important;height:38px!important;min-height:38px!important}
@@ -1266,3 +1266,16 @@ body.kerfi #view .vvup{display:inline-block;width:auto;margin-left:6px}
   body.kerfi #view .vvbar{padding:12px 14px;margin:0 0 14px}
   body.kerfi #view .vvhead .links{width:100%}
 }
+body.kerfi #view .vvtbt{margin-top:20px}
+body.kerfi #view .vvtbt .vvrow{border-top:1px solid var(--line);padding:8px 0}
+
+/* 2.213.0: Sími – síur í Dagatal › Verk í einni línu (skrunast lárétt), og Eyða á reikningi ekki eitt í línu */
+@media (max-width:760px){
+  body.kerfi #view .ulbar.vpbar{flex-wrap:nowrap!important;overflow-x:auto!important;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin-right:-16px;padding-right:16px}
+  body.kerfi #view .ulbar.vpbar::-webkit-scrollbar{display:none}
+  body.kerfi #view .ulbar.vpbar>*{flex:none}
+  body.kerfi #view .uvb .ubot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  body.kerfi #view .uvb .ubot>.btn{width:100%;justify-content:center}
+}
+body.kerfi #view .vvnow{margin-bottom:20px}
+body.kerfi #view .vvbar.warn small{color:var(--t-amb,#9C6410)}

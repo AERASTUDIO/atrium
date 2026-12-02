@@ -5,7 +5,7 @@ const H=[[/Samþykkt/,'check','g'],[/Bíða svars/,'clock','a'],[/Opin tilboð/,
 const pick=t=>H.find(([r])=>r.test(t));
 function deco(){const v=document.querySelector('#view');if(!v)return;
  v.querySelectorAll('.uhch h3:not([data-g])').forEach(h=>{h.dataset.g=1;const m=pick(h.textContent);if(!m)return;h.insertAdjacentHTML('afterbegin',`<span class="gic ${m[2]||''}">${svg(m[1])}</span>`)});
- v.querySelectorAll('.ukps>.ukp:not([data-g]),.ukps>.kp:not([data-g]),.usvc>*:not([data-g])').forEach(k=>{k.dataset.g=1;if(k.clientWidth<230)return;const t=(k.querySelector('small')||k).textContent;const m=pick(t)||[0,'pulse'];k.insertAdjacentHTML('beforeend',`<span class="gic ${m[2]||''}">${svg(m[1])}</span>`)});
+ v.querySelectorAll('.ukps>.ukp:not([data-g]),.ukps>.kp:not([data-g]),.usvc>*:not([data-g])').forEach(k=>{k.dataset.g=1;if(k.clientWidth<230)return;const t=(k.querySelector('small')||k).textContent;const m=pick(t);if(!m)return; /* 2.213.0: ekkert sjálfgefið tákn – skraut án merkingar */k.insertAdjacentHTML('beforeend',`<span class="gic ${m[2]||''}">${svg(m[1])}</span>`)});
  v.querySelectorAll('.uhrow b:not([data-g]),.udsx b:not([data-g])').forEach(b=>{b.dataset.g=1;const m=b.textContent.match(/^([A-ZÁÉÍÓÚÝÞÆÖ]{1,2}-\d{3,5}|\d{4}-\d{2,3}(?:-\d{2})?)\s+(.*)$/);if(m){const g=document.createElement("span");g.className="gnr";g.textContent=m[1];b.replaceChildren(g,document.createTextNode(m[2]));} /* 2.168.1: textContent → texti (ekki innerHTML: annars verður hreinsaður texti að HTML – XSS) */});}
 /* ---------- U3 (2.173.0): línutákn í stað tákna úr letri (✓ ▶ ■ ✎ ⚠ ✉ 📁 ↻ ✕ 🔒 📎 📷 ↵) ----------
    Fremsta tákn í texta er tekið út og <svg class="gly"> sett í staðinn (DOM-einingar, ekki HTML-strengur). Slóðirnar eru fastar hér. */
