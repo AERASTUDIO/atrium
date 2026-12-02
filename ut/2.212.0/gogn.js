@@ -15,6 +15,7 @@
       sort: (a, b) => String(b.date + (b.fra || "")).localeCompare(String(a.date + (a.fra || ""))) },
     { k: "kostnadur", eigandi: true },
     { k: "dagsverk" },   // 2.150.0: Vikuplan – verk á dag (með eða án verkefnis)
+    { k: "vidvera", eigandi: true, sort: (a, b) => String(b.inn || "").localeCompare(String(a.inn || "")) },   // 2.212.0: Stimpilklukka (vidvera.js)
     { k: "erindi" }      // 2.201.0: Erindi (erindi.js) – netþjónninn skrifar líka í safnið (functions/erindi.js)
   ];
   const getA = (c, s) => (c.get ? c.get(s) : s[c.k]) || [];

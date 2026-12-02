@@ -82,8 +82,9 @@
     // Í dag-einingar tölvunnar (sömu og á tölvu, sama röð og Sérsníða) – Vikan þín er í grafítspjaldinu efst
     let mods = tr(() => window.UI1V?.yfirlit ? UI1V.yfirlit() : "", "");
     const tmp = document.createElement("div"); tmp.innerHTML = mods; tmp.querySelector(".uhead")?.remove(); tmp.querySelectorAll(".u2vik").forEach(x => x.closest(".u2m")?.remove());
+    const vvb = tmp.querySelector(".vvbar"); const vv = vvb ? vvb.outerHTML : ""; vvb?.remove();   // 2.212.0: stimpilklukkan efst
     mods = tmp.innerHTML;
-    const key = tr(() => simiApi.keyCard(), ""), tiles = tr(() => simiApi.tiles(), "");
+    const key = vv + tr(() => simiApi.keyCard(), ""), tiles = tr(() => simiApi.tiles(), "");
     return `<div class="smscr smheim">${SM.head(`${DN[d.getDay()]} ${d.getDate()}. ${MN[d.getMonth()]} · <button type="button" class="smlnk" onclick="idagSersnida()">Sérsníða</button>`, kv, right, "kv")}`
       + `<div class="smbody">${key}<div class="smmods">${mods}</div>`
       + (tiles ? SM.card("Svæði", `<div class="sht">${tiles}</div>`, `<button type="button" class="smlnk" data-simk="flis">Breyta</button>`, "smsv") : "") + `</div></div>`;

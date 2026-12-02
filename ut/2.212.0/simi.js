@@ -205,7 +205,7 @@
   const TIC = { verkefni: "verk", tilbod: "tilb", pantanir: "pant", timar: "tim", fjarmal: "reikn", dagatal: "cal", verkdag: "cal", vidsk: "vsk", bunadur: "box", skjol: "skjol" };
   const TDEF = () => isRent() ? ["pantanir", "verkefni", "tilbod", "timar", "fjarmal", "dagatal", "verkdag", "bunadur", "vidsk", "skjol"] : ["verkefni", "tilbod", "timar", "fjarmal", "pantanir", "dagatal", "verkdag", "vidsk", "bunadur", "skjol"];
   const tAvail = () => TDEF().filter(k => secOk(k) && (k !== "fjarmal" || tr(() => can("fjarmal"), false)));
-  const tGet = () => { let L = null; try { L = JSON.parse(localStorage.getItem("atr-simflis") || "null"); } catch (e) {} const A = tAvail(); return Array.isArray(L) ? L.filter(k => A.includes(k)) : A.slice(0, 6); };
+  const tGet = () => { let L = null; try { L = JSON.parse(localStorage.getItem("atr-simflis") || "null"); } catch (e) {} const A = tAvail(); return Array.isArray(L) ? L.filter(k => A.includes(k)) : []; };   // 2.211.0: Svæði slökkt sjálfgefið (Breyta í Sérsníða bætir við)
   const tSet = L => { try { localStorage.setItem("atr-simflis", JSON.stringify(L)); } catch (e) {} };
   function tileHTML(k) {
     const x = secOk(k); if (!x) return ""; const d = tr(() => TILE[k]?.(), null); if (TILE[k] && !d) return "";
@@ -216,7 +216,7 @@
     const k = kl(), kp = k ? proj(k.pid) : null, ed = canEd(), tim = tr(() => ON("timar"), true); if (!tim) return "";
     const w = myWeek(), g = goalH();
     const clk = k ? `<div class="shkr"><div class="shkt"><b class="kt" data-start="${E(k.start)}">${E(tr(() => elapsed(k), ""))}</b><small>${E([kp?.nr, kp?.stutt || kp?.nafn || k.desc].filter(Boolean).join(" · ") || "Klukka í gangi")}</small></div>${ed ? `<button type="button" class="shkb" data-simk="stop">${ico("stop", 14)}Stöðva</button>` : ""}</div>`
-      : `<div class="shkr"><div class="shkt"><b>Klukka</b><small>Engin klukka í gangi</small></div>${ed ? `<button type="button" class="shkb" onclick="kind='tima';PREFILL={timer:true};openSheet()">${ico("play", 13)}Byrja</button>` : ""}</div>${ed ? `<div class="shkrec">${recentProjects().slice(0, 3).map(p => `<button type="button" data-simk="go:${E(p.id)}">${ico("play", 11)}<span><b>${E(p.nr || "")}</b> ${E(p.stutt || p.nafn || "")}</span></button>`).join("")}</div>` : ""}`;
+      : `<div class="shkr"><div class="shkt"><b>${window.ON && ON("vidvera") ? "Verkklukka" : "Klukka"}</b><small>${window.ON && ON("vidvera") ? "Tími á verkefni – ekki viðvera" : "Engin klukka í gangi"}</small></div>${ed ? `<button type="button" class="shkb" onclick="kind='tima';PREFILL={timer:true};openSheet()">${ico("play", 13)}Byrja</button>` : ""}</div>${ed ? `<div class="shkrec">${recentProjects().slice(0, 3).map(p => `<button type="button" data-simk="go:${E(p.id)}">${ico("play", 11)}<span><b>${E(p.nr || "")}</b> ${E(p.stutt || p.nafn || "")}</span></button>`).join("")}</div>` : ""}`;
     return `<section class="shk"><a class="shkw" data-act="tab:timar" role="button" tabindex="0"><span class="shl">Vikan þín</span><span class="shkwv">${E(N(Math.round(w * 10) / 10))} af ${g} klst.</span></a><div class="shkm" aria-hidden="true"><i style="width:${Math.min(100, w / g * 100)}%"></i></div>${clk}</section>`;
   }
   const greet = () => { const h = new Date().getHours(), nm = fName(); return `${h < 12 ? "Góðan dag" : h < 18 ? "Góðan dag" : "Gott kvöld"}${nm ? `, <b>${E(nm)}</b>` : ""}`; };

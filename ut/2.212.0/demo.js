@@ -222,6 +222,7 @@ else if (window.salaPrufa && window.ON && ON("tilbod")) { const st = store["app/
   [...st.vorur, ...st.tilbod].forEach(x => { delete x.prufa; }); const L = { "L-0901": "p3", "L-0902": "p8", "S-0901": "p7", "S-0902": "p10", "L-0884": "p11", "T-0815": "p12" }; st.tilbod.forEach(t => { if (L[t.nr]) t.verkefniId = L[t.nr]; }); }
 // 2.201.0: Erindi í sýniútgáfu (erindi.js) – aðeins þar sem einingin er virk (dev)
 if (window.erindiPrufa && window.ON && ON("erindi")) { const st = store["app/state"]; st.erindi = erindiPrufa(st); }
+if (window.vidveraPrufa) { const st = store["app/state"]; st.vidvera = vidveraPrufa({ notendur: notendur.notendur }); st.stillingar = st.stillingar || {}; st.stillingar.einingar = { ...(st.stillingar.einingar || {}), vidvera: true }; }   // 2.212.0
 // Spjall í sýniútgáfu
 [["s1", "almennt", [], "gunnar@demo.example", "Gunnar Gunnarsson", "Er einhver með gögnin frá síðasta fundi?", -1],
  ["s2", "almennt", [], "jona@demo.example", "Jóna Jónsdóttir", "Þau eru í möppu verkefnisins 👍", -1],

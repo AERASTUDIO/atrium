@@ -1325,7 +1325,7 @@
     const verb = it => dest(it)[1];
     const tag = it => [it.grp === "Komið fram yfir" ? "Komið fram yfir" : it.k, stat(it)].filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join(" · ");
     const bmRow = it => `<div class="ubm" ${dest(it)[0]} role="button" tabindex="0"><i class="ubmd${it.dark ? " d" : it.warn ? " w" : ""}"></i><div class="ubmx"><small>${E(tag(it))}</small><b>${E(it.title)}</b>${it.sub ? `<span>${E(it.sub)}</span>` : ""}</div><button type="button" class="btn${it.dark ? " primary" : ""}" ${dest(it)[0]}>${E(verb(it))}</button></div>`;
-    const bmH = `<section class="card ucard ubmc" aria-label="Bíður mín"><div class="uhch"><h3>Bíður mín${bm.length ? ` <span class="ucnt">${bm.length}</span>` : ""}</h3>${bm.length > 8 ? `<a href="#" data-act="tab:hfrag">Sjá öll ${bm.length} →</a>` : `<span class="m">Allt sem þarf að bregðast við</span>`}</div>${bm.length ? bm.slice(0, 8).map(bmRow).join("") : `<div class="uempty">Ekkert bíður þín – vel gert.</div>`}</section>`;
+    const bmH = `<section class="card ucard ubmc" aria-label="Bíður mín"><div class="uhch"><h3>Bíður mín${bm.length ? ` <span class="ucnt">${bm.length}</span>` : ""}</h3>${bm.length > 6 ? `<a href="#" data-act="tab:hfrag">Sjá öll ${bm.length} →</a>` : ""}</div>${bm.length ? bm.slice(0, 6).map(bmRow).join("") : `<div class="uempty">Ekkert bíður þín – vel gert.</div>`}</section>`;
     // 2.139.0 (U2d): Í dag sem einingar sem hver notandi getur raðað, falið og breikkað (Sérsníða). Sjálfgefið: Vikan framundan · Bíður mín (⅔) + Vikan þín (⅓) · Verkefni í gangi
     const tdI = today2.reduce((x, e) => x + (+e.timar || 0), 0), pc = Math.min(1, wk / g), C = 2 * Math.PI * 31;
     const wd = days.slice(0, 5), mx5 = Math.max(8, ...wd.map(x => x[1]));
@@ -1410,20 +1410,22 @@
     const L = idagLayout();
     const body = L.order.filter(k => MOD[k] && L.on[k] && MOD[k][3]).map(k => `<div class="u2m s${L.span[k] || MOD[k][2]}">${MOD[k][3]}</div>`).join("");
     return `<div class="uhead uhh"><div><div class="spsup">${E(dayTitle(today))} <button type="button" class="btn u2sers" onclick="idagSersnida()"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Sérsníða</button></div><h2 class="ptitle">${greet}${first ? ", <b>" + E(first) + "</b>" : ""}</h2></div></div>`
+      + (window.vidveraBar ? vidveraBar() : "")   // 2.212.0: stimpilklukka efst á Í dag (líka í síma)
       + `<div class="u2grid">${body || `<div class="u2m s3"><section class="card ucard"><div class="uempty">Allar einingar eru faldar. <a href="#" onclick="idagSersnida();return false">Sérsníða Í dag</a></div></section></div>`}</div>`;
   };
   // ---- 2.139.0: uppsetning Í dag (á þessu tæki, fyrir hvern notanda) ----
-  const IDAGK = () => "idag:" + (window.ORG?.lsForskeyti || "") + ((typeof ME === "function" && ME()) || "");
+  const IDAGK = () => "idag5:" + (window.ORG?.lsForskeyti || "") + ((typeof ME === "function" && ME()) || "");
   const IDEF0 = { order: ["vika", "bidur", "vikan", "verkefni", "dagurinn", "framundan", "lykil", "till"], on: { vika: 1, bidur: 1, vikan: 1, verkefni: 1 }, span: {} };
   /* 2.178.0: í U4 eru lykiltölur efst og Vikan framundan neðst (sjálfgefið); vistuð uppsetning fær lykiltölur efst einu sinni */
-  const IDEF4 = { order: ["till", "lykil", "bidur", "vikan", "verkefni", "vika", "dagurinn", "framundan"], on: { till: 1, lykil: 1, vika: 1, bidur: 1, vikan: 1, verkefni: 1 }, span: {} };
+  /* 2.211.0: Í dag einfaldað – þrír hlutar: Bíður mín (⅔) og Vikan þín með klukku (⅓), svo Dagurinn. Lykiltölur, Tillaga, Verkefni í gangi
+     og Vikan framundan eru áfram í Sérsníða en slökkt sjálfgefið (tölurnar eiga heima á sínum skjám). Ný lykilforskeyti (idag5:) svo allir fá
+     nýju sjálfgefnu uppsetninguna einu sinni; hver og einn getur svo breytt henni. */
+  const IDEF4 = { order: ["bidur", "vikan", "dagurinn", "verkefni", "vika", "framundan", "lykil", "till"], on: { bidur: 1, vikan: 1, dagurinn: 1 }, span: { bidur: 2, vikan: 1, dagurinn: 3 } };
   const u4on = () => typeof UTLIT !== "undefined" && UTLIT === "u4";
   const IDEFx = () => u4on() ? IDEF4 : IDEF0;
   function idagLayout() { let L = null; try { L = JSON.parse(localStorage.getItem(IDAGK()) || "null"); } catch (e) {}
     const D = IDEFx(); if (!L || !Array.isArray(L.order)) return JSON.parse(JSON.stringify(D));
     L.on = L.on || {}; L.span = L.span || {};
-    if (!L.order.includes("lykil") && u4on()) { L.order.unshift("lykil"); L.on.lykil = 1; }
-    if (!L.order.includes("till") && u4on()) { L.order.unshift("till"); L.on.till = 1; }
     D.order.forEach(k => { if (!L.order.includes(k)) L.order.push(k); }); return L; }
   window.idagSersnida = () => { const M = window.__idagMOD || {}; let L = idagLayout();
     const draw = () => `<div class="adh"><h2>Sérsníða Í dag</h2><button type="button" class="adx" aria-label="Loka" data-adclose>✕</button></div><p class="adp">Raðaðu, kveiktu og slökktu á einingum og veldu breidd. Breytingin gildir bara fyrir þig.</p><div class="adl">`
