@@ -1410,6 +1410,7 @@
     const L = idagLayout();
     const body = L.order.filter(k => MOD[k] && L.on[k] && MOD[k][3]).map(k => `<div class="u2m s${L.span[k] || MOD[k][2]}">${MOD[k][3]}</div>`).join("");
     return `<div class="uhead uhh"><div><div class="spsup">${E(dayTitle(today))} <button type="button" class="btn u2sers" onclick="idagSersnida()"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Sérsníða</button></div><h2 class="ptitle">${greet}${first ? ", <b>" + E(first) + "</b>" : ""}</h2></div></div>`
+      + (window.vidveraBar ? vidveraBar() : "")   // 2.212.0: stimpilklukka efst á Í dag (líka í síma)
       + `<div class="u2grid">${body || `<div class="u2m s3"><section class="card ucard"><div class="uempty">Allar einingar eru faldar. <a href="#" onclick="idagSersnida();return false">Sérsníða Í dag</a></div></section></div>`}</div>`;
   };
   // ---- 2.139.0: uppsetning Í dag (á þessu tæki, fyrir hvern notanda) ----

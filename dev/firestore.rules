@@ -122,6 +122,8 @@ service cloud.firestore {
       allow delete: if ownWrite() && (!vett() || resource.data.get("stadfest", null) == null);
     }
     match /kostnadur/{id} { allow read: if ownRead(); allow write: if ownWrite(); }
+    // 2.212.0: Stimpilklukka (vidvera.js) – hver les og skrifar sína viðveru; fjármál (admin) les og leiðréttir allra.
+    match /vidvera/{id} { allow read: if ownRead(); allow write: if ownWrite(); }
 
     // Spjall (frá 1.4.0): rásin "almennt" sjá allir virkir; bein skilaboð (ras "dm:…") aðeins aðilarnir tveir.
     // Notandi sendir aðeins í eigin nafni og getur aðeins eytt eigin skilaboðum.

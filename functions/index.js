@@ -354,6 +354,17 @@ exports.klukkaIGangi = onSchedule({ schedule: "0 19,22 * * *", timeZone: TZ }, a
   }
 });
 
+/* ---------- 5b. Stimpilklukka (viðvera) enn inni – 2.212.0 (vidvera.js). Sama val og verkklukkan („klukka“). ---------- */
+exports.vidveraInni = onSchedule({ schedule: "5 19,22 * * *", timeZone: TZ }, async () => {
+  let s; try { s = await db.collection("vidvera").where("ut", "==", null).get(); } catch (e) { logger.warn("vidvera", e.message); return; }
+  const n = nowTZ();
+  for (const d of s.docs) { const v = d.data() || {}; if (!v.inn || !v.eigandi) continue; const h = (Date.now() - new Date(v.inn)) / 36e5; if (h < 2) continue;
+    if (!(await once("vidvera-" + d.id + "-" + n.min))) continue;
+    const hm = new Intl.DateTimeFormat("is-IS", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }).format(new Date(v.inn));
+    await send([lc(v.eigandi)], "klukka", { title: "Ertu enn í vinnunni?", body: `Þú stimplaðir þig inn kl. ${hm} – ${Math.floor(h)} klst. síðan. Mundu að stimpla þig út.`, link: link("vidvera"), tag: "vidvera" });
+  }
+});
+
 /* ---------- 6. Úthlutun á verkefni ---------- */
 exports.uthlutun = onDocumentWritten("verkefni/{id}", async ev => {
   const b = ev.data.after.exists ? ev.data.after.data() : null, a = ev.data.before.exists ? ev.data.before.data() : null; if (!b || b.prufa) return;
