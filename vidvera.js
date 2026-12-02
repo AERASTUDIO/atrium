@@ -172,6 +172,21 @@
     if (a === "up") return saveSnapshot(s => { s.stillingar = s.stillingar || {}; s.stillingar.vidvera = { ...(s.stillingar.vidvera || {}), upphaf: +v || 1 }; }).then(() => { F.m = null; render(); }).catch(e => toast(tr(() => errText(e), "Villa")));
   } });
 
+  /* ---------- 2.213.0: Verktímar á tilboði eða pöntun (t.d. tilboðsgerð) ---------- */
+  function tbTimar(id) {
+    if (!tr(() => ON("timar"), false)) return "";
+    const es = tr(() => faerslur().filter(e => !e.live && e.tbId === id), []), h = es.reduce((s, e) => s + (+e.timar || 0), 0);
+    const rows = es.slice(0, 8).map(e => `<div class="vvrow"><span class="vvtm">${E(tr(() => fmtDate(e.date), e.date))}</span><span class="vvnote">${E(tr(() => starfName(e.starfsmadur), e.starfsmadur || ""))}${e.lysing ? " · " + E(tr(() => cleanLys(e.lysing), e.lysing)) : ""}</span><span class="vvph">${fD(+e.timar || 0)} klst.</span></div>`).join("");
+    return `<section class="card vvtbt"><div class="uhch"><h3>Tímar</h3><span class="m">${es.length ? fD(h) + " klst." : "Engir tímar skráðir"}</span></div>${rows}${tr(() => MCP, false) ? `<div class="links" style="margin-top:10px"><button type="button" class="btn" onclick="vvTbTimi('${E(id)}')">+ Skrá tíma</button></div>` : ""}</section>`;
+  }
+  window.tbTimarHTML = tbTimar;
+  // Opnar Skrá tíma með tilboðinu/pöntuninni valinni – og verkefni hennar (eða „Ekkert verkefni“), ekki síðasta verkefni notandans
+  window.vvTbTimi = id => { const T = tr(() => [...salaAPI.TB(), ...salaAPI.PN()].find(x => x.id === id), null);
+    window.kind = "tima"; tr(() => { kind = "tima"; PREFILL = { tbId: id }; }, 0); openSheet();
+    setTimeout(() => { const s = document.getElementById("f-proj"); if (!s) return; const v = T?.verkefniId && [...s.options].some(o => o.value === T.verkefniId) ? T.verkefniId : ""; if (s.value !== v) { s.value = v; s.dispatchEvent(new Event("change", { bubbles: true })); } }, 60); };
+  const wrapTb = () => { const D = window.DETAIL_EXT; if (!D?.tb || D.tb.__vv) return; const o = D.tb; D.tb = id => { const h = o(id); return h ? h + tbTimar(id) : h; }; D.tb.__vv = 1; };
+  wrapTb(); setTimeout(wrapTb, 0);
+
   /* ---------- Sýniútgáfan ---------- */
   window.vidveraPrufa = st => {
     const us = (st.notendur ? Object.entries(st.notendur).map(([e, u]) => ({ email: e, ...u })) : []).slice(0, 4), out = [], t = new Date();

@@ -254,6 +254,9 @@
   .ikw .ikkg{display:flex;flex-direction:row;align-items:center;gap:4px;font-size:13px;color:var(--muted)}.ikw .ikkg input{width:78px;text-align:right}
   .ikw .ikflm{gap:6px;align-items:flex-end}.ikw .ikflm .ikin{width:110px}
   .ikcard{border:1px solid var(--line,#dce3e8);border-radius:14px;padding:14px 16px;background:var(--surface,#fff);margin:12px 0;display:flex;flex-direction:column;gap:10px}
+  .ikcard.ikdet{display:block}.ikcard.ikdet>summary{display:flex;align-items:baseline;justify-content:space-between;gap:12px;cursor:pointer;list-style:none}
+  .ikcard.ikdet>summary::-webkit-details-marker{display:none}.ikcard.ikdet>summary b{font-weight:500;font-size:15px}.ikcard.ikdet>summary span{color:var(--muted);font-size:13px}
+  .ikcard.ikdet[open]>summary{margin-bottom:10px}.ikcard.ikdet>*+*{margin-top:10px}
   .ikcard .ikct{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}.ikcard .ikct b{font-weight:500;font-size:15px}
   .ikcard .ikct small{color:var(--muted);font-weight:400;font-size:12.5px;display:block}
   .ikcard .ikk{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px 14px}
@@ -452,8 +455,9 @@
     const send = R ? R.send.map((r, i) => { const s = r.s, [stl, stc] = s.ts ? ["Tollskýrsla skráð", "ok"] : STA[s.stada || ""] || STA[""], x = raunS(s);
       return `<div class="ikbr"><div><b style="font-weight:500">${E(s.birgir || "Birgir " + (i + 1))}</b>${isP ? `<span class="ikst ${stc}">${E(stl)}</span>` : ""}<small>${r.lines.length} ${r.lines.length === 1 ? "lína" : "línur"} · ${E(s.mynt)}${s.mynt !== "ISK" && r.g ? " á " + E(fx(r.g, 2)) : ""}${s.utan ? " · utan Evrópu" : ""} · áætlaður kostnaður ${E(kr(r.sum.kostn))}${x != null ? " · raun " + E(kr(x)) + ` (<span class="${x - r.sum.kostn > 0 ? "neg" : "pos"}">${x - r.sum.kostn > 0 ? "+" : ""}${E(kr(x - r.sum.kostn))}</span>)` : ""}${s.pantad ? " · pantað " + E(String(s.pantad).slice(0, 10).split("-").reverse().join(".")) : ""}</small></div>
         ${isP && ed() ? `<div class="ikbb">${!s.stada ? `<button type="button" class="btn sm" data-ikp="pant:${E(T.id)}:${E(s.id)}">Panta hjá birgi</button>` : ""}${s.stada === "pantad" ? `<button type="button" class="btn sm" data-ikp="komid:${E(T.id)}:${E(s.id)}">Komið</button>` : ""}<button type="button" class="btn sm${s.stada === "komid" && !s.ts ? " primary" : ""}" data-ikp="ts:${E(T.id)}:${E(s.id)}">${s.ts ? "Tollskýrsla" : "Skrá tollskýrslu"}</button></div>` : ""}</div>`; }).join("") : "";
-    return `<section class="ikcard"><div class="ikct"><div><b>Kostnaður og framlegð</b><small>Aðeins starfsfólk sér þetta${F.vant ? ` · ${F.vant} ${F.vant === 1 ? "lína" : "línur"} án kostnaðarverðs` : ""}</small></div>${ed() ? `<button type="button" class="btn${T.ink ? "" : " primary"}" data-ikp="reiknir:${E(T.id)}">${T.ink ? "Opna reikni" : "Reikna úr verðum birgja"}</button>` : ""}</div>
-      <div class="ikk">${k.join("")}</div>${send ? `<div class="ikbs">${send}</div>` : ""}</section>`;
+    const opn = isP && R && R.send.some(r => r.s.stada !== "komid");   // 2.213.0: lokað nema innkaup séu í gangi
+    return `<details class="ikcard ikdet"${opn ? " open" : ""}><summary><b>Kostnaður og framlegð</b><span>${F.sala > 0 ? E(fx(F.P, 1)) + " % framlegð · " + E(kr(F.fram)) : "Ekkert kostnaðarverð skráð"}</span></summary><div class="ikct"><div><b>Kostnaður og framlegð</b><small>Aðeins starfsfólk sér þetta${F.vant ? ` · ${F.vant} ${F.vant === 1 ? "lína" : "línur"} án kostnaðarverðs` : ""}</small></div>${ed() ? `<button type="button" class="btn${T.ink ? "" : " primary"}" data-ikp="reiknir:${E(T.id)}">${T.ink ? "Opna reikni" : "Reikna úr verðum birgja"}</button>` : ""}</div>
+      <div class="ikk">${k.join("")}</div>${send ? `<div class="ikbs">${send}</div>` : ""}</details>`;
   }
 
   /* ---------- Innkaup: panta, komið, tollskýrsla ---------- */
@@ -585,8 +589,10 @@
     if (D && String(D).startsWith("tb:")) {
       const T = DOC(String(D).slice(3)), host = root.querySelector(".spdet") || root;
       if (T && !host.querySelector(".ikcard") && (T.ink || (T.linur || []).some(l => l.teg === "sala") || tr(() => ON("sala"), false))) {
-        const anchor = host.querySelector(".qrbox") || host.querySelector(".utb") || [...host.querySelectorAll(".viewtitle,.tbsh")].find(x => /^Línur/.test(x.textContent.trim()));
-        anchor ? anchor.insertAdjacentHTML("beforebegin", cardHTML(T)) : host.insertAdjacentHTML("beforeend", cardHTML(T));
+        // 2.213.0: fyrir neðan línurnar og samtöluna (ekki ofan við þær) – smáatriði sem starfsmaður opnar ef hann vill
+        const aft = host.querySelector(".utbt") || host.querySelector(".utb");
+        const anchor = host.querySelector(".qrbox") || [...host.querySelectorAll(".viewtitle,.tbsh")].find(x => /^Línur/.test(x.textContent.trim()));
+        aft ? aft.insertAdjacentHTML("afterend", cardHTML(T)) : anchor ? anchor.insertAdjacentHTML("beforebegin", cardHTML(T)) : host.insertAdjacentHTML("beforeend", cardHTML(T));
       }
     }
     let t = null; try { t = tab; } catch (e) {}

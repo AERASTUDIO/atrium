@@ -128,6 +128,9 @@ function drawForm(){
     <label>Efni<textarea id="f-note" placeholder="Valfrjálst"></textarea></label>`;
   if(kind==="tima") f=`${window.isVett&&isVett()?"":subseg}<label>Verkefni<select id="f-proj">${projOpts(true)}${window.isVett&&isVett()?"":`<option value="">Ekkert verkefni (almennt)</option>`}</select></label>
     ${window.isVett&&isVett()?"":`<label class="chk" id="f-rkw" style="flex-direction:row;align-items:center;gap:8px;color:var(--ink)" hidden><input type="checkbox" id="f-rukka" style="width:auto;min-height:0"><span class="rkt"> Rukka – fer á reikning þótt tíminn sé ekki á verkefni</span></label><label id="f-vskw" hidden>Viðskiptavinur <small>· sá sem tíminn er rukkaður á</small><select id="f-vsk"><option value="">– Velja síðar á reikningi –</option>${vskList().map(c=>`<option value="${esc(c.id)}"${false?" selected":""}>${esc(c.name)}</option>`).join("")}</select></label>`}
+    ${(()=>{try{if(!window.salaAPI||!(window.tbOK&&tbOK())) return ""; const pre=PREFILL?.tbId||"", L=[...salaAPI.TB().filter(T=>!["Hafnað"].includes(T.stada)).map(T=>["Tilboð",T]),...salaAPI.PN().filter(P=>!["Skilað","Lokið"].includes(P.stada)).map(P=>["Pöntun",P])].sort((a,b)=>String(b[1].nr||"").localeCompare(String(a[1].nr||""),"is",{numeric:true})).slice(0,60);
+      if(!L.length) return ""; /* 2.213.0: verktími á tilboð eða pöntun (t.d. tilboðsgerð) */
+      return `<label id="f-tbw">Tilboð eða pöntun <small>· valfrjálst, t.d. tilboðsgerð</small><select id="f-tb"><option value="">Ekkert</option>${L.map(([k,T])=>`<option value="${esc(T.id)}"${T.id===pre?" selected":""}>${esc(k+" "+(T.nr||"")+" "+(T.heiti&&T.heiti!=="Pöntun"?T.heiti:T.vidskiptavinur||T.tengilidur||""))}</option>`).join("")}</select></label>`;}catch(e){return "";}})()}
     <label>Undirverk<select id="f-sub"></select></label>
     <label>Lýsing<input id="f-desc" required placeholder="Hvað var gert" value="${esc(PREFILL?.desc||"")}"></label>
     ${!PREFILL?.timer&&window.taxtiSelect&&!(window.isVett&&isVett())?taxtiSelect("f-taxti",""):""}
@@ -375,7 +378,7 @@ async function save(ev){
       const id=newId();
       await saveSnapshot(s=>{const p=sFindP(s,pid), u=sid?sFindU(s,sid)[1]:null; if(p) p.timar=(p.timar||0)+t; if(u) u.timar=(u.timar||0)+t;
         s.timar=s.timar||{}; s.timar.samtals=(s.timar.samtals||0)+t; if(!s.timar.timabil||timabilOf(dt)===s.timar.timabil) s.timar.timabilSamtals=(s.timar.timabilSamtals||0)+t;
-        const L=sTimes(s); L.unshift({id,date:dt,lysing:lys,nr:u?.nr||p?.nr,verkefniId:pid,undirverkId:sid||null,fra:fr&&to?fr:null,til:fr&&to?to:null,timar:t,starfsmadur:sk,timabil:timabilOf(dt),taxti:val("f-taxti")||null,...(pid&&document.getElementById("f-rukka")?.checked&&!document.getElementById("f-rkw")?.hidden?{rukka:true}:{}),...(!pid&&document.getElementById("f-rukka")?.checked?{rukka:true,...(val("f-vsk")?{vskId:val("f-vsk")}:{})}:{})});
+        const tbI=val("f-tb")||null, tbT=tbI&&window.salaAPI?[...salaAPI.TB(),...salaAPI.PN()].find(x=>x.id===tbI):null; const L=sTimes(s); L.unshift({id,date:dt,lysing:lys,nr:u?.nr||p?.nr||tbT?.nr,...(tbI?{tbId:tbI,tbNr:tbT?.nr||null}:{}),verkefniId:pid,undirverkId:sid||null,fra:fr&&to?fr:null,til:fr&&to?to:null,timar:t,starfsmadur:sk,timabil:timabilOf(dt),taxti:val("f-taxti")||null,...(pid&&document.getElementById("f-rukka")?.checked&&!document.getElementById("f-rkw")?.hidden?{rukka:true}:{}),...(!pid&&document.getElementById("f-rukka")?.checked?{rukka:true,...(val("f-vsk")?{vskId:val("f-vsk")}:{})}:{})});
         L.sort((a,b)=>String(b.date+(b.fra||"")).localeCompare(String(a.date+(a.fra||"")))); s.timar.nyjast=L.slice(0,10);});
       toast(`Skráð: ${hrs(t)}`);
     }
