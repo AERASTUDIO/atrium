@@ -205,7 +205,7 @@
   const TIC = { verkefni: "verk", tilbod: "tilb", pantanir: "pant", timar: "tim", fjarmal: "reikn", dagatal: "cal", verkdag: "cal", vidsk: "vsk", bunadur: "box", skjol: "skjol" };
   const TDEF = () => isRent() ? ["pantanir", "verkefni", "tilbod", "timar", "fjarmal", "dagatal", "verkdag", "bunadur", "vidsk", "skjol"] : ["verkefni", "tilbod", "timar", "fjarmal", "pantanir", "dagatal", "verkdag", "vidsk", "bunadur", "skjol"];
   const tAvail = () => TDEF().filter(k => secOk(k) && (k !== "fjarmal" || tr(() => can("fjarmal"), false)));
-  const tGet = () => { let L = null; try { L = JSON.parse(localStorage.getItem("atr-simflis") || "null"); } catch (e) {} const A = tAvail(); return Array.isArray(L) ? L.filter(k => A.includes(k)) : A.slice(0, 6); };
+  const tGet = () => { let L = null; try { L = JSON.parse(localStorage.getItem("atr-simflis") || "null"); } catch (e) {} const A = tAvail(); return Array.isArray(L) ? L.filter(k => A.includes(k)) : []; };   // 2.211.0: Svæði slökkt sjálfgefið (Breyta í Sérsníða bætir við)
   const tSet = L => { try { localStorage.setItem("atr-simflis", JSON.stringify(L)); } catch (e) {} };
   function tileHTML(k) {
     const x = secOk(k); if (!x) return ""; const d = tr(() => TILE[k]?.(), null); if (TILE[k] && !d) return "";

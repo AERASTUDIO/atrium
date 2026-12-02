@@ -148,7 +148,7 @@
     const hdc = document.getElementById("vb-hd"); hdc.onchange = () => { ["vb-f", "vb-t"].forEach(i => document.getElementById(i).disabled = hdc.checked); };
     document.getElementById("vb-x").onclick = closeSheet;
     if (f) document.getElementById("vb-del").onclick = async () => { if (!await atrJa(`Eyða viðburðinum „${heiti || "Upptekinn"}“?`, { ja: "Eyða", haetta: true })) return;
-      await saveSnapshot(s => { s.fundir = (s.fundir || []).filter(x => x.id !== f.id); }); if (window.EINKA?.[f.id]) { delete window.EINKA[f.id]; window.heimSaveDoc?.(); } closeSheet(); toast("Viðburði eytt"); };
+      await saveSnapshot(s => { s.fundir = (s.fundir || []).filter(x => x.id !== f.id); }); if (f.msEventId) tr(() => window.fbEyda?.(f)); if (window.EINKA?.[f.id]) { delete window.EINKA[f.id]; window.heimSaveDoc?.(); } closeSheet(); toast("Viðburði eytt"); };
     document.getElementById("vbf").onsubmit = async e => { e.preventDefault(); const msgEl = document.getElementById("f-msg"), say = t2 => { msgEl.innerHTML = `<div class="msg err">${E(t2)}</div>`; };
       const h = document.getElementById("vb-h").value.trim(), d2 = document.getElementById("vb-d").value, allDay = hdc.checked;
       const nt = v => { v = String(v || "").trim().replace(/[.,]/, ":"); if (/^\d{1,2}$/.test(v)) v += ":00"; const m2 = v.match(/^(\d{1,2}):(\d{2})$/); return m2 && +m2[1] < 24 && +m2[2] < 60 ? pad(+m2[1]) + ":" + m2[2] : ""; };
@@ -161,6 +161,7 @@
         if (ek2) { window.EINKA = { ...(window.EINKA || {}), [nid]: { heiti: h } }; } else if (window.EINKA?.[nid]) { delete window.EINKA[nid]; }
         await saveSnapshot(s => { s.fundir = s.fundir || []; const q = s.fundir.find(x => x.id === nid); if (q) Object.assign(q, rec); else s.fundir.push({ id: nid, ...rec }); });
         try { await window.heimSaveDoc?.(); } catch (x) {}
+        if (f?.msEventId && window.fbSend) fbSend(nid, { heiti: h });   // 2.209.0: viðburður sem er líka í Outlook uppfærist þar
         closeSheet(); toast(ek2 ? "Viðburður vistaður – aðrir sjá „Upptekinn“" : "Viðburður vistaður");
       } catch (err) { document.getElementById("vb-ok").disabled = false; say(err?.message || String(err)); } };
   }
