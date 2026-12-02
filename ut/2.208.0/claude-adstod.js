@@ -105,6 +105,13 @@
       C.ui.push({ prop: id });
       return { tillaga: "Birt notandanum til staðfestingar – ekkert vistað enn.", verkefni: pName(p), dags: a.dags, fra: fr, til: to, klst: C.props[id].klst };
     },
+    // 2.208.0 (áfangi 1): tillaga að tilboði úr erindi – vistast á erindinu (erindi.js), ekkert tilboð stofnað fyrr en starfsmaður samþykkir
+    leggja_til_tilbod(a) {
+      if (!window.erindiAPI?.tillaga) return { villa: "Erindi eru ekki virk í þessari uppsetningu." };
+      const r = window.erindiAPI.tillaga(a); if (r?.villa) return r;
+      if (!C.headless) C.ui.push({ a: "Tillagan að tilboði er komin á erindið – opnaðu það til að fara yfir og senda." });
+      return { birt: "Tillagan er vistuð á erindinu – starfsmaður fer yfir og sendir. Ekkert sent." };
+    },
     opna({ tegund, id }) {
       const k = { verkefni: "verk:", tilbod: "tb:", reikningur: "reikn:", vidskiptavinur: "vsk:" }[tegund]; let x = id;
       if (tegund === "verkefni") { const p = findP(id); if (!p) return { villa: "Fann ekki verkefnið" }; x = p.id; }
@@ -120,13 +127,13 @@
     const d = String(DETAIL || ""); if (d.startsWith("verk:")) { const p = VK().find(x => x.id === d.slice(5)); return p ? `verkefnið ${pName(p)} (id ${p.id})` : ""; }
     if (d) return d; return "flipinn " + (typeof tab !== "undefined" ? tab : "");
   }, "");
-  async function post(messages) {
+  async function post(messages, ctx) {
     if (window.AERA_DEMO) return demoSvar(messages);
     const tok = await window.__DB?.idToken?.(); if (!tok) throw new Error("Ekki innskráð(ur)");
     // 2.165.2: samhengið er fryst fyrir hverja spurningu (C.ctx) – kerfisfyrirmælin mega ekki breytast í miðri verkfæraumferð
-    const n = new Date(); C.ctx = C.ctx || { dags: iso(n), vikudagur: DN[n.getDay()], skjar: skjar(), org: window.ORG?.nafn || "" };
+    const n = new Date(); if (!ctx) C.ctx = C.ctx || { dags: iso(n), vikudagur: DN[n.getDay()], skjar: skjar(), org: window.ORG?.nafn || "" };
     const r = await fetch(URL_(), { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok },
-      body: JSON.stringify({ messages, samhengi: C.ctx }) });
+      body: JSON.stringify({ messages, samhengi: ctx || C.ctx }) });
     const j = await r.json().catch(() => null);
     if (!r.ok) throw new Error(j?.villa || (r.status === 404 ? "Huginn er ekki uppsettur í þessari uppsetningu." : "Villa " + r.status));
     return j;
@@ -161,6 +168,24 @@
     } catch (e) { C.ui.push({ err: String(e.message || e) }); C.msgs.length = n0; /* spurningin stendur eftir svo hægt sé að reyna aftur */ }
     C.busy = false; draw();
   }
+  /* 2.208.0: Huginn án spjallglugga (Útbúa tilboð á erindi) – sama fall, sömu verkfæri og sama þak; samtalið er ekki vistað.
+     Skilar { texti, kollud: [nöfn verkfæra] }. Drög að pósti og tímatillögur fara ekki í spjallið. */
+  window.hugKeyra = async function (q, skjarTxt) {
+    const n = new Date(), ctx = { dags: iso(n), vikudagur: DN[n.getDay()], skjar: String(skjarTxt || "").slice(0, 300), org: window.ORG?.nafn || "" };
+    const msgs = [{ role: "user", content: String(q) }], kollud = [], texti = [];
+    C.headless = true;
+    try {
+      for (let i = 0; i < 10; i++) {
+        const j = await post(msgs, ctx); msgs.push({ role: "assistant", content: j.content }); if (j.notkun) C.notkun = j.notkun;
+        j.content.filter(b => b.type === "text" && b.text.trim()).forEach(b => texti.push(b.text.trim()));
+        if (j.stop_reason !== "tool_use") break;
+        msgs.push({ role: "user", content: j.content.filter(b => b.type === "tool_use").map(b => { kollud.push(b.name);
+          let out; try { out = b.name === "drog_ad_posti" || b.name === "skra_tima" || b.name === "opna" ? { villa: "Ekki í boði hér – notaðu leggja_til_tilbod." } : TOOLS[b.name] ? TOOLS[b.name](b.input || {}) : { villa: "Óþekkt verkfæri" }; } catch (e) { out = { villa: String(e.message || e) }; }
+          let s2 = JSON.stringify(out); if (s2.length > 50000) s2 = s2.slice(0, 50000) + "…(stytt)"; return { type: "tool_result", tool_use_id: b.id, content: s2 }; }) });
+      }
+    } finally { C.headless = false; }
+    return { texti: texti.join("\n\n"), kollud };
+  };
   function spyrja(t, synt) {   // synt: styttri texti sem birtist notandanum (t.d. frá Tillögu); t fer til Hugins
     t = String(t || "").trim(); if (!t || C.busy) return;
     // samtal verður að enda á svari Claude áður en ný spurning bætist við
