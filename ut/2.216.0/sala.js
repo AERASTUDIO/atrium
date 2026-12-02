@@ -925,7 +925,7 @@
       .filter(u => u.sk && !ownSk.has(u.sk) && !seen.has(u.sk) && seen.add(u.sk)).sort((a, b) => String(a.nafn).localeCompare(String(b.nafn), "is")) : [];
     // Starfsfólk án innskráningar (ekkert netfang) birtist líka sem merki
     const anE = (T.starfsmenn || []).filter(sk => !all.has(lcE(skE(sk)))).map(sk => `<span class="tbm">${esc((typeof STARFS === "function" ? STARFS() : []).find(x => x.sk === sk)?.nafn || sk)}${MCP ? `<button type="button" data-act="tbmenn:rm:${esc(T.id)}:${esc(sk)}" aria-label="Fjarlægja">×</button>` : ""}</span>`).join("");
-    return `<div class="tbmenn"><span class="kind">Starfsfólk</span>${(chips + anE) || `<span class="hint">Enginn skráður – stjórnendur fá tilkynningar</span>`}${opts.length ? `<select aria-label="Bæta við starfsmanni" onchange="if(this.value){doAct('tbmenn:add:${esc(T.id)}:'+this.value)}"><option value="">+ Bæta við</option>${opts.map(u => `<option value="${esc(u.sk)}">${esc(u.nafn || u.email)}</option>`).join("")}</select>` : ""}</div>`;
+    return `<div class="tbmenn"><span class="kind">Starfsfólk</span>${(chips + anE) || `<span class="hint" title="Stjórnendur fá tilkynningar á meðan enginn er skráður">Enginn skráður</span>`}${opts.length ? `<select aria-label="Bæta við starfsmanni" onchange="if(this.value){doAct('tbmenn:add:${esc(T.id)}:'+this.value)}"><option value="">+ Bæta við</option>${opts.map(u => `<option value="${esc(u.sk)}">${esc(u.nafn || u.email)}</option>`).join("")}</select>` : ""}</div>`;
   }
   const mkPontun = (T, id, nr) => ({ starfsmenn: (T.starfsmenn || []).slice(), postConv: T.postConv || null, postBox: T.postBox || null, id, pontun: true, nr, deild: "blandad", heiti: T.heiti || "Pöntun", vskId: T.vskId || null, vidskiptavinur: T.vidskiptavinur || null, tengilidur: T.tengilidur || null, simi: null, netfang: T.netfang || null,
     uppruni: "tilbod", ytriNr: null, stadsetning: T.stadsetning || null, fra: T.fra || null, til: T.til || T.fra || null, dags: isoDay(new Date()), stada: "Staðfest", afsl: +T.afsl || 0, athugasemd: null,
@@ -940,7 +940,8 @@
   // Samþykkt tilboð er læst (2.61.0): breytingar fara í pöntunina eða nýja útgáfu
   const laest = T => !isP(T) && T?.stada === "Samþykkt";
   // Staða tilboðs eins og hún er sögð (2.61.0): sent tilboð bíður svars; samþykki viðskiptavinar bíður staðfestingar starfsmanns
-  const stTxt = T => isP(T) ? T.stada : T.bidur && T.stada !== "Samþykkt" && T.stada !== "Hafnað" ? "Bíður staðfestingar" : T.stada === "Sent" ? (() => { const d = T.sent ? Math.floor((Date.now() - new Date(String(T.sent).slice(0, 10) + "T12:00")) / 864e5) : 0; return d >= 2 ? "Sent · " + d + " dagar" : "Sent · bíður svars"; })() : T.stada;   // 2.214.0: hversu lengi tilboð hefur beðið
+  const stTxt = T => isP(T) ? T.stada : T.bidur && T.stada !== "Samþykkt" && T.stada !== "Hafnað" ? "Bíður staðfestingar" : T.stada === "Sent" ? (() => { if (T.gildir && String(T.gildir).slice(0, 10) < new Date().toISOString().slice(0, 10)) return "Sent · útrunnið";   // 2.216.0
+      const d = T.sent ? Math.floor((Date.now() - new Date(String(T.sent).slice(0, 10) + "T12:00")) / 864e5) : 0; return d >= 2 ? "Sent · " + d + " dagar" : "Sent · bíður svars"; })() : T.stada;   // 2.214.0: hversu lengi tilboð hefur beðið
   const pontunAf = T => PN().find(x => x.tilbodId === T.id) || null;
   // Hver afhenti og hver tók á móti (2.61.0): innskráður starfsmaður og tími þegar pöntun fer í Afhent / Skilað (hnappur, skönnun eða kvittun)
   const stNafn = sk => { try { return (STARFS().find(x => x.sk === sk) || {}).nafn || ""; } catch (e) { return ""; } };

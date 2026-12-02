@@ -66,7 +66,7 @@
     const sub = [x.sia === "fra" ? x.siaAst || "Síað frá" : "", fg.tegund && fg.tegund !== "Annað" && x.sia !== "fra" ? fg.tegund : "", UPL(x.uppruni), x.sia ? "" : x.abyrgd ? skNafn(x.abyrgd) : "Óúthlutað", x.vidskiptavinur && x.vidskiptavinur !== hver(x) ? x.vidskiptavinur : ""].filter(Boolean).join(" · ");
     return `<div class="lrow tap errow${nytt ? " ernew" : ""}" ${tapAttr("er", x.id)}><div class="ll eric" title="${E_(UPL(x.uppruni))}">${I(IC[x.uppruni] || IC.annad)}</div>
       <div class="lm"><div class="lt"><b>${E_(hver(x))}</b> · ${E_(fyrirs(x))}</div><div class="ls">${E_(sub)}${x.flokka ? ' · <span class="erhug">Huginn flokkar…</span>' : ""}</div></div>
-      <div class="lr">${fg.forgangur === "Hár" && OPIN(x) ? '<span class="tag">Áríðandi</span>' : ""}<span class="pill ${x.sia ? "" : tr(() => toneOf(x.stada), "")}">${E_(x.sia ? "Síað frá" : x.stada)}</span><span class="lc">${E_(tima(x.sidast || x.barst || x.stofnad_t))}</span></div>${tr(() => CHEV, "")}</div>`;
+      <div class="lr">${x.tillaga && !x.tillaga.stofnad && !x.tillaga.engin && (x.tillaga.linur || []).length && OPIN(x) ? '<span class="tag ertag">Tillaga tilbúin</span>' : ""}${fg.forgangur === "Hár" && OPIN(x) ? '<span class="tag">Áríðandi</span>' : ""}<span class="pill ${x.sia ? "" : tr(() => toneOf(x.stada), "")}">${E_(x.sia ? "Síað frá" : x.stada)}</span><span class="lc">${E_(tima(x.sidast || x.barst || x.stofnad_t))}</span></div>${tr(() => CHEV, "")}</div>`;
   }
   function vErindi() {
     const all = ER().slice().sort((a, b) => String(b.sidast || b.barst || b.stofnad_t || "").localeCompare(String(a.sidast || a.barst || a.stofnad_t || "")));
