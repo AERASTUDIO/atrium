@@ -1067,3 +1067,137 @@ html[data-utlit="u4"] body.kerfi #view .fkhead > .fkav{margin-left:0!important;m
   /* Línur sem byrja á heiti (Viðskiptavinir o.fl.): heiti og staða í sömu línu */
   html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .splist .urow:has(> .t:first-child) > .t{grid-row:1!important;grid-column:1!important}
 }
+/* ===== 2.206.0 – Heildaryfirferð, þriðji skammtur ===== */
+@media (min-width:1024px){
+/* Tímar › Vikan: tillaga „Úr dagatali“ eins og færsla með brotinni rönd, ekki brotinn kassi; „+ Skrá“ sem tengill */
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .uweek .usug{border:0!important;border-left:2px dashed color-mix(in srgb,var(--kacc) 55%,var(--line2))!important;border-radius:4px 7px 7px 4px!important;background:color-mix(in srgb,var(--u4-fill) 70%,transparent)!important;padding:7px 9px!important;gap:1px!important}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .uweek .usug small{font-weight:500!important;color:var(--muted)!important}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .uweek .usug > span{font-weight:500;color:var(--ink2,var(--ink))!important}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .uweek .usug button{width:auto!important;align-self:flex-start;height:auto!important;min-height:0!important;line-height:1.4!important;margin-top:3px;padding:0!important;background:none!important;border:0!important;color:var(--kacc)!important;font-weight:600!important;text-align:left}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .uweek .usug button:hover{text-decoration:underline}
+}
+/* Tómur dagur: ekkert „–“ í haus */
+html[data-utlit="u4"] body.kerfi #view .uweek .udh .m{visibility:hidden}
+@media (min-width:1024px){
+  /* „+“ situr beint undir færslum dagsins, ekki á miðju auðu svæði; „+ Skrá tíma“ þegar bendill er yfir deginum */
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .uweek .uday .uadd{align-items:flex-start!important;justify-content:flex-start!important;margin-top:0!important;min-height:44px!important;border:0!important;border-radius:7px!important;padding:2px 0 0!important}
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .uweek .uday .uadd::before{content:"+";height:26px!important;padding:0 9px!important;border-radius:6px!important;font-size:14px!important;opacity:.45;background:none!important;box-shadow:none!important;color:var(--muted)!important}
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .uweek .uday:hover .uadd::before,html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .uweek .uday .uadd:focus-visible::before{content:"+ Skrá tíma";font-size:12.5px!important;opacity:1;color:var(--kacc)!important}
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .uweek .uday .uadd:hover{background:transparent!important}
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .uweek .uday .uadd:hover::before{background:var(--u4-hov)!important}
+}
+
+/* Dagatal › Verk: kubbar eins og í Tímum (rönd + daufur flötur), styttri heiti, „+ Verk“ aðeins við bendil */
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .vpwk .vpcol{padding:8px 6px 12px!important;gap:5px!important}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .vpwk .vpc{border:0!important;border-left:2px solid var(--vpr)!important;border-radius:4px 7px 7px 4px!important;background:color-mix(in srgb,var(--vpr) 8%,var(--surface))!important;box-shadow:none!important;transform:none!important;padding:7px 28px 8px 9px!important;gap:1px!important}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .vpwk .vpc:hover{background:color-mix(in srgb,var(--vpr) 14%,var(--surface))!important}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .vpwk .vpc.vpdone{opacity:.6}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .vpwk .vpc .dvt{font-size:11.5px!important;font-weight:600}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .vpwk .vpc b{font-size:13px!important;line-height:1.3!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .vpwk .vpc small{font-size:11.5px!important}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .vpwk .vpc .vpwarn{margin-top:3px!important;font-size:11.5px!important;font-weight:500!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .vpwk .vpc .vpwarn::before{width:6px!important;height:6px!important}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .vpwk .vpc .vpw{margin-top:4px}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .vpwk .vpchk{top:7px!important;right:7px!important;width:18px!important;height:18px!important;min-height:18px!important;min-width:18px!important}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .vpwk .vpadd{border:0!important;background:none!important;border-radius:6px!important;padding:5px 9px!important;text-align:left;font-weight:600!important;color:var(--muted)!important;opacity:.45!important}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .vpwk .vpadd:is(:hover,:focus-visible){background:var(--u4-hov)!important;color:var(--kacc)!important;opacity:1!important}
+@media (hover:hover) and (min-width:1024px){
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .vpwk .vpcol:not(:hover) .vpadd:not(:focus-visible){opacity:0!important}
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .vpwk .vpcol:hover .vpadd{opacity:1!important;color:var(--kacc)!important}
+}
+/* Dagatal: Dagur/Vika/Mánuður í sömu hæð og ‹ Í dag › (enginn neðri spássía sem skekkir röðina) */
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .uhr.dtnav{align-items:center!important}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .uhr.dtnav > .seg{margin:0 12px 0 0!important}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .hdhead:has(> .dtnav){margin-bottom:8px!important}
+/* Dagatal › Fólk: skýring og litalykill í einni þéttri línu; skráðir tímar daufir án skástrika */
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .dthint{margin:0 0 4px!important;font-size:12.5px!important;color:var(--muted)!important}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .dtleg{gap:6px 14px!important;font-size:12px!important;margin:0 0 14px!important;align-items:center}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .dtleg .dtlh{display:none!important}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .dtleg .dtfl{margin:0 0 0 auto!important;padding:0!important;font-size:12.5px!important;font-weight:600}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .dwe.dwe-t{background:color-mix(in srgb,var(--muted) 9%,var(--surface))!important;border-left:2px dashed color-mix(in srgb,var(--muted) 45%,transparent)!important;border-radius:4px 7px 7px 4px!important}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .dwe.dwe-t b{font-size:12px!important;font-weight:500!important}
+html[data-utlit="u4"] body.kerfi #view .dtleg i.dwe-t{background:color-mix(in srgb,var(--muted) 18%,var(--surface))!important}
+@media (max-width:699px){
+  /* Síur í síma: lausar pillur sem fletta frá brún að brún, ekki annar grár rofi undir flipunum */
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f):not(#u4g) body.kerfi #view .smflt .uchips.smtrk2{display:flex!important;flex-wrap:nowrap!important;background:none!important;border-radius:0!important;padding:0 16px!important;margin:0 -16px!important;width:auto!important;max-width:none!important;gap:6px!important;overflow-x:auto!important;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f):not(#u4g) body.kerfi #view .smflt .uchips.smtrk2 .uchip{flex:none!important;height:30px!important;min-height:30px!important;padding:0 11px!important;border-radius:7px!important;background:var(--u4-fill)!important;color:var(--ink2,var(--ink))!important}
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f):not(#u4g) body.kerfi #view .smflt .uchips.smtrk2 .uchip.on{background:var(--gra,#2A3441)!important;color:var(--on-gra,#fff)!important;box-shadow:none!important}
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f):not(#u4g) body.kerfi #view .smflt .uchips.smtrk2 .uchip.on .lifi{color:inherit!important}
+  html[data-utlit="u4"] body.kerfi #view .smflt .uchips.smtrk2 > :last-child{margin-right:24px!important}
+  /* Flipar sem fletta: dofna út við hægri brún svo sést að meira er til */
+  html[data-utlit="u4"] body.kerfi #view .smtrack:not(:has(> :last-child:is(.on,[aria-current]))){-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent)}
+}
+@media (max-width:1023px){
+  /* Stafrófshópar (Viðskiptavinir o.fl.): eitt samfellt spjald, stafurinn sem lítill millititill */
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f):not(#u4g) body.kerfi #view .smlist > .smlc:has(> .ugrp):has(+ .smlc > .ugrp){border-bottom-left-radius:0!important;border-bottom-right-radius:0!important;margin-bottom:-14px!important}
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f):not(#u4g) body.kerfi #view .smlist > .smlc:has(> .ugrp) + .smlc:has(> .ugrp){border-top-left-radius:0!important;border-top-right-radius:0!important;clip-path:inset(0 -2px -2px -2px)}
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f):not(#u4g) body.kerfi #view .smlist > .smlc > .ugrp{padding:10px 0 2px 0!important;margin:0!important;font-size:12px!important;font-weight:600!important}
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f):not(#u4g) body.kerfi #view .smlist > .smlc + .smlc > .ugrp{border-top:1px solid var(--line)}
+}
+@media (max-width:699px){
+  /* Dagatal í síma: ‹ Í dag › og dagsetning í fyrstu línu, sýn og vikubyrjun í annarri – ekkert sem fer út fyrir skjáinn */
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f):not(#u4g) body.kerfi #view .smxtra:has(> .dtnd){flex-wrap:wrap!important;overflow:visible!important;gap:8px!important;align-items:center}
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f):not(#u4g) body.kerfi #view .smxtra:has(> .dtnd) > :is(.btn,select){height:36px!important;min-height:36px!important}
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f):not(#u4g) body.kerfi #view .smxtra:has(> .dtnd) > :is(select,.seg){order:5;flex:1 1 0!important;width:auto!important;min-width:120px!important;margin:0!important}
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f):not(#u4g) body.kerfi #view .smxtra:has(> .dtnd) > .dtnd{order:6}
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f):not(#u4g) body.kerfi #view .smxtra:has(> .dtnd) > .seg > *{flex:1 1 0;min-width:0;padding:0 6px!important;height:30px!important;min-height:30px!important;font-size:13px!important}
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f):not(#u4g) body.kerfi #view .smxtra:has(> .dtnd) > .seg{height:36px!important;padding:3px!important;align-items:center}
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f):not(#u4g) body.kerfi #view .smxtra:has(> .dtnd) > .dtrng{flex:1 1 140px;min-width:0;margin:0 0 0 4px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px!important;font-weight:600}
+  /* Dagatal › Verk í síma: engin tvöföld spássía; síur fletta, leit og „+ Verk“ í einni línu */
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f):not(#u4g) body.kerfi #view .vpbar{margin:0 0 12px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;flex-wrap:wrap!important;gap:8px!important;overflow:visible!important}
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f):not(#u4g) body.kerfi #view .vpbar > .uchip{height:30px!important;min-height:30px!important;padding:0 11px!important;border-radius:7px!important;font-size:12.5px!important}
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f):not(#u4g) body.kerfi #view .vpbar > .vpq{order:10;flex:1 1 200px!important;min-width:0!important;width:auto!important;height:38px!important}
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f):not(#u4g) body.kerfi #view .vpbar > .vpnew{order:11;margin:0!important;height:38px!important;min-height:38px!important}
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f):not(#u4g) body.kerfi #view .card.vpwk{margin:0!important}
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f):not(#u4g) body.kerfi #view .vpwk .vpcol{padding:10px 12px 12px!important}
+}
+
+/* ===== 2.207.0 – Heildaryfirferð, fjórði skammtur: síminn ===== */
+/* Engir punktar á undan fyrirsögnum (Meira › Vinna, Samskipti, Skrár …) */
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c) body.kerfi.sm .smct > i{display:none}
+/* „Tengjast Microsoft“ fyrir miðju eins og textinn fyrir ofan (Póstur, Skjöl) */
+html[data-utlit="u4"] body.kerfi #view .empty > .links{display:flex;justify-content:center}
+/* Tölva: Huginn-pillan lá yfir Senda-hnappinum í Spjalli – þar er Huginn í ⌘K */
+@media (min-width:1024px){html[data-utlit="u4"] body:has(#view .spwrap) #u4hug{display:none}}
+@media (max-width:1023px){
+  /* Sími: Huginn er hringhnappur (48 px) í stað breiðrar pillu – hylur ekki lykiltölur og línur */
+  html[data-utlit="u4"] #u4hug{width:48px;height:48px;padding:0;justify-content:center;border-radius:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+  html[data-utlit="u4"] #u4hug span{display:none}
+  html[data-utlit="u4"] #u4hug svg{width:20px;height:20px}
+  /* „Síðast breytt …“ flaut á miðjum skjá á styttri síðum – útgáfan og staðan eru í Meira og Stillingum */
+  html[data-utlit="u4"] body.kerfi.sm .foot #foot{display:none}
+}
+@media (max-width:699px){
+  /* Heimilisfang í eigin línu – netfangið byrjar ekki á „·“ */
+  html[data-utlit="u4"] body.kerfi #view .usub .maplnk + .msep{display:none}
+  html[data-utlit="u4"] body.kerfi #view .usub .maplnk{display:flex}
+}
+@media (max-width:699px){
+  /* Fellilistasíur (Erindi, Skjöl): ein lína af þéttum listum sem flettist, í stað stórra reita í tveimur línum */
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c) body.kerfi.sm #view .fsels{display:flex!important;flex-wrap:nowrap;gap:8px;overflow-x:auto;scrollbar-width:none;margin:2px -16px 14px!important;padding:0 16px}
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c) body.kerfi.sm #view .fsels::-webkit-scrollbar{display:none}
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c) body.kerfi.sm #view .fsels > select{flex:none;width:auto!important;max-width:220px;height:38px!important;min-height:38px!important;font-size:14px!important;padding:0 32px 0 12px!important;margin:0!important}
+  /* Lykiltölur Erinda: þrjár jafnbreiðar */
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c) body.kerfi.sm #view > .kpis{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 6px}
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c) body.kerfi.sm #view > .kpis > .card{margin:0!important;min-width:0;width:auto!important}
+}
+@media (max-width:699px){
+  /* Flokkalisti í síuröðinni (Vörulisti): sama hæð og pillurnar, ekki 44 px reitur sem skerst */
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d) body.kerfi.sm #view .smflt .smtrk2 .smsel{flex:none;margin:0!important;display:block}
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d) body.kerfi.sm #view .smflt .smtrk2 .smsel select{height:30px!important;min-height:30px!important;padding:0 28px 0 11px!important;border-radius:7px!important;font-size:13px!important;font-weight:500;border:0!important;background-color:var(--u4-fill)!important;width:auto!important}
+  /* Erindi: staðan er í hópfyrirsögninni – pillan endurtók hana og skar tímann af */
+  html[data-utlit="u4"] body.kerfi.sm #view .errow .lr > .pill{display:none}
+}
+/* Svið sem kemur úr línum pöntunar: enginn punktur í merkinu (skýringin er í title) */
+html[data-utlit="u4"] body.kerfi #view button.upill.svtog.lock::after{display:none}
+/* Fundur › Hvar: staðurinn er tengill í venjulegri stærð, ekki 30 px lykiltala */
+html[data-utlit="u4"] body.kerfi #view .ukp b .maplnk{font-size:15px;font-weight:600;line-height:1.35;display:inline-flex;align-items:flex-start;gap:4px}
+@media (max-width:699px){
+  /* Línur reiknings: Magn · Verð · Upphæð í þremur dálkum, tölur hægrijafnaðar */
+  html:not(#u2a):not(#u2b):not(#u2c) body.kerfi #view .utb .utbr.r4{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  html:not(#u2a):not(#u2b):not(#u2c) body.kerfi #view .utb .utbr.r4 > :not(:first-child){text-align:right}
+}
+/* Vörulisti við hlið opins atriðis: flokkurinn er í hópfyrirsögninni – ekki aftur í hverri línu */
+@media (min-width:1024px){
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d) body.kerfi #view .split:not(.nodet) .splist .urow.ul > .t > .m{display:none!important}
+}

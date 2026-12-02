@@ -2,7 +2,9 @@
    Hluti af aðalkóða appsins (klofinn úr index.html í 1.9.0). Venjulegt (ekki module) script: allar skrárnar deila
    sömu víðværu breytum og hlaðast í þeirri röð sem index.html telur þær upp. */
 /* ---------- Þema: sjálfvirkt (ljóst á tölvu, dökkt í síma), ljóst eða dökkt ---------- */
-let THEME="auto"; try{THEME=localStorage.getItem("aera-theme")||"auto";}catch(e){}
+let THEME="dark"; try{THEME=localStorage.getItem("aera-theme")||"";}catch(e){}
+/* 2.207.0: aðeins Ljóst eða Dökkt (Dagur 2.12.2026) – „Sjálfvirkt“ er horfið; eldra val verður ljóst/dökkt eftir sólinni þegar appið opnast */
+if(THEME!=="light"&&THEME!=="dark") THEME="";
 const THEME_IC={auto:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>',
   light:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>',
   dark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>'};
@@ -13,11 +15,13 @@ function setVariant(kind,v){if(kind==="light") LVAR=v; else DVAR=v; try{localSto
 /* 2.177.0: U4 – útgáfa útlits (u4 nýtt / u3 fyrra) og bakgrunnur (lif = dagsbirta og norðurljós, hlut = hlutlaus).
    Í U4 fylgir „Sjálfvirkt“ sólinni í Reykjavík (sólris og sólsetur eftir mánuðum, UTC = íslenskur tími). */
 let UTLIT_GEYMT=(()=>{try{return localStorage.getItem("aera-utlit")||"";}catch(e){return "";}})();
-let UTLIT=["u3","u4"].includes(UTLIT_GEYMT)?UTLIT_GEYMT:(window.ORG?.u4?"u4":"u3");
-let BAKGR=(()=>{try{return localStorage.getItem("aera-bakgr")==="hlut"?"hlut":"lif";}catch(e){return "lif";}})();
+/* 2.207.0: útlitsval tekið út (Dagur 2.12.2026) – allir fá nýja útlitið með norðurljósum, Jökli og glerstiku; aðeins Ljóst eða Dökkt er valið */
+let UTLIT="u4";
+let BAKGR="lif";
 const SOL_RVK=[[11.2,16],[9.8,17.5],[8.2,19],[6.5,20.5],[4.8,22],[3.2,23.5],[3.8,23],[5.3,21.5],[6.9,19.8],[8.4,18],[9.9,16.5],[11.2,15.6]];
 function solarThema(d=new Date()){const m=d.getUTCMonth(), n=(m+1)%12, f=Math.min(1,Math.max(0,(d.getUTCDate()-1)/30)), a=SOL_RVK[m], b=SOL_RVK[n];
   const ris=a[0]+(b[0]-a[0])*f, set=a[1]+(b[1]-a[1])*f, h=d.getUTCHours()+d.getUTCMinutes()/60; return h>=ris&&h<set?"light":"dark";}
+if(!THEME) THEME=solarThema();
 function u4bg(){const on=UTLIT==="u4"&&BAKGR==="lif"; let el=document.getElementById("u4bg");
   if(on&&!el&&document.body){el=document.createElement("div"); el.id="u4bg"; el.setAttribute("aria-hidden","true"); el.innerHTML="<i></i><i></i><i></i><i></i>"; document.body.prepend(el);} else if(!on&&el) el.remove();}
 function utlitAttr(){const h=document.documentElement; h.dataset.utlit=UTLIT; h.dataset.bakgr=BAKGR; THEME_L.auto=UTLIT==="u4"?"Sjálfvirkt þema (fylgir sólinni: ljóst að degi, dökkt að kvöldi)":"Sjálfvirkt þema (ljóst á tölvu, dökkt í síma)"; u4bg();}
@@ -27,21 +31,20 @@ function applyTheme(){const eff=THEME==="auto"?(UTLIT==="u4"?solarThema():(match
   /* 2.142.0: innskráning fylgir þema – Atrium-orðmerki og merki fyrirtækis í réttri útgáfu */ try{const lw=document.querySelector("#login .lword"); const dk=UTLIT==="u4"||eff!=="light"; /* 2.196.0: í U4 er innskráningin alltaf dökk */ if(lw) lw.src="icons/atrium-ordmerki-"+(dk?"dokk":"ljos")+".svg"; const lc=document.getElementById("login-colog"), lcu=UTLIT==="u4"?(lg.dokk||lg.ljos):cu; if(lc&&lcu&&lc.getAttribute("src")!==lcu) lc.src=lcu;}catch(e){}
   const b=document.getElementById("themebtn"); if(b){b.innerHTML=THEME_IC[THEME]; b.setAttribute("aria-label",THEME_L[THEME]+" – ýttu til að skipta"); b.title=THEME_L[THEME];}}
 /* 2.143.0: litaútfærsla (Grafít · Fjörður · Sjór · Lyng · Leir) – byggð á litum U2d; geymd á tækinu eins og þemað */
-let LITUR="grafit"; try{LITUR=localStorage.getItem("aera-litur")||(UTLIT==="u4"?"jokull":"grafit");}catch(e){}
-if(UTLIT==="u4"&&!UTLIT_GEYMT){LITUR="jokull"; try{localStorage.setItem("aera-utlit","u4"); localStorage.setItem("aera-litur","jokull");}catch(e){}} // fyrsta opnun í U4: Jökull
+let LITUR="jokull"; try{localStorage.setItem("aera-utlit","u4"); localStorage.setItem("aera-litur","jokull"); localStorage.removeItem("aera-bakgr"); localStorage.removeItem("aera-stika");}catch(e){}
 const LITIR_U2={jokull:["Jökull","#0E7C8A","#4FD6C8"],grafit:["Grafít","#2A3441","#2B63A6"],blar:["Fjörður","#24578A","#2B63A6"],sjor:["Sjór","#255F56","#2A7064"],lyng:["Lyng","#4E4389","#5E52A6"],leir:["Leir","#7A4A22","#9A5A26"]};
 function setLitur(k){if(!LITIR_U2[k]) k="grafit"; LITUR=k; try{localStorage.setItem("aera-litur",k);}catch(e){} document.documentElement.dataset.litur=k; if(typeof render==="function"&&S) render();}
 document.documentElement.dataset.litur=LITIR_U2[LITUR]?LITUR:"grafit";
 /* 2.144.0: Stika – „gler“ (U2d, sjálfgefið) eða „litud“ (stikan í lit útfærslunnar) */
-let STIKA=(()=>{try{return localStorage.getItem("aera-stika")||"gler";}catch(e){return "gler";}})();
+let STIKA="gler";
 function setStika(k){STIKA=["litud","ljos"].includes(k)?k:"gler"; try{localStorage.setItem("aera-stika",STIKA);}catch(e){} document.documentElement.dataset.stika=STIKA; if(typeof render==="function"&&S) render();}
 document.documentElement.dataset.stika=["litud","ljos"].includes(STIKA)?STIKA:"gler";
-function setTheme(t){THEME=t; try{localStorage.setItem("aera-theme",t);}catch(e){} applyTheme(); if(typeof render==="function"&&S) render();}
+function setTheme(t){THEME=t==="light"?"light":"dark"; try{localStorage.setItem("aera-theme",t);}catch(e){} applyTheme(); if(typeof render==="function"&&S) render();}
 function setUtlit(k){UTLIT=k==="u3"?"u3":"u4"; try{localStorage.setItem("aera-utlit",UTLIT);}catch(e){} utlitAttr(); applyTheme(); setLitur(UTLIT==="u4"?"jokull":"grafit");}
 function setBakgr(k){BAKGR=k==="hlut"?"hlut":"lif"; try{localStorage.setItem("aera-bakgr",BAKGR);}catch(e){} utlitAttr(); if(typeof render==="function"&&S) render();}
 utlitAttr(); applyTheme();
 setInterval(()=>{if(THEME!=="auto"||UTLIT!=="u4") return; const f=document.documentElement.dataset.theme; applyTheme(); if(f!==document.documentElement.dataset.theme&&typeof render==="function"&&S) render();},600000); // sólin færist matchMedia("(min-width:1024px)").addEventListener?.("change",applyTheme);
-document.getElementById("themebtn").addEventListener("click",()=>{const o=["auto","light","dark"]; setTheme(o[(o.indexOf(THEME)+1)%3]); toast(THEME_L[THEME]);});
+document.getElementById("themebtn").addEventListener("click",()=>{setTheme(THEME==="dark"?"light":"dark"); toast(THEME_L[THEME]);});
 const IC=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">${p}</svg>`;
 /* Einlit tákn í stað litríkra emoji (merkjahandbók: ró, einn tónn) */
 const EIC=p=>`<svg class="ei" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">${p}</svg>`;
