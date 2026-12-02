@@ -940,7 +940,8 @@
   // Samþykkt tilboð er læst (2.61.0): breytingar fara í pöntunina eða nýja útgáfu
   const laest = T => !isP(T) && T?.stada === "Samþykkt";
   // Staða tilboðs eins og hún er sögð (2.61.0): sent tilboð bíður svars; samþykki viðskiptavinar bíður staðfestingar starfsmanns
-  const stTxt = T => isP(T) ? T.stada : T.bidur && T.stada !== "Samþykkt" && T.stada !== "Hafnað" ? "Bíður staðfestingar" : T.stada === "Sent" ? (() => { const d = T.sent ? Math.floor((Date.now() - new Date(String(T.sent).slice(0, 10) + "T12:00")) / 864e5) : 0; return d >= 2 ? "Sent · " + d + " dagar" : "Sent · bíður svars"; })() : T.stada;   // 2.214.0: hversu lengi tilboð hefur beðið
+  const stTxt = T => isP(T) ? T.stada : T.bidur && T.stada !== "Samþykkt" && T.stada !== "Hafnað" ? "Bíður staðfestingar" : T.stada === "Sent" ? (() => { if (T.gildir && String(T.gildir).slice(0, 10) < new Date().toISOString().slice(0, 10)) return "Sent · útrunnið";   // 2.216.0
+      const d = T.sent ? Math.floor((Date.now() - new Date(String(T.sent).slice(0, 10) + "T12:00")) / 864e5) : 0; return d >= 2 ? "Sent · " + d + " dagar" : "Sent · bíður svars"; })() : T.stada;   // 2.214.0: hversu lengi tilboð hefur beðið
   const pontunAf = T => PN().find(x => x.tilbodId === T.id) || null;
   // Hver afhenti og hver tók á móti (2.61.0): innskráður starfsmaður og tími þegar pöntun fer í Afhent / Skilað (hnappur, skönnun eða kvittun)
   const stNafn = sk => { try { return (STARFS().find(x => x.sk === sk) || {}).nafn || ""; } catch (e) { return ""; } };
