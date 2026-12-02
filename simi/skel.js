@@ -45,7 +45,7 @@
   const nyl = () => tr(() => JSON.parse(localStorage.getItem(NYK()) || "[]"), []);
   const _od = window.openDetail;
   if (typeof _od === "function") {
-    const od = function (key) { try { if (key && /^(verk|tb|reikn|vsk|vara|fund|sub):/.test(key)) localStorage.setItem(NYK(), JSON.stringify([key, ...nyl().filter(x => x !== key)].slice(0, 12))); } catch (e) {} return _od.apply(this, arguments); };
+    const od = function (key) { try { if (key && /^(verk|tb|reikn|vsk|vara|fund|sub|er):/.test(key)) localStorage.setItem(NYK(), JSON.stringify([key, ...nyl().filter(x => x !== key)].slice(0, 12))); } catch (e) {} return _od.apply(this, arguments); };
     window.openDetail = od; try { openDetail = od; } catch (e) {}
   }
 
@@ -57,6 +57,9 @@
     if (k === "tb") { const T = [...TB(), ...PN()].find(x => x.id === id); const pn = PN().some(x => x.id === id); return T && { k: pn ? "Pöntun" : "Tilboð", t: T.heiti || (pn ? "Pöntun" : "Tilboð"), s: [T.nr, T.vidskiptavinur].filter(Boolean).join(" · "), st: T.stada }; }
     if (k === "reikn") { const R = tr(() => (S.reikningar || []).find(x => String(x.id) === id), null); return R && { k: "Reikningur", t: (R.nr ? R.nr + " · " : "") + (R.kaupandi?.name || ""), s: N(R.tot || 0) + " kr.", st: R.stada }; }
     if (k === "vsk") { const c = tr(() => vskList().find(x => String(x.id) === id), null); return c && { k: "Viðskiptavinur", t: c.name || c.nafn || "", s: c.kennitala || c.email || "", st: "" }; }
+    // 2.215.0: erindi og vörur í leit
+    if (k === "er") { const x = tr(() => erindiAPI.findE(id), null); return x && { k: "Erindi", t: x.flokkun?.samantekt || x.efni || String(x.texti || "").slice(0, 80), s: [x.fra?.nafn || x.vidskiptavinur || x.fra?.netfang].filter(Boolean).join(" · "), st: x.sia ? "Síað frá" : x.stada }; }
+    if (k === "vara") { const v = tr(() => salaAPI.VR().find(x => String(x.id) === id), null); return v && { k: "Vara", t: v.heiti || "", s: [v.nr, v.fjoldi != null ? v.fjoldi + " stk." : ""].filter(Boolean).join(" · "), st: "" }; }
     return null;
   }
   const TONE = s => /seint|hafnað|fram yfir/i.test(s || "") ? "r" : /bið|bíður|sent|beiðni|fyrirspurn|drög|ný$/i.test(s || "") ? "a" : /samþykkt|greitt|lokið|skilað|afhent/i.test(s || "") ? "g" : s ? "b" : "";
@@ -68,6 +71,8 @@
     add("Pantanir", PN().filter(T => hit(T.nr, T.heiti, T.vidskiptavinur, T.tengilidur)).slice(0, 6).map(T => "tb:" + T.id));
     add("Reikningar", tr(() => (S.reikningar || []).filter(R => hit(R.nr, R.kaupandi?.name)), []).slice(0, 6).map(R => "reikn:" + R.id));
     add("Viðskiptavinir", tr(() => vskList().filter(c => hit(c.name, c.nafn, c.kennitala, c.email)), []).slice(0, 6).map(c => "vsk:" + c.id));
+    if (tr(() => ON("erindi"), false) && window.erindiAPI) add("Erindi", tr(() => erindiAPI.ER().filter(x => hit(x.efni, x.texti, x.fra?.nafn, x.fra?.netfang, x.vidskiptavinur, x.flokkun?.samantekt)), []).slice(0, 6).map(x => "er:" + x.id));
+    add("Vörur", tr(() => salaAPI.VR().filter(v => hit(v.nr, v.heiti)), []).slice(0, 6).map(v => "vara:" + v.id));
     return G;
   }
   const rowFor = key => { const i = info(key); return i ? SM.row(`role="button" tabindex="0" data-open="${E(key)}"`, i.t, (i.k ? i.k + " · " : "") + i.s, i.st ? SM.pill(i.st, TONE(i.st)) : "") : ""; };

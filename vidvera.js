@@ -167,6 +167,9 @@
     const L = [["Starfsmaður", "Netfang", "Dagur", "Inn", "Út", "Klst.", "Athugasemd", "Leiðrétt"].join(";")];
     xs.forEach(x => L.push([nafnAf(x.eigandi), x.eigandi, x.date, HM(x.inn), x.ut ? HM(x.ut) : "", x.ut ? String(Math.round(klst(x) * 100) / 100).replace(".", ",") : "", x.athugasemd || "",
       (x.lagfaert || []).map(l => l.texti).join(" | ")].map(q).join(";")));
+    // 2.215.0: samtölur á hvern starfsmann neðst (það sem launafulltrúinn les fyrst)
+    const tot = new Map(); xs.forEach(x => { if (!x.ut) return; const k = x.eigandi, t = tot.get(k) || { h: 0, d: new Set() }; t.h += klst(x); t.d.add(x.date); tot.set(k, t); });
+    if (tot.size) { L.push("", ["Samtals", "Netfang", "Dagar", "", "", "Klst.", "", ""].join(";")); [...tot].sort((a, b) => nafnAf(a[0]).localeCompare(nafnAf(b[0]), "is")).forEach(([k, t]) => L.push([nafnAf(k), k, t.d.size, "", "", String(Math.round(t.h * 100) / 100).replace(".", ","), "", ""].map(q).join(";"))); }
     const blob = new Blob(["\ufeff" + L.join("\r\n")], { type: "text/csv;charset=utf-8" }), a = document.createElement("a");
     a.href = URL.createObjectURL(blob); a.download = `Vidvera ${P.fra} til ${P.til}.csv`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
     if (xs.some(x => !x.ut)) toast("Athugið: einhver er enn inni – sú viðvera er án útstimplunar í skránni");
