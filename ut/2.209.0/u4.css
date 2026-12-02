@@ -1201,3 +1201,30 @@ html[data-utlit="u4"] body.kerfi #view .ukp b .maplnk{font-size:15px;font-weight
 @media (min-width:1024px){
   html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d) body.kerfi #view .split:not(.nodet) .splist .urow.ul > .t > .m{display:none!important}
 }
+
+/* ===== 2.208.0 – Áfangi 1: tillaga Hugins að tilboði á erindi (erindi.js › tillagaHTML) ===== */
+body.kerfi #view .ertill{margin:14px 0 0;padding:16px 18px}
+body.kerfi #view .ertill .ertillh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+body.kerfi #view .ertill .ertillh svg{color:var(--kacc);flex:none}
+body.kerfi #view .ertill .ertillh b{font-size:15px;font-weight:700}
+body.kerfi #view .ertill .ertillh .ls{margin-left:auto;font-size:12px}
+body.kerfi #view .ertill .ertillt{margin:12px 0 2px;font-size:17px;font-weight:600}
+body.kerfi #view .ertls{margin:12px 0 0;border-top:1px solid var(--line)}
+body.kerfi #view .ertl{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+body.kerfi #view .ertlm{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+body.kerfi #view .ertlu{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+body.kerfi #view .ertlsum{display:flex;align-items:baseline;gap:10px;justify-content:flex-end;flex-wrap:wrap;padding:10px 0 0;font-size:14px}
+body.kerfi #view .ertlsum b{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
+body.kerfi #view .ertlvar{margin:10px 0 0}
+body.kerfi #view .ertlsv{display:block;margin:14px 0 12px;font-size:13px;color:var(--muted)}
+body.kerfi #view .ertlsv textarea{display:block;width:100%;margin-top:6px;font:inherit;font-size:14px;color:var(--ink);line-height:1.5}
+body.kerfi #view .ertill.erbusy .ertillh b::after{content:"";display:inline-block;width:10px;height:10px;margin-left:10px;border:2px solid var(--kacc);border-right-color:transparent;border-radius:50%;animation:erspin .8s linear infinite;vertical-align:-1px}
+@keyframes erspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){body.kerfi #view .ertill.erbusy .ertillh b::after{animation:none}}
+@media (max-width:699px){body.kerfi #view .ertl{grid-template-columns:56px minmax(0,1fr) auto;gap:8px;font-size:13.5px} body.kerfi #view .ertill .links .btn{flex:1 1 auto}}
+
+/* 2.209.0: Erindi – síað frá */
+body.kerfi #view .ersial{margin:18px 0 0}
+body.kerfi #view .ersia{margin-top:14px}
+body.kerfi #view .ersia p{margin:6px 0 0;color:var(--muted)}
+body.kerfi #view .ersia .links{margin-top:12px}

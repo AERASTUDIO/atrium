@@ -403,7 +403,7 @@ ${g.netfang ? `<a href="mailto:${E(g.netfang)}" style="color:#2F3742;text-decora
   document.addEventListener("input", e => { if (e.target.id?.startsWith("sg-")) { const p = document.getElementById("sg-prev"); if (p) p.innerHTML = poSigHTML("icons/sig-logo.png", sgRead()); } });
 
   // 2.84.0: svara í þræði (conversationId) – nýjasti pósturinn í þræðinum sóttur og svarað á hann, til ákveðins viðtakanda
-  window.poReplyConv = async function ({ conv, box, to, body, pid, onSent, fallback }) {
+  window.poReplyConv = async function ({ conv, box, to, body, pid, onSent, fallback, atts }) {
     try {
       const qs = `/messages?$filter=${encodeURIComponent(`conversationId eq '${String(conv).replace(/'/g, "''")}'`)}&$top=50&$select=id,subject,from,toRecipients,ccRecipients,receivedDateTime,conversationId,hasAttachments`;
       const boxes = [...new Set([box || "/me", ...(SHB ? [SHB] : []), "/me"])];
@@ -412,7 +412,7 @@ ${g.netfang ? `<a href="mailto:${E(g.netfang)}" style="color:#2F3742;text-decora
       xs = xs.filter((m, i, A) => A.findIndex(x => x.id === m.id) === i).sort((a, b) => String(b.receivedDateTime).localeCompare(String(a.receivedDateTime)));
       if (!xs.length) throw new Error("nofound");
       const m = xs[0]; MSG[m.id] = MSG[m.id] || m; noteConv([m]);
-      poCompose({ mode: "reply", mid: m.id, forceTo: to, body, pid, onSent });
+      poCompose({ mode: "reply", mid: m.id, forceTo: to, body, pid, onSent, ...(atts ? { atts } : {}) });
     } catch (e) { if (fallback) fallback(); else toast("Fann ekki upprunalega póstinn – sendu nýjan póst."); }
   };
   window.poCompose = function (o = {}) {
