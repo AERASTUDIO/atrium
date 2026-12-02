@@ -108,7 +108,29 @@
   const vantarPontun = T => !isP(T) && T.stada === "Samþykkt" && PNON() && !vinnaEin(T) && !PN().some(P => P.tilbodId === T.id);
   const seld = () => [...TB().filter(T => T.stada === "Samþykkt" && !PN().some(P => P.tilbodId === T.id) && (!PNON() || vinnaEin(T))), ...PN().filter(P => PSELD.includes(P.stada))];
   const netLine = (l, T) => Math.round(lSum(l, T) * (1 - (+T.afsl || 0) / 100));
-  window.salaAPI = { pdf: T => tbPdf(T), fileBase: T => fileBase(T), stTxt: T => stTxt(T), TB, VR, PN, lSum, totals, seld, vinnaEin, vantarPontun, netLine, netOf: T => totals(T).net, bokanir, upptekid, vDeild, studull: d => studull(d), lineFrom: (v, T) => lineFrom(v, T), saveT: (id, fn) => saveT(id, fn), tbForm: (D, pre) => tbForm(D, pre), pnForm: pre => pnForm(pre), tbLina: f => { TL.f = f || ""; }, arekstrar: T => arekstrar(T), findV: id => findV(id), varaForm: (D, id, pre) => varaForm(D, id, pre), CF: () => (S?.stillingar?.tilbod || {}) };
+  /* 2.208.0 (áfangi 1): tilboð úr tillögu Hugins – erindi.js › „Útbúa tilboð“.
+     spec { heiti, vskId, vidskiptavinur, tengilidur, netfang, stadsetning, fra, til, athugasemd, svar, postConv, postBox, linur: [{ v, heiti, magn, teg, verd, ein, dagar }] }
+     Línur með vöru (v) fá verð og einingu úr vörulista – aldrei verð frá Huginn. Vinnulínur án vöru fá það verð sem Huginn lagði til (sést í tillögunni). */
+  function tbAfTillogu(o) {
+    const D = PV() ? "blandad" : (o.deild === "sala" ? "sala" : "leiga"), c = CF(), g = new Date(); g.setDate(g.getDate() + (+c.gildisdagar || 14));
+    const fra = /^\d{4}-\d\d-\d\d$/.test(o.fra || "") ? o.fra : null, til = /^\d{4}-\d\d-\d\d$/.test(o.til || "") && (!fra || o.til >= fra) ? o.til : fra;
+    const T = { id: gid(), nr: "", heiti: String(o.heiti || "Tilboð").slice(0, 120), deild: D, vskId: o.vskId || null, vidskiptavinur: o.vidskiptavinur || null,
+      tengilidur: o.tengilidur || null, netfang: o.netfang || null, stadsetning: o.stadsetning || null, fra, til, gildir: isoDay(g), dags: isoDay(new Date()),
+      stada: "Drög", utgafa: 1, eldri: [], afsl: 0, athugasemd: o.athugasemd || null, linur: [], verkefniId: null, undirverkId: null, huginn: true,
+      ...(o.svar ? { svarDrog: String(o.svar) } : {}), ...(o.erindiId ? { erindiId: o.erindiId } : {}), ...(o.postConv ? { postConv: o.postConv, postBox: o.postBox || null } : {}) };
+    T.linur = (o.linur || []).map(l => { const v = l.v ? findV(l.v) : null, m = Math.max(0, +l.magn || 1);
+      if (v) return { ...lineFrom(v, T), magn: m, ...(+l.dagar > 0 && v.tegund !== "vinna" ? { dagar: +l.dagar } : {}) };
+      const teg = l.teg === "leiga" || l.teg === "sala" ? l.teg : "vinna", h = String(l.heiti || "").trim(); if (!h) return null;
+      return { id: gid(), v: null, heiti: h.slice(0, 160), teg, hl: teg === "vinna" ? "Vinna og þjónusta" : "Annað", magn: m, ein: l.ein || (teg === "vinna" ? "klst." : "stk."), verd: Math.max(0, Math.round(+l.verd || 0)), dagar: null, afsl: 0 };
+    }).filter(Boolean);
+    return T;
+  }
+  async function stofnaTilbod(o) {
+    const T = tbAfTillogu(o), D = T.deild, n = +CF()[nK(D)] || 1001; T.nr = DL[D].pre + n;
+    await saveSnapshot(s => { (s.tilbod = s.tilbod || []).push(T); s.stillingar = s.stillingar || {}; s.stillingar.tilbod = { ...(s.stillingar.tilbod || {}), [nK(D)]: n + 1 }; });
+    return T;
+  }
+  window.salaAPI = { tbAfTillogu, stofnaTilbod, arekstrar0: T => arekstrar(T), pdf: T => tbPdf(T), fileBase: T => fileBase(T), stTxt: T => stTxt(T), TB, VR, PN, lSum, totals, seld, vinnaEin, vantarPontun, netLine, netOf: T => totals(T).net, bokanir, upptekid, vDeild, studull: d => studull(d), lineFrom: (v, T) => lineFrom(v, T), saveT: (id, fn) => saveT(id, fn), tbForm: (D, pre) => tbForm(D, pre), pnForm: pre => pnForm(pre), tbLina: f => { TL.f = f || ""; }, arekstrar: T => arekstrar(T), findV: id => findV(id), varaForm: (D, id, pre) => varaForm(D, id, pre), CF: () => (S?.stillingar?.tilbod || {}) };
   window.pnOpnar = () => PNON() ? PN().filter(P => !["Skilað", "Lokið"].includes(P.stada)) : [];
   // Laust á tímabili skjals (fyrir valglugga): pakki = hve margir heilir pakkar
   const lausFyrir = (v, T) => { if (!T?.fra || vDeild(v) !== "leiga" || v.tegund === "vinna") return null; const til = tilOf(T), mine = tharfir(T);
@@ -1140,10 +1162,14 @@ toast("Staða: " + st + (isP(T0) && LDELIV.includes(st) && L?.linur?.length ? " 
         saveT(a, q => { if (q.stada === "Drög") q.stada = "Sent"; q.sent = isoDay(new Date()); q.sentTil = to || null; }).then(() => { render();
           toast(`${T.nr} merkt „Sent“`, () => saveT(a, q => { q.stada = was.stada; q.sent = was.sent; q.sentTil = was.sentTil; }).then(() => render())); }); }); return; }
     if (k === "tbsend") { const T = findT(a); if (!T || !window.poCompose) return; toast("Bý til PDF…");
-      tbLink(T).then(url => tbPdf(T).then(bytes => poCompose({ to: T.netfang || findVsk(T.vskId)?.netfang || "", subject: `Tilboð ${T.nr} – ${T.heiti || ""} frá ${DOK.co().nafn}`, pid: T.verkefniId || null,
-        body: `Góðan dag${T.tengilidur ? " " + T.tengilidur.split(" ")[0] : ""},\n\nMeðfylgjandi er tilboð ${T.nr} í ${T.heiti || "verkið"}${T.fra ? " (" + dRange(T) + ")" : ""}, samtals ${krs(totals(T).tot)} með VSK.\n\nEf tilboðið hentar biðjum við þig að staðfesta það${T.gildir ? ` fyrir ${dIS(T.gildir)}, en þá rennur það út` : ""}${url ? ` – með því að samþykkja það hér:\n${url}\n\neða með því að svara þessum pósti.` : " með því að svara þessum pósti."}\n\nEndilega hafðu samband ef spurningar vakna.`,
-        atts: [{ name: fileBase(T) + ".pdf", type: "application/pdf", size: bytes.length, data: bytes }],
-        onSent: inf => saveT(a, q => { if (q.stada === "Drög") q.stada = "Sent"; q.sent = isoDay(new Date()); if (inf?.conv) { q.postConv = inf.conv; q.postBox = inf.box || null; } }).then(() => render()) }))).catch(e => toast("PDF tókst ekki: " + (e?.message || e))); return; }
+      // 2.208.0: tilboð úr erindi – svar Hugins er texti póstsins og svarið fer í póstþráð erindisins (ef hann finnst)
+      tbLink(T).then(url => tbPdf(T).then(bytes => {
+        const to = T.netfang || findVsk(T.vskId)?.netfang || "", atts = [{ name: fileBase(T) + ".pdf", type: "application/pdf", size: bytes.length, data: bytes }];
+        const body = T.svarDrog ? `${T.svarDrog.trim()}${url ? `\n\nTilboðið má skoða og samþykkja hér:\n${url}` : ""}` : `Góðan dag${T.tengilidur ? " " + T.tengilidur.split(" ")[0] : ""},\n\nMeðfylgjandi er tilboð ${T.nr} í ${T.heiti || "verkið"}${T.fra ? " (" + dRange(T) + ")" : ""}, samtals ${krs(totals(T).tot)} með VSK.\n\nEf tilboðið hentar biðjum við þig að staðfesta það${T.gildir ? ` fyrir ${dIS(T.gildir)}, en þá rennur það út` : ""}${url ? ` – með því að samþykkja það hér:\n${url}\n\neða með því að svara þessum pósti.` : " með því að svara þessum pósti."}\n\nEndilega hafðu samband ef spurningar vakna.`;
+        const onSent = inf => saveT(a, q => { if (q.stada === "Drög") q.stada = "Sent"; q.sent = isoDay(new Date()); if (inf?.conv) { q.postConv = inf.conv; q.postBox = inf.box || null; } }).then(() => { try { window.erindiAPI?.tilbodSent?.(findT(a)); } catch (e) {} render(); });
+        const nyr = () => poCompose({ to, subject: `Tilboð ${T.nr} – ${T.heiti || ""} frá ${DOK.co().nafn}`, pid: T.verkefniId || null, body, atts, onSent });
+        if (T.erindiId && T.postConv && window.poReplyConv) poReplyConv({ conv: T.postConv, box: T.postBox, to, body, pid: T.verkefniId || null, atts, onSent, fallback: nyr }); else nyr();
+      })).catch(e => toast("PDF tókst ekki: " + (e?.message || e))); return; }
     if (k === "tbpub") { const T = findT(a); if (!T) return; tbLink(T).then(url => { if (!url) return toast("Ekki tókst að búa til tengil."); navigator.clipboard?.writeText(url).then(() => toast("Samþykktartengill afritaður")).catch(() => window.atrSpyrja ? atrSpurn({ titill: "Samþykktartengill", inntak: { label: "Afritaðu tengilinn og sendu viðskiptavininum", value: url }, ja: "Loka", ein: true }) : prompt("Samþykktartengill:", url)); }); return; }
     if (k === "tbpubx") { const T = findT(a); if (!T?.opinber || !await atrJa("Loka samþykktartenglinum? Hann hættir að virka.")) return; tbUnlink(T).then(() => { toast("Tengli lokað"); render(); }); return; }
     if (k === "tbverk") { const T = findT(a); if (!T || T.verkefniId) return; if (!await atrJa(`Stofna verkefni úr ${isP(T) ? "pöntun" : "tilboði"} ${T.nr}?\n\n„${T.heiti}“ fyrir ${T.vidskiptavinur || T.tengilidur || "–"}, ${krs(totals(T).net)} án VSK.`)) return;
