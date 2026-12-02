@@ -13,8 +13,10 @@
   const tr = (f, d) => { try { const v = f(); return v == null ? d : v; } catch (e) { return d; } };
   const on = () => tr(() => ON("erindi"), false);
   const E_ = s => tr(() => esc(s), String(s ?? ""));
-  const ER = () => (tr(() => S.erindi, null) || []);
-  const findE = id => ER().find(x => String(x.id) === String(id));
+  const ALL = () => (tr(() => S.erindi, null) || []);
+  const ER = () => ALL().filter(x => !x.sia);   // 2.209.0: póstur sem Huginn síaði frá (eða er enn að flokka) er ekki erindi
+  const SIAD = () => ALL().filter(x => x.sia === "fra");
+  const findE = id => ALL().find(x => String(x.id) === String(id));
   const me = () => tr(() => ME(), "");
   const ed = () => tr(() => !!MCP, false);
   const vett = () => tr(() => window.isVett && isVett(), false);
@@ -61,21 +63,24 @@
   const F = { s: "opin", h: "", u: "" };
   function rowHTML(x) {
     const nytt = x.nyttInn && x.stada !== "Lokið", fg = x.flokkun || {};
-    const sub = [fg.tegund && fg.tegund !== "Annað" ? fg.tegund : "", UPL(x.uppruni), x.abyrgd ? skNafn(x.abyrgd) : "Óúthlutað", x.vidskiptavinur && x.vidskiptavinur !== hver(x) ? x.vidskiptavinur : ""].filter(Boolean).join(" · ");
+    const sub = [x.sia === "fra" ? x.siaAst || "Síað frá" : "", fg.tegund && fg.tegund !== "Annað" && x.sia !== "fra" ? fg.tegund : "", UPL(x.uppruni), x.sia ? "" : x.abyrgd ? skNafn(x.abyrgd) : "Óúthlutað", x.vidskiptavinur && x.vidskiptavinur !== hver(x) ? x.vidskiptavinur : ""].filter(Boolean).join(" · ");
     return `<div class="lrow tap errow${nytt ? " ernew" : ""}" ${tapAttr("er", x.id)}><div class="ll eric" title="${E_(UPL(x.uppruni))}">${I(IC[x.uppruni] || IC.annad)}</div>
       <div class="lm"><div class="lt"><b>${E_(hver(x))}</b> · ${E_(fyrirs(x))}</div><div class="ls">${E_(sub)}${x.flokka ? ' · <span class="erhug">Huginn flokkar…</span>' : ""}</div></div>
-      <div class="lr">${fg.forgangur === "Hár" && OPIN(x) ? '<span class="tag">Áríðandi</span>' : ""}<span class="pill ${tr(() => toneOf(x.stada), "")}">${E_(x.stada)}</span><span class="lc">${E_(tima(x.sidast || x.barst || x.stofnad_t))}</span></div>${tr(() => CHEV, "")}</div>`;
+      <div class="lr">${fg.forgangur === "Hár" && OPIN(x) ? '<span class="tag">Áríðandi</span>' : ""}<span class="pill ${x.sia ? "" : tr(() => toneOf(x.stada), "")}">${E_(x.sia ? "Síað frá" : x.stada)}</span><span class="lc">${E_(tima(x.sidast || x.barst || x.stofnad_t))}</span></div>${tr(() => CHEV, "")}</div>`;
   }
   function vErindi() {
     const all = ER().slice().sort((a, b) => String(b.sidast || b.barst || b.stofnad_t || "").localeCompare(String(a.sidast || a.barst || a.stofnad_t || "")));
     const mine = all.filter(x => x.abyrgd === me() && OPIN(x)), nyju = all.filter(x => x.stada === "Nýtt"), bidur = all.filter(x => x.stada === "Bíður svars");
     const xs = all.filter(x => (F.s === "opin" ? OPIN(x) : !F.s || x.stada === F.s) && (!F.h || (F.h === "min" ? x.abyrgd === me() : !x.abyrgd)) && (!F.u || x.uppruni === F.u));
-    let h = `<div class="fsels" style="margin:16px 0 12px">${fsel([["eri:f:s:opin", "Opin erindi", F.s === "opin"], ["eri:f:s:", "Öll erindi", !F.s], ...STADA.map(s => ["eri:f:s:" + s, s, F.s === s])], "Staða")}${fsel([["eri:f:h:", "Allir", !F.h], ["eri:f:h:min", "Mín erindi", F.h === "min"], ["eri:f:h:enginn", "Óúthlutað", F.h === "enginn"]], "Ábyrgð")}${fsel([["eri:f:u:", "Allar rásir", !F.u], ...UPP.map(([k, l]) => ["eri:f:u:" + k, l, F.u === k])], "Rás")}</div>`;
+    let h = `<div class="fsels" style="margin:16px 0 12px">${fsel([["eri:f:s:opin", "Opin erindi", F.s === "opin"], ["eri:f:s:", "Öll erindi", !F.s], ...STADA.map(s => ["eri:f:s:" + s, s, F.s === s]), ...(SIAD().length || F.s === "sia" ? [["eri:f:s:sia", "Síað frá", F.s === "sia"]] : [])], "Staða")}${fsel([["eri:f:h:", "Allir", !F.h], ["eri:f:h:min", "Mín erindi", F.h === "min"], ["eri:f:h:enginn", "Óúthlutað", F.h === "enginn"]], "Ábyrgð")}${fsel([["eri:f:u:", "Allar rásir", !F.u], ...UPP.map(([k, l]) => ["eri:f:u:" + k, l, F.u === k])], "Rás")}</div>`;
     if (all.length) h += `<div class="kpis"><div class="card"><b>${nyju.length}</b><span>ný erindi</span></div><div class="card"><b>${mine.length}</b><span>mín opin erindi</span></div><div class="card"><b>${bidur.length}</b><span>bíða svars</span></div></div>`;
-    if (!all.length) return h + `<div class="empty">Engin erindi ennþá. Póstur í sameiginlega pósthólfið og spurningar af tilboðssíðunni birtast hér sjálfkrafa.${ed() ? " Skráðu símtal eða heimsókn með +." : ""}</div>`;
-    if (!xs.length) return h + `<div class="empty">Engin erindi passa við síuna.</div>`;
-    if (F.s === "opin") return h + STADA.filter(s => s !== "Lokið").map(s => { const ys = xs.filter(x => x.stada === s); return ys.length ? `<div class="viewtitle">${E_(s)} · ${ys.length}</div><div class="llist">${ys.map(rowHTML).join("")}</div>` : ""; }).join("");
-    return h + `<div class="llist">${xs.map(rowHTML).join("")}</div>`;
+    const sd = SIAD(), siaL = sd.length ? `<p class="hint ersial"><a class="plink" data-act="eri:f:s:sia">Síað frá · ${sd.length}</a> – póstur sem Huginn taldi ekki erindi (fréttabréf, reikningar frá birgjum, innanhúss o.fl.)</p>` : "";
+    if (F.s === "sia") return h + `<div class="viewtitle">Síað frá · ${sd.length}</div><p class="hint" style="margin:0 0 12px">Póstur í sameiginlega pósthólfinu sem Huginn taldi ekki erindi. Opnaðu og veldu „Þetta er erindi“ ef hann hafði rangt fyrir sér.</p>` +
+      (sd.length ? `<div class="llist">${sd.slice().sort((a, b) => String(b.barst || "").localeCompare(String(a.barst || ""))).slice(0, 100).map(rowHTML).join("")}</div>` : `<div class="empty">Ekkert síað frá.</div>`);
+    if (!all.length) return h + `<div class="empty">Engin erindi ennþá. Fyrirspurnir í sameiginlega pósthólfið og spurningar af tilboðssíðunni birtast hér sjálfkrafa – Huginn síar annan póst frá.${ed() ? " Skráðu símtal eða heimsókn með +." : ""}</div>`;
+    if (!xs.length) return h + `<div class="empty">Engin erindi passa við síuna.</div>` + siaL;
+    if (F.s === "opin") return h + STADA.filter(s => s !== "Lokið").map(s => { const ys = xs.filter(x => x.stada === s); return ys.length ? `<div class="viewtitle">${E_(s)} · ${ys.length}</div><div class="llist">${ys.map(rowHTML).join("")}</div>` : ""; }).join("") + siaL;
+    return h + `<div class="llist">${xs.map(rowHTML).join("")}</div>` + siaL;
   }
 
   /* ---------- Opið erindi ---------- */
@@ -105,7 +110,7 @@
     const x = findE(id); if (!x) return null;
     if (x.nyttInn && x.abyrgd === me()) setTimeout(() => save(id, y => { y.nyttInn = false; }).catch(() => {}), 400);   // lesið
     const fg = x.flokkun || {}, M = ed(), v = x.vskId ? tr(() => findVsk(x.vskId), null) : null, ST = tr(() => STARFS(), []);
-    const kick = `<span class="kind">Erindi · ${E_(UPL(x.uppruni))}</span><span class="pill ${tr(() => toneOf(x.stada), "")}">${E_(x.stada)}</span>`;
+    const kick = `<span class="kind">Erindi · ${E_(UPL(x.uppruni))}</span><span class="pill ${x.sia ? "" : tr(() => toneOf(x.stada), "")}">${E_(x.sia ? "Síað frá" : x.stada)}</span>`;
     const titill = x.efni || fg.samantekt || String(x.texti || "").split("\n")[0].slice(0, 90) || "Erindi";
     const kontakt = [x.fra?.nafn ? E_(x.fra.nafn) : "", x.fra?.netfang ? `<a class="plink" href="mailto:${E_(x.fra.netfang)}">${E_(x.fra.netfang)}</a>` : "", x.fra?.simi ? `<a class="plink" href="tel:${E_(x.fra.simi)}">${E_(x.fra.simi)}</a>` : ""].filter(Boolean).join(" · ");
     const vskH = v ? `<a class="plink" data-open="vsk:${E_(v.id)}">${E_(v.name)}</a>` : x.vidskiptavinur ? E_(x.vidskiptavinur) : '<span class="ls">Ekki tengt viðskiptavini</span>';
@@ -115,6 +120,8 @@
         <span>Viðskiptavinur</span><div>${vskH}${M && !v ? ` <select class="fsel ervsk" data-actsel aria-label="Tengja viðskiptavin"><option value="">Tengja…</option>${tr(() => vskList(), []).map(c => `<option value="eri:vsk:${E_(x.id)}:${E_(c.id)}">${E_(c.name)}</option>`).join("")}</select>` : ""}</div>
         <span>Barst</span><div>${E_(tr(() => fmtDate(x.barst || x.stofnad_t), ""))}${tr(() => hhmm(x.barst || x.stofnad_t), "") ? " kl. " + E_(hhmm(x.barst || x.stofnad_t)) : ""}${x.sidast && x.sidast !== x.barst ? ` · síðast ${E_(tima(x.sidast))}` : ""}</div>
         <span>Tengt</span><div>${tengtHTML(x)}</div></div>`;
+    if (x.sia === "fra") h += `<div class="card ersia"><b>Síað frá</b><p>${E_(x.siaAst || "Huginn taldi þetta ekki erindi")}${fg.samantekt ? " – " + E_(fg.samantekt) : ""}. Það birtist ekki í listanum og enginn fær tilkynningu um það.</p>${M ? `<div class="links"><button type="button" class="btn primary" data-act="eri:sia:${E_(x.id)}">Þetta er erindi</button></div>` : ""}</div>`;
+    if (x.sia) return h + (x.texti ? `<div class="card ertexti"><b>Úr póstinum</b><p>${E_(x.texti).replace(/\n/g, "<br>")}</p></div>` : "");
     h += tillagaHTML(x);   // 2.208.0: tillagan fremst – það sem starfsmaður gerir næst
     if (M) h += `<div class="ervl"><label>Staða${fsel(STADA.map(s => [`eri:st:${x.id}:${s}`, s, x.stada === s]), "Staða erindis")}</label>
         <label>Ábyrgð${fsel([[`eri:ab:${x.id}:`, "Óúthlutað", !x.abyrgd], ...ST.map(p => [`eri:ab:${x.id}:${p.sk}`, p.nafn || p.sk, x.abyrgd === p.sk])], "Ábyrgð")}</label></div>
@@ -326,6 +333,7 @@ Finndu viðskiptavininn, athugaðu framboð á umbeðnum dögum og veldu línur 
     if (a === "ny") return stofna(id, v);
     if (a === "hug") return hugTil(id);
     if (a === "tb") return utbua(id);
+    if (a === "sia") return save(id, y => { delete y.sia; delete y.siaAst; y.stada = "Nýtt"; y.nyttInn = true; if (y.flokkun?.tegund === "Ekki erindi") y.flokkun.tegund = "Annað"; log(y, "Gert að erindi (Huginn hafði síað það frá)"); }).then(() => { toast("Komið í erindi"); F.s = "opin"; tr(() => openDetail("er:" + id), null); }).catch(e => toast(tr(() => errText(e), "Villa")));
     if (a === "tbs") return stofnaUrTillogu(id, v === "1");
     if (a === "tbx") return save(id, y => { y.tillaga = null; log(y, "Tillögu Hugins hent"); }).catch(e => toast(tr(() => errText(e), "Villa")));
     if (a === "svara") return poReplyConv({ conv: x.post.conv, box: x.post.box ? "/users/" + encodeURIComponent(x.post.box) : null, to: x.fra?.netfang, onSent: () => save(id, y => { log(y, "Svar sent í pósti"); if (y.stada !== "Lokið") y.stada = "Bíður svars"; y.nyttInn = false; }).catch(() => {}) });
@@ -354,6 +362,7 @@ Finndu viðskiptavininn, athugaðu framboð á umbeðnum dögum og veldu línur 
   async function urPosti(m, path) {
     if (!m?.conversationId) return toast("Fann ekki þráð póstsins.");
     const id = "p" + (await sha1(m.conversationId)).slice(0, 24), til = findE(id);
+    if (til?.sia) { await save(id, y => { delete y.sia; delete y.siaAst; y.stada = "Í vinnslu"; y.abyrgd = y.abyrgd || me(); y.nyttInn = false; log(y, "Gert að erindi úr pósti"); }).catch(() => {}); toast("Pósturinn er orðinn erindi"); return openDetail("er:" + id); }
     if (til) { toast("Þráðurinn er þegar erindi"); return openDetail("er:" + id); }
     const box = boxAf(path), meE = String(tr(() => MS.user().email, "") || "").toLowerCase(), fromMe = String(m.from?.emailAddress?.address || "").toLowerCase() === meE;
     const w = fromMe ? (m.toRecipients || [])[0]?.emailAddress || {} : m.from?.emailAddress || {}, em = String(w.address || "").toLowerCase();
@@ -381,7 +390,9 @@ Finndu viðskiptavininn, athugaðu framboð á umbeðnum dögum og veldu línur 
       m("ed2", { uppruni: "simi", stada: "Í vinnslu", abyrgd: sk, nyttInn: false, fra: { nafn: "Jón Ólafsson", netfang: "", simi: "699 1234" }, texti: "Jón hringdi – vantar einn hljóðnema og lítinn hátalara á föstudaginn, sækir sjálfur.", barst: h(0, 8), flokkun: { tegund: "Pöntun", forgangur: "Venjulegur", samantekt: "1 hljóðnemi og lítill hátalari á föstudag – sótt" }, skraning: [{ t: h(0, 8), af: sk, texti: "Athuga hvort Shure SM58 sé laus" }] }),
       m("ed3", { uppruni: "vefur", stada: "Nýtt", fra: { nafn: v(1).tengilidur || "Anna Björk", netfang: v(1).netfang || "", simi: "" }, vskId: v(1).id || null, vidskiptavinur: v(1).name || null, efni: "Spurning um tilboð", texti: "Er hægt að bæta við skjávarpa og fá afslátt ef við tökum búnaðinn í tvo daga?", barst: h(-1, 15), flokkun: { tegund: "Spurning", forgangur: "Venjulegur", samantekt: "Vill bæta skjávarpa við tilboðið og spyr um afslátt fyrir 2 daga" } }),
       m("ed4", { uppruni: "postur", stada: "Bíður svars", abyrgd: sk, nyttInn: false, fra: { nafn: "Gunnar Páll", netfang: "gunnar@fyrirtaeki.is", simi: "" }, efni: "Reikningur nr. 1042", texti: "Góðan dag, getið þið sent reikninginn aftur á bokhald@fyrirtaeki.is?", barst: h(-2, 11), flokkun: { tegund: "Reikningsmál", forgangur: "Lágur", samantekt: "Biður um að reikningur 1042 verði sendur á bókhaldsnetfang" } }),
-      m("ed5", { uppruni: "messenger", stada: "Lokið", nyttInn: false, abyrgd: sk, fra: { nafn: "Kári", netfang: "", simi: "" }, texti: "Eruð þið með opið á laugardögum?", barst: h(-4, 13), lokad: h(-4, 14), flokkun: { tegund: "Spurning", forgangur: "Lágur", samantekt: "Spyr um opnunartíma á laugardögum" } })
+      m("ed5", { uppruni: "messenger", stada: "Lokið", nyttInn: false, abyrgd: sk, fra: { nafn: "Kári", netfang: "", simi: "" }, texti: "Eruð þið með opið á laugardögum?", barst: h(-4, 13), lokad: h(-4, 14), flokkun: { tegund: "Spurning", forgangur: "Lágur", samantekt: "Spyr um opnunartíma á laugardögum" } }),
+      m("ed6", { uppruni: "postur", stada: "Nýtt", nyttInn: false, sia: "fra", siaAst: "Huginn: ekki erindi", fra: { nafn: "Hljóðver ehf.", netfang: "reikningar@hljodver.is", simi: "" }, efni: "Reikningur 2026-311", texti: "Meðfylgjandi er reikningur vegna leigu á snúrum í nóvember. Gjalddagi 15. desember.", barst: h(-1, 9), flokkun: { tegund: "Ekki erindi", forgangur: "Lágur", samantekt: "Reikningur frá birgja vegna leigu á snúrum í nóvember" } }),
+      m("ed7", { uppruni: "postur", stada: "Nýtt", nyttInn: false, sia: "fra", siaAst: "Sjálfvirkur póstur", fra: { nafn: "", netfang: "noreply@hugbunadur.is", simi: "" }, efni: "Fréttabréf desember", texti: "Helstu nýjungar í desember…", barst: h(-2, 7) })
     ].map((x, i) => ({ ...x, stofnad_t: x.barst, breytt_t: x.sidast, _o: i }));
   };
 })();
