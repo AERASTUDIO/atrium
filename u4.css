@@ -1277,3 +1277,5 @@ body.kerfi #view .vvtbt .vvrow{border-top:1px solid var(--line);padding:8px 0}
   body.kerfi #view .uvb .ubot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   body.kerfi #view .uvb .ubot>.btn{width:100%;justify-content:center}
 }
+body.kerfi #view .vvnow{margin-bottom:20px}
+body.kerfi #view .vvbar.warn small{color:var(--t-amb,#9C6410)}
