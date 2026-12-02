@@ -89,6 +89,8 @@
       location: { displayName: f.stadsetning || (f.fundarhlekkur && !teams ? "Fjarfundur" : "") }, body: { contentType: "HTML", content: lines.join("<br><br>") || " " },
       attendees: att.map(a => ({ emailAddress: { address: a.netfang, name: a.nafn || a.netfang }, type: "required" })), allowNewTimeProposals: true };
     if (teams) { o.isOnlineMeeting = true; o.onlineMeetingProvider = "teamsForBusiness"; }
+    if (f.heilldagur) { const d0 = String(f.date).slice(0, 10), n = new Date(d0 + "T12:00:00Z"); n.setUTCDate(n.getUTCDate() + 1);   // 2.209.0: allan daginn
+      o.isAllDay = true; o.start = { dateTime: d0 + "T00:00:00", timeZone: TZ }; o.end = { dateTime: n.toISOString().slice(0, 10) + "T00:00:00", timeZone: TZ }; o.showAs = "busy"; }
     return o;
   }
   // Senda (nýtt) eða uppfæra fundarboð fyrir fund. ser = fjöldi og bil endurtekningar ({n, rp}) við fyrstu sendingu.
@@ -98,21 +100,28 @@
       await ensureCal();
       if (f.msEventId) {
         if (f.msOrg === false) return toast("Þú ert ekki skipuleggjandi fundarins – boðið er ekki sent héðan.");
-        const b = evBody(f, false); delete b.allowNewTimeProposals;
+        const b = evBody(f, false); delete b.allowNewTimeProposals; if (opt.heiti) b.subject = String(opt.heiti);
         await MS.g("/me/events/" + encodeURIComponent(f.msEventId), { method: "PATCH", body: b });
         await saveSnapshot(s => { const q = (s.fundir || []).find(x => x.id === f.id); if (q) q.bodSent = new Date().toISOString(); });
-        toast("Uppfært fundarboð sent á " + b.attendees.length + (b.attendees.length === 1 ? " þátttakanda" : " þátttakendur")); return;
+        toast(b.attendees.length ? "Uppfært fundarboð sent á " + b.attendees.length + (b.attendees.length === 1 ? " þátttakanda" : " þátttakendur") : "Uppfært í Outlook-dagatalinu"); return true;
       }
-      const b = evBody(f, !!opt.teams);
+      const b = evBody(f, !!opt.teams); if (opt.heiti) b.subject = String(opt.heiti);   // 2.209.0: eigin viðburður „Upptekinn“ heitir réttu nafni í Outlook
+      if (!b.attendees.length) delete b.allowNewTimeProposals;
       if (opt.ser && opt.ser.n > 1) { const st = String(f.date).slice(0, 10), rp = opt.ser.rp;
         b.recurrence = { pattern: rp === "m" ? { type: "absoluteMonthly", interval: 1, dayOfMonth: +st.slice(8, 10) } : { type: "weekly", interval: (+rp) / 7, daysOfWeek: [["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"][new Date(st + "T12:00:00Z").getUTCDay()]] },
           range: { type: "numbered", startDate: st, numberOfOccurrences: opt.ser.n } }; }
       const ev = await MS.g("/me/events", { method: "POST", body: b, headers: { Prefer: `outlook.timezone="${TZ}"` } });
       const join = ev?.onlineMeeting?.joinUrl || null;
       await saveSnapshot(s => { (s.fundir || []).filter(x => x.id === f.id || (f.seria && x.seria === f.seria)).forEach(q => { q.msEventId = ev.id; q.msICal = ev.iCalUId || null; q.msOrg = true; q.bodSent = new Date().toISOString(); q.skipuleggjandi = myEmail(); if (join && !q.fundarhlekkur) q.fundarhlekkur = join; }); });
-      toast("Fundarboð sent á " + b.attendees.length + (b.attendees.length === 1 ? " þátttakanda" : " þátttakendur") + (join ? " · Teams-hlekkur kominn" : ""));
-      refresh(true);
+      toast(b.attendees.length ? "Fundarboð sent á " + b.attendees.length + (b.attendees.length === 1 ? " þátttakanda" : " þátttakendur") + (join ? " · Teams-hlekkur kominn" : "") : "Sett í Outlook-dagatalið þitt");
+      refresh(true); return true;
     } catch (e) { toast("Fundarboð fór ekki: " + (e?.message || e)); }
+  };
+  // 2.209.0: eigin viðburður (án þátttakenda) fjarlægður úr Outlook-dagatalinu þegar honum er eytt í Atrium
+  window.fbEyda = async function (f) {
+    if (!f?.msEventId || f.msOrg === false || !calOk()) return;
+    try { await MS.g("/me/events/" + encodeURIComponent(f.msEventId), { method: "DELETE" }); refresh(true); }
+    catch (e) { if (e.status !== 404) toast("Tókst ekki að fjarlægja úr Outlook: " + (e?.message || e)); }
   };
   // Afboða í Outlook þegar fundi er eytt í Atrium (aðeins skipuleggjandi; síðasti fundur raðar afboðar alla röðina)
   window.fbCancel = async function (f) {

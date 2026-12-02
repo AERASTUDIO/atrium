@@ -1222,3 +1222,9 @@ body.kerfi #view .ertill.erbusy .ertillh b::after{content:"";display:inline-bloc
 @keyframes erspin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){body.kerfi #view .ertill.erbusy .ertillh b::after{animation:none}}
 @media (max-width:699px){body.kerfi #view .ertl{grid-template-columns:56px minmax(0,1fr) auto;gap:8px;font-size:13.5px} body.kerfi #view .ertill .links .btn{flex:1 1 auto}}
+
+/* 2.209.0: Erindi – síað frá */
+body.kerfi #view .ersial{margin:18px 0 0}
+body.kerfi #view .ersia{margin-top:14px}
+body.kerfi #view .ersia p{margin:6px 0 0;color:var(--muted)}
+body.kerfi #view .ersia .links{margin-top:12px}

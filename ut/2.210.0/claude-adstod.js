@@ -3,6 +3,8 @@
    - Appið sendir samtalið á Cloud Function „claude“ (functions/claude.js) sem ræður líkani, fyrirmælum og verkfærum og skráir notkun.
    - Verkfærin keyra HÉR á gögnum sem notandinn hefur þegar (S – Firestore-reglurnar ráða), svo Claude sér aldrei meira en notandinn.
    - skra_tima vistar ekkert: tillaga birtist sem spjald með „Staðfesta“ (vistar eins og Skrá tíma) og „Breyta“ (opnar formið útfyllt).
+   - skra_vidburd (2.209.0) vistar ekkert: tillaga að viðburði eða fundi. „Staðfesta“ vistar í Dagatal (eins og Nýr fundur / Nýr viðburður)
+     og setur í Outlook-dagatal notandans ef Microsoft 365 er tengt – þá fara líka boð á þátttakendur. „Breyta“ opnar formið útfyllt.
    - Samtalið er aðeins í minni (ekki í Firestore). Eining: claude (kjarni.js), sjálfgefið óvirk; aðeins þar sem ORG.claude = true. */
 (function () {
   const E = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -13,7 +15,7 @@
   const N1 = n => String(Math.round((+n || 0) * 100) / 100).replace(".", ",");
   const KRf = n => Math.round(+n || 0).toLocaleString("de-DE") + " kr.";
   const IC = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l1.9 4.6 4.6 1.9-4.6 1.9L12 16.5l-1.9-4.6L5.5 10l4.6-1.9z"/><path d="M18.5 15.5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z"/></svg>';
-  const C = window.__CL = window.__CL || { msgs: [], ui: [], busy: false, props: {} };
+  const C = window.__CL = window.__CL || { msgs: [], ui: [], busy: false, props: {} }; C.ev = C.ev || {};
 
   /* ---------- Verkfæri (keyra í appinu) ---------- */
   const tr = (f, d) => { try { return f(); } catch (e) { return d; } };
@@ -105,6 +107,41 @@
       C.ui.push({ prop: id });
       return { tillaga: "Birt notandanum til staðfestingar – ekkert vistað enn.", verkefni: pName(p), dags: a.dags, fra: fr, til: to, klst: C.props[id].klst };
     },
+    // 2.209.0: viðburður eða fundur í dagatal – aðeins tillaga; ekkert vistað, ekkert í Outlook og engin boð fyrr en notandinn staðfestir
+    skra_vidburd(a) {
+      const hmOk = v => /^\d\d?:\d\d$/.test(String(v || "")), nt = v => String(v).padStart(5, "0"), lo = v => String(v || "").trim().toLowerCase();
+      if (!/^\d{4}-\d\d-\d\d$/.test(a.dags || "")) return { villa: "Vantar dags (ÁÁÁÁ-MM-DD)." };
+      const heiti = String(a.heiti || "").trim().slice(0, 200); if (!heiti) return { villa: "Vantar heiti." };
+      const hd = !!a.allan_daginn || (!a.fra && !a.til);
+      if (!hd && !hmOk(a.fra)) return { villa: "Vantar fra (hh:mm) – eða allan_daginn: true." };
+      const fr = hd ? "" : nt(a.fra); let to = hd ? "" : hmOk(a.til) ? nt(a.til) : "";
+      if (!hd && !to) { const [h, m] = fr.split(":").map(Number); to = p2(Math.min(23, h + 1)) + ":" + p2(h >= 23 ? 59 : m); }
+      if (!hd && (+fr.slice(0, 2) > 23 || +to.slice(0, 2) > 23 || to <= fr)) return { villa: "Ógildur tími – til þarf að vera á eftir fra (hh:mm)." };
+      const p = a.verkefni ? findP(a.verkefni) : null; if (a.verkefni && !p) return { villa: "Fann ekki verkefnið " + a.verkefni + " – notaðu leita_verkefni fyrst." };
+      const me = lo(tr(() => fbMe(), "")), U = tr(() => nuUsers(), []).filter(u => u.email && u.virkur !== false), V = st()?.vidskiptavinir || [];
+      const att = [], vantar = [];
+      (Array.isArray(a.thatttakendur) ? a.thatttakendur : []).slice(0, 30).forEach(x => {
+        let nafn = String(x?.nafn || "").trim(), nf = lo(x?.netfang); const q = lo(nafn);
+        if (nf && !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(nf)) nf = "";
+        if (!nf && q) {
+          const u = U.find(u => lo(u.nafn) === q) || U.find(u => lo(u.nafn).startsWith(q + " ")) || U.find(u => lo(u.sk) === q);
+          if (u) { nf = lo(u.email); nafn = u.nafn || nafn; }
+          else { const c = V.find(c => lo(c.tengilidur) === q && c.netfangT) || V.find(c => lo(c.name) === q && (c.netfangT || c.netfang)); if (c) nf = lo(c.netfangT || c.netfang); }
+        }
+        if (nf && nf === me) return;
+        if (!nf) { if (nafn) vantar.push(nafn); return; }
+        if (att.some(y => y.netfang === nf)) return;
+        const u = U.find(u => lo(u.email) === nf); att.push({ nafn: u?.nafn || nafn || nf, netfang: nf, innri: !!u });
+      });
+      if (vantar.length) return { villa: "Vantar netfang fyrir: " + vantar.join(", ") + ". Finndu það með vidskiptavinir eða spurðu notandann." };
+      const persona = !att.length && !p, id = "ev" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      C.ev[id] = { id, heiti, dags: a.dags, fra: fr, til: to, hd, stadsetning: String(a.stadsetning || "").trim().slice(0, 200), lysing: String(a.lysing || "").trim().slice(0, 2000),
+        pid: p?.id || null, pnafn: p ? pName(p) : "", att, persona, einka: persona ? a.einka !== false : false, stada: "bidur" };
+      C.ui.push({ ev: id });
+      const ol = tr(() => !!(window.MS && MS.on() && !window.AERA_DEMO), false);
+      return { tillaga: "Birt notandanum til staðfestingar – ekkert vistað og engin boð send enn.", tegund: persona ? "eigin viðburður" : "fundur", dags: a.dags, fra: fr || null, til: to || null,
+        allan_daginn: hd, thatttakendur: att.map(x => x.nafn), outlook: ol ? "fer líka í Outlook-dagatalið þegar notandinn staðfestir" + (att.length ? " og boð á þátttakendur" : "") : "Microsoft 365 ekki tengt – aðeins í dagatali Atrium" };
+    },
     // 2.208.0 (áfangi 1): tillaga að tilboði úr erindi – vistast á erindinu (erindi.js), ekkert tilboð stofnað fyrr en starfsmaður samþykkir
     leggja_til_tilbod(a) {
       if (!window.erindiAPI?.tillaga) return { villa: "Erindi eru ekki virk í þessari uppsetningu." };
@@ -143,7 +180,9 @@
     const last = messages[messages.length - 1]; const txt = typeof last.content === "string" ? last.content : "";
     if (/áminning|drög|semdu/i.test(txt) && messages.length === 1) { const L0 = tr(() => window.salaAPI?.TB() || [], []), T = L0.find(x => txt.includes(x.id)) || L0.find(x => x.stada === "Sent");
       return Promise.resolve({ content: [{ type: "text", text: "Í sýniútgáfunni er Huginn ekki tengdur, en svona líta drög að pósti út:" }, { type: "tool_use", id: "demo2", name: "drog_ad_posti", input: { til: T?.netfang || "", nafn: T?.tengilidur || T?.vidskiptavinur || "", efni: "Tilboð " + (T?.nr || "") + (T?.heiti ? " – " + T.heiti : ""), texti: "Sæl/l,\n\nÉg vildi fylgja eftir tilboðinu sem við sendum ykkur. Endilega látið mig vita ef einhverjar spurningar vakna eða ef þið viljið breyta einhverju.\n\nBestu kveðjur" } }], stop_reason: "tool_use" }); }
+    if (/dagatal|viðburð|fund/i.test(txt) && messages.length === 1) { const t = new Date(); t.setDate(t.getDate() + 1); return Promise.resolve({ content: [{ type: "text", text: "Í sýniútgáfunni er Huginn ekki tengdur, en svona lítur tillaga að viðburði út:" }, { type: "tool_use", id: "demo3", name: "skra_vidburd", input: { heiti: "Fundur með verkkaupa", dags: iso(t), fra: "10:00", til: "11:00", stadsetning: "Skrifstofan", verkefni: VK()[0]?.id } }], stop_reason: "tool_use" }); }
     if (/tím|skrá/i.test(txt) && messages.length === 1) { const p = VK()[0]; return Promise.resolve({ content: [{ type: "text", text: "Í sýniútgáfunni er Huginn ekki tengdur, en svona lítur tillaga að skráningu út:" }, { type: "tool_use", id: "demo1", name: "skra_tima", input: { verkefni: p?.id, dags: iso(new Date()), fra: "09:00", til: "11:30", lysing: "Teiknivinna" } }], stop_reason: "tool_use" }); }
+    if (messages.length > 1 && /demo3/.test(JSON.stringify(last))) return Promise.resolve({ content: [{ type: "text", text: "Ég lagði til fund á morgun kl. 10–11. Staðfestu hér fyrir ofan eða breyttu." }], stop_reason: "end_turn" });
     if (messages.length > 1 && /drog_ad_posti|birt/.test(JSON.stringify(last))) return Promise.resolve({ content: [{ type: "text", text: "Drögin eru tilbúin – farðu yfir þau og sendu þegar þér hentar." }], stop_reason: "end_turn" });
     if (messages.length > 1) return Promise.resolve({ content: [{ type: "text", text: "Ég lagði til **2,5 klst.** á " + (VK()[0] ? pName(VK()[0]) : "verkefnið") + " í dag. Staðfestu hér fyrir ofan eða breyttu." }], stop_reason: "end_turn" });
     return Promise.resolve({ content: [{ type: "text", text: "Í sýniútgáfunni er Huginn ekki tengdur. Í raunverulegu appi svarar hann spurningum um verkefni, tíma, reikninga, tilboð og dagskrá – og leggur til tímaskráningar sem þú staðfestir." }], stop_reason: "end_turn" });
@@ -180,7 +219,7 @@
         j.content.filter(b => b.type === "text" && b.text.trim()).forEach(b => texti.push(b.text.trim()));
         if (j.stop_reason !== "tool_use") break;
         msgs.push({ role: "user", content: j.content.filter(b => b.type === "tool_use").map(b => { kollud.push(b.name);
-          let out; try { out = b.name === "drog_ad_posti" || b.name === "skra_tima" || b.name === "opna" ? { villa: "Ekki í boði hér – notaðu leggja_til_tilbod." } : TOOLS[b.name] ? TOOLS[b.name](b.input || {}) : { villa: "Óþekkt verkfæri" }; } catch (e) { out = { villa: String(e.message || e) }; }
+          let out; try { out = b.name === "drog_ad_posti" || b.name === "skra_tima" || b.name === "skra_vidburd" || b.name === "opna" ? { villa: "Ekki í boði hér – notaðu leggja_til_tilbod." } : TOOLS[b.name] ? TOOLS[b.name](b.input || {}) : { villa: "Óþekkt verkfæri" }; } catch (e) { out = { villa: String(e.message || e) }; }
           let s2 = JSON.stringify(out); if (s2.length > 50000) s2 = s2.slice(0, 50000) + "…(stytt)"; return { type: "tool_result", tool_use_id: b.id, content: s2 }; }) });
       }
     } finally { C.headless = false; }
@@ -214,6 +253,47 @@
     tr(() => atrDrawerClose(true)); PREFILL = { pid: P.pid, sid: P.sid, desc: P.lysing, date: P.dags, fra: P.fra, til: P.til, timer: false }; kind = "tima"; openSheet();
     P.stada = "breytt"; }
 
+  /* ---------- 2.209.0: Staðfesta / breyta tillögu að viðburði ---------- */
+  async function stadfestaEv(id) {
+    const P = C.ev[id]; if (!P || P.stada !== "bidur") return;
+    const s0 = P.dags + "T" + (P.hd ? "00:00" : P.fra), e0 = P.dags + "T" + (P.hd ? "23:59" : P.til);
+    try {
+      if (!P.hd && window.fbConflicts && !P.ovr) {
+        P.stada = "vistar"; draw();
+        const c = await tr(() => fbConflicts({ slots: [{ s: s0 + ":00", e: e0 + ":00" }], att: P.att }), []); P.stada = "bidur";
+        if (c && c.length) { P.ovr = 1; P.villa = "Árekstur: " + c.slice(0, 3).join(" · ") + ". Smelltu aftur á Staðfesta til að bóka samt."; draw(); return; }
+      }
+      P.stada = "vistar"; P.villa = ""; draw();
+      const nid = newId(), me = String(tr(() => fbMe(), "") || "").toLowerCase(), p = P.pid ? tr(() => findProj(P.pid), null) : null;
+      const rec = P.persona
+        ? { name: P.einka ? "Upptekinn" : P.heiti, date: s0, dateEnd: e0, heilldagur: P.hd || null, persona: true, einka: P.einka, stofnandi: me, attendees: [], projectId: null, stadsetning: P.stadsetning || null, lysing: P.lysing || null, claude: true }
+        : { name: P.heiti, date: s0 + ":00", dateEnd: e0 + ":00", heilldagur: P.hd || null, stadsetning: P.stadsetning || null, fundarhlekkur: null, fundargerd: null, projectId: P.pid || null, verknr: p?.nafn || null, mappa: p?.mappa || null, attendees: P.att, seria: null, stofnandi: me, lysing: P.lysing || null, claude: true };
+      if (P.persona && P.einka) window.EINKA = { ...(window.EINKA || {}), [nid]: { heiti: P.heiti } };
+      await saveSnapshot(s => { (s.fundir = s.fundir || []).push({ id: nid, ...rec }); });
+      if (P.persona && P.einka) { try { await window.heimSaveDoc?.(); } catch (x) {} }
+      P.fid = nid; P.stada = "vistad";
+      const ol = tr(() => !!(window.MS && MS.on() && !window.AERA_DEMO), false);
+      if (ol && window.fbSend) { draw(); P.outlook = !!(await fbSend(nid, { heiti: P.heiti })); }
+      else toast(P.persona ? "Viðburður vistaður í dagatalinu" : "Fundur vistaður í dagatalinu");
+      tr(() => render());
+    } catch (e) { P.stada = "bidur"; P.villa = tr(() => errText(e), String(e.message || e)); }
+    draw();
+  }
+  function breytaEv(id) {
+    const P = C.ev[id]; if (!P) return;
+    tr(() => atrDrawerClose(true));
+    const set = (k, v) => { const el = document.getElementById(k); if (el && v != null) el.value = v; };
+    if (P.persona && window.vidbForm) {
+      vidbForm(P.dags, P.fra || "");
+      setTimeout(() => { set("vb-h", P.heiti); if (P.hd) { const c = document.getElementById("vb-hd"); if (c) { c.checked = true; c.onchange?.(); } } else set("vb-t", P.til);
+        const r = document.querySelector(`input[name="vb-s"][value="${P.einka ? "einka" : "allir"}"]`); if (r) r.checked = true; }, 0);
+    } else {
+      PREFILL = { fund: { attendees: P.att } }; kind = "fund"; openSheet();
+      setTimeout(() => { set("f-name", P.heiti); set("f-date", P.dags); set("f-time", P.fra || "09:00"); set("f-end", P.til || ""); set("f-place", P.stadsetning); set("f-proj", P.pid || "");
+        if (P.att.length || P.stadsetning) { const m = document.querySelector("details.more"); if (m) m.open = true; } }, 0);
+    }
+    P.stada = "breytt"; }
+
   /* ---------- Teikning ---------- */
   function md(t) {
     const lines = E(t).split("\n"), out = []; let ul = false, tb = [];
@@ -237,6 +317,18 @@
       ${P.villa ? `<div class="clperr">${E(P.villa)}</div>` : ""}
       ${P.stada === "bidur" || P.stada === "vistar" ? `<div class="clpb"><button type="button" class="btn" data-clb="${E(P.id)}">Breyta</button><button type="button" class="btn primary" data-cls="${E(P.id)}"${P.stada === "vistar" ? " disabled" : ""}>${P.stada === "vistar" ? "Vista…" : "Staðfesta"}</button></div>` : ""}</div>`;
   };
+  const evHTML = P => {
+    const head = P.stada === "vistad" ? (P.persona ? "Viðburður vistaður" : "Fundur vistaður") + (P.outlook ? " · í Outlook" : "") : P.stada === "breytt" ? "Opnað í formi" : P.persona ? "Tillaga að viðburði" : "Tillaga að fundi";
+    const ol = tr(() => !!(window.MS && MS.on() && !window.AERA_DEMO), false), d = P.dags.slice(8, 10) + "." + P.dags.slice(5, 7) + "." + P.dags.slice(0, 4);
+    const rows = [P.stadsetning ? ["Staður", P.stadsetning] : null, P.pnafn ? ["Verkefni", P.pnafn] : null, P.att.length ? ["Boðaðir", P.att.map(a => a.nafn + (a.innri ? "" : " (" + a.netfang + ")")).join(", ")] : null,
+      P.persona ? ["Aðrir sjá", P.einka ? "Upptekinn" : "Heitið"] : null].filter(Boolean);
+    const nota = P.stada !== "bidur" && P.stada !== "vistar" ? "" : ol ? (P.att.length ? "Fer í Outlook-dagatalið þitt og boð á " + P.att.length + (P.att.length === 1 ? " þátttakanda" : " þátttakendur") + " þegar þú staðfestir." : "Fer líka í Outlook-dagatalið þitt.") : "Microsoft 365 er ekki tengt – vistast aðeins í dagatali Atrium.";
+    return `<div class="clp clv ${P.stada}" data-evid="${E(P.id)}"><small>${E(head)}</small><b>${E(P.heiti)}</b>
+      <div class="clpr"><span>${E(d)}</span><b>${P.hd ? "Allan daginn" : E(P.fra + "–" + P.til)}</b></div>
+      ${rows.length ? `<div class="cldh">${rows.map(r => `<span>${E(r[0])}</span><b>${E(r[1])}</b>`).join("")}</div>` : ""}${P.lysing ? `<p>${E(P.lysing)}</p>` : ""}
+      ${nota ? `<div class="clpn">${E(nota)}</div>` : ""}${P.villa ? `<div class="clperr">${E(P.villa)}</div>` : ""}
+      ${P.stada === "bidur" || P.stada === "vistar" ? `<div class="clpb"><button type="button" class="btn" data-clvb="${E(P.id)}">Breyta</button><button type="button" class="btn primary" data-clvs="${E(P.id)}"${P.stada === "vistar" ? " disabled" : ""}>${P.stada === "vistar" ? "Vista…" : P.ovr ? "Staðfesta samt" : "Staðfesta"}</button></div>` : ""}</div>`;
+  };
   const drogHTML = D => `<div class="cld" data-did="${E(D.id)}"><small>Drög að pósti</small>
       <div class="cldh">${D.til || D.nafn ? `<span>Til</span><b>${E([D.nafn, D.til ? "<" + D.til + ">" : ""].filter(Boolean).join(" "))}</b>` : ""}<span>Efni</span><b>${E(D.efni)}</b></div>
       <div class="cldt">${E(D.texti)}</div>
@@ -246,10 +338,10 @@
     const ms = tr(() => window.poCompose && window.MS && MS.on(), false);
     if (ms) { tr(() => atrDrawerClose(true)); poCompose({ to: D.til, subject: D.efni, body: D.texti + tr(() => "\n\n" + (window.poSig ? poSig() : ""), ""), pid: D.pid }); return; }
     location.href = "mailto:" + encodeURIComponent(D.til || "") + "?subject=" + encodeURIComponent(D.efni) + "&body=" + encodeURIComponent(D.texti); }
-  const TIL = ["Hvað á ég eftir að reikningsfæra?", "Hvernig er vikan mín?", "Skráðu 2 tíma í dag á …", "Hvaða verkefni eru með skil í þessari viku?"];
+  const TIL = ["Hvað á ég eftir að reikningsfæra?", "Hvernig er vikan mín?", "Skráðu 2 tíma í dag á …", "Settu fund í dagatalið mitt …"];
   function bodyHTML() {
-    const L = C.ui.map(x => x.u ? `<div class="clm u">${E(x.u)}</div>` : x.a ? `<div class="clm a">${md(x.a)}</div>` : x.err ? `<div class="clm e">${E(x.err)}<button type="button" class="smlnk" data-clretry>Reyna aftur</button></div>` : x.prop && C.props[x.prop] ? propHTML(C.props[x.prop]) : x.drog && C.drafts?.[x.drog] ? drogHTML(C.drafts[x.drog]) : "").join("");
-    const empty = `<div class="cle"><div class="clei">${IC}</div><b>Hvað get ég gert fyrir þig?</b><span>Spurðu um verkefni, tíma, reikninga, tilboð eða dagskrá – eða biddu mig að skrá tíma.</span><div class="clsug">${TIL.map(t => `<button type="button" data-clq="${E(t)}">${E(t)}</button>`).join("")}</div></div>`;
+    const L = C.ui.map(x => x.u ? `<div class="clm u">${E(x.u)}</div>` : x.a ? `<div class="clm a">${md(x.a)}</div>` : x.err ? `<div class="clm e">${E(x.err)}<button type="button" class="smlnk" data-clretry>Reyna aftur</button></div>` : x.prop && C.props[x.prop] ? propHTML(C.props[x.prop]) : x.drog && C.drafts?.[x.drog] ? drogHTML(C.drafts[x.drog]) : x.ev && C.ev[x.ev] ? evHTML(C.ev[x.ev]) : "").join("");
+    const empty = `<div class="cle"><div class="clei">${IC}</div><b>Hvað get ég gert fyrir þig?</b><span>Spurðu um verkefni, tíma, reikninga, tilboð eða dagskrá – eða biddu mig að skrá tíma eða setja viðburð í dagatalið.</span><div class="clsug">${TIL.map(t => `<button type="button" data-clq="${E(t)}">${E(t)}</button>`).join("")}</div></div>`;
     return (L || empty) + (C.busy ? `<div class="clm a cldots"><i></i><i></i><i></i></div>` : "");
   }
   function draw() {
@@ -269,13 +361,15 @@
     ta.addEventListener("input", fit);
     ta.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); d.querySelector(".clin").requestSubmit(); } });
     d.querySelector(".clin").onsubmit = e => { e.preventDefault(); const t = ta.value; ta.value = ""; fit(); spyrja(t); };
-    d.querySelector("[data-clnew]").onclick = () => { if (C.busy) return; C.msgs = []; C.ui = []; C.props = {}; C.drafts = {}; draw(); ta.focus(); };
+    d.querySelector("[data-clnew]").onclick = () => { if (C.busy) return; C.msgs = []; C.ui = []; C.props = {}; C.drafts = {}; C.ev = {}; draw(); ta.focus(); };
     d.addEventListener("click", e => {
       const q0 = e.target.closest("[data-clq]"); if (q0) { const t = q0.dataset.clq; if (t.endsWith("…")) { ta.value = t.slice(0, -1); ta.focus(); fit(); } else spyrja(t); return; }
       const dc = e.target.closest("[data-cldc]"); if (dc) { drogAfrita(dc.dataset.cldc); return; }
       const dO = e.target.closest("[data-cldo]"); if (dO) { drogOpna(dO.dataset.cldo); return; }
       const s = e.target.closest("[data-cls]"); if (s) { stadfesta(s.dataset.cls); return; }
       const b = e.target.closest("[data-clb]"); if (b) { breyta(b.dataset.clb); return; }
+      const vs = e.target.closest("[data-clvs]"); if (vs) { stadfestaEv(vs.dataset.clvs); return; }
+      const vb = e.target.closest("[data-clvb]"); if (vb) { breytaEv(vb.dataset.clvb); return; }
       if (e.target.closest("[data-clretry]") && !C.busy) { C.ui = C.ui.filter(x => !x.err); if (C.msgs.length && C.msgs[C.msgs.length - 1].role === "user") run(); }
     });
     draw(); setTimeout(() => ta.focus(), 60);
