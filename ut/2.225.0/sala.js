@@ -90,6 +90,22 @@
   const upptekid = (vId, fra, til, exId) => { const bs = bokanir().filter(b => b.v === vId && b.T.id !== exId && b.fra <= (til || fra) && b.til >= fra); let max = 0;
     if (bs.length) dagar(fra, til).forEach(d => { const x = bs.reduce((a, b) => a + (b.fra <= d && b.til >= d ? b.m : 0), 0); if (x > max) max = x; });
     return { max, bs }; };
+  /* 2.224.0 (G3): framboð á línu – litlar súlur, laust magn á dag frá tveimur dögum fyrir tímabilið til tveggja eftir.
+     Rauð þar sem vantar, gulbrún þar sem minna en eitt eintak er til vara, græn annars; daufar utan tímabilsins. Aðeins á opnum skjölum. */
+  window.salaAvl = (l, T) => avlH(l, T);
+  const VDN = ["sun", "mán", "þri", "mið", "fim", "fös", "lau"];
+  function avlH(l, T) {
+    if (!l || l.teg !== "leiga" || !l.v || !T?.fra || !["Drög", "Sent", "Ný", "Staðfest"].includes(T.stada)) return "";
+    const v = findV(l.v); if (!v || v.tegund === "pakki") return ""; const fj = +v.fjoldi || (v.eintok || []).length || 0; if (!fj) return "";
+    const til = tilOf(T), need = +(tharfir(T)[l.v] || l.magn || 0), a = dOf(T.fra); if (!a) return "";
+    const fra0 = new Date(a); fra0.setDate(fra0.getDate() - 2); const b = dOf(til) || a, til0 = new Date(b); til0.setDate(til0.getDate() + 2);
+    const ds = dagar(isoDay(fra0), isoDay(til0)).slice(0, 11); let vantar = 0, vDag = "";
+    const bars = ds.map(d => { const inn = d >= T.fra && d <= til, laus = Math.max(0, fj - upptekid(String(l.v), d, d, T.id).max), h = 3 + Math.round(Math.min(1, laus / fj) * 15);
+      const k = !inn ? "ut" : laus < need ? "r" : laus - need < 1 ? "a" : "g"; if (inn && laus < need && need - laus > vantar) { vantar = need - laus; vDag = d; }
+      const dd = dOf(d); return `<i class="${k}" style="height:${h}px" title="${esc(VDN[dd.getDay()] + " " + dd.getDate() + ". – " + fx(laus) + " laus af " + fx(fj))}"></i>`; }).join("");
+    const tight = !vantar && bars.includes('class="a"'), lbl = vantar ? `Vantar ${fx(vantar)} ${VDN[dOf(vDag).getDay()]}` : tight ? "Á mörkum" : "";
+    return `<div class="tbav${vantar ? " bad" : tight ? " tight" : ""}"><span class="tbavb" role="img" aria-label="${esc("Framboð: " + (lbl || "laust"))}">${bars}</span>${lbl ? `<span class="tbavl">${esc(lbl)}</span>` : ""}</div>`;
+  }
   const arekstrar = T => { if (!T?.fra) return []; const til = tilOf(T);
     return Object.entries(tharfir(T)).map(([vId, need]) => { const v = findV(vId); if (!v) return null; const u = upptekid(vId, T.fra, til, T.id), fj = +v.fjoldi || 0;
       return need + u.max > fj ? { v, need, fj, laus: Math.max(0, fj - u.max), docs: [...new Map(u.bs.map(b => [b.T.id, b.T])).values()] } : null; }).filter(Boolean); };
@@ -488,7 +504,7 @@
     return gs.map(([hl, ls]) => { const sub = ls.reduce((a, l) => a + lSum(l, T), 0);
       return `<div class="tbgrp${ed && U1C() ? " tbcg" : ""}"><div class="tbgh">${ed ? `<input class="tbhl" data-hl="${esc(hl)}" value="${esc(hl)}" aria-label="Heiti hluta">` : `<b>${esc(hl)}</b>`}<span>${esc(krs(sub))}</span></div>${ed && U1C() ? `<div class="tbcr tbch"><span>Lýsing</span><span>Magn</span><span>Dagar</span><span>Verð</span><span>Afsl. %</span><span>Upphæð</span><span></span></div>` : ""}
         ${ls.map(l => { const v = l.v ? findV(l.v) : null, pk = v?.tegund === "pakki" ? pakkiTxt(v) : "";
-          if (!ed) return `<div class="tbl"><div class="tbln"><div>${esc(l.heiti)}${pk ? `<div class="ls">${esc(pk)}</div>` : ""}</div><div class="ls">${esc([fx(l.magn) + " " + (l.ein || ""), "× " + krs(l.verd), l.teg === "leiga" ? lDagar(l, T) + " " + (lDagar(l, T) === 1 ? "dagur" : "dagar") + (studull(lDagar(l, T)) !== lDagar(l, T) ? " (stuðull " + fx(studull(lDagar(l, T))) + ")" : "") : LTEG[l.teg], +l.afsl ? "−" + fx(l.afsl) + "%" : ""].filter(Boolean).join(" · "))}</div></div><b>${esc(krs(lSum(l, T)))}</b></div>`;
+          if (!ed) return `<div class="tbl"><div class="tbln"><div>${esc(l.heiti)}${pk ? `<div class="ls">${esc(pk)}</div>` : ""}${avlH(l, T)}</div><div class="ls">${esc([fx(l.magn) + " " + (l.ein || ""), "× " + krs(l.verd), l.teg === "leiga" ? lDagar(l, T) + " " + (lDagar(l, T) === 1 ? "dagur" : "dagar") + (studull(lDagar(l, T)) !== lDagar(l, T) ? " (stuðull " + fx(studull(lDagar(l, T))) + ")" : "") : LTEG[l.teg], +l.afsl ? "−" + fx(l.afsl) + "%" : ""].filter(Boolean).join(" · "))}</div></div><b>${esc(krs(lSum(l, T)))}</b></div>`;
           if (U1C()) { const lg = l.teg === "leiga", hls = [...new Set(groups(T).map(g => g[0]).concat(FLOKKAR(D), ["Vinna og þjónusta"]))];
             return `<div class="tbc" data-lid="${esc(l.id)}"><div class="tbcr"><span class="tbcn"><input data-l="heiti:${esc(l.id)}" value="${esc(l.heiti)}" aria-label="Lýsing">${pk ? `<small>${esc(pk)}</small>` : ""}</span>
               <input data-l="magn:${esc(l.id)}" inputmode="decimal" value="${esc(fx(l.magn))}" aria-label="Magn">

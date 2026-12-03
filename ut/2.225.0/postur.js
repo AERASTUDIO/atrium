@@ -207,7 +207,8 @@
     setTimeout(() => forsaekja(id), 300);
     if (m._err) return backBar() + `<div class="msg err">${esc(m._err)}</div>`;
     // 2.145.7: þegar póstur er opnaður merkjast líka ólesnir póstar í sama þræði (listinn sýnir þráðinn sem ólesinn ef einhver póstur í honum er ólesinn)
-    if (window.ORG?.utlit === "I" && MCP) { const cv = m.conversationId || (list || []).find(x => x.id === id)?.conversationId;
+    // 2.225.0: aðeins í eigin pósthólfi – Atrium breytir aldrei lesið/ólesið í sameiginlega pósthólfinu (aðrir sjá það í Outlook)
+    if (window.ORG?.utlit === "I" && MCP && mb(id) === "/me") { const cv = m.conversationId || (list || []).find(x => x.id === id)?.conversationId;
       const ids = [...new Set([...(m.isRead === false ? [id] : []), ...(list || []).filter(x => x.isRead === false && cv && x.conversationId === cv).map(x => x.id)])].filter(x => !AUTO.has(x));
       if (ids.length) { ids.forEach(x => AUTO.add(x)); setTimeout(() => Promise.all(ids.map(x => setRead(x, true, true))).then(() => { soft2(cv); rr(); }), 1200); }
       // Líka ólesnir póstar í þræðinum sem eru ekki í listanum (aðrar möppur / eldri en það sem var sótt)

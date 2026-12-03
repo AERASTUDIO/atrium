@@ -1304,3 +1304,19 @@ body.vettui .vt .vvbar{margin:0 0 12px}
 .pkp.warn{color:#9C6410;background:color-mix(in srgb,#9C6410 12%,transparent)}
 @media(max-width:699px){.pkt{width:46px}.pkr .btn.sm{padding:6px 10px}}
 @media(max-width:699px){.pkr .pkp.warn{display:none}}
+/* 2.224.0: framboð á línu tilboðs/pöntunar (G3) */
+.tbav{display:flex;align-items:flex-end;gap:8px;margin-top:6px;max-width:100%}
+.tbavb{display:inline-flex;align-items:flex-end;gap:2px;height:18px;flex:none}
+.tbavb i{display:block;width:5px;border-radius:2px;background:#2C7A57}
+.tbavb i.a{background:#9C6410}.tbavb i.r{background:#B13E36}.tbavb i.ut{background:var(--line,#DFE3E8)}
+.tbavl{font-size:12px;color:#2C7A57;white-space:nowrap;line-height:1}
+.tbav.bad .tbavl{color:#B13E36}
+.tbav.tight .tbavl{color:#9C6410}
+/* 2.224.0: Ekki allt laust – lausnir á opnu tilboði (F14) */
+.tblaus{border-color:color-mix(in srgb,#9C6410 35%,var(--line,#DFE3E8))}
+.tbsr{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line,#DFE3E8)}
+.tblaus .uhch+.tbsr{border-top:0}
+.tbsv{font-weight:600;font-size:14px;color:#B13E36;min-width:0}.tbsv.mut{color:var(--muted,#5E6976);font-weight:500}
+.tbsb{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.tbsb small{color:var(--muted,#5E6976);font-weight:500}.tblno{color:var(--muted,#5E6976);font-size:12px}
+@media(max-width:699px){.tbsb{margin-left:0}}

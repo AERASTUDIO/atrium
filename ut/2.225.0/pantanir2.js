@@ -272,6 +272,7 @@
       const T2 = { ...P, fra: sh(P.fra), til: sh(til) }; if (!T2.fra || T2.fra < T0()) return; if (!tr(() => A().arekstrar(T2), [1]).length) shifts.push({ n, fra: T2.fra, til: T2.til }); });
     return { out, shifts };
   }
+  window.pnSubs = P => subs(P);   // 2.224.0: F14 – sömu lausnir á opnum tilboðum (batingar.js)
   function subsHTML(P) {
     if (!["Ný", "Staðfest"].includes(P.stada) || !ed()) return ""; const s = subs(P); if (!s) return "";
     return `<section class="pfsec pfsub"><div class="pfsh"><b>Lausnir á árekstri</b></div>
