@@ -1387,3 +1387,15 @@ html:not([data-theme="light"]) .vtt.nu{fill:#E6ECF0}
 .vtlg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 html body .vtcard svg{max-width:660px}
 html body .vtcard .vtbig b{font-size:32px;font-weight:500;line-height:1.1}
+/* 2.231.0: Erindi sem samtalsþráður (G10) */
+.ersamtal .erthr{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.ermsg{display:flex}.ermsg.me{justify-content:flex-end}
+.erbub{max-width:min(560px,86%);background:var(--area,#EEF1F4);border-radius:4px 14px 14px 14px;padding:9px 12px;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.ermsg.me .erbub{background:#2A3441;color:#fff;border-radius:14px 4px 14px 14px}
+.ermsg.sys .erbub{background:transparent;border:1px dashed var(--line,#DFE3E8);color:var(--muted,#5E6976);font-size:13px}
+.ermsg.me.sys .erbub{color:var(--muted,#5E6976)}
+.erbub small{display:block;margin-top:4px;font-size:12px;opacity:.75}
+.erch{display:inline-block;font-size:11px;font-weight:600;border-radius:var(--r-merki,6px);padding:1px 7px;margin-bottom:4px;color:#fff;background:#5E6976}
+.erch.cp{background:#2B63A6}.erch.cs{background:#2C7A57}.erch.ct{background:#3E8E7E}.erch.cv{background:#7A6BB8}.erch.cm{background:#C47A3A}
+html:not([data-theme="light"]) .erbub{background:#1E2830}html:not([data-theme="light"]) .ermsg.me .erbub{background:#D9E2E8;color:#0E1418}
+.erath{display:flex;gap:8px;flex-wrap:wrap}.erath select{flex:none;max-width:210px}.erath input{flex:1;min-width:160px}
