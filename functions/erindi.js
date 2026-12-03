@@ -82,6 +82,48 @@ module.exports = ({ db, admin, logger, onDocumentWritten, defineSecret, graph, M
     } catch (e) { logger.error("erindiUrPosti", e.message); }
   };
 
+  /* ---------- 2.225.0: svar sent úr Outlook (Send í sameiginlega pósthólfinu) → erindið fær „Bíður svars“ ----------
+     Svo tveir svari ekki sama erindinu: sá sem vinnur í Outlook og sá sem vinnur í Atrium sjá báðir að búið er að svara.
+     Svar sem Atrium sendi sjálft (erindið þegar „Bíður svars“ eða „Lokið“) breytir engu. Engin tilkynning. */
+  out.erindiSvarUt = async (sub, msgId) => {
+    try {
+      if (!(await virk()).erindi) return;
+      const m = await graph(`/users/${encodeURIComponent(sub.mailbox)}/messages/${encodeURIComponent(msgId)}?$select=conversationId,sentDateTime,sender,from,isDraft,subject`);
+      if (!m || m.isDraft || !m.conversationId) return;
+      const ref = db.doc("erindi/" + idOf(m.conversationId)), s = await ref.get(); if (!s.exists) return;
+      const E = s.data(), t = now(), hver = (m.sender && m.sender.emailAddress && (m.sender.emailAddress.name || m.sender.emailAddress.address)) || "Outlook";
+      if (E.sia || ["Bíður svars", "Lokið"].includes(E.stada)) { await ref.update({ sidastUt: m.sentDateTime || t }); return; }
+      await ref.update({ stada: "Bíður svars", nyttInn: false, sidastUt: m.sentDateTime || t, breytt_t: t, breytt_af: "kerfi",
+        skraning: admin.firestore.FieldValue.arrayUnion({ t, af: "kerfi", texti: "Svarað úr Outlook" + (hver && lc(hver) !== lc(sub.mailbox) ? " (" + hver + ")" : "") }) });
+      logger.info("erindi svarað úr Outlook", ref.id);
+    } catch (e) { logger.warn("erindiSvarUt", e.message); }
+  };
+
+  /* ---------- 2.225.0: hver er með erindið sést í Outlook sem flokkur („Atrium · Jóna“) ----------
+     Aðeins í sameiginlega pósthólfinu og aðeins þegar ábyrgð breytist. Annað í pósthólfinu er ekki snert.
+     Slökkt með stillingar.erindi.outlookFlokkur = false. Krefst Mail.ReadWrite (forritsheimild); annars skráð í kerfi/postur.villur. */
+  out.erindiOutlook = onDocumentWritten({ document: "erindi/{id}", secrets: [MS_SECRET], timeoutSeconds: 60 }, async ev => {
+    const a = ev.data.before && ev.data.before.exists ? ev.data.before.data() : {}, E = ev.data.after && ev.data.after.exists ? ev.data.after.data() : null;
+    if (!E || E.uppruni !== "postur" || !E.post || !E.post.box || !E.post.conv || (a.abyrgd || "") === (E.abyrgd || "")) return;
+    try {
+      const st = (await db.doc("app/state").get()).data() || {}, S = st.stillingar || {};
+      if ((S.erindi || {}).outlookFlokkur === false) return;
+      const k = (await db.doc("kerfi/postur").get()).data() || {};
+      if (!Object.values(k.subs || {}).some(x => x.teg === "sameig" && lc(x.mailbox) === lc(E.post.box))) return;   // aðeins sameiginlegt pósthólf
+      const N = ((await db.doc("app/notendur").get()).data() || {}).notendur || {};
+      const u = Object.values(N).find(x => x && String(x.sk || "").toLowerCase() === String(E.abyrgd || "").toLowerCase());
+      const nafn = u ? String(u.nafn || u.sk || "").split(" ")[0] : String(E.abyrgd || ""), nyr = E.abyrgd ? "Atrium · " + nafn : null;
+      const box = encodeURIComponent(E.post.box), cv = String(E.post.conv).replace(/'/g, "''");
+      const r = await graph(`/users/${box}/messages?$filter=${encodeURIComponent(`conversationId eq '${cv}'`)}&$select=id,categories&$top=50`);
+      for (const msg of (r && r.value) || []) {
+        const cats = (msg.categories || []).filter(c => !/^Atrium · /.test(c)); if (nyr) cats.push(nyr);
+        if (JSON.stringify(cats) === JSON.stringify(msg.categories || [])) continue;
+        await graph(`/users/${box}/messages/${encodeURIComponent(msg.id)}`, { method: "PATCH", body: { categories: cats } });
+      }
+    } catch (e) { logger.warn("erindiOutlook", e.message);
+      await db.doc("kerfi/postur").set({ villur: admin.firestore.FieldValue.arrayUnion("Flokkur í Outlook: " + String(e.message).slice(0, 160)) }, { merge: true }).catch(() => {}); }
+  });
+
   /* Spurning af tilboðs-/pöntunarsíðu → erindi (b = opinber/{t}, sv = síðasta svarið, d0 = tilboðið/pöntunin) */
   out.erindiUrSpurn = async (t, b, sv, d0, nSv) => {
     try {

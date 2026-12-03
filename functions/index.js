@@ -192,14 +192,15 @@ async function syncSubs() {
       catch (e) { logger.warn("endurnýjun", x.mailbox, e.message); villur.push(x.mailbox + " (endurnýjun): " + e.message); delete subs[id]; }
     }
   }
-  const have = new Set(Object.values(subs).map(x => x.mailbox));
-  for (const w of Object.values(want)) {
-    if (have.has(w.mailbox)) continue;
+  // 2.225.0: sameiginlegt pósthólf fær líka áskrift á Send (sentitems) svo svar úr Outlook uppfæri erindið
+  const have = new Set(Object.values(subs).map(x => x.mailbox + "|" + (x.mappa || "inbox")));
+  for (const w of Object.values(want)) for (const mappa of (w.teg === "sameig" ? ["inbox", "sentitems"] : ["inbox"])) {
+    if (have.has(w.mailbox + "|" + mappa)) continue;
     try {
       const r = await graph("/subscriptions", { method: "POST", body: { changeType: "created", notificationUrl: HOOK, lifecycleNotificationUrl: HOOK,
-        resource: `users/${w.mailbox}/mailFolders('inbox')/messages`, expirationDateTime: exp, clientState: cs } });
-      subs[r.id] = { mailbox: w.mailbox, teg: w.teg, exp: r.expirationDateTime || exp };
-    } catch (e) { logger.error("áskrift " + w.mailbox + ": " + e.message); villur.push(w.mailbox + ": " + e.message); }
+        resource: `users/${w.mailbox}/mailFolders('${mappa}')/messages`, expirationDateTime: exp, clientState: cs } });
+      subs[r.id] = { mailbox: w.mailbox, teg: w.teg, mappa, exp: r.expirationDateTime || exp };
+    } catch (e) { logger.error("áskrift " + w.mailbox + " " + mappa + ": " + e.message); villur.push(w.mailbox + " (" + mappa + "): " + e.message); }
   }
   await KREF().set({ subs, clientState: cs, uppfaert: new Date().toISOString(), villur, vaktad: Object.keys(want) });
   logger.info("postur áskriftir", Object.values(subs).map(x => x.mailbox));
@@ -227,6 +228,7 @@ exports.posturVinnsla = onDocumentCreated({ document: "postbox/{id}", secrets: [
   try {
     if (q.teg === "lifecycle") { await syncSubs(); return; }
     const ks = await KREF().get(), sub = ks.exists && (ks.data().subs || {})[q.sub]; if (!sub) return;
+    if (sub.mappa === "sentitems") { await ER.erindiSvarUt(sub, q.msg); return; }   // 2.225.0: svar sent úr Outlook
     const m = await graph(`/users/${encodeURIComponent(sub.mailbox)}/messages/${encodeURIComponent(q.msg)}?$select=subject,from,isDraft,receivedDateTime,conversationId,bodyPreview`);
     if (!m || m.isDraft) return;
     const fa = lc(m.from && m.from.emailAddress && m.from.emailAddress.address), fn = (m.from && m.from.emailAddress && m.from.emailAddress.name) || fa;
@@ -867,6 +869,7 @@ if (process.env.CLAUDE === "1") Object.assign(exports, require("./claude")({ db,
 /* 2.201.0: Erindi (functions/erindi.js) – póstur og spurningar af síðum verða erindi; flokkun Hugins þar sem CLAUDE=1 */
 const ER = require("./erindi")({ db, admin, logger, onDocumentWritten, defineSecret, graph, MS_SECRET, lc, TZ });
 if (ER.erindiFlokka) exports.erindiFlokka = ER.erindiFlokka;
+if (ER.erindiOutlook) exports.erindiOutlook = ER.erindiOutlook;   // 2.225.0
 
 /* ---------- 2.171.0 (persónuvernd): varðveisla pöntunarsíðunnar (opinber/{t}) ----------
    Einu sinni á dag:
