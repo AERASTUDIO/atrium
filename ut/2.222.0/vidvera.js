@@ -56,7 +56,7 @@
   /* ---------- Í dag: ein lína efst ---------- */
   const verkIdag = () => { const d = dISO(new Date()), me = tr(() => ME(), ""); return tr(() => faerslur().filter(e => !e.live && e.date === d && (e.starfsmadur || me) === me).reduce((s, e) => s + (+e.timar || 0), 0), 0); };
   function bar() {
-    if (!on()) return "";
+    if (!on() || tr(() => USER.hlutverk === "vettvangur", false)) return "";   // 2.221.0: vettvangsnotendur án stimpilklukku í bili
     const o = opin(), d = dISO(new Date()), dag = VV().filter(x => x.eigandi === meEm() && (x.date === d || x === o)), alls = dag.reduce((s, x) => s + klst(x), 0), vk = verkIdag();
     const verk = tr(() => ON("timar"), false) && (alls || vk) ? ` · skráð á verk ${fD(vk)} klst.` : "";
     const lengi = o && klst(o) >= 10, igaer = o && o.date !== d;   // 2.214.0: gleymdist að stimpla út?
@@ -80,7 +80,7 @@
 
   /* ---------- Tímabil ---------- */
   const F = { m: null, em: null };
-  const upphaf = () => Math.min(28, Math.max(1, +tr(() => S.stillingar.vidvera.upphaf, 1) || 1));
+  const upphaf = () => Math.min(28, Math.max(1, +tr(() => S.stillingar.vidvera.upphaf, 21) || 21));   // 2.221.0: sjálfgefið 21.–20. (svar Dags)
   function timabil(m) {   // m = "ÁÁÁÁ-MM" (mánuðurinn sem tímabilið endar í)
     const [y, mo] = m.split("-").map(Number), u = upphaf();
     if (u === 1) { const a = new Date(y, mo - 1, 1), b = new Date(y, mo, 0); return { fra: dISO(a), til: dISO(b), heiti: MN[mo - 1] + " " + y }; }
@@ -204,7 +204,7 @@
     window.kind = "tima"; tr(() => { kind = "tima"; PREFILL = { tbId: id }; }, 0); openSheet();
     setTimeout(() => { const s = document.getElementById("f-proj"); if (!s) return; const v = T?.verkefniId && [...s.options].some(o => o.value === T.verkefniId) ? T.verkefniId : ""; if (s.value !== v) { s.value = v; s.dispatchEvent(new Event("change", { bubbles: true })); } }, 60); };
   const wrapTb = () => { const D = window.DETAIL_EXT; if (!D?.tb || D.tb.__vv) return; const o = D.tb; D.tb = id => { const h = o(id); return h ? h + tbTimar(id) : h; }; D.tb.__vv = 1; };
-  wrapTb(); setTimeout(wrapTb, 0);
+  // 2.222.0: Tímar-spjald á tilboðum og pöntunum tekið út (svar Dags, nr. 14) – wrapTb ekki lengur kallað
 
   /* ---------- Sýniútgáfan ---------- */
   window.vidveraPrufa = st => {

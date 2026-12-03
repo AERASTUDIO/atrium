@@ -855,6 +855,7 @@
     const c = CF(), lo = !window.ON || ON("leiga"), so = !window.ON || ON("sala");
     return `<p class="hint" style="margin:14px 0 10px">Gildir fyrir Leigu og Sölu hjá ${esc(ORG.nafn)}.</p>
       <div class="two"><label>VSK %<input id="ts-vsk" inputmode="decimal" value="${esc(fx(c.vsk))}"></label><label>Tilboð gildir (dagar)<input id="ts-gd" inputmode="numeric" value="${esc(String(c.gildisdagar))}"></label></div>
+      ${PNON() ? `<label class="chk smopt" style="margin:4px 0 12px"><input type="checkbox" id="ts-auto"${c.sjalfvirkPontun !== false ? " checked" : ""}><span><b>Samþykkt tilboð verður pöntun sjálfkrafa</b><small>Þegar viðskiptavinur samþykkir með tenglinum verður pöntun til og búnaðurinn tekinn frá. Þú staðfestir hana í Bíður mín.</small></span></label>` : ""}
       ${lo ? `<div class="viewtitle">Leiga</div>
       <label>Flokkar í búnaðarlista (einn í línu)<textarea id="ts-flL" rows="5">${esc((c.flokkarL || []).join("\n"))}</textarea></label>
       <label>Dagstuðlar – dagur 1, 2, 3 … (aðskilið með ;)<input id="ts-st" value="${esc((c.studlar || []).map(fx).join("; "))}"></label>
@@ -1048,11 +1049,35 @@
             .then(() => { toast(hf && !T2.vidskHafnad ? `${hf.nafn || "Viðskiptavinur"} hafnaði ${T2.nr}` : `Ný spurning frá viðskiptavini um ${T2.nr}`); render(); }).catch(() => {}); } }
         const s = d.stadfest, T1 = TB().find(x => x.opinber === t); if (!s || !T1 || T1.bidur || laest(T1)) return;
         saveT(T1.id, q => { if (q.bidur || q.stada === "Samþykkt") return; q.bidur = { nafn: s.nafn || "", dags: s.dags || new Date().toISOString(), athugasemd: s.athugasemd || null, utgafa: d.utgafa || null }; })
-          .then(() => { toast(`${T1.nr} samþykkt af ${s.nafn || "viðskiptavini"} – bíður staðfestingar`); render(); }).catch(() => {}); };
+          .then(() => autoPontun(T1.id)).then(ok => { toast(ok ? `${T1.nr} samþykkt af ${s.nafn || "viðskiptavini"} – pöntun búin til` : `${T1.nr} samþykkt af ${s.nafn || "viðskiptavini"} – bíður staðfestingar`); render(); }).catch(() => {}); };
       if (window.atrPub.demo()) { const rd = () => { try { got(JSON.parse(window.atrPub.ls().getItem(window.atrPub.lsKey(t)) || "null")); } catch (e) {} }; rd(); window.addEventListener("storage", e => { if (e.key === window.atrPub.lsKey(t)) rd(); }); setInterval(rd, 4000); return; }
       window.__DB?.watch?.("opinber/" + t, x => got(x.exists ? x.data() : null), () => {}); });
   }
   window.tbWatch = tbWatch;
+
+  /* ---------- 2.221.0 (F3): samþykki viðskiptavinar → pöntun sjálfkrafa ----------
+     Aðeins ef stillingin er á (sjálfgefið), tilboðið hefur búnað eða vörur, engir árekstrar eru í framboði og viðskiptavinur samþykkti
+     núverandi útgáfu. Annars bíður tilboðið staðfestingar eins og áður. Pöntunin verður til sem „Ný“ með sjalfvirk: true svo búnaðurinn
+     er tekinn frá strax; starfsmaður staðfestir hana í Bíður mín (pnauto) og þá fyrst fær viðskiptavinurinn staðfestingu. */
+  const autoOK = T => CF().sjalfvirkPontun !== false && PNON() && T && !isP(T) && T.bidur && hefurVorur(T) && !pontunAf(T) && !arekstrar(T).length
+    && (!T.bidur.utgafa || +T.bidur.utgafa === (+T.utgafa || 1));
+  async function autoPontun(id) {
+    const T = findT(id); if (!autoOK(T)) return false;
+    const pid = gid(); let nr = "";
+    await saveSnapshot(s => { const q = (s.tilbod || []).find(x => x.id === id); if (!q || q.stada === "Samþykkt" || !q.bidur || (s.pantanir || []).some(P => P.tilbodId === id)) return;
+      const V = q.bidur, n = +((s.stillingar || {}).tilbod || {}).nastaNrP || +CF().nastaNrP || 1001; nr = "P-" + n;
+      q.stada = "Samþykkt"; q.samthykkt = { dags: new Date().toISOString(), af: trq(() => ME(), ""), sjalfvirkt: true, vidsk: { nafn: V.nafn || null, dags: V.dags || null, utgafa: V.utgafa || null, athugasemd: V.athugasemd || null } };
+      delete q.bidur; lagerSync(q, s);
+      const P = mkPontun(q, pid, nr); P.stada = "Ný"; P.sjalfvirk = { ur: q.nr || "", nafn: V.nafn || "", dags: V.dags || null, athugasemd: V.athugasemd || null };
+      (s.pantanir = s.pantanir || []).push(P); s.stillingar = s.stillingar || {}; s.stillingar.tilbod = { ...(s.stillingar.tilbod || {}), nastaNrP: n + 1 }; });
+    return !!nr;
+  }
+  window.autoPontun = autoPontun;
+  // Tilboð sem bíða staðfestingar (viðskiptavinur samþykkti áður en stillingin kom, eða appið var lokað): reynt aftur þegar appið opnast
+  setTimeout(function aftur() { if (!MCP || !TB().length) return void setTimeout(aftur, 5000); TB().filter(T => T.bidur && autoOK(T)).slice(0, 5).forEach(T => autoPontun(T.id).catch(() => {})); }, 4000);
+  // Bíður mín: sjálfvirk pöntun bíður staðfestingar starfsmanns
+  (window.BM_EXT = window.BM_EXT || []).push(() => PN().filter(P => P.sjalfvirk && P.stada === "Ný").slice(0, 6).map(P => ({ grp: "Svör", k: "Pöntun", title: "Staðfesta pöntun " + (P.nr || "") + (P.heiti && P.heiti !== "Pöntun" ? " " + P.heiti : ""),
+    sub: (P.sjalfvirk.nafn || "Viðskiptavinur") + " samþykkti tilboð " + (P.sjalfvirk.ur || "") + " · búnaðurinn er tekinn frá" + (P.fra ? " · " + dRange(P) : ""), date: P.fra || P.dags, pill: "Staðfesta", dark: 1, act: "pnauto:" + P.id })));
 
   window.salaAct = async function (k, r) {
     const a = r.join(":");
@@ -1096,6 +1121,10 @@
       saveSnapshot(s => { Ps.forEach(P => { const w = lagerWant(P, s); P.lager = Object.keys(w).length ? { dags: isoDay(new Date()), linur: Object.entries(w).map(([v, m]) => ({ v, m })), eftirA: true } : null; (s.pantanir = s.pantanir || []).push(P); });
         s.stillingar = s.stillingar || {}; s.stillingar.tilbod = { ...(s.stillingar.tilbod || {}), nastaNrP: n0 + Ps.length }; })
         .then(() => { toast(Ps.length + " pantanir skráðar (" + Ps[0].nr + (Ps.length > 1 ? "–" + Ps[Ps.length - 1].nr : "") + ")"); render(); }).catch(e => toast(errText(e))); return; }
+    if (k === "pnauto") { const P = findT(a); if (!P || !isP(P) || !P.sjalfvirk) return; const V = P.sjalfvirk;
+      saveT(a, q => { q.stada = "Staðfest"; delete q.sjalfvirk; q.stadfestAf = ME(); })
+        .then(() => { toast("Pöntun " + P.nr + " staðfest"); if (window.pnFraTilbodi) window.pnFraTilbodi(a, { nafn: V.nafn || "", dags: V.dags || new Date().toISOString(), athugasemd: V.athugasemd || null, ur: "Tilboð " + (V.ur || "") }); openDetail("tb:" + a); })
+        .catch(e => toast(errText(e))); return; }
     if (k === "pntb") { const T = findT(a); if (!T || isP(T) || pontunAf(T)) return; const n = +CF().nastaNrP || 1001, nr = "P-" + n, id = gid();
       const P = mkPontun(T, id, nr);
       saveSnapshot(s => { (s.pantanir = s.pantanir || []).push(P); s.stillingar = s.stillingar || {}; s.stillingar.tilbod = { ...(s.stillingar.tilbod || {}), nastaNrP: n + 1 }; })
@@ -1178,7 +1207,7 @@ toast("Staða: " + st + (isP(T0) && LDELIV.includes(st) && L?.linur?.length ? " 
       saveSnapshot(s => { const V = mkVerk(T, id, nr); (s.verkefni = s.verkefni || []).push(V); mappaBid(s, V);
         const q = (s.tilbod || []).find(x => x.id === a) || (s.pantanir || []).find(x => x.id === a); if (q) q.verkefniId = id; })
         .then(() => { toast(`Verkefni ${nr} stofnað`); openDetail("verk:" + id); }).catch(e => toast(errText(e))); return; }
-    if (k === "tbcfg") { const g = x => (document.getElementById(x)?.value ?? null), gt = x => (g(x) || "").trim(), c = CF(), o = { vsk: n0(gt("ts-vsk")), gildisdagar: Math.round(n0(gt("ts-gd"))) || 14 };
+    if (k === "tbcfg") { const g = x => (document.getElementById(x)?.value ?? null), gt = x => (g(x) || "").trim(), c = CF(), o = { vsk: n0(gt("ts-vsk")), gildisdagar: Math.round(n0(gt("ts-gd"))) || 14 }; { const au = document.getElementById("ts-auto"); if (au) o.sjalfvirkPontun = !!au.checked; }
       const lines = x => gt(x).split(/\n/).map(z => z.trim()).filter(Boolean);
       if (g("ts-flL") != null) { const studlar = gt("ts-st").split(/[;\s]+/).map(n0).filter(x => x > 0); if (!studlar.length) return toast("Skráðu að minnsta kosti einn dagstuðul.");
         Object.assign(o, { flokkarL: lines("ts-flL").length ? lines("ts-flL") : DEF.flokkarL, studlar, nastaNrL: Math.round(n0(gt("ts-nrL"))) || c.nastaNrL, skilmalarL: gt("ts-skL") }); }
@@ -1201,7 +1230,7 @@ toast("Staða: " + st + (isP(T0) && LDELIV.includes(st) && L?.linur?.length ? " 
   // Skrá viðbætur í kjarnann (sjá app-sidur.js: VIEWS_EXT, DETAIL_EXT, ACT_EXT, FAB_EXT)
   Object.assign(window.VIEWS_EXT = window.VIEWS_EXT || {}, { ltilbod: () => vTilbod("leiga"), lvorur: () => vVorur("leiga"), stilbod: () => vTilbod("sala"), svorur: () => vVorur("sala"), vvinna: () => vVinna(), pantanir: () => vPantanir(), vutl: () => vUtleiga() });
   Object.assign(window.DETAIL_EXT = window.DETAIL_EXT || {}, { vara: id => { const v = findV(id); return v && dVara(v); }, tb: id => { const T = findT(id); return T && dTilbod(T); } });
-  Object.assign(window.ACT_EXT = window.ACT_EXT || {}, { vr: salaAct, tb: salaAct, pn: salaAct, vpnny: (k, r) => pnForm({ verkefniId: r[0] }) });
+  Object.assign(window.ACT_EXT = window.ACT_EXT || {}, { vr: salaAct, tb: salaAct, pn: salaAct, pnauto: salaAct, vpnny: (k, r) => pnForm({ verkefniId: r[0] }) });
   Object.assign(window.FAB_EXT = window.FAB_EXT || {}, { vvinna: () => vinnaForm(), lvorur: () => varaForm("leiga", null), svorur: () => varaForm("sala", null), ltilbod: () => salaAct("tbnew", [PV() ? "blandad" : "leiga"]), stilbod: () => salaAct("tbnew", ["sala"]), pantanir: () => pnForm(null), vutl: () => pnForm(null) });
   window.salaEditing = () => !!EDT;
   { const r0 = render; render = function () { const x = r0.apply(this, arguments); try { tbWatch(); } catch (e) { console.warn("tbWatch", e); } return x; }; }
