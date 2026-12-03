@@ -99,6 +99,28 @@
       return `<div class="vvday"><div class="vvdh"><b>${E(dTxt(d))}</b><span>${fH(h)}</span></div>${ys.sort((a, b) => String(a.inn).localeCompare(String(b.inn))).map(x =>
         `<div class="vvrow"><span class="vvtm">${E(HM(x.inn))}–${x.ut ? E(HM(x.ut)) : "<em>inni</em>"}</span><span class="vvnote">${x.lagfaert?.length ? "Leiðrétt" + (x.lagfaert.slice(-1)[0].texti ? ": " + E(x.lagfaert.slice(-1)[0].texti) : "") : x.athugasemd ? E(x.athugasemd) : ""}</span>${ed ? `<button type="button" class="btn vvb" data-act="vidv:brt:${E(x.id)}" aria-label="Leiðrétta">Leiðrétta</button>` : ""}</div>`).join("")}</div>`; }).join("");
   }
+  /* 2.229.0 (G9): dagurinn sem hringur – ytri hringur er viðvera (grænn), innri hringur verktímar með klukkutíma (blár);
+     bilið á milli er tími sem er ekki skráður á verk. Klukkan 0 efst, 24 klst. hringinn. */
+  function dagshringur(em) {
+    const d = dISO(new Date()), V = VV().filter(x => x.eigandi === em && (x.date === d || !x.ut)); if (!V.length) return "";
+    const me = tr(() => ME(), ""), es = tr(() => faerslur().filter(e => !e.live && e.date === d && (e.starfsmadur || me) === me), []);
+    const hh = t => { const x = new Date(t); return x.getHours() + x.getMinutes() / 60; }, hm = s => { const m = /^(\d{1,2}):(\d{2})/.exec(s || ""); return m ? +m[1] + +m[2] / 60 : null; };
+    const cx = 110, cy = 110, R = 84, r = 64, a = h => h / 24 * 2 * Math.PI - Math.PI / 2, pt = (h, q) => [cx + q * Math.cos(a(h)), cy + q * Math.sin(a(h))];
+    const arc = (h1, h2, q) => { h2 = Math.max(h1 + .05, Math.min(h2, h1 + 23.9)); const [x1, y1] = pt(h1, q), [x2, y2] = pt(h2, q); return `M${x1.toFixed(1)} ${y1.toFixed(1)}A${q} ${q} 0 ${h2 - h1 > 12 ? 1 : 0} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`; };
+    const nu = hh(new Date()), ytri = V.map(x => [Math.max(0, x.date === d ? hh(x.inn) : 0), x.ut ? hh(x.ut) : nu]).filter(([p, q]) => q > p);
+    const innri = es.map(e => [hm(e.fra), hm(e.til)]).filter(([p, q]) => p != null && q != null && q > p);
+    const inniH = V.reduce((s, x) => s + klst(x), 0), verkH = es.reduce((s, e) => s + (+e.timar || 0), 0), o = V.find(x => !x.ut);
+    const tal = [0, 6, 12, 18].map(h => { const [x, y] = pt(h, R + 15); return `<text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="middle">${h}</text>`; }).join("");
+    const [nx, ny] = pt(nu, R + 7), [nx2, ny2] = pt(nu, r - 7);
+    return `<section class="card vvring"><svg viewBox="0 0 220 220" role="img" aria-label="${E("Dagurinn: " + fH(inniH) + " viðvera, " + fD(verkH) + " klst. á verkum")}">
+      <circle cx="${cx}" cy="${cy}" r="${R}" class="vvr-bg" stroke-width="12"/><circle cx="${cx}" cy="${cy}" r="${r}" class="vvr-bg" stroke-width="7"/>
+      ${ytri.map(([p, q]) => `<path d="${arc(p, q, R)}" class="vvr-in" stroke-width="12"/>`).join("")}${innri.map(([p, q]) => `<path d="${arc(p, q, r)}" class="vvr-vk" stroke-width="7"/>`).join("")}
+      <line x1="${nx.toFixed(1)}" y1="${ny.toFixed(1)}" x2="${nx2.toFixed(1)}" y2="${ny2.toFixed(1)}" class="vvr-nu"/>
+      <g class="vvr-t">${tal}</g><text x="${cx}" y="${cy - 2}" text-anchor="middle" class="vvr-c">${E((() => { const m = Math.round(inniH * 60); return Math.floor(m / 60) + ":" + String(m % 60).padStart(2, "0"); })())}</text>
+      <text x="${cx}" y="${cy + 17}" text-anchor="middle" class="vvr-s">${E(o ? "inni síðan " + HM(o.inn) : "út " + HM(V.slice().sort((p, q) => String(q.ut).localeCompare(String(p.ut)))[0].ut))}</text></svg>
+      <div class="vvrl"><span><i class="in"></i>Viðvera · ${E(fH(inniH))}</span><span><i class="vk"></i>Á verkum · ${E(fD(verkH))} klst.</span>${inniH - verkH >= .25 ? `<span><i></i>Óskráð · ${E(fD(Math.max(0, inniH - verkH)))} klst.</span>` : ""}
+      ${innri.length < es.length ? `<small>Verktímar án klukkutíma sjást í samtölunni en ekki á hringnum.</small>` : ""}</div></section>`;
+  }
   function vVidvera() {
     if (!on()) return `<div class="empty">Stimpilklukkan er ekki virk. Admin kveikir á henni í Stillingar › Einingar.</div>`;
     F.m = F.m || nuM(); const P = timabil(F.m), adm = isAdm(), em = adm && F.em ? F.em : meEm(), o = opin();
@@ -119,7 +141,7 @@
     const xs = VV().filter(x => x.eigandi === em && iTimabili(x, P)), tot = xs.reduce((s, x) => s + klst(x), 0);
     if (adm && F.em) h += `<p class="vvback"><a href="#" class="plink" data-act="vidv:p:">‹ Allt starfsfólk</a></p>`;
     if (em === meEm() && F.m === nuM()) { const a = new Date(); a.setHours(0, 0, 0, 0); a.setDate(a.getDate() - ((a.getDay() + 6) % 7)); const wa = dISO(a), wk = VV().filter(x => x.eigandi === em && x.date >= wa).reduce((t, x) => t + klst(x), 0);   // 2.218.0
-      h += `<p class="hint vvwk">Þessi vika: <b>${fH(wk)}</b> · síðan mánudag ${E(a.getDate() + ". " + MNs[a.getMonth()])}</p>`; }
+      h += `<p class="hint vvwk">Þessi vika: <b>${fH(wk)}</b> · síðan mánudag ${E(a.getDate() + ". " + MNs[a.getMonth()])}</p>`; h += dagshringur(em); }
     h += `<section class="card vvlist"><div class="uhch"><h3>${E(adm && F.em ? nafnAf(em) : "Mín viðvera")}</h3><span class="m">${fH(tot)} · ${new Set(xs.map(x => x.date)).size} dagar</span></div>${rowsHTML(xs, adm || em === meEm())}</section>`;
     return h;
   }

@@ -22,8 +22,12 @@ const SOL_RVK=[[11.2,16],[9.8,17.5],[8.2,19],[6.5,20.5],[4.8,22],[3.2,23.5],[3.8
 function solarThema(d=new Date()){const m=d.getUTCMonth(), n=(m+1)%12, f=Math.min(1,Math.max(0,(d.getUTCDate()-1)/30)), a=SOL_RVK[m], b=SOL_RVK[n];
   const ris=a[0]+(b[0]-a[0])*f, set=a[1]+(b[1]-a[1])*f, h=d.getUTCHours()+d.getUTCMinutes()/60; return h>=ris&&h<set?"light":"dark";}
 if(!THEME) THEME=solarThema();
+/* 2.229.0 (G8): norðurljósin fylgja deginum – morgunn hlýrri, kvöld með fjólubláum tón. Aðeins bakgrunnurinn; breytist hægt (90 s). */
+function dagHluti(){const h=new Date().getHours(); return h>=6&&h<11?"morgunn":h>=11&&h<17?"dagur":"kvold";}
+function dagHlutiSet(){try{const v=dagHluti(); if(document.documentElement.dataset.dagur!==v) document.documentElement.dataset.dagur=v;}catch(e){}}
+dagHlutiSet(); setInterval(dagHlutiSet,5*60000);
 function u4bg(){const on=UTLIT==="u4"&&BAKGR==="lif"; let el=document.getElementById("u4bg");
-  if(on&&!el&&document.body){el=document.createElement("div"); el.id="u4bg"; el.setAttribute("aria-hidden","true"); el.innerHTML="<i></i><i></i><i></i><i></i>"; document.body.prepend(el);} else if(!on&&el) el.remove();}
+  if(on&&!el&&document.body){el=document.createElement("div"); el.id="u4bg"; el.setAttribute("aria-hidden","true"); el.innerHTML="<i></i><i></i><i></i><i></i><i></i><i></i>"; document.body.prepend(el);} else if(!on&&el) el.remove();}
 function utlitAttr(){const h=document.documentElement; h.dataset.utlit=UTLIT; h.dataset.bakgr=BAKGR; THEME_L.auto=UTLIT==="u4"?"Sjálfvirkt þema (fylgir sólinni: ljóst að degi, dökkt að kvöldi)":"Sjálfvirkt þema (ljóst á tölvu, dökkt í síma)"; u4bg();}
 function applyTheme(){const eff=THEME==="auto"?(UTLIT==="u4"?solarThema():(matchMedia("(min-width:1024px)").matches||window.ORG?.simi==="I"?"light":"dark")):THEME;
   document.documentElement.dataset.theme=eff; document.documentElement.dataset.variant=eff==="light"?LVAR:DVAR; const m=document.getElementById("themecolor"); if(m) m.content=(ORG.litir||{})[eff==="light"?"ljos":"dokk"]||(VARIANTS[eff].find(x=>x[0]===(eff==="light"?LVAR:DVAR))||VARIANTS[eff][0])[2];
