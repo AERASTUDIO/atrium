@@ -331,6 +331,20 @@ exports.pakkaMorgun = onSchedule({ schedule: "0 7 * * 1-6", timeZone: TZ }, asyn
     body: [kl ? "fyrsta kl. " + kl : "", op ? op + " ekki byrjað" : "", L.slice(0, 4).map(nmP).join(", ")].filter(Boolean).join(" · "), link: link("idag"), tag: "pakka" });
 });
 
+/* ---------- 2.235.0 (F18): dagssamantekt kl. 17 virka daga – til allra nema vettvangs (tegund „samantekt“, slökkt í Tilkynningum) ---------- */
+exports.dagssamantekt = onSchedule({ schedule: "0 17 * * 1-5", timeZone: TZ }, async () => {
+  const n = nowTZ(), ti = n.iso, mo = isoTZ(new Date(Date.now() + 864e5));
+  if (!(await once("samantekt-" + ti))) return;
+  const [P, T, Er] = await Promise.all([loadCol("pantanir"), loadCol("tilbod"), loadCol("erindi").catch(() => [])]);
+  const ny = Er.filter(x => !x.sia && d10(x.barst || x.stofnad_t) === ti).length, sent = T.filter(x => d10(x.sent) === ti).length, sam = T.filter(x => d10(x.samthykkt && x.samthykkt.dags) === ti).length;
+  const afh = P.filter(x => ["Ný", "Staðfest"].includes(x.stada) && d10(x.fra) === mo).length, skil = P.filter(x => x.stada === "Afhent" && d10(x.til || x.fra) === mo).length;
+  const a = [ny && ny + " " + (ny === 1 ? "nýtt erindi" : "ný erindi"), sent && sent + " tilboð send", sam && sam + " samþykkt"].filter(Boolean);
+  const b = [afh && afh + " " + (afh === 1 ? "afhending" : "afhendingar"), skil && skil + " skil"].filter(Boolean);
+  if (!a.length && !b.length) return;
+  const us = (await activeUsers()).filter(u => u.hlutverk !== "vettvangur").map(u => u.email);
+  await send(us, "samantekt", { title: "Dagurinn í dag", body: "Í dag: " + (a.join(", ") || "rólegt") + ". Á morgun: " + (b.join(", ") || "ekkert skráð") + ".", link: link("idag"), tag: "samantekt" });
+});
+
 /* ---------- 3. Tvíbókun búnaðar ---------- */
 exports.tvibokun = onDocumentWritten("pantanir/{id}", async ev => {
   const b = ev.data.after.exists ? ev.data.after.data() : null, a = ev.data.before.exists ? ev.data.before.data() : null;

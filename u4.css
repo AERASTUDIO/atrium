@@ -1431,3 +1431,17 @@ html body .vtcol .lgcard .lggrid{grid-template-columns:repeat(2,minmax(0,1fr))!i
 .lgvk{flex-direction:row!important;flex-wrap:wrap;align-items:center!important;cursor:default!important}
 .lgvk>b,.lgvk>small{flex-basis:100%}
 .lgvb{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+/* 2.235.0 (U8): rólegri stöðulitir í listum – litur aðeins á punktinum, textinn grár; rautt sker sig úr */
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view :is(.lrow,.urow,.ubm) .pill:not(button){background:none!important;box-shadow:none!important;border:0!important;padding:0!important;color:var(--muted,#5E6976)!important;font-weight:500!important;display:inline-flex!important;align-items:center;gap:6px;white-space:nowrap;overflow:visible!important;max-width:none!important}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view :is(.lrow,.urow,.ubm) .pill:not(button)::before{content:""!important;display:inline-block!important;width:7px!important;height:7px!important;border-radius:50%!important;background:var(--muted,#5E6976);flex:none;-webkit-mask:none!important;mask:none!important}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view :is(.lrow,.urow,.ubm) .pill.t-grn::before{background:#2C7A57!important}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view :is(.lrow,.urow,.ubm) .pill.t-blu::before{background:#2B63A6!important}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view :is(.lrow,.urow,.ubm) .pill.t-amb::before{background:#9C6410!important}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view :is(.lrow,.urow,.ubm) .pill.t-red::before{background:#B13E36!important}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view :is(.lrow,.urow,.ubm) .pill.t-red{color:#B13E36!important}
+html[data-utlit="u4"]:not([data-theme="light"]):not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view :is(.lrow,.urow,.ubm) .pill.t-red{color:#F08A82!important}
+/* 2.235.0: Dagssamantekt (F18) */
+.smtk .smtl{margin:0 0 6px;font-size:14px}.smtk .smtl b{font-weight:600}
+.smtk .smtw{color:#9C6410;font-weight:600}
+.smtm{display:flex;flex-direction:column;gap:4px;margin-top:8px;font-size:13.5px}
+.smtm div{display:flex;gap:10px}.smtm span{width:44px;flex:none;color:var(--muted,#5E6976);font-variant-numeric:tabular-nums}
