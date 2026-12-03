@@ -56,7 +56,7 @@
   /* ---------- Í dag: ein lína efst ---------- */
   const verkIdag = () => { const d = dISO(new Date()), me = tr(() => ME(), ""); return tr(() => faerslur().filter(e => !e.live && e.date === d && (e.starfsmadur || me) === me).reduce((s, e) => s + (+e.timar || 0), 0), 0); };
   function bar() {
-    if (!on()) return "";
+    if (!on() || tr(() => USER.hlutverk === "vettvangur", false)) return "";   // 2.221.0: vettvangsnotendur án stimpilklukku í bili
     const o = opin(), d = dISO(new Date()), dag = VV().filter(x => x.eigandi === meEm() && (x.date === d || x === o)), alls = dag.reduce((s, x) => s + klst(x), 0), vk = verkIdag();
     const verk = tr(() => ON("timar"), false) && (alls || vk) ? ` · skráð á verk ${fD(vk)} klst.` : "";
     const lengi = o && klst(o) >= 10, igaer = o && o.date !== d;   // 2.214.0: gleymdist að stimpla út?
@@ -80,7 +80,7 @@
 
   /* ---------- Tímabil ---------- */
   const F = { m: null, em: null };
-  const upphaf = () => Math.min(28, Math.max(1, +tr(() => S.stillingar.vidvera.upphaf, 1) || 1));
+  const upphaf = () => Math.min(28, Math.max(1, +tr(() => S.stillingar.vidvera.upphaf, 21) || 21));   // 2.221.0: sjálfgefið 21.–20. (svar Dags)
   function timabil(m) {   // m = "ÁÁÁÁ-MM" (mánuðurinn sem tímabilið endar í)
     const [y, mo] = m.split("-").map(Number), u = upphaf();
     if (u === 1) { const a = new Date(y, mo - 1, 1), b = new Date(y, mo, 0); return { fra: dISO(a), til: dISO(b), heiti: MN[mo - 1] + " " + y }; }

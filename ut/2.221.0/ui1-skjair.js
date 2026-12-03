@@ -1214,7 +1214,7 @@
   function oklItems(o) {
     const R = [], api = window.salaAPI;
     upcoming().filter(i => daysTo(i.when) < 0).forEach(i => R.push({ grp: "Komið fram yfir", k: "Verkefni", title: i.title, sub: [i.kind, i.nr].filter(Boolean).join(" · "), date: i.when, pill: "Seint", dark: 1, open: i.open }));
-    if (window.pnOpnar) { const ti = isoD(today); pnOpnar().forEach(P => { if (P.stada === "Ný") R.push({ grp: "Pantanir", k: "Pöntun", title: (P.nr || "") + " " + (P.heiti && P.heiti !== "Pöntun" ? P.heiti : ""), sub: P.vidskiptavinur || P.tengilidur || "", date: P.fra, pill: "Ný", dark: 1, open: "tb:" + P.id });
+    if (window.pnOpnar) { const ti = isoD(today); pnOpnar().forEach(P => { if (P.stada === "Ný" && !P.sjalfvirk) R.push({ grp: "Pantanir", k: "Pöntun", title: (P.nr || "") + " " + (P.heiti && P.heiti !== "Pöntun" ? P.heiti : ""), sub: P.vidskiptavinur || P.tengilidur || "", date: P.fra, pill: "Ný", dark: 1, open: "tb:" + P.id });
       else if (P.stada === "Afhent" && (!window.pnSkil || pnSkil(P)) && (P.til || P.fra) < ti) R.push({ grp: "Pantanir", k: "Pöntun", title: (P.nr || "") + " skil", sub: P.vidskiptavinur || "", date: P.til || P.fra, pill: "Seint", dark: 1, open: "tb:" + P.id }); }); }
     if (api?.vantarPontun) { const ti = isoD(today), vp = api.TB().filter(api.vantarPontun), old = vp.filter(T => String(T.til || T.fra || T.dags || "").slice(0, 10) < ti);
       vp.filter(T => !old.includes(T)).forEach(T => R.push({ grp: "Pantanir", k: "Tilboð", title: (T.nr || "") + " " + (T.heiti || ""), sub: "Samþykkt – vantar pöntun" + (T.vidskiptavinur ? " · " + T.vidskiptavinur : ""), date: T.fra || T.dags, pill: "Stofna pöntun", open: "tb:" + T.id }));
@@ -1256,7 +1256,7 @@
     const pu = window.poUnread ? poUnread() : 0; if (ON("postur") && pu) R.push({ k: "Póstur", title: pu + " " + (pu === 1 ? "ólesinn póstur" : "ólesnir póstar"), sub: "Pósthólf", date: "", pill: "Nýtt", dark: 1, act: "tab:postur" });
     const su = window.spUnread ? spUnread() : 0; if (ON("spjall") && su) R.push({ k: "Spjall", title: su + " " + (su === 1 ? "ný skilaboð" : "ný skilaboð") + " í spjalli", sub: "Spjall", date: "", pill: "Nýtt", dark: 1, act: "tab:spjall" });
     if (api) {
-      api.PN().filter(P => P.stada === "Ný" && (!window.tbMine || tbMine(P))).forEach(P => R.push({ k: "Pantanir", title: "Ný pöntun " + (P.nr || ""), sub: [P.vidskiptavinur || P.tengilidur, P.uppruni ? ({ simi: "sími", postur: "tölvupóstur", shopify: "Shopify", vefur: "vefur", stadur: "á staðnum", tilbod: "úr tilboði" })[P.uppruni] || P.uppruni : ""].filter(Boolean).join(" · "), date: P.stofnad_t || P.dags, pill: "Pöntun", open: "tb:" + P.id }));
+      api.PN().filter(P => P.stada === "Ný" && !P.sjalfvirk && (!window.tbMine || tbMine(P))).forEach(P => R.push({ k: "Pantanir", title: "Ný pöntun " + (P.nr || ""), sub: [P.vidskiptavinur || P.tengilidur, P.uppruni ? ({ simi: "sími", postur: "tölvupóstur", shopify: "Shopify", vefur: "vefur", stadur: "á staðnum", tilbod: "úr tilboði" })[P.uppruni] || P.uppruni : ""].filter(Boolean).join(" · "), date: P.stofnad_t || P.dags, pill: "Pöntun", open: "tb:" + P.id }));
       // 2.85.0: viðbrögð viðskiptavina – aðeins það sem notandinn er skráður á (tbMine)
       const mine = T => !window.tbMine || tbMine(T), dd = x => String(x || "");
       api.TB().filter(mine).forEach(T => {
