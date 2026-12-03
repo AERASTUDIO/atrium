@@ -1144,7 +1144,7 @@ html[data-utlit="u4"] body.kerfi #view .dtleg i.dwe-t{background:color-mix(in sr
   html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f):not(#u4g) body.kerfi #view .smxtra:has(> .dtnd) > .seg{height:36px!important;padding:3px!important;align-items:center}
   html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f):not(#u4g) body.kerfi #view .smxtra:has(> .dtnd) > .dtrng{flex:1 1 140px;min-width:0;margin:0 0 0 4px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px!important;font-weight:600}
   /* Dagatal › Verk í síma: engin tvöföld spássía; síur fletta, leit og „+ Verk“ í einni línu */
-  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f):not(#u4g) body.kerfi #view .vpbar{margin:0 0 12px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;flex-wrap:wrap!important;gap:8px!important;overflow:visible!important}
+  html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f):not(#u4g) body.kerfi #view .vpbar{margin:0 0 12px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;flex-wrap:nowrap!important;overflow-x:auto!important;scrollbar-width:none;gap:8px!important;overflow-y:hidden!important}   /* 2.213.0: ein lína sem skrunast */
   html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f):not(#u4g) body.kerfi #view .vpbar > .uchip{height:30px!important;min-height:30px!important;padding:0 11px!important;border-radius:7px!important;font-size:12.5px!important}
   html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f):not(#u4g) body.kerfi #view .vpbar > .vpq{order:10;flex:1 1 200px!important;min-width:0!important;width:auto!important;height:38px!important}
   html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f):not(#u4g) body.kerfi #view .vpbar > .vpnew{order:11;margin:0!important;height:38px!important;min-height:38px!important}
@@ -1235,3 +1235,56 @@ body.kerfi #view .ersia .links{margin-top:12px}
   body.kerfi #view .udsx{flex-direction:column;align-items:flex-start;gap:2px}
   body.kerfi #view .udsx b{white-space:normal}
 }
+
+/* 2.212.0: Stimpilklukka (vidvera.js) */
+body.kerfi #view .vvbar{display:flex;align-items:center;gap:16px;padding:14px 18px;margin:0 0 20px}
+body.kerfi #view .vvbar .vvx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+body.kerfi #view .vvbar small{font-size:12px;color:var(--muted)}
+body.kerfi #view .vvbar b{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+body.kerfi #view .vvbar span{font-size:12.5px;color:var(--muted)}
+body.kerfi #view .vvbar.on small{color:var(--t-grn,#2C7A57)}
+body.kerfi #view .vvbar .btn{flex:none}
+body.kerfi #view .vvhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:16px 0 18px}
+body.kerfi #view .vvnav{display:flex;align-items:center;gap:10px}
+body.kerfi #view .vvnav b{min-width:150px;text-align:center;font-weight:600}
+body.kerfi #view .vvper{display:flex;align-items:center;gap:12px;padding:11px 4px;border-top:1px solid var(--line);cursor:pointer}
+body.kerfi #view .vvper:hover{background:var(--hover,rgba(127,127,127,.06))}
+body.kerfi #view .vvpn{flex:1;display:flex;flex-direction:column;min-width:0}
+body.kerfi #view .vvpn small{font-size:12px;color:var(--muted)}
+body.kerfi #view .vvph{font-variant-numeric:tabular-nums;font-weight:600}
+body.kerfi #view .vvday{border-top:1px solid var(--line);padding:10px 0}
+body.kerfi #view .vvdh{display:flex;justify-content:space-between;margin-bottom:4px}
+body.kerfi #view .vvdh span{color:var(--muted);font-variant-numeric:tabular-nums}
+body.kerfi #view .vvrow{display:flex;align-items:center;gap:12px;padding:3px 0}
+body.kerfi #view .vvtm{font-variant-numeric:tabular-nums;min-width:96px}
+body.kerfi #view .vvtm em{font-style:normal;color:var(--t-grn,#2C7A57)}
+body.kerfi #view .vvnote{flex:1;color:var(--muted);font-size:12.5px;min-width:0}
+body.kerfi #view .vvb{padding:4px 10px;min-height:30px;font-size:12.5px}
+body.kerfi #view .vvback{margin:0 0 10px}
+body.kerfi #view .vvup{display:inline-block;width:auto;margin-left:6px}
+@media (max-width:760px){
+  body.kerfi #view .vvbar{padding:12px 14px;margin:0 0 14px}
+  body.kerfi #view .vvhead .links{width:100%}
+}
+body.kerfi #view .vvtbt{margin-top:20px}
+body.kerfi #view .vvtbt .vvrow{border-top:1px solid var(--line);padding:8px 0}
+
+/* 2.213.0: Sími – síur í Dagatal › Verk í einni línu (skrunast lárétt), og Eyða á reikningi ekki eitt í línu */
+@media (max-width:760px){
+  body.kerfi #view .ulbar.vpbar{flex-wrap:nowrap!important;overflow-x:auto!important;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin-right:-16px;padding-right:16px}
+  body.kerfi #view .ulbar.vpbar::-webkit-scrollbar{display:none}
+  body.kerfi #view .ulbar.vpbar>*{flex:none}
+  body.kerfi #view .uvb .ubot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  body.kerfi #view .uvb .ubot>.btn{width:100%;justify-content:center}
+}
+body.kerfi #view .vvnow{margin-bottom:20px}
+body.kerfi #view .vvbar.warn small{color:var(--t-amb,#9C6410)}
+body.vettui .vt .vvbar{margin:0 0 12px}
+/* 2.220.0: Villuvakt (villuvakt.js) */
+.vvl{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.vvi{border:1px solid var(--line,#DFE3E8);border-radius:var(--r-innri,12px);padding:10px 12px;background:var(--card,#fff)}
+.vvi.ny{border-color:color-mix(in srgb,#B13E36 45%,var(--line,#DFE3E8))}
+.vvi summary{cursor:pointer;list-style:none}.vvi summary::-webkit-details-marker{display:none}
+.vvi summary b{display:block;font-weight:600;font-size:14px;overflow-wrap:anywhere}
+.vvi small{display:block;color:var(--muted,#5E6976);font-size:12px;overflow-wrap:anywhere}
+.vvi pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;background:var(--area,#EEF1F4);border-radius:8px;padding:8px;margin:8px 0}

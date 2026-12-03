@@ -142,6 +142,16 @@
       return { tillaga: "Birt notandanum til staðfestingar – ekkert vistað og engin boð send enn.", tegund: persona ? "eigin viðburður" : "fundur", dags: a.dags, fra: fr || null, til: to || null,
         allan_daginn: hd, thatttakendur: att.map(x => x.nafn), outlook: ol ? "fer líka í Outlook-dagatalið þegar notandinn staðfestir" + (att.length ? " og boð á þátttakendur" : "") : "Microsoft 365 ekki tengt – aðeins í dagatali Atrium" };
     },
+    // 2.214.0: stimpilklukka (vidvera.js) – stimpla notandann inn eða út, eða segja stöðuna. Aðeins notandinn sjálfur.
+    stimpilklukka(a) {
+      if (!tr(() => ON("vidvera"), false)) return { villa: "Stimpilklukkan er ekki virk í þessari uppsetningu." };
+      const em = String(tr(() => (window.VIEWAS || USER).email, "") || "").toLowerCase(), o = tr(() => (S.vidvera || []).find(x => x.eigandi === em && !x.ut), null);
+      const ad = String(a.adgerd || "stada");
+      if (ad === "stada") return o ? { inni: true, sidan: o.inn } : { inni: false };
+      if (ad === "inn") { if (o) return { villa: "Notandinn er þegar stimplaður inn síðan " + o.inn }; doAct("vidv:inn"); return { gert: "Stimplaður inn" }; }
+      if (ad === "ut") { if (!o) return { villa: "Notandinn er ekki stimplaður inn." }; doAct("vidv:ut"); return { gert: "Stimplaður út", inn: o.inn }; }
+      return { villa: "adgerd á að vera inn, ut eða stada" };
+    },
     // 2.208.0 (áfangi 1): tillaga að tilboði úr erindi – vistast á erindinu (erindi.js), ekkert tilboð stofnað fyrr en starfsmaður samþykkir
     leggja_til_tilbod(a) {
       if (!window.erindiAPI?.tillaga) return { villa: "Erindi eru ekki virk í þessari uppsetningu." };
@@ -219,7 +229,7 @@
         j.content.filter(b => b.type === "text" && b.text.trim()).forEach(b => texti.push(b.text.trim()));
         if (j.stop_reason !== "tool_use") break;
         msgs.push({ role: "user", content: j.content.filter(b => b.type === "tool_use").map(b => { kollud.push(b.name);
-          let out; try { out = b.name === "drog_ad_posti" || b.name === "skra_tima" || b.name === "skra_vidburd" || b.name === "opna" ? { villa: "Ekki í boði hér – notaðu leggja_til_tilbod." } : TOOLS[b.name] ? TOOLS[b.name](b.input || {}) : { villa: "Óþekkt verkfæri" }; } catch (e) { out = { villa: String(e.message || e) }; }
+          let out; try { out = b.name === "drog_ad_posti" || b.name === "skra_tima" || b.name === "skra_vidburd" || b.name === "opna" || b.name === "stimpilklukka" ? { villa: "Ekki í boði hér – notaðu leggja_til_tilbod." } : TOOLS[b.name] ? TOOLS[b.name](b.input || {}) : { villa: "Óþekkt verkfæri" }; } catch (e) { out = { villa: String(e.message || e) }; }
           let s2 = JSON.stringify(out); if (s2.length > 50000) s2 = s2.slice(0, 50000) + "…(stytt)"; return { type: "tool_result", tool_use_id: b.id, content: s2 }; }) });
       }
     } finally { C.headless = false; }
@@ -341,7 +351,7 @@
   const TIL = ["Hvað á ég eftir að reikningsfæra?", "Hvernig er vikan mín?", "Skráðu 2 tíma í dag á …", "Settu fund í dagatalið mitt …"];
   function bodyHTML() {
     const L = C.ui.map(x => x.u ? `<div class="clm u">${E(x.u)}</div>` : x.a ? `<div class="clm a">${md(x.a)}</div>` : x.err ? `<div class="clm e">${E(x.err)}<button type="button" class="smlnk" data-clretry>Reyna aftur</button></div>` : x.prop && C.props[x.prop] ? propHTML(C.props[x.prop]) : x.drog && C.drafts?.[x.drog] ? drogHTML(C.drafts[x.drog]) : x.ev && C.ev[x.ev] ? evHTML(C.ev[x.ev]) : "").join("");
-    const empty = `<div class="cle"><div class="clei">${IC}</div><b>Hvað get ég gert fyrir þig?</b><span>Spurðu um verkefni, tíma, reikninga, tilboð eða dagskrá – eða biddu mig að skrá tíma eða setja viðburð í dagatalið.</span><div class="clsug">${TIL.map(t => `<button type="button" data-clq="${E(t)}">${E(t)}</button>`).join("")}</div></div>`;
+    const empty = `<div class="cle"><div class="clei">${IC}</div><b>Hvað get ég gert fyrir þig?</b><span>Spurðu um verkefni, tíma, reikninga, tilboð eða dagskrá – eða biddu mig að skrá tíma eða setja viðburð í dagatalið.</span><div class="clsug">${(tr(() => ON("vidvera"), false) ? ["Stimplaðu mig inn", ...TIL.slice(0, 3)] : TIL).map(t => `<button type="button" data-clq="${E(t)}">${E(t)}</button>`).join("")}</div></div>`;
     return (L || empty) + (C.busy ? `<div class="clm a cldots"><i></i><i></i><i></i></div>` : "");
   }
   function draw() {
@@ -501,6 +511,8 @@
     if (kOn("fund")) A.push({ i: I.plus, l: "Nýr fundur", k: "nyr fundur", f: run(() => { kind = "fund"; openSheet(); }) });
     if (window.FAB_EXT?.ltilbod && tr(() => !window.tbOK || tbOK(), true)) A.push({ i: I.plus, l: "Nýtt tilboð", k: "nytt tilbod", f: run(() => FAB_EXT.ltilbod()) });
     if (window.FAB_EXT?.pantanir) A.push({ i: I.plus, l: "Ný pöntun", k: "ny pontun", f: run(() => FAB_EXT.pantanir()) });
+    if (window.vidveraBar && tr(() => ON("vidvera"), false)) { const inn = tr(() => (S.vidvera || []).some(x => !x.ut && x.eigandi === String((window.VIEWAS || USER).email || "").toLowerCase()), false);   // 2.214.0
+      A.push({ i: I.plus, l: inn ? "Stimpla út" : "Stimpla inn", k: "stimpla stimpilklukka vidvera inn ut maeting", f: run(() => doAct(inn ? "vidv:ut" : "vidv:inn")) }); }
     if (window.FAB_EXT?.erindi && tr(() => ON("erindi"), false)) A.push({ i: I.plus, l: "Nýtt erindi", k: "nytt erindi simtal heimsokn", f: run(() => FAB_EXT.erindi()) });   // 2.201.0
     if (window.poCompose && on("postur")) A.push({ i: I.plus, l: "Nýr póstur", k: "nyr postur tolvupostur", f: run(() => poCompose({})) });
     if (window.u1Tilk) A.push({ i: I.bell, l: "Tilkynningar", k: "tilkynningar bjalla", f: run(() => u1Tilk()) });
@@ -530,6 +542,11 @@
       const T = tr(() => [...salaAPI.TB(), ...(salaAPI.PN ? salaAPI.PN() : [])], []).filter(t => hit(t.nr, t.heiti, t.vidskiptavinur)).sort((a, b) => String(b.nr || "").localeCompare(String(a.nr || ""))).slice(0, 4);
       if (T.length) G.push(["Tilboð og pantanir", T.map(t => ({ i: I.tb, l: [t.nr, t.heiti].filter(Boolean).join("  "), s: [t.vidskiptavinur, t.stada].filter(Boolean).join(" · "), f: open("tb:" + t.id) }))]);
     }
+    // 2.219.0: erindi og vörur í ⌘K
+    if (tr(() => ON("erindi"), false) && window.erindiAPI) { const ER = tr(() => erindiAPI.ER(), []).filter(x => hit(x.efni, x.texti, x.fra?.nafn, x.fra?.netfang, x.vidskiptavinur, x.flokkun?.samantekt)).sort((a, b) => String(b.sidast || b.barst || "").localeCompare(String(a.sidast || a.barst || ""))).slice(0, 4);
+      if (ER.length) G.push(["Erindi", ER.map(x => ({ i: I.tb, l: x.flokkun?.samantekt || x.efni || String(x.texti || "").slice(0, 70) || "Erindi", s: [x.fra?.nafn || x.vidskiptavinur, x.stada].filter(Boolean).join(" · "), f: open("er:" + x.id) }))]); }
+    if (window.salaAPI) { const VR = tr(() => salaAPI.VR(), []).filter(v => hit(v.nr, v.heiti, v.flokkur)).slice(0, 4);
+      if (VR.length) G.push(["Vörur", VR.map(v => ({ i: I.tb, l: [v.nr, v.heiti].filter(Boolean).join("  "), s: [v.flokkur, v.fjoldi != null ? v.fjoldi + " stk." : ""].filter(Boolean).join(" · "), f: open("vara:" + v.id) }))]); }
     const F = (tr(() => S.fundir, null) || []).filter(f => hit(f.name, f.verknr, f.stadsetning)).sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 3);
     if (F.length) G.push(["Fundir", F.map(f => ({ i: I.fund, l: f.name || "Fundur", s: [tr(() => fmtDate(f.date), f.date), f.stadsetning].filter(Boolean).join(" · "), f: open("fund:" + f.id) }))]);
     if (can0("fjarmal")) {
