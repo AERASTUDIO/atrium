@@ -1421,3 +1421,13 @@ html body .lgcard .lggrid{display:grid!important;grid-template-columns:repeat(4,
 html body .lgb small{color:inherit!important;opacity:.75}html body .lgb b{color:inherit!important}
 html body .vtcol .lgcard .lggrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 .lgcard{--lgc:4}.vtcol .lgcard{--lgc:2}@media(max-width:699px){.lgcard{--lgc:2}}
+/* 2.234.0 (U19): Dagatal › Verk – afhending (blá) í upphafi súlu og skil (græn) í lokin; lykill einu sinni efst */
+:root body.kerfi #view .pdb:not(.cut-l){box-shadow:inset 4px 0 0 #2B63A6}
+:root body.kerfi #view .pdb:not(.cut-r){box-shadow:inset -4px 0 0 #2C7A57}
+:root body.kerfi #view .pdb:not(.cut-l):not(.cut-r){box-shadow:inset 4px 0 0 #2B63A6,inset -4px 0 0 #2C7A57}
+.pdleg{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted,#5E6976);margin:4px 0 10px}
+.pdleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.pdleg .lu{background:#2B63A6}.pdleg .ls{background:#2C7A57}.pdleg .ll{background:#B13E36}
+.lgvk{flex-direction:row!important;flex-wrap:wrap;align-items:center!important;cursor:default!important}
+.lgvk>b,.lgvk>small{flex-basis:100%}
+.lgvb{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
