@@ -366,7 +366,8 @@ Finndu viðskiptavininn, athugaðu framboð á umbeðnum dögum og veldu línur 
     if (til) { toast("Þráðurinn er þegar erindi"); return openDetail("er:" + id); }
     const box = boxAf(path), meE = String(tr(() => MS.user().email, "") || "").toLowerCase(), fromMe = String(m.from?.emailAddress?.address || "").toLowerCase() === meE;
     const w = fromMe ? (m.toRecipients || [])[0]?.emailAddress || {} : m.from?.emailAddress || {}, em = String(w.address || "").toLowerCase();
-    const v = em ? tr(() => vskList(), []).find(c => [c.netfang, c.netfangT].some(x => x && String(x).toLowerCase() === em)) : null;
+    const len = em.split("@")[1] || "", L = tr(() => vskList(), []), dom = len && !/^(gmail|googlemail|hotmail|outlook|live|yahoo|icloud|me|simnet|internet|visir|mbl|msn|proton|protonmail)\./.test(len) ? L.filter(c => [c.netfang, c.netfangT].some(x => x && String(x).toLowerCase().endsWith("@" + len))) : [];
+    const v = em ? (L.find(c => [c.netfang, c.netfangT].some(x => x && String(x).toLowerCase() === em)) || (dom.length === 1 ? dom[0] : null)) : null;   // 2.217.0: sama lén
     const tengt = [...tr(() => salaAPI.PN(), []).filter(P => P.postConv === m.conversationId).map(P => ({ teg: "pontun", id: P.id })), ...tr(() => salaAPI.TB(), []).filter(T => T.postConv === m.conversationId).map(T => ({ teg: "tilbod", id: T.id }))];
     const t = nowIso(), x = { id, uppruni: "postur", stada: "Í vinnslu", fra: { nafn: w.name && w.name !== w.address ? w.name : "", netfang: em, simi: "" },
       efni: String(m.subject || "(ekkert efni)").slice(0, 200), texti: String(m.bodyPreview || "").slice(0, 600), post: { box, msg: m.id, conv: m.conversationId },

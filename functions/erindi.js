@@ -24,7 +24,14 @@ module.exports = ({ db, admin, logger, onDocumentWritten, defineSecret, graph, M
   async function vskAf(netfang) {
     if (!netfang) return null;
     try { const v = await db.collection("vidskiptavinir").where("netfang", "==", lc(netfang)).limit(1).get();
-      if (!v.empty) { const c = v.docs[0].data(); return { id: c.id || v.docs[0].id, nafn: c.name || c.nafn || "" }; } } catch (e) { logger.warn("erindi vsk", e.message); }
+      if (!v.empty) { const c = v.docs[0].data(); return { id: c.id || v.docs[0].id, nafn: c.name || c.nafn || "" }; }
+      // 2.217.0: annars sama lén (fyrirtækjanetföng, ekki gmail o.þ.h.) – aðeins ef nákvæmlega einn viðskiptavinur á lénið
+      const len = String(netfang).toLowerCase().split("@")[1] || "";
+      if (len && !/^(gmail|googlemail|hotmail|outlook|live|yahoo|icloud|me|simnet|internet|visir|mbl|msn|proton|protonmail)\./.test(len)) {
+        const all = await db.collection("vidskiptavinir").get(), hit = all.docs.map(d => ({ id: d.id, ...d.data() })).filter(c => [c.netfang, c.netfangT].some(x => x && String(x).toLowerCase().endsWith("@" + len)));
+        if (hit.length === 1) return { id: hit[0].id, nafn: hit[0].name || hit[0].nafn || "" };
+      }
+    } catch (e) { logger.warn("erindi vsk", e.message); }
     return null;
   }
   // Tilboð eða pöntun með sama póstþræði (postConv) – erindið tengist þeim strax
