@@ -204,7 +204,7 @@
     window.kind = "tima"; tr(() => { kind = "tima"; PREFILL = { tbId: id }; }, 0); openSheet();
     setTimeout(() => { const s = document.getElementById("f-proj"); if (!s) return; const v = T?.verkefniId && [...s.options].some(o => o.value === T.verkefniId) ? T.verkefniId : ""; if (s.value !== v) { s.value = v; s.dispatchEvent(new Event("change", { bubbles: true })); } }, 60); };
   const wrapTb = () => { const D = window.DETAIL_EXT; if (!D?.tb || D.tb.__vv) return; const o = D.tb; D.tb = id => { const h = o(id); return h ? h + tbTimar(id) : h; }; D.tb.__vv = 1; };
-  wrapTb(); setTimeout(wrapTb, 0);
+  // 2.222.0: Tímar-spjald á tilboðum og pöntunum tekið út (svar Dags, nr. 14) – wrapTb ekki lengur kallað
 
   /* ---------- Sýniútgáfan ---------- */
   window.vidveraPrufa = st => {
