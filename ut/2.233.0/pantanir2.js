@@ -645,7 +645,7 @@
   }
   // 2.76.0: ferill pöntunar efst – Ný → Staðfest → Afhent → Skilað/Lokið, með hver og hvenær
   function ferillHTML(P) {
-    const sk = !window.pnSkil || pnSkil(P), ord = ["Ný", "Staðfest", "Afhent", sk ? "Skilað" : "Lokið"], cur = Math.max(0, P.stada === "Lokið" ? 3 : ord.indexOf(P.stada));
+    const sk = !window.pnSkil || pnSkil(P), ord = ["Ný", "Staðfest", "Afhent", sk ? "Skilað" : "Lokið"]; let cur = Math.max(0, P.stada === "Lokið" ? 3 : ord.indexOf(P.stada));
     const hm = x => x ? `${E(dfmt(x))} kl. ${E(String(x).slice(11, 16))}` : "";
     const v = P.vidskStadfest, tb = P.tilbodId ? tr(() => window.salaAPI.TB().find(T => T.id === P.tilbodId), null) : null;
     const info = [
@@ -653,7 +653,11 @@
       [v ? `af ${E(v.nafn)}` : tb ? `úr tilboði <a class="plink" data-open="tb:${E(tb.id)}">${E(tb.nr)}</a>` : "", v ? hm(v.dags) : ""],
       [P.afhent ? `af ${E(P.afhent.nafn || "")}` : "", P.afhent ? hm(P.afhent.dags) : `${E(dfmt(P.fra))}${P.afhKl ? " kl. " + E(P.afhKl) : ""}`],
       [P.mottekid ? `af ${E(P.mottekid.nafn || "")}` : "", P.mottekid ? hm(P.mottekid.dags) : sk ? E(dfmt(P.til || P.fra)) : ""]];
-    return `<ol class="pfferill">${ord.map((l, i) => `<li class="${i < cur || (i === cur && i === 3) ? "done" : i === cur ? "cur" : ""}"><i></i><b>${E(l)}</b>${info[i][0] ? `<span>${info[i][0]}</span>` : ""}${info[i][1] ? `<small>${info[i][1]}</small>` : ""}</li>`).join("")}</ol>`;
+    // 2.232.0 (U2): fimmta skrefið „Rukkað“ – reikningur gerður eða greitt (þar sem reikningar eru virkir)
+    const rk = !!window.rkPnBillable && tr(() => !window.ON || ON("reikningar") || ON("fjarmal"), true);
+    if (rk) { ord.push("Rukkað"); info.push([P.reikningur ? (P.reikningur === "utan" ? "utan Atrium" : "reikningur gerður") : P.greitt ? "greitt" : "", ""]); if (cur === 3 && (P.reikningur || P.greitt)) cur = 4; }
+    const last = ord.length - 1;
+    return `<ol class="pfferill${rk ? " r5" : ""}">${ord.map((l, i) => `<li class="${i < cur || (i === cur && i === last && (i !== 3 || !rk)) || (rk && i === 4 && cur === 4) ? "done" : i === cur ? "cur" : ""}"><i></i><b>${E(l)}</b>${info[i][0] ? `<span>${info[i][0]}</span>` : ""}${info[i][1] ? `<small>${info[i][1]}</small>` : ""}</li>`).join("")}</ol>`;
   }
   // 2.76.0: eitt spjald „Viðskiptavinur“ – staðfesting, póstar og pöntunarsíða (tengill sem hnappar, ekki langur reitur)
   function pubHTML(P) {

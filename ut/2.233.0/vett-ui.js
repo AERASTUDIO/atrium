@@ -170,7 +170,7 @@
     const wk = (() => { const d0 = new Date(now); d0.setHours(0, 0, 0, 0); d0.setDate(d0.getDate() - ((d0.getDay() + 6) % 7)); const a = tr(() => isoDay(d0), d0.toISOString().slice(0, 10));
       const es = timar().filter(e => String(e.date || "") >= a), s = f => es.filter(f).reduce((x, e) => x + (+e.timar || 0), 0), n = v => String(Math.round(v * 100) / 100).replace(".", ",");
       return `<section class="vtcard vtwk"><div class="vtl">Þessi vika</div><div><b>${n(s(() => true))}</b><span>klst.</span></div><div><b>${n(s(e => e.stadfest))}</b><span>staðfestar</span></div><div><b>${n(s(e => !e.stadfest && !e.hafnad))}</b><span>bíða</span></div></section>`; })();
-    return `<div class="vt vtgrid"><aside class="vtcol">${brand}${hdr}${window.vidveraBar ? vidveraBar() : ""}${clock}${window.pakkSpjald ? pakkSpjald() : ""}<button type="button" class="vtbtn pri wide" onclick="kind='tima';PREFILL=null;openSheet()">${SV(IC.plus)}Skrá tíma</button>${wk}</aside><div class="vtmain">${seg}${body}</div></div>`;
+    return `<div class="vt vtgrid"><aside class="vtcol">${brand}${hdr}${window.lagerSpjald ? lagerSpjald() : ""}${window.vidveraBar ? vidveraBar() : ""}${clock}${window.pakkSpjald ? pakkSpjald() : ""}<button type="button" class="vtbtn pri wide" onclick="kind='tima';PREFILL=null;openSheet()">${SV(IC.plus)}Skrá tíma</button>${wk}</aside><div class="vtmain">${seg}${body}</div></div>`;
   }
   // Valið tímabil helst þótt skjárinn teiknist upp á nýtt (ný gögn berast)
   document.addEventListener("change", ev => { if (ev.target?.id === "vt-fra") REP.fra = ev.target.value; if (ev.target?.id === "vt-til") REP.til = ev.target.value; });
