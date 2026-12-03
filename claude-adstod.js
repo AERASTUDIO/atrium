@@ -542,6 +542,11 @@
       const T = tr(() => [...salaAPI.TB(), ...(salaAPI.PN ? salaAPI.PN() : [])], []).filter(t => hit(t.nr, t.heiti, t.vidskiptavinur)).sort((a, b) => String(b.nr || "").localeCompare(String(a.nr || ""))).slice(0, 4);
       if (T.length) G.push(["Tilboð og pantanir", T.map(t => ({ i: I.tb, l: [t.nr, t.heiti].filter(Boolean).join("  "), s: [t.vidskiptavinur, t.stada].filter(Boolean).join(" · "), f: open("tb:" + t.id) }))]);
     }
+    // 2.219.0: erindi og vörur í ⌘K
+    if (tr(() => ON("erindi"), false) && window.erindiAPI) { const ER = tr(() => erindiAPI.ER(), []).filter(x => hit(x.efni, x.texti, x.fra?.nafn, x.fra?.netfang, x.vidskiptavinur, x.flokkun?.samantekt)).sort((a, b) => String(b.sidast || b.barst || "").localeCompare(String(a.sidast || a.barst || ""))).slice(0, 4);
+      if (ER.length) G.push(["Erindi", ER.map(x => ({ i: I.tb, l: x.flokkun?.samantekt || x.efni || String(x.texti || "").slice(0, 70) || "Erindi", s: [x.fra?.nafn || x.vidskiptavinur, x.stada].filter(Boolean).join(" · "), f: open("er:" + x.id) }))]); }
+    if (window.salaAPI) { const VR = tr(() => salaAPI.VR(), []).filter(v => hit(v.nr, v.heiti, v.flokkur)).slice(0, 4);
+      if (VR.length) G.push(["Vörur", VR.map(v => ({ i: I.tb, l: [v.nr, v.heiti].filter(Boolean).join("  "), s: [v.flokkur, v.fjoldi != null ? v.fjoldi + " stk." : ""].filter(Boolean).join(" · "), f: open("vara:" + v.id) }))]); }
     const F = (tr(() => S.fundir, null) || []).filter(f => hit(f.name, f.verknr, f.stadsetning)).sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 3);
     if (F.length) G.push(["Fundir", F.map(f => ({ i: I.fund, l: f.name || "Fundur", s: [tr(() => fmtDate(f.date), f.date), f.stadsetning].filter(Boolean).join(" · "), f: open("fund:" + f.id) }))]);
     if (can0("fjarmal")) {
