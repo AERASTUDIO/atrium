@@ -689,7 +689,16 @@
     if (t.leiga) row("Leiga", krs(t.leiga)); if (t.sala) row(L ? "Sala" : "Vörur", krs(t.sala)); if (t.vinna) row("Vinna og þjónusta", krs(t.vinna));
     if (t.afsl) row("Afsláttur " + fx(T.afsl) + "%", "−" + krs(t.afsl));
     row("Samtals án VSK", krs(t.net)); row("VSK " + fx(vskP()) + "%", krs(t.vsk)); y -= 6;
-    P.line(tx, y, X1 - 8, y, BL, 1.5); y += 16; P.text("Samtals með VSK", tx, y, { w: "medium", size: 11.5 }); P.text(krs(t.tot), X1 - 8, y, { w: "medium", size: 11.5, align: "right" }); y += 28;
+    /* 2.228.0 (G7): samtala í dökkum reit og samþykkisreitur við hliðina (tilboð) – samþykki á pappír eða á samþykktarsíðunni */
+    y += 6; need(76); { const bw = 210, bx = X1 - bw, bh = 56;
+      doc.setFillColor(42, 52, 65); doc.roundedRect(bx, y, bw, bh, 6, 6, "F");
+      P.text("Samtals með VSK", bx + 14, y + 19, { size: 8.5, color: [200, 208, 216] });
+      P.text(krs(t.tot), X1 - 14, y + 42, { w: "medium", size: 16, color: [255, 255, 255], align: "right" });
+      if (!PN0) { const sw = bx - M - 14, V = T.samthykkt?.vidsk || (T.samthykkt ? { nafn: T.samthykkt.nafn || "" } : null);
+        doc.setDrawColor(154, 166, 178); doc.setLineWidth(0.8); if (doc.setLineDashPattern) doc.setLineDashPattern([3, 2], 0); doc.roundedRect(M, y, sw, bh, 6, 6, "S"); if (doc.setLineDashPattern) doc.setLineDashPattern([], 0);
+        if (V && (V.nafn || T.samthykkt?.dags)) { P.text("SAMÞYKKT", M + 12, y + 17, { size: 7.5, color: KL, space: 0.8 }); P.text([V.nafn, V.dags || T.samthykkt?.dags ? dIS(String(V.dags || T.samthykkt.dags).slice(0, 10)) : ""].filter(Boolean).join(" · "), M + 12, y + 33, { w: "medium", size: 10 }); }
+        else { P.text("SAMÞYKKI", M + 12, y + 17, { size: 7.5, color: KL, space: 0.8 }); P.text("Nafn, dagsetning og undirskrift" + (T.vidskiptavinur || b?.name ? " fyrir hönd " + (T.vidskiptavinur || b?.name) : ""), M + 12, y + bh - 11, { size: 8, color: GR }); } }
+      y += bh + 24; }
     const txt = (title, s) => { if (!s) return; need(40); P.text(title, M, y, { size: 7.5, color: KL, space: 0.8 }); y += 14; P.wrap(s, X1 - M, 9).forEach(z => { need(13); P.text(z, M, y, { size: 9 }); y += 12.5; }); y += 10; };
     txt("ATHUGASEMD", T.athugasemd); txt("SKILMÁLAR", (L ? CF().skilmalarL : CF().skilmalarS) + (!PN0 && T.gildir ? " Tilboðið gildir til " + dIS(T.gildir) + "." : "") + (window.innflFyrirvari?.(T) ? " " + innflFyrirvari(T) : ""));   // 2.112.0: fyrirvari um gengi og flutning
     return P.finish(label);

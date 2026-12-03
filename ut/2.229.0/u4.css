@@ -1349,3 +1349,26 @@ html:not([data-theme="light"]) .vav5{background:#1D3527;color:#7ACB9F}
 .utbn{display:flex;align-items:flex-start;gap:10px;min-width:0}.utbn>span:last-child{min-width:0}
 .utbn .bunt{width:26px;height:26px;border-radius:8px}.utbn .bunt svg{width:16px;height:16px}
 html body .bunt svg{width:18px!important;height:18px!important;max-width:none!important}html body .utbn .bunt svg{width:16px!important;height:16px!important}
+/* 2.229.0: dagshringur stimpilklukku (G9) */
+.vvring{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.vvring svg{width:200px;height:200px;flex:none}
+.vvring path,.vvring circle{fill:none;stroke-linecap:round}
+.vvr-bg{stroke:var(--area,#EEF1F4)}.vvr-in{stroke:#2C7A57}.vvr-vk{stroke:#2B63A6}.vvr-nu{stroke:var(--ink,#0F1720);stroke-width:1.5;stroke-linecap:round}
+.vvr-t text{font-size:10px;fill:var(--muted,#5E6976)}
+.vvr-c{font-size:26px;font-weight:500;fill:var(--ink,#0F1720);font-variant-numeric:tabular-nums}
+.vvr-s{font-size:11px;fill:var(--muted,#5E6976)}
+.vvrl{display:flex;flex-direction:column;gap:8px;font-size:13.5px;min-width:180px}
+.vvrl i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;background:var(--line,#DFE3E8);vertical-align:-1px}
+.vvrl i.in{background:#2C7A57}.vvrl i.vk{background:#2B63A6}.vvrl small{color:var(--muted,#5E6976);font-size:12px;max-width:260px}
+html:not([data-theme="light"]) .vvr-bg{stroke:#222B34}html:not([data-theme="light"]) .vvr-nu{stroke:#E6ECF0}html:not([data-theme="light"]) .vvr-c{fill:#E6ECF0}
+@media(max-width:699px){.vvring{justify-content:center}.vvring svg{width:180px;height:180px}}
+/* 2.229.0 (G8): Norðurljós sem fylgja deginum – tvö aukaljós sem dofna inn og út eftir tíma dags (html[data-dagur]) */
+#u4bg i:nth-child(5),#u4bg i:nth-child(6){opacity:0!important;transition:opacity 90s linear;animation:u4aur2 33s ease-in-out infinite alternate}
+#u4bg i:nth-child(5){width:900px;height:360px;left:-120px;bottom:-60px;background:radial-gradient(closest-side,#F2C48D,rgba(242,196,141,0))}
+#u4bg i:nth-child(6){width:900px;height:380px;right:-160px;top:-60px;background:radial-gradient(closest-side,#7A5BC8,rgba(122,91,200,0))}
+html[data-dagur="morgunn"] #u4bg i:nth-child(5){opacity:.42!important}
+html[data-dagur="morgunn"]:not([data-theme="light"]) #u4bg i:nth-child(5){opacity:.22!important}
+html[data-dagur="kvold"] #u4bg i:nth-child(6){opacity:.18!important}
+html[data-dagur="kvold"]:not([data-theme="light"]) #u4bg i:nth-child(6){opacity:.42!important}
+@media (max-width:1023px){#u4bg i:nth-child(5),#u4bg i:nth-child(6){width:520px;height:280px}}
+@media (prefers-reduced-motion:reduce){#u4bg i:nth-child(5),#u4bg i:nth-child(6){animation:none;transition:none}}
