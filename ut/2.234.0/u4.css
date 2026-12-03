@@ -1404,3 +1404,30 @@ html:not([data-theme="light"]) .erbub{background:#1E2830}html:not([data-theme="l
 .utom svg{width:44px;height:44px;fill:none;stroke:var(--muted,#5E6976);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
 .utom p{margin:0;max-width:42ch;color:var(--muted,#5E6976);font-size:14px}
 @media (min-width:701px){:root body.kerfi #view .pfferill.r5{grid-template-columns:repeat(5,minmax(0,1fr))!important}}
+/* 2.233.0: Lagerhamur (U13) */
+.lgcard .lggrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.lgb{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:112px;padding:14px;border:0;border-radius:var(--r-innri,12px);background:#2A3441;color:#fff;font:inherit;text-align:left;cursor:pointer}
+.lgb:active{transform:scale(.97)}
+.lgb b{font-size:17px;font-weight:700;margin-top:auto}.lgb small{font-size:12px;opacity:.75;line-height:1.3}
+.lgb .lgn{position:absolute;top:12px;right:12px;min-width:26px;height:26px;padding:0 8px;border-radius:99px;background:#fff;color:#2A3441;font-weight:700;font-size:13px;display:grid;place-items:center}
+html:not([data-theme="light"]) .lgb{background:#D9E2E8;color:#0E1418}html:not([data-theme="light"]) .lgb .lgn{background:#0E1418;color:#E6ECF0}
+.lgval{display:flex;flex-direction:column;gap:8px;margin:8px 0 12px}
+.lgvr{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px;border:1px solid var(--line,#DFE3E8);border-radius:var(--r-innri,12px);background:var(--card,#fff);color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:56px}
+.lgvr b{font-size:15px;font-weight:600}.lgvr small{color:var(--muted,#5E6976);font-size:12.5px}
+@media(max-width:699px){.lgcard .lggrid{grid-template-columns:repeat(2,minmax(0,1fr))}.lgb{min-height:104px}}
+@media(prefers-reduced-motion:reduce){.lgb:active{transform:none}}
+html body .lgcard .lggrid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important}
+@media(max-width:699px){html body .lgcard .lggrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+html body .lgb small{color:inherit!important;opacity:.75}html body .lgb b{color:inherit!important}
+html body .vtcol .lgcard .lggrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.lgcard{--lgc:4}.vtcol .lgcard{--lgc:2}@media(max-width:699px){.lgcard{--lgc:2}}
+/* 2.234.0 (U19): Dagatal › Verk – afhending (blá) í upphafi súlu og skil (græn) í lokin; lykill einu sinni efst */
+:root body.kerfi #view .pdb:not(.cut-l){box-shadow:inset 4px 0 0 #2B63A6}
+:root body.kerfi #view .pdb:not(.cut-r){box-shadow:inset -4px 0 0 #2C7A57}
+:root body.kerfi #view .pdb:not(.cut-l):not(.cut-r){box-shadow:inset 4px 0 0 #2B63A6,inset -4px 0 0 #2C7A57}
+.pdleg{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted,#5E6976);margin:4px 0 10px}
+.pdleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.pdleg .lu{background:#2B63A6}.pdleg .ls{background:#2C7A57}.pdleg .ll{background:#B13E36}
+.lgvk{flex-direction:row!important;flex-wrap:wrap;align-items:center!important;cursor:default!important}
+.lgvk>b,.lgvk>small{flex-basis:100%}
+.lgvb{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}

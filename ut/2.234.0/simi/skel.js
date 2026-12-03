@@ -131,7 +131,7 @@
     const curK = t === "yfirlit" ? "heim" : (D ? (/^verk:|^sub:/.test(D) ? "verkefni" : /^tb:/.test(D) ? (rent ? "pantanir" : "verkefni") : "meira") : sk === F?.k ? "fl" : sk === C?.k ? "cal" : "meira");
     const it = (k, tabk, icon, label, cnt = 0) => { const on = curK === k || (k === "fl" && (curK === "verkefni" || curK === "pantanir") && F); return `<button type="button" class="tab smbt${on ? " on" : ""}" data-tab="${E(tabk)}" aria-label="${E(label)}"${on ? ' aria-current="page"' : ""}>${ic(icon, on ? 19 : 22)}<span>${E(label)}</span>${on && cnt ? `<em>${cnt}</em>` : ""}</button>`; };
     tb.classList.add("smbar");
-    tb.innerHTML = it("heim", "yfirlit", "home", "Í dag", n) + (F ? it("fl", first(F), rent ? "bag" : "fold", F.l) : "") + (C ? it("cal", first(C), "cal", "Dagatal") : "") + it("meira", "meira", "more", "Meira")
+    tb.innerHTML = (tr(() => window.lagerStika ? lagerStika(it, ic) : "", "") || (it("heim", "yfirlit", "home", "Í dag", n) + (F ? it("fl", first(F), rent ? "bag" : "fold", F.l) : "") + (C ? it("cal", first(C), "cal", "Dagatal") : "") + it("meira", "meira", "more", "Meira")))   // 2.233.0 (U16): lager
       + `<button type="button" class="smbplus" data-simk="plus" aria-label="Skrá tíma og fleira">${ic("plus", 22, 2)}</button>`;
   }
 
