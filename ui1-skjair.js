@@ -612,7 +612,7 @@
       const th = gs.reduce((s, g) => s + g.h, 0), tk = gs.reduce((s, g) => s + g.k, 0);
       return dHead("Fjármál", "Óreikningsfært", E(H(th) + " klst." + (tk ? " og " + kr(tk) + " í útlögðum kostnaði" : "")), "") + `<div class="uvb">${anVerkHTML()}<div class="utb"><div class="utbr r4 h"><span>Verkefni</span><span>Klst.</span><span>Kostn.</span><span>Upphæð</span></div>`
         + gs.map(g => `<a class="utbr r4" ${tapAttr("verk", g.p.id)}><span>${E(g.p.nr + " " + (g.p.stutt || ""))}</span><span>${H(g.h)}</span><span>${g.k ? kr(g.k) : ""}</span><span>${kr(g.kr)}</span></a>`).join("") + `</div>`
-        + (MCP && gs.length ? `<div class="ubot"><button type="button" class="btn primary" data-act="rknew:${E(gs[0].p.id)}">Búa til reikningsdrög</button><button type="button" class="btn" data-act="u1go:trk:">Opna Reikninga</button></div>` : "") + `</div>`;
+        + (MCP && gs.length ? `<div class="ubot"><button type="button" class="btn primary" data-act="rknew:${E(gs[0].p.id)}">Búa til reikningsdrög</button><button type="button" class="btn" data-act="rkdagur">Reikningadagur</button><button type="button" class="btn" data-act="u1go:trk:">Opna Reikninga</button></div>` : "") + `</div>`;
     },
     fund(id) {
       const f = (S?.fundir || []).find(x => String(x.id) === String(id)); if (!f) return null;
@@ -1329,7 +1329,7 @@
       return [`data-act="${E(a)}"`, "Opna"]; };
     const verb = it => dest(it)[1];
     const tag = it => [it.grp === "Komið fram yfir" ? "Komið fram yfir" : it.k, stat(it)].filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join(" · ");
-    const bmRow = it => `<div class="ubm" ${dest(it)[0]} role="button" tabindex="0"><i class="ubmd${it.dark ? " d" : it.warn ? " w" : ""}"></i><div class="ubmx"><small>${E(tag(it))}</small><b>${E(it.title)}</b>${it.sub ? `<span>${E(it.sub)}</span>` : ""}</div><button type="button" class="btn${it.dark ? " primary" : ""}" ${dest(it)[0]}>${E(verb(it))}</button></div>`;
+    const bmRow = it => `<div class="ubm" ${dest(it)[0]} role="button" tabindex="0"><i class="ubmd${it.dark ? " d" : it.warn ? " w" : ""}"></i><div class="ubmx"><small>${E(tag(it))}</small><b>${E(it.title)}</b>${it.sub ? `<span>${E(it.sub)}</span>` : ""}</div>${it.fela ? `<button type="button" class="btn ubmno" data-act="bmfela:${E(it.fela)}">Ekki núna</button>` : ""}<button type="button" class="btn${it.dark ? " primary" : ""}" ${dest(it)[0]}>${E(verb(it))}</button></div>`;
     const bmH = `<section class="card ucard ubmc" aria-label="Bíður mín"><div class="uhch"><h3>Bíður mín${bm.length ? ` <span class="ucnt">${bm.length}</span>` : ""}</h3>${bm.length > 6 ? `<a href="#" data-act="tab:hfrag">Sjá öll ${bm.length} →</a>` : ""}</div>${bm.length ? bm.slice(0, 6).map(bmRow).join("") : `<div class="uempty">Ekkert bíður þín – vel gert.</div>`}</section>`;
     // 2.139.0 (U2d): Í dag sem einingar sem hver notandi getur raðað, falið og breikkað (Sérsníða). Sjálfgefið: Vikan framundan · Bíður mín (⅔) + Vikan þín (⅓) · Verkefni í gangi
     const tdI = today2.reduce((x, e) => x + (+e.timar || 0), 0), pc = Math.min(1, wk / g), C = 2 * Math.PI * 31;

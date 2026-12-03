@@ -726,4 +726,68 @@ Greiðist inn á reikning ${s.banki}${s.kt ? ", kt. " + s.kt : ""}.` : ""}`,
     const T = s.timar || {}; [...(T.faerslur || []), ...(T.nyjast || [])].forEach(e => { if (I.has(String(e.reikningur))) delete e.reikningur; });
     (s.kostnadur || []).forEach(x => { if (I.has(String(x.reikningur))) delete x.reikningur; });
     (s.pantanir || []).forEach(q => { if (I.has(String(q.reikningur))) { delete q.reikningur; q.rkEytt = true; } }); }); };
+
+  /* ---------- 2.226.0 (F8): Reikningadagur ----------
+     Allt sem er tilbúið til rukkunar á einum skjá: (1) tilbúin reikningsdrög sem eru ekki komin í bókhald, (2) afhentar pantanir án reiknings,
+     (3) verkefni með óreikningsfærðum tímum. Drögin eru valin (sjálfgefið þau sem ekkert vantar á) og send í DK/Payday í einu.
+     Bíður mín (admin): á föstudögum, eða ef drög hafa beðið í 3 daga. Ekkert er sent án þess að smellt sé. */
+  const rdDrog = () => reikningar().filter(R => !["Ógilt", "Greitt"].includes(R.stada) && !R.sent && !R.lifandi && (!R.bokhald || R.bokhald.stada === "villa") && !R.kredit);
+  const rdVerk = () => (typeof verkefni === "function" ? verkefni() : []).map(p => ({ p, h: sumT(obilled(p.id).es), kr: window.rkUnbilledKr ? rkUnbilledKr(p.id) : 0 })).filter(x => x.h >= 0.5).sort((a, b) => b.kr - a.kr);
+  window.rkDagurTala = () => ({ drog: rdDrog(), pn: ordersToBill().filter(P => !reikningar().some(R => (R.pontunIds || []).includes(P.id))), verk: rdVerk() });
+  function reikningadagur() {
+    if (!FJ()) return toast("Aðeins admin sér um reikninga.");
+    const { drog, pn, verk } = rkDagurTala(), bk = BK(), kerfi = bk === "dk" ? "DK" : bk === "payday" ? "Payday" : "";
+    const rowD = R => { const v = vidbunadur(R); return `<label class="rdr${v.length ? " vant" : ""}"><input type="checkbox" value="${esc(R.id)}"${v.length ? " disabled" : " checked"}><span><b>${esc(NRL(R))} · ${esc(R.kaupandi?.name || "")}</b><small>${esc([R.dags ? dIS(R.dags) : "", R.bokhald?.stada === "villa" ? "villa síðast – reyndu aftur" : ""].filter(Boolean).join(" · "))}${v.length ? " · vantar " + esc(v.join(", ")) : ""}</small></span><span class="rdk">${esc(kr(R.tot))}</span></label>`; };
+    const sumD = drog.filter(R => !vidbunadur(R).length).reduce((a, R) => a + (+R.tot || 0), 0);
+    const { w, close } = modal("Reikningadagur", `
+      <p class="pfhint" style="margin:0 0 10px">Allt sem er tilbúið til rukkunar. Farðu yfir, taktu hak af því sem á að bíða${kerfi ? " og sendu hitt í " + kerfi + " í einu" : ""}.</p>
+      <div class="rdh">Tilbúin drög · ${drog.length}</div>${drog.length ? `<div class="rdl">${drog.map(rowD).join("")}</div>` : `<div class="pfhint">Engin drög bíða.</div>`}
+      ${pn.length ? `<div class="rdh">Afhentar pantanir án reiknings · ${pn.length}</div><div class="rdl">${pn.slice(0, 20).map(P => `<div class="rdr"><span><b>${esc(P.nr)} ${esc(P.heiti && P.heiti !== "Pöntun" ? P.heiti : "")}</b><small>${esc([P.vidskiptavinur || P.tengilidur, P.fra ? dIS(P.fra) : ""].filter(Boolean).join(" · "))}</small></span><span class="rdk">${esc(kr(pnNet(P)))}</span><button type="button" class="btn sm" data-rd="pn:${esc(P.id)}">Gera reikning</button></div>`).join("")}</div>` : ""}
+      ${verk.length ? `<div class="rdh">Óreikningsfærðir tímar · ${verk.length} ${verk.length === 1 ? "verkefni" : "verkefni"}</div><div class="rdl">${verk.slice(0, 20).map(x => `<div class="rdr"><span><b>${esc((x.p.nr || "") + " " + (x.p.stutt || x.p.nafn || ""))}</b><small>${esc(fx(x.h))} klst.</small></span><span class="rdk">${esc(kr(x.kr))}</span><button type="button" class="btn sm" data-rd="vk:${esc(x.p.id)}">Gera drög</button></div>`).join("")}</div>` : ""}
+      <div class="pfact"><button type="button" class="btn" data-x="1">Loka</button>${drog.length && kerfi ? `<button type="button" class="btn primary" id="rd-ok">Senda í ${kerfi}</button>` : ""}</div>`);
+    const ok = w.querySelector("#rd-ok"), valin = () => [...w.querySelectorAll(".rdl input:checked")].map(i => i.value);
+    const upd = () => { if (!ok) return; const v = valin(), su = drog.filter(R => v.includes(R.id)).reduce((a, R) => a + (+R.tot || 0), 0); ok.textContent = v.length ? `Senda ${v.length} í ${kerfi} · ${kr(su)}` : "Ekkert valið"; ok.disabled = !v.length; };
+    w.addEventListener("change", upd); upd();
+    w.addEventListener("click", e => { const b = e.target.closest("[data-rd]"); if (!b) return; const [t, id] = b.dataset.rd.split(":"); close();
+      if (t === "pn") billOrders(id); else doAct("rknew:" + id); });
+    if (ok) ok.onclick = async () => { const v = valin(); if (!v.length) return;
+      if (!await atrJa(`Senda ${v.length} ${v.length === 1 ? "drög" : "drög"} í ${kerfi}?\n\n${kerfi === "Payday" ? "Payday gefur út reikningana og stofnar kröfur eftir stillingum." : "DK gefur út reikningana með sínum númerum."} Eftir útgáfu er aðeins hægt að leiðrétta með kreditfærslu.`)) return;
+      ok.disabled = true; const I = new Set(v), t = new Date().toISOString(), af = window.USER?.email || "";
+      try { await saveSnapshot(st => { (st.reikningar || []).forEach(q => { if (I.has(q.id)) q.bokhald = { kerfi: bk, stada: "bidur", beidni: t, af, lota: "reikningadagur" }; });
+          st.stillingar = st.stillingar || {}; st.stillingar.reikn = { ...(st.stillingar.reikn || {}), sidastaRdagur: t.slice(0, 10) }; });
+        close(); toast(v.length + " drög send í " + kerfi); render(); } catch (e) { ok.disabled = false; toast("Tókst ekki: " + (e?.message || e)); } };
+  }
+  window.rkReikningadagur = reikningadagur;
+  Object.assign(window.ACT_EXT = window.ACT_EXT || {}, { rkdagur: () => reikningadagur() });
+  (window.BM_EXT = window.BM_EXT || []).push(() => { if (!FJ()) return []; const { drog, pn, verk } = rkDagurTala(); const n = drog.length + pn.length; if (!n && !verk.length) return [];
+    const fos = new Date().getDay() === 5, gom = drog.some(R => R.tilbuid && Date.now() - Date.parse(R.tilbuid) > 3 * 864e5), sidast = RK().sidastaRdagur === isoDay(today);
+    if (sidast || !(fos || gom)) return [];
+    const su = drog.reduce((a, R) => a + (+R.tot || 0), 0) + pn.reduce((a, P) => a + pnNet(P), 0);
+    return [{ grp: "Fjármál", k: "Reikningadagur", title: (n ? n + (n === 1 ? " tilbúið til rukkunar" : " tilbúin til rukkunar") : verk.length + " verkefni með óreikningsfærða tíma") + (su ? " · " + kr(su) : ""), sub: [drog.length && drog.length + " drög", pn.length && pn.length + " pantanir án reiknings", verk.length && verk.length + " verkefni með tíma"].filter(Boolean).join(" · "), date: isoDay(today), pill: "Fara yfir", dark: 1, act: "rkdagur" }]; });
+
+  /* ---------- 2.226.0 (F9): Kurteisar innheimtuáminningar ----------
+     Útgefinn reikningur (sendur eða kominn í bókhald), ógreiddur, kominn fram yfir gjalddaga: áminning 1 eftir 3 daga, 2 eftir 10 og 3 eftir 20.
+     Áminningin birtist í Bíður mín (admin) með tilbúnum texta og PDF; hún fer aðeins þegar smellt er á Senda (úr pósthólfi notandans).
+     Hættir um leið og reikningurinn er merktur greiddur (handvirkt eða úr Payday). „Ekki núna“ sleppir því stigi. R.aminningar = [{ t, stig, af }]. */
+  const aminStig = R => { if (!R || ["Greitt", "Ógilt"].includes(R.stada) || R.stadgreitt || R.kredit || !R.gjalddagi || !(R.sent || R.bokhald?.stada === "sent" || (!BK() && R.stada === "Ógreitt"))) return 0;
+    const d = Math.floor((Date.parse(isoDay(today)) - Date.parse(String(R.gjalddagi).slice(0, 10))) / 864e5); const st = d >= 20 ? 3 : d >= 10 ? 2 : d >= 3 ? 1 : 0;
+    return st > (R.aminningar || []).length ? st : 0; };
+  const dagarYfir = R => Math.floor((Date.parse(isoDay(today)) - Date.parse(String(R.gjalddagi).slice(0, 10))) / 864e5);
+  function aminTexti(R, st) {
+    const s = R.seljandi || {}, nr = R.bokhaldNr || R.nr, d = dagarYfir(R);
+    const inn = st === 1 ? `Við viljum vinsamlega minna á reikning nr. ${nr} að upphæð ${kr(R.tot)} sem var á gjalddaga ${dIS(R.gjalddagi)}. Ef hann hefur þegar verið greiddur biðjum við ykkur að líta framhjá þessum pósti.`
+      : st === 2 ? `Reikningur nr. ${nr} að upphæð ${kr(R.tot)} er nú ${d} dögum fram yfir gjalddaga (${dIS(R.gjalddagi)}). Ef eitthvað er óljóst varðandi reikninginn er sjálfsagt að hafa samband og við finnum út úr því.`
+      : `Reikningur nr. ${nr} að upphæð ${kr(R.tot)} er enn ógreiddur, ${d} dögum eftir gjalddaga. Við biðjum ykkur að ganga frá greiðslu sem fyrst, eða hafa samband ef semja þarf um greiðslu.`;
+    return `Góðan dag,\n\n${inn}${s.banki ? `\n\nGreiðist inn á reikning ${s.banki}${s.kt ? ", kt. " + s.kt : ""}.` : ""}\n\nReikningurinn fylgir með.\n\nMeð kveðju,\n${s.nafn || ORG.nafn}`;
+  }
+  window.rkAminningar = () => reikningar().map(R => ({ R, st: aminStig(R) })).filter(x => x.st && !(window.bmFalid && bmFalid("amin:" + x.R.id + ":" + x.st)));
+  (window.BM_EXT = window.BM_EXT || []).push(() => { if (!FJ()) return []; return rkAminningar().slice(0, 5).map(({ R, st }) => ({ grp: "Fjármál", k: "Innheimta",
+    title: `Áminning ${st}: ${R.kaupandi?.name || ""} · ${kr(R.tot)}`, sub: `Reikningur ${R.bokhaldNr || R.nr} · ${dagarYfir(R)} dagar yfir gjalddaga${(R.aminningar || []).length ? " · " + (R.aminningar || []).length + " send áður" : ""}`,
+    date: R.gjalddagi, pill: "Skoða og senda", warn: st >= 2, act: "rkamin:" + R.id, fela: "amin:" + R.id + ":" + st })); });
+  Object.assign(window.ACT_EXT = window.ACT_EXT || {}, { rkamin: (k, r) => { const id = r[0], R = findR(id), st = aminStig(R); if (!R || !st) return toast("Engin áminning á við þennan reikning.");
+    if (!window.poCompose) return toast("Tengdu Microsoft fyrst (Stillingar)."); if (!R.kaupandi?.netfang) toast("Ekkert netfang á greiðanda – skráðu það í póstinn.");
+    toast("Bý til PDF…"); invoicePdf(R).then(bytes => poCompose({ to: R.kaupandi?.netfang || "", subject: `${st === 1 ? "Vinsamleg áminning" : "Áminning"}: reikningur ${R.bokhaldNr || R.nr}`, pid: pidsOf(R)[0] || null, body: aminTexti(R, st),
+      atts: [{ name: fileBase(R) + ".pdf", type: "application/pdf", size: bytes.length, data: bytes }],
+      onSent: () => saveSnapshot(s2 => { const q = (s2.reikningar || []).find(x => x.id === id); if (q) q.aminningar = [...(q.aminningar || []), { t: new Date().toISOString(), stig: st, af: window.USER?.email || "" }]; }).then(() => toast("Áminning " + st + " send")) }))
+      .catch(e => toast("PDF tókst ekki: " + (e?.message || e))); } });
 })();

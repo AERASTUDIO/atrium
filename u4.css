@@ -1320,3 +1320,16 @@ body.vettui .vt .vvbar{margin:0 0 12px}
 .tbsb{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
 .tbsb small{color:var(--muted,#5E6976);font-weight:500}.tblno{color:var(--muted,#5E6976);font-size:12px}
 @media(max-width:699px){.tbsb{margin-left:0}}
+.ubm .btn.ubmno{background:transparent;border-color:transparent;color:var(--muted,#5E6976)}
+/* 2.226.0: Reikningadagur (F8) */
+.rdh{font-size:13px;font-weight:600;color:var(--muted,#5E6976);margin:14px 0 6px}
+.rdl{border:1px solid var(--line,#DFE3E8);border-radius:var(--r-innri,12px);overflow:hidden}
+.rdr{display:flex;align-items:center;gap:10px;padding:9px 12px;border-top:1px solid var(--line,#DFE3E8)}
+.rdr:first-child{border-top:0}
+.rdr>span:not(.rdk){flex:1;min-width:0}.rdr b{display:block;font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rdr small{display:block;color:var(--muted,#5E6976);font-size:12px}
+.rdr.vant small{color:#9C6410}
+.rdk{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+html body .rkpm label.rdr{display:flex!important;flex-direction:row!important;align-items:center;margin:0!important;text-align:left;font-weight:400;cursor:pointer}
+html body .rkpm .rdr input[type=checkbox]{width:18px!important;height:18px;flex:none;margin:0!important}
+html body .rkpm .rdl{max-height:none!important;overflow:visible}

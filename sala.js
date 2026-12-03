@@ -818,6 +818,7 @@
     fx("L-0901", "Fyrirtæki X"); fx("L-0902", "Hótel Lind"); fx("S-0902", "Álfaborg ehf.");
     // Eldri samþykkt tilboð síðustu 6 mánuði – Leiga, Sala og Þjónusta – svo tekjugröfin sýni sögu
     const old = [
+      ["L-0702", "leiga", "Golfklúbburinn Hraunið", "Jólahlaðborð", -340, [[o.e8, 4], [o.b6, 2], [o.ulxd, 4], [o.parL, 12], [o.tech, 8]]],   // 2.226.0: sýnir „Sama og í fyrra?“ (F13)
       ["L-0810", "leiga", "Fyrirtæki X", "Þorrablót", -265, [[o.e8, 6], [o.b6, 2], [o.sq5, 1], [o.parL, 16], [o.tech, 8], [o.akst, 2]]],
       ["S-0812", "sala", "Hótel Lind", "Hátalarar í matsal", -235, [[o.loft, 10], [o.spa, 1], [o.kap, 120], [o.uppS, 12]]],
       ["L-0821", "leiga", "Viðskiptavinur B", "Vorráðstefna", -205, [[o.proj, 2], [o.ulxd, 4], [o.tv75, 2], [o.tech, 8]]],
@@ -1089,6 +1090,26 @@
     return !!nr;
   }
   window.autoPontun = autoPontun;
+
+  /* ---------- 2.226.0 (F13): „Sama og í fyrra?“ ----------
+     Viðskiptavinir sem fengu afhent (pöntun) eða samþykktu tilboð fyrir u.þ.b. ári, með dagsetningu sem fellur 2–13 vikum frá deginum í dag
+     ári síðar, og hafa ekkert nýtt tilboð eða pöntun síðan. Ein tillaga á viðskiptavin (stærsta), mest 3. „Ekki núna“ felur hana á þessu tæki. */
+  function f13() {
+    if (!trq(() => ON("leiga") || ON("sala"), true)) return [];
+    const ti = new Date(), a = new Date(ti), b = new Date(ti); a.setDate(a.getDate() + 14 - 364); b.setDate(b.getDate() + 91 - 364);
+    const A0 = isoDay(a), B0 = isoDay(b), nyl = new Date(ti); nyl.setDate(nyl.getDate() - 150); const N0 = isoDay(nyl);
+    const kunni = T => T.vskId || String(T.vidskiptavinur || T.tengilidur || "").trim().toLowerCase();
+    const alls = [...TB(), ...PN()], src = alls.filter(T => T.fra && T.fra >= A0 && T.fra <= B0 && kunni(T) && (isP(T) ? ["Afhent", "Skilað", "Lokið"].includes(T.stada) : T.stada === "Samþykkt" && !pontunAf(T)));
+    const best = new Map(); src.forEach(T => { const k = kunni(T), x = best.get(k); if (!x || totals(x).net < totals(T).net) best.set(k, T); });
+    return [...best.values()].filter(T => { const k = kunni(T); if (window.bmFalid && bmFalid("f13x:" + T.id)) return false;
+      return !alls.some(X => X.id !== T.id && kunni(X) === k && (String(X.dags || X.fra || "") >= N0 || String(X.fra || "") > isoDay(ti))); })
+      .sort((x, y) => String(x.fra).localeCompare(String(y.fra))).slice(0, 3);
+  }
+  window.f13Tillogur = f13;
+  (window.BM_EXT = window.BM_EXT || []).push(() => { if (!MCP) return []; return f13().map(T => { const nf = dOf(T.fra); nf.setDate(nf.getDate() + 364);
+    return { grp: "Sala", k: "Sama og í fyrra?", title: (T.vidskiptavinur || T.tengilidur || "") + (T.heiti && T.heiti !== "Pöntun" ? " – " + T.heiti : ""),
+      sub: "Fyrir ári: " + dIS(String(T.fra).slice(0, 10)) + " · " + krs(totals(T).net) + ". Bjóða sama fyrir " + dIS(isoDay(nf)) + "?", date: isoDay(nf), pill: "Útbúa tilboð", act: "tbaftur:" + T.id, fela: "f13x:" + T.id }; }); });
+
   // Tilboð sem bíða staðfestingar (viðskiptavinur samþykkti áður en stillingin kom, eða appið var lokað): reynt aftur þegar appið opnast
   setTimeout(function aftur() { if (!MCP || !TB().length) return void setTimeout(aftur, 5000); TB().filter(T => T.bidur && autoOK(T)).slice(0, 5).forEach(T => autoPontun(T.id).catch(() => {})); }, 4000);
   // Bíður mín: sjálfvirk pöntun bíður staðfestingar starfsmanns
@@ -1172,6 +1193,15 @@ toast("Staða: " + st + (isP(T0) && LDELIV.includes(st) && L?.linur?.length ? " 
       saveT(a, q => { (q.eldri = q.eldri || []).push({ utgafa: +q.utgafa || 1, dags: q.dags, net: totals(q).net }); q.utgafa = (+q.utgafa || 1) + 1; q.dags = isoDay(new Date()); q.stada = "Drög"; delete q.samthykkt; delete q.bidur; })
         .then(() => { const T1 = findT(a); return T1?.opinber ? tbUnlink(T1) : null; })
         .then(() => { EDT = structuredClone(findT(a)); render(); toast("Ný útgáfa – breyttu og vistaðu"); }); return; }
+    // 2.226.0 (F13): „Sama og í fyrra?“ – nýtt tilboð úr tilboði/pöntun síðasta árs: sömu línur á núverandi verði, 52 vikum síðar (sami vikudagur)
+    if (k === "tbaftur") { const T = findT(a); if (!T) return; const D = isP(T) ? (T.deild === "sala" ? "sala" : "leiga") : DK(T), c = CF(), id = gid(), n = +c[nK(D)] || 1001, nr = DL[D].pre + n;
+      const sh = x => { const d = dOf(x); if (!d) return null; d.setDate(d.getDate() + 364); return isoDay(d); };
+      const linur = (T.linur || []).map(l => { const v = l.v ? findV(l.v) : null; const f = v ? lineFrom(v, T) : {}; return { ...l, id: gid(), ...(v && f.verd != null ? { verd: f.verd } : {}) }; });
+      const N = { id, nr, deild: D, stada: "Drög", utgafa: 1, eldri: [], dags: isoDay(new Date()), heiti: T.heiti && T.heiti !== "Pöntun" ? T.heiti : "", vskId: T.vskId || null, vidskiptavinur: T.vidskiptavinur || null,
+        tengilidur: T.tengilidur || null, netfang: T.netfang || null, stadsetning: T.stadsetning || null, fra: sh(T.fra), til: sh(T.til || T.fra), afsl: +T.afsl || 0, starfsmenn: (T.starfsmenn || []).slice(), linur,
+        athugasemd: "Byggt á " + (T.nr || "") + " frá " + dIS(String(T.fra || "").slice(0, 10)), afrit: { ur: T.id, nr: T.nr || "" } };
+      saveSnapshot(s => { (s.tilbod = s.tilbod || []).push(N); s.stillingar = s.stillingar || {}; s.stillingar.tilbod = { ...(s.stillingar.tilbod || {}), [nK(D)]: n + 1 }; })
+        .then(() => { toast(nr + " útbúið úr " + (T.nr || "síðasta ári") + " – farðu yfir dagsetningar og verð"); EDT = structuredClone(N); try { tab = D === "sala" ? "stilbod" : "ltilbod"; } catch (e) {} openDetail("tb:" + id); }).catch(e => toast(errText(e))); return; }
     if (k === "tbcopy") { const T = findT(a); if (!T) return; const D = DK(T), c = CF(), id = gid(), n = +c[nK(D)] || 1001, nr = DL[D].pre + n;
       const N = { ...structuredClone(T), id, nr, deild: D, stada: "Drög", utgafa: 1, eldri: [], dags: isoDay(new Date()), verkefniId: null, sent: null, prufa: false, linur: (T.linur || []).map(l => ({ ...l, id: gid() })) };
       delete N.stofnad_af; delete N.stofnad_t; delete N.breytt_af; delete N.breytt_t; delete N._o;
@@ -1246,7 +1276,7 @@ toast("Staða: " + st + (isP(T0) && LDELIV.includes(st) && L?.linur?.length ? " 
   // Skrá viðbætur í kjarnann (sjá app-sidur.js: VIEWS_EXT, DETAIL_EXT, ACT_EXT, FAB_EXT)
   Object.assign(window.VIEWS_EXT = window.VIEWS_EXT || {}, { ltilbod: () => vTilbod("leiga"), lvorur: () => vVorur("leiga"), stilbod: () => vTilbod("sala"), svorur: () => vVorur("sala"), vvinna: () => vVinna(), pantanir: () => vPantanir(), vutl: () => vUtleiga() });
   Object.assign(window.DETAIL_EXT = window.DETAIL_EXT || {}, { vara: id => { const v = findV(id); return v && dVara(v); }, tb: id => { const T = findT(id); return T && dTilbod(T); } });
-  Object.assign(window.ACT_EXT = window.ACT_EXT || {}, { vr: salaAct, tb: salaAct, pn: salaAct, pnauto: salaAct, vpnny: (k, r) => pnForm({ verkefniId: r[0] }) });
+  Object.assign(window.ACT_EXT = window.ACT_EXT || {}, { vr: salaAct, tb: salaAct, pn: salaAct, pnauto: salaAct, tbaftur: salaAct, vpnny: (k, r) => pnForm({ verkefniId: r[0] }) });
   Object.assign(window.FAB_EXT = window.FAB_EXT || {}, { vvinna: () => vinnaForm(), lvorur: () => varaForm("leiga", null), svorur: () => varaForm("sala", null), ltilbod: () => salaAct("tbnew", [PV() ? "blandad" : "leiga"]), stilbod: () => salaAct("tbnew", ["sala"]), pantanir: () => pnForm(null), vutl: () => pnForm(null) });
   window.salaEditing = () => !!EDT;
   { const r0 = render; render = function () { const x = r0.apply(this, arguments); try { tbWatch(); } catch (e) { console.warn("tbWatch", e); } return x; }; }

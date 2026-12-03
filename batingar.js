@@ -1,6 +1,9 @@
 /* Smábætingar (2.216.0) – litlar viðbætur sem tengjast ekki einni einingu. Skrá sig í kjarnann eins og aðrar einingar (BM_EXT o.fl.). */
 (function () {
   if (window.__batingar) return; window.__batingar = 1;
+  // 2.226.0: „Ekki núna“ á línu í Bíður mín (it.fela = lykill) – falið á þessu tæki
+  window.bmFalid = k => { try { return !!localStorage.getItem("bmfela:" + (window.ORG?.lsForskeyti || "") + k); } catch (e) { return false; } };
+  Object.assign(window.ACT_EXT = window.ACT_EXT || {}, { bmfela: (k, r) => { try { localStorage.setItem("bmfela:" + (window.ORG?.lsForskeyti || "") + r.join(":"), new Date().toISOString()); } catch (e) {} render(); } });
   const tr = (f, d) => { try { const v = f(); return v == null ? d : v; } catch (e) { return d; } };
   const iso = () => new Date().toISOString().slice(0, 10);
   // Bíður mín: send tilboð sem eru útrunnin (gildir liðið) – framlengja eða loka
