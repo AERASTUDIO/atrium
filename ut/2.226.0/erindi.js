@@ -74,8 +74,10 @@
     const xs = all.filter(x => (F.s === "opin" ? OPIN(x) : !F.s || x.stada === F.s) && (!F.h || (F.h === "min" ? x.abyrgd === me() : !x.abyrgd)) && (!F.u || x.uppruni === F.u));
     let h = `<div class="fsels" style="margin:16px 0 12px">${fsel([["eri:f:s:opin", "Opin erindi", F.s === "opin"], ["eri:f:s:", "Öll erindi", !F.s], ...STADA.map(s => ["eri:f:s:" + s, s, F.s === s]), ...(SIAD().length || F.s === "sia" ? [["eri:f:s:sia", "Síað frá", F.s === "sia"]] : [])], "Staða")}${fsel([["eri:f:h:", "Allir", !F.h], ["eri:f:h:min", "Mín erindi", F.h === "min"], ["eri:f:h:enginn", "Óúthlutað", F.h === "enginn"]], "Ábyrgð")}${fsel([["eri:f:u:", "Allar rásir", !F.u], ...UPP.map(([k, l]) => ["eri:f:u:" + k, l, F.u === k])], "Rás")}</div>`;
     if (false && all.length) h += `<div class="kpis"><div class="card"><b>${nyju.length}</b><span>ný erindi</span></div><div class="card"><b>${mine.length}</b><span>mín opin erindi</span></div><div class="card"><b>${bidur.length}</b><span>bíða svars</span></div></div>`;
+    const outlH = () => { if (!tr(() => USER.hlutverk === "admin", false)) return ""; const on = tr(() => S.stillingar.erindi.outlookFlokkur, true) !== false;
+      return `<p class="hint" style="margin:0 0 12px">Samspil við Outlook: svar úr Outlook merkir erindið „Bíður svars“, Atrium breytir aldrei lesið/ólesið í sameiginlega pósthólfinu, og hver er með erindið sést í Outlook sem flokkur („Atrium · nafn“) – <a class="plink" data-act="eri:outl:${on ? 0 : 1}">${on ? "slökkva á flokknum" : "kveikja á flokknum"}</a>.</p>`; };
     const sd = SIAD(), siaL = sd.length ? `<p class="hint ersial"><a class="plink" data-act="eri:f:s:sia">Síað frá · ${sd.length}</a> – póstur sem Huginn taldi ekki erindi (fréttabréf, reikningar frá birgjum, innanhúss o.fl.)</p>` : "";
-    if (F.s === "sia") return h + `<div class="viewtitle">Síað frá · ${sd.length}</div><p class="hint" style="margin:0 0 12px">Póstur í sameiginlega pósthólfinu sem Huginn taldi ekki erindi. Opnaðu og veldu „Þetta er erindi“ ef hann hafði rangt fyrir sér.</p>` +
+    if (F.s === "sia") return h + `<div class="viewtitle">Síað frá · ${sd.length}</div><p class="hint" style="margin:0 0 12px">Póstur í sameiginlega pósthólfinu sem Huginn taldi ekki erindi. Opnaðu og veldu „Þetta er erindi“ ef hann hafði rangt fyrir sér.</p>` + outlH() +
       (sd.length ? `<div class="llist">${sd.slice().sort((a, b) => String(b.barst || "").localeCompare(String(a.barst || ""))).slice(0, 100).map(rowHTML).join("")}</div>` : `<div class="empty">Ekkert síað frá.</div>`);
     if (!all.length) return h + `<div class="empty">Engin erindi ennþá. Fyrirspurnir í sameiginlega pósthólfið og spurningar af tilboðssíðunni birtast hér sjálfkrafa – Huginn síar annan póst frá.${ed() ? " Skráðu símtal eða heimsókn með +." : ""}</div>`;
     if (!xs.length) return h + `<div class="empty">Engin erindi passa við síuna.</div>` + siaL;
@@ -323,6 +325,7 @@ Finndu viðskiptavininn, athugaðu framboð á umbeðnum dögum og veldu línur 
   Object.assign(window.ACT_EXT = window.ACT_EXT || {}, { eri: (k, r, el) => {
     const [a, id, ...rest] = r, v = rest.join(":");
     if (a === "f") { F[id] = v; render(); return; }
+    if (a === "outl") return saveSnapshot(s => { s.stillingar = s.stillingar || {}; s.stillingar.erindi = { ...(s.stillingar.erindi || {}), outlookFlokkur: id === "1" }; }).then(() => { toast(id === "1" ? "Kveikt á flokki í Outlook" : "Slökkt á flokki í Outlook"); render(); }).catch(e => toast(errText(e)));   // 2.225.0
     if (a === "ny" && !id) return nyttForm();
     const x = findE(id); if (!x) return;
     if (a === "st") return save(id, y => { if (y.stada === v) return; log(y, "Staða: " + y.stada + " → " + v); y.stada = v; if (v === "Lokið") { y.lokad = nowIso(); y.nyttInn = false; } if (v !== "Nýtt" && !y.abyrgd) y.abyrgd = me(); }).then(() => toast(v === "Lokið" ? "Erindinu lokað" : "Staða: " + v)).catch(e => toast(tr(() => errText(e), "Villa")));
