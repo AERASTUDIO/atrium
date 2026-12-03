@@ -233,8 +233,9 @@
 
   /* ---------- Dagatal › Verk (2.131.2): vikan í dálkum – allt með dagsetningu úr pöntunum, verkefnum, tilboðum og reikningum ---------- */
   let VA = today(), VF = "", VMODE = SYN0;
-  const VT = { ut: ["Leiga út", "#2C7A57", "#E3F1EA"], inn: ["Leiga inn", "#2C7A57", "#E3F1EA"], afh: ["Afhending", "#9C6410", "#FBF0DD"], skilp: ["Skil pöntunar", "#9C6410", "#FBF0DD"],
-    skil: ["Skil", "#2B63A6", "#EAF0F6"], hefst: ["Hefst", "#2B63A6", "#EAF0F6"], vidb: ["Viðburður", "#2B63A6", "#EAF0F6"], frestur: ["Frestur", "#5E6976", "#F1F3F5"], gjd: ["Gjalddagi", "#5E6976", "#F1F3F5"], dv: ["Verk", "#2A3441", "#EEF1F4"] };
+  // 2.234.0 (U19): litur eftir tegund – afhending blá, skil (búnaður kemur inn) græn, frestir gulbrúnir, fundir og viðburðir gráir, verk grafít
+  const VT = { ut: ["Leiga út", "#2B63A6", "#EAF0F6"], inn: ["Leiga inn", "#2C7A57", "#E3F1EA"], afh: ["Afhending", "#2B63A6", "#EAF0F6"], skilp: ["Skil pöntunar", "#2C7A57", "#E3F1EA"],
+    skil: ["Skil", "#9C6410", "#FBF0DD"], hefst: ["Hefst", "#5E6976", "#F1F3F5"], vidb: ["Viðburður", "#5E6976", "#F1F3F5"], frestur: ["Frestur", "#9C6410", "#FBF0DD"], gjd: ["Gjalddagi", "#9C6410", "#FBF0DD"], dv: ["Verk", "#2A3441", "#EEF1F4"] };
   const VGRP = { ut: "afh", inn: "afh", afh: "afh", skilp: "afh", skil: "skil", hefst: "skil", vidb: "skil", frestur: "frestur", gjd: "frestur", dv: "verk" };
   const dvCol = () => (Array.isArray(S?.dagsverk) ? S.dagsverk : []);
   const CATC = ["#2B63A6", "#C47A3A", "#3E8E7E", "#7A6BB8"];
