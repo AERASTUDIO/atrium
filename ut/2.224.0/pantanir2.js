@@ -62,6 +62,7 @@
       ${ed() && !["Skilað", "Lokið"].includes(P.stada) ? `<button type="button" class="btn sm" data-pf="pick:${E(P.id)}">${ICO.scan}Pakka með skanna</button>` : ""}</div>
       ${s.rows.map(r => `<div class="pfpr${r.got >= r.magn ? " ok" : r.got ? " part" : ""}"><span class="pfck">${r.got >= r.magn ? "✓" : ""}</span><span class="pfpn"><b>${E(r.heiti)}</b><small>${E(r.nr)}${r.hillur.length ? " · hilla " + E(r.hillur.slice(0, 3).join(", ")) : ""}${r.nrs.length ? " · " + E(r.nrs.join(", ")) : ""}</small></span><span class="pfpq">${r.got} / ${r.magn}</span></div>`).join("")}</section>`;
   }
+  window.pnPickState = P => pickState(P); window.pnPickScan = pid => pickScan(pid);   // 2.223.0: Pakka í dag (pakklisti.js)
   function pickScan(pid) {
     const P0 = findP(pid); if (!P0 || !Q()) return;
     const panel = () => { const P = findP(pid) || P0, s = pickState(P);
@@ -271,6 +272,7 @@
       const T2 = { ...P, fra: sh(P.fra), til: sh(til) }; if (!T2.fra || T2.fra < T0()) return; if (!tr(() => A().arekstrar(T2), [1]).length) shifts.push({ n, fra: T2.fra, til: T2.til }); });
     return { out, shifts };
   }
+  window.pnSubs = P => subs(P);   // 2.224.0: F14 – sömu lausnir á opnum tilboðum (batingar.js)
   function subsHTML(P) {
     if (!["Ný", "Staðfest"].includes(P.stada) || !ed()) return ""; const s = subs(P); if (!s) return "";
     return `<section class="pfsec pfsub"><div class="pfsh"><b>Lausnir á árekstri</b></div>
