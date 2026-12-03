@@ -108,6 +108,19 @@
     tr(() => S.verkefni, []).filter(p => !has.has(p.id) && !/lokið/i.test(p.stada || "") && (!vs || p.vskId === vs)).slice(0, 20).forEach(p => out.push(["verkefni:" + p.id, "Verkefni " + (p.nafn || p.nr)]));
     return out;
   }
+  const RAS = { postur: ["Póstur", "p"], simi: ["Sími", "s"], stadur: ["Á staðnum", "t"], vefur: ["Vefur", "v"], messenger: ["Skilaboð", "m"], annad: ["Annað", "a"] };
+  const SAMT = [[/^Svar sent/, "postur", 0], [/^Svarað úr Outlook/, "postur", 0], [/^Tilboð .+ sent/, "postur", 0], [/^Nýr póstur frá/, "postur", 1]];
+  function samtalHTML(x, postThradur) {
+    const it = [], chip = r => { const R = RAS[r] || RAS.annad; return `<span class="erch c${R[1]}">${E_(R[0])}</span>`; };
+    if (!postThradur && x.texti) it.push({ t: x.barst || x.stofnad_t, inn: 1, ras: x.uppruni, hver: x.fra?.nafn || x.fra?.netfang || "Viðskiptavinur", texti: x.texti });
+    (x.skraning || []).forEach(s => { if (s.teg === "samtal") return it.push({ t: s.t, inn: s.inn ? 1 : 0, ras: s.ras || "simi", hver: s.inn ? (x.fra?.nafn || "Viðskiptavinur") : (s.af === "kerfi" ? "" : skNafn(s.af) || s.af), texti: s.texti });
+      const m = SAMT.find(([re]) => re.test(s.texti || "")); if (m && !(postThradur && m[1] === "postur")) it.push({ t: s.t, inn: m[2], ras: m[1], hver: m[2] ? (x.fra?.nafn || "Viðskiptavinur") : (s.af === "kerfi" ? "" : skNafn(s.af) || s.af), texti: s.texti, kerfi: 1 }); });
+    it.sort((a, b) => String(a.t).localeCompare(String(b.t)));
+    const bub = b => `<div class="ermsg${b.inn ? "" : " me"}${b.kerfi ? " sys" : ""}"><div class="erbub">${chip(b.ras)}<div>${E_(b.texti).replace(/\n/g, "<br>")}</div><small>${E_([b.hver, tima(b.t)].filter(Boolean).join(" · "))}</small></div></div>`;
+    const post = postThradur ? `<div class="erpost">${poConvHTML(x.post.conv, "", true)}</div>` : "";
+    if (!it.length && !post) return "";
+    return `<div class="card ersamtal"><div class="uhch"><h3>Samtal</h3><span class="m">${E_([...new Set([x.uppruni, ...it.map(b => b.ras)])].map(r => (RAS[r] || RAS.annad)[0]).join(" · "))}</span></div>${post}${it.length ? `<div class="erthr">${it.map(bub).join("")}</div>` : ""}</div>`;
+  }
   function dErindi(id) {
     const x = findE(id); if (!x) return null;
     if (x.nyttInn && x.abyrgd === me()) setTimeout(() => save(id, y => { y.nyttInn = false; }).catch(() => {}), 400);   // lesið
@@ -135,11 +148,12 @@
         ${x.stada !== "Lokið" ? `<button type="button" class="btn" data-act="eri:st:${E_(x.id)}:Lokið">Loka erindi</button>` : ""}</div>`;
     if (fg.villa) h += `<p class="hint">${E_(fg.villa)}</p>`;
     // Innihald: póstþráðurinn sjálfur (Microsoft) eða textinn sem var skráður / kom af síðunni
-    if (naer && tr(() => typeof poConvHTML === "function" && MS.on && MS.on(), false)) h += `<div class="card smsvor erpost"><b>Póstþráðurinn</b>${poConvHTML(x.post.conv, "", true)}</div>`;
-    else if (x.texti) h += `<div class="card ertexti"><b>${mail ? "Úr póstinum" : "Erindið"}</b><p>${E_(x.texti).replace(/\n/g, "<br>")}</p>${mail && !naer ? `<p class="hint">Pósturinn er í pósthólfi ${E_(x.post.box)} – aðeins útdráttur sést hér. ${E_(skNafn(x.abyrgd) || "Sá sem á pósthólfið")} svarar úr því.</p>` : mail ? '<p class="hint">Tengdu Microsoft til að sjá allan póstþráðinn.</p>' : ""}</div>`;
+    // 2.231.0 (G10): samtalið sem þráður – óháð rás (póstur, sími, vefur, skilaboð), viðskiptavinur vinstra megin, við hægra megin
+    h += samtalHTML(x, !!(naer && tr(() => typeof poConvHTML === "function" && MS.on && MS.on(), false)));
+    if (mail && !naer && x.texti) h += `<p class="hint">Pósturinn er í pósthólfi ${E_(x.post.box)} – aðeins útdráttur sést hér.</p>`;
     // Ferill og innri athugasemdir
-    const sk = (x.skraning || []).slice().reverse();
-    h += `<div class="viewtitle">Athugasemdir og ferill</div>${M ? `<form class="erath" data-erath="${E_(x.id)}"><input placeholder="Innri athugasemd – sést aðeins starfsfólki" aria-label="Innri athugasemd"><button class="btn" type="submit">Skrá</button></form>` : ""}
+    const sk = (x.skraning || []).filter(s => s.teg !== "samtal").slice().reverse();
+    h += `<div class="viewtitle">Athugasemdir og ferill</div>${M ? `<form class="erath" data-erath="${E_(x.id)}"><select class="fsel" aria-label="Tegund"><option value="">Innri athugasemd</option><option value="simi">Símtal</option><option value="m-inn">Skilaboð frá viðskiptavini</option><option value="annad">Svar til viðskiptavinar</option></select><input placeholder="Skrifaðu hér" aria-label="Texti"><button class="btn" type="submit">Skrá</button></form>` : ""}
       <div class="erlog">${sk.length ? sk.map(s => `<div class="erlr"><span class="ls">${E_(tima(s.t))}${s.af ? " · " + E_(s.af === "kerfi" ? "Kerfið" : skNafn(s.af) || s.af) : ""}</span><div>${E_(s.texti)}</div></div>`).join("") : '<p class="ls">Ekkert skráð enn.</p>'}</div>`;
     if (M && tr(() => can("stillingar") || USER.hlutverk === "admin", false)) h += `<div class="links" style="margin-top:18px"><button type="button" class="btn" data-act="eri:del:${E_(x.id)}">Eyða erindi</button></div>`;
     return h;
@@ -346,7 +360,9 @@ Finndu viðskiptavininn, athugaðu framboð á umbeðnum dögum og veldu línur 
   ACT_EXT.hugitr = (k, r) => { const T = tr(() => salaAPI.TB().find(y => y.id === r[0]), null); if (!T || typeof claudeOpna !== "function") return openDetail("tb:" + (T?.id || r[0]));
     claudeOpna(`Semdu stutta og kurteisa áminningu (drög að pósti) um tilboð ${T.nr} (id ${T.id}) – „${T.heiti || ""}“ til ${T.vidskiptavinur || T.tengilidur || "viðskiptavinar"}${T.netfang ? " á " + T.netfang : ""}, sent ${T.sent || T.dags}. Athugaðu tilboðið með tilbod og notaðu drog_ad_posti. Ekkert er sent.`, "Ítreka tilboð " + T.nr); };
   document.addEventListener("submit", e => { const f = e.target.closest?.("form[data-erath]"); if (!f) return; e.preventDefault(); const i = f.querySelector("input"), t = i.value.trim(); if (!t) return; i.value = "";
-    save(f.dataset.erath, y => log(y, t)).catch(er => toast(tr(() => errText(er), "Villa"))); });
+    const tg = f.querySelector("select")?.value || "";   // 2.231.0: símtal/skilaboð fara í Samtal, annað í ferilinn
+    save(f.dataset.erath, y => { if (!tg) return log(y, t); y.skraning = [...(y.skraning || []), { t: nowIso(), af: me(), texti: t, teg: "samtal", ras: tg === "m-inn" ? "messenger" : tg, inn: tg === "m-inn" || tg === "simi" }]; y.sidast = nowIso(); })
+      .catch(er => toast(tr(() => errText(er), "Villa"))); });
 
   /* ---------- Bíður mín, + Nýtt, ⌘K ---------- */
   // Bíður mín (ui1-skjair.js › oklItems): ný erindi sem enginn hefur tekið og opin erindi sem ég ber ábyrgð á og hafa nýtt efni
