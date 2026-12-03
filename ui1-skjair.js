@@ -1411,9 +1411,12 @@
         + `</div></section>`; })() : "";
     const MOD = { vika: ["Vikan framundan", "Skil, fundir og afhendingar vikunnar", 3, vfH], bidur: ["Bíður mín", "Það sem krefst aðgerðar", 2, bmH], vikan: ["Vikan þín", "Tímar á móti markmiði", 1, vikH], verkefni: ["Verkefni í gangi", "Framvinda og skil", 3, pjH4 || pjH], lykil: ["Lykiltölur", "Tímar, tilboð, óreikningsfært og skil", 3, lykH], till: ["Tillaga", "Ein ábending með aðgerð, reiknuð úr gögnunum", 3, tilH],
       dagurinn: ["Dagurinn", "Fundir, skil og afhendingar dagsins", 1, dagskraHTML()], framundan: ["Framundan", "Næstu 7 dagar", 2, hcard("Framundan", fr.length, "Ekkert næstu 7 daga.", fr, "hfram", it => relW(it.date) + (it.time ? " " + it.time : "") + " · " + it.title)] };
-    window.__idagMOD = Object.fromEntries(Object.entries(MOD).map(([k, v]) => [k, v.slice(0, 3)]));
+    // 2.223.0: einingar í eigin skrám bæta við spjöldum (IDAG_EXT: k → [heiti, lýsing, breidd, () => html, sjálfgefið á?])
+    Object.entries(window.IDAG_EXT || {}).forEach(([k, v]) => { if (!MOD[k]) { let h = ""; try { h = v[3](); } catch (e) {} MOD[k] = [v[0], v[1], v[2], h, v[4]]; } });
+    window.__idagMOD = Object.fromEntries(Object.entries(MOD).map(([k, v]) => [k, [v[0], v[1], v[2], v[4]]]));
     const L = idagLayout();
-    const body = L.order.filter(k => MOD[k] && L.on[k] && MOD[k][3]).map(k => `<div class="u2m s${L.span[k] || MOD[k][2]}">${MOD[k][3]}</div>`).join("");
+    Object.keys(MOD).forEach(k => { if (!L.order.includes(k)) L.order.splice(1, 0, k); });
+    const body = L.order.filter(k => MOD[k] && (L.on[k] ?? MOD[k][4]) && MOD[k][3]).map(k => `<div class="u2m s${L.span[k] || MOD[k][2]}">${MOD[k][3]}</div>`).join("");
     return `<div class="uhead uhh"><div><div class="spsup">${E(dayTitle(today))} <button type="button" class="btn u2sers" onclick="idagSersnida()"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Sérsníða</button></div><h2 class="ptitle">${greet}${first ? ", <b>" + E(first) + "</b>" : ""}</h2></div></div>`
       + (window.vidveraBar ? vidveraBar() : "")   // 2.212.0: stimpilklukka efst á Í dag (líka í síma)
       + `<div class="u2grid">${body || `<div class="u2m s3"><section class="card ucard"><div class="uempty">Allar einingar eru faldar. <a href="#" onclick="idagSersnida();return false">Sérsníða Í dag</a></div></section></div>`}</div>`;
@@ -1434,8 +1437,8 @@
     D.order.forEach(k => { if (!L.order.includes(k)) L.order.push(k); }); return L; }
   window.idagSersnida = () => { const M = window.__idagMOD || {}; let L = idagLayout();
     const draw = () => `<div class="adh"><h2>Sérsníða Í dag</h2><button type="button" class="adx" aria-label="Loka" data-adclose>✕</button></div><p class="adp">Raðaðu, kveiktu og slökktu á einingum og veldu breidd. Breytingin gildir bara fyrir þig.</p><div class="adl">`
-      + L.order.filter(k => M[k]).map((k, i) => `<div class="idr${L.on[k] ? " on" : ""}" data-k="${k}"><span class="idmv"><button type="button" data-mv="-1" aria-label="Færa upp"${i ? "" : " disabled"}>▲</button><button type="button" data-mv="1" aria-label="Færa niður">▼</button></span><div class="idt"><b>${E(M[k][0])}</b><small>${E(M[k][1])}</small></div>`
-        + `<select data-sp aria-label="Breidd">${[[3, "Full"], [2, "⅔"], [1, "⅓"]].map(([v, l]) => `<option value="${v}"${(L.span[k] || M[k][2]) == v ? " selected" : ""}>${l}</option>`).join("")}</select><label class="idsw"><input type="checkbox" data-on${L.on[k] ? " checked" : ""} aria-label="Sýna ${E(M[k][0])}"><i></i></label></div>`).join("")
+      + L.order.filter(k => M[k]).map((k, i) => `<div class="idr${(L.on[k] ?? M[k][3]) ? " on" : ""}" data-k="${k}"><span class="idmv"><button type="button" data-mv="-1" aria-label="Færa upp"${i ? "" : " disabled"}>▲</button><button type="button" data-mv="1" aria-label="Færa niður">▼</button></span><div class="idt"><b>${E(M[k][0])}</b><small>${E(M[k][1])}</small></div>`
+        + `<select data-sp aria-label="Breidd">${[[3, "Full"], [2, "⅔"], [1, "⅓"]].map(([v, l]) => `<option value="${v}"${(L.span[k] || M[k][2]) == v ? " selected" : ""}>${l}</option>`).join("")}</select><label class="idsw"><input type="checkbox" data-on${(L.on[k] ?? M[k][3]) ? " checked" : ""} aria-label="Sýna ${E(M[k][0])}"><i></i></label></div>`).join("")
       + `</div><div class="adf"><a href="#" data-idreset>Endurstilla í sjálfgefið</a><span><button type="button" class="btn" data-adclose>Hætta við</button><button type="button" class="btn primary" data-idsave>Vista</button></span></div>`;
     const d = atrDrawer(draw(), "Sérsníða Í dag");
     const wire = () => { d.querySelectorAll(".idr").forEach(r => { const k = r.dataset.k;

@@ -319,6 +319,16 @@ exports.otint = onSchedule({ schedule: "*/30 7-20 * * *", timeZone: TZ }, async 
   }
 });
 
+/* ---------- 2.223.0 (F5): pakklisti kl. 7 – afhendingar dagsins og hvað er ópakkað ---------- */
+exports.pakkaMorgun = onSchedule({ schedule: "0 7 * * 1-6", timeZone: TZ }, async () => {
+  const n = nowTZ(), L = (await loadCol("pantanir")).filter(P => ["Ný", "Staðfest"].includes(P.stada) && d10(P.fra) === n.iso && !P.prufa);
+  if (!L.length || !(await once("pakka-" + n.iso))) return;
+  const tint = P => Object.values(P.tinslaH || {}).some(x => +x > 0) || (P.tinsla || []).length > 0;
+  const op = L.filter(P => !tint(P)).length, kl = L.map(P => P.afhKl).filter(x => /^\d{1,2}:\d{2}/.test(x || "")).sort()[0];
+  await send(await allEmails(), "tinsla", { title: `Pakka í dag: ${L.length} ${L.length === 1 ? "afhending" : "afhendingar"}`,
+    body: [kl ? "fyrsta kl. " + kl : "", op ? op + " ekki byrjað" : "", L.slice(0, 4).map(nmP).join(", ")].filter(Boolean).join(" · "), link: link("idag"), tag: "pakka" });
+});
+
 /* ---------- 3. Tvíbókun búnaðar ---------- */
 exports.tvibokun = onDocumentWritten("pantanir/{id}", async ev => {
   const b = ev.data.after.exists ? ev.data.after.data() : null, a = ev.data.before.exists ? ev.data.before.data() : null;

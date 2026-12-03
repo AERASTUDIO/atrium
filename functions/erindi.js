@@ -130,7 +130,9 @@ module.exports = ({ db, admin, logger, onDocumentWritten, defineSecret, graph, M
         try { const g = await graph(`/users/${encodeURIComponent(E.post.box)}/messages/${encodeURIComponent(E.post.msg)}?$select=subject,uniqueBody,body`);
           texti = html2txt((g.uniqueBody && g.uniqueBody.content) || (g.body && g.body.content) || texti); } catch (e) { logger.warn("erindi graph", e.message); }
       }
-      const inn = `Uppruni: ${E.uppruni}\nFrá: ${[E.fra?.nafn, E.fra?.netfang, E.fra?.simi].filter(Boolean).join(", ") || "óþekkt"}${E.vidskiptavinur ? "\nSkráður viðskiptavinur: " + E.vidskiptavinur : ""}\nEfni: ${E.efni || ""}\n\n${texti.slice(0, 8000)}`;
+      const inn0 = `Uppruni: ${E.uppruni}\nFrá: ${[E.fra?.nafn, E.fra?.netfang].filter(Boolean).join(", ") || "óþekkt"}${E.vidskiptavinur ? "\nSkráður viðskiptavinur: " + E.vidskiptavinur : ""}\nEfni: ${E.efni || ""}\n\n${texti.slice(0, 8000)}`;
+      // 2.223.0: kennitölur, síma-, korta- og reikningsnúmer tekin út áður en textinn fer til Hugins (functions/hreinsa.js)
+      const { texti: inn, fjoldi: hreinsad } = require("./hreinsa").hreinsa(inn0); if (hreinsad) logger.info("erindi hreinsað", { fjoldi: hreinsad });
       const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST",
         headers: { "x-api-key": KEY.value().trim(), "anthropic-version": "2023-06-01", "content-type": "application/json" },
         body: JSON.stringify({ model: L.id, max_tokens: 400, tools: [TOOL], tool_choice: { type: "tool", name: "flokkun" },

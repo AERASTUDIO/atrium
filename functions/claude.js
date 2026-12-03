@@ -88,6 +88,10 @@ module.exports = ({ db, admin, logger, onRequest, onSchedule, defineSecret, send
   ];
 
   // Aðeins skilaboð í réttu sniði fara áfram: user/assistant til skiptis, textar, tool_use og tool_result
+  // 2.223.0: gögn úr appinu (niðurstöður verkfæra) fara án kennitalna, síma-, korta- og reikningsnúmera til Hugins. Það sem notandinn skrifar sjálfur fer óbreytt.
+  const HR = t => require("./hreinsa").hreinsa(t).texti;
+  // Gögn frá viðskiptavini sem appið setur innan """ … """ í fyrirspurn (t.d. texti erindis í tilboðstillögu) eru hreinsuð líka.
+  const HRQ = t => String(t).replace(/"""([\s\S]*?)"""/g, (m, x) => '"""' + HR(x) + '"""');
   function clean(msgs) {
     if (!Array.isArray(msgs) || !msgs.length || msgs.length > MAXMSG) throw new Error("Ógilt samtal");
     if (Buffer.byteLength(JSON.stringify(msgs)) > MAXBYTES) throw new Error("Samtalið er orðið of langt – byrjaðu nýtt samtal.");
@@ -97,9 +101,9 @@ module.exports = ({ db, admin, logger, onRequest, onSchedule, defineSecret, send
       const c = typeof m.content === "string" ? [{ type: "text", text: m.content }] : m.content;
       if (!Array.isArray(c) || !c.length) throw new Error("Tóm skilaboð");
       return { role, content: c.map(b => {
-        if (b.type === "text") return { type: "text", text: String(b.text || "").slice(0, 20000) || " " };
+        if (b.type === "text") return { type: "text", text: (role === "user" ? HRQ : String)(String(b.text || "").slice(0, 20000)) || " " };
         if (b.type === "tool_use" && role === "assistant") return { type: "tool_use", id: String(b.id), name: String(b.name), input: b.input && typeof b.input === "object" ? b.input : {} };
-        if (b.type === "tool_result" && role === "user") return { type: "tool_result", tool_use_id: String(b.tool_use_id), content: String(typeof b.content === "string" ? b.content : JSON.stringify(b.content ?? "")).slice(0, 60000), ...(b.is_error ? { is_error: true } : {}) };
+        if (b.type === "tool_result" && role === "user") return { type: "tool_result", tool_use_id: String(b.tool_use_id), content: HR(String(typeof b.content === "string" ? b.content : JSON.stringify(b.content ?? "")).slice(0, 60000)), ...(b.is_error ? { is_error: true } : {}) };
         // 2.164.2: hugsun Claude (thinking/redacted_thinking) fer óbreytt til baka – API-ið krefst þess í verkfæraumferðum
         if (b.type === "thinking" && role === "assistant") return { type: "thinking", thinking: String(b.thinking || ""), signature: String(b.signature || "") };
         if (b.type === "redacted_thinking" && role === "assistant") return { type: "redacted_thinking", data: String(b.data || "") };
