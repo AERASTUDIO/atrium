@@ -118,12 +118,16 @@
     }
     const xs = VV().filter(x => x.eigandi === em && iTimabili(x, P)), tot = xs.reduce((s, x) => s + klst(x), 0);
     if (adm && F.em) h += `<p class="vvback"><a href="#" class="plink" data-act="vidv:p:">‹ Allt starfsfólk</a></p>`;
+    if (em === meEm() && F.m === nuM()) { const a = new Date(); a.setHours(0, 0, 0, 0); a.setDate(a.getDate() - ((a.getDay() + 6) % 7)); const wa = dISO(a), wk = VV().filter(x => x.eigandi === em && x.date >= wa).reduce((t, x) => t + klst(x), 0);   // 2.218.0
+      h += `<p class="hint vvwk">Þessi vika: <b>${fH(wk)}</b> · síðan mánudag ${E(a.getDate() + ". " + MNs[a.getMonth()])}</p>`; }
     h += `<section class="card vvlist"><div class="uhch"><h3>${E(adm && F.em ? nafnAf(em) : "Mín viðvera")}</h3><span class="m">${fH(tot)} · ${new Set(xs.map(x => x.date)).size} dagar</span></div>${rowsHTML(xs, adm || em === meEm())}</section>`;
     return h;
   }
   Object.assign(window.VIEWS_EXT = window.VIEWS_EXT || {}, { vidvera: vVidvera });
   // Tölva: teiknað eins og aðrir Tíma-skjáir (UI1V) – flipar Tíma eru þá aðeins í hausnum, ekki tvisvar
   Object.assign(window.UI1V = window.UI1V || {}, { vidvera: () => `<div class="uhead"><div><div class="spsup">Tímar</div><h2 class="ptitle">Viðvera</h2></div><div class="uhr"></div></div>` + vVidvera() });
+  // 2.218.0: + í síma og „Nýtt“ á Viðveru opnar Skrá viðveru
+  Object.assign(window.FAB_EXT = window.FAB_EXT || {}, { vidvera: () => form(null) });
 
   /* ---------- Leiðrétting og handvirk skráning ---------- */
   function form(x) {
