@@ -1320,3 +1320,32 @@ body.vettui .vt .vvbar{margin:0 0 12px}
 .tbsb{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
 .tbsb small{color:var(--muted,#5E6976);font-weight:500}.tblno{color:var(--muted,#5E6976);font-size:12px}
 @media(max-width:699px){.tbsb{margin-left:0}}
+.ubm .btn.ubmno{background:transparent;border-color:transparent;color:var(--muted,#5E6976)}
+/* 2.226.0: Reikningadagur (F8) */
+.rdh{font-size:13px;font-weight:600;color:var(--muted,#5E6976);margin:14px 0 6px}
+.rdl{border:1px solid var(--line,#DFE3E8);border-radius:var(--r-innri,12px);overflow:hidden}
+.rdr{display:flex;align-items:center;gap:10px;padding:9px 12px;border-top:1px solid var(--line,#DFE3E8)}
+.rdr:first-child{border-top:0}
+.rdr>span:not(.rdk){flex:1;min-width:0}.rdr b{display:block;font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rdr small{display:block;color:var(--muted,#5E6976);font-size:12px}
+.rdr.vant small{color:#9C6410}
+.rdk{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+html body .rkpm label.rdr{display:flex!important;flex-direction:row!important;align-items:center;margin:0!important;text-align:left;font-weight:400;cursor:pointer}
+html body .rkpm .rdr input[type=checkbox]{width:18px!important;height:18px;flex:none;margin:0!important}
+html body .rkpm .rdl{max-height:none!important;overflow:visible}
+/* 2.227.0: G1 tákn fyrir búnað og G4 litaauðkenni viðskiptavina (audkenni.js) */
+.bunt{display:inline-grid;place-items:center;flex:none;width:30px;height:30px;border-radius:9px;background:var(--area,#EEF1F4);color:#2A3441}
+.bunt svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.vav{display:inline-grid;place-items:center;flex:none;width:32px;height:32px;border-radius:10px;font-size:11.5px;font-weight:700;letter-spacing:.02em;background:#E3E7EC;color:#2A3441}
+.vav0{background:#E2EAF4;color:#2B63A6}.vav1{background:#F4EBE2;color:#9A5A22}.vav2{background:#E4EFEC;color:#2F7464}
+.vav3{background:#ECE9F5;color:#6A5AA8}.vav4{background:#E3E7EC;color:#2A3441}.vav5{background:#E3F0E8;color:#2C7A57}
+html:not([data-theme="light"]) .bunt{background:#222B34;color:#C9D1DA}
+html:not([data-theme="light"]) .vav{background:#2A333E;color:#C9D1DA}
+html:not([data-theme="light"]) .vav0{background:#22344A;color:#7DAFE0}html:not([data-theme="light"]) .vav1{background:#3A2B1E;color:#E0A56E}
+html:not([data-theme="light"]) .vav2{background:#1E3A33;color:#79C3B0}html:not([data-theme="light"]) .vav3{background:#2E2A44;color:#AFA4E6}
+html:not([data-theme="light"]) .vav5{background:#1D3527;color:#7ACB9F}
+.wcoh{display:flex;align-items:center;gap:12px;min-width:0}
+.wcoh>.vlh{min-width:0}
+.utbn{display:flex;align-items:flex-start;gap:10px;min-width:0}.utbn>span:last-child{min-width:0}
+.utbn .bunt{width:26px;height:26px;border-radius:8px}.utbn .bunt svg{width:16px;height:16px}
+html body .bunt svg{width:18px!important;height:18px!important;max-width:none!important}html body .utbn .bunt svg{width:16px!important;height:16px!important}
