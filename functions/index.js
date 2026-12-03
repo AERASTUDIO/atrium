@@ -365,6 +365,15 @@ exports.vidveraInni = onSchedule({ schedule: "5 19,22 * * *", timeZone: TZ }, as
   }
 });
 
+/* ---------- Villuvakt (2.220.0): ný villa í vafra notanda → tilkynning til admin, í mesta lagi einu sinni á klukkustund ---------- */
+exports.villaSkrad = onDocumentCreated("villur/{id}", async ev => {
+  const v = ev.data && ev.data.data(); if (!v) return;
+  const h = new Date().toISOString().slice(0, 13);
+  if (!(await once("villa-" + h))) return;
+  const adm = (await activeUsers()).filter(u => u.hlutverk === "admin").map(u => u.email);
+  await send(adm, "villur", { title: "Villa í Atrium" + (INST ? " – " + INST : ""), body: String(v.msg || "").slice(0, 120) + (v.skjar ? " (" + v.skjar + ")" : ""), link: link("idag"), tag: "villur" });
+});
+
 /* ---------- 6. Úthlutun á verkefni ---------- */
 exports.uthlutun = onDocumentWritten("verkefni/{id}", async ev => {
   const b = ev.data.after.exists ? ev.data.after.data() : null, a = ev.data.before.exists ? ev.data.before.data() : null; if (!b || b.prufa) return;

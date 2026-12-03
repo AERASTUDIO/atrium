@@ -1280,3 +1280,11 @@ body.kerfi #view .vvtbt .vvrow{border-top:1px solid var(--line);padding:8px 0}
 body.kerfi #view .vvnow{margin-bottom:20px}
 body.kerfi #view .vvbar.warn small{color:var(--t-amb,#9C6410)}
 body.vettui .vt .vvbar{margin:0 0 12px}
+/* 2.220.0: Villuvakt (villuvakt.js) */
+.vvl{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.vvi{border:1px solid var(--line,#DFE3E8);border-radius:var(--r-innri,12px);padding:10px 12px;background:var(--card,#fff)}
+.vvi.ny{border-color:color-mix(in srgb,#B13E36 45%,var(--line,#DFE3E8))}
+.vvi summary{cursor:pointer;list-style:none}.vvi summary::-webkit-details-marker{display:none}
+.vvi summary b{display:block;font-weight:600;font-size:14px;overflow-wrap:anywhere}
+.vvi small{display:block;color:var(--muted,#5E6976);font-size:12px;overflow-wrap:anywhere}
+.vvi pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;background:var(--area,#EEF1F4);border-radius:8px;padding:8px;margin:8px 0}
