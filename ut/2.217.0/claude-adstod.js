@@ -351,7 +351,7 @@
   const TIL = ["Hvað á ég eftir að reikningsfæra?", "Hvernig er vikan mín?", "Skráðu 2 tíma í dag á …", "Settu fund í dagatalið mitt …"];
   function bodyHTML() {
     const L = C.ui.map(x => x.u ? `<div class="clm u">${E(x.u)}</div>` : x.a ? `<div class="clm a">${md(x.a)}</div>` : x.err ? `<div class="clm e">${E(x.err)}<button type="button" class="smlnk" data-clretry>Reyna aftur</button></div>` : x.prop && C.props[x.prop] ? propHTML(C.props[x.prop]) : x.drog && C.drafts?.[x.drog] ? drogHTML(C.drafts[x.drog]) : x.ev && C.ev[x.ev] ? evHTML(C.ev[x.ev]) : "").join("");
-    const empty = `<div class="cle"><div class="clei">${IC}</div><b>Hvað get ég gert fyrir þig?</b><span>Spurðu um verkefni, tíma, reikninga, tilboð eða dagskrá – eða biddu mig að skrá tíma eða setja viðburð í dagatalið.</span><div class="clsug">${TIL.map(t => `<button type="button" data-clq="${E(t)}">${E(t)}</button>`).join("")}</div></div>`;
+    const empty = `<div class="cle"><div class="clei">${IC}</div><b>Hvað get ég gert fyrir þig?</b><span>Spurðu um verkefni, tíma, reikninga, tilboð eða dagskrá – eða biddu mig að skrá tíma eða setja viðburð í dagatalið.</span><div class="clsug">${(tr(() => ON("vidvera"), false) ? ["Stimplaðu mig inn", ...TIL.slice(0, 3)] : TIL).map(t => `<button type="button" data-clq="${E(t)}">${E(t)}</button>`).join("")}</div></div>`;
     return (L || empty) + (C.busy ? `<div class="clm a cldots"><i></i><i></i><i></i></div>` : "");
   }
   function draw() {

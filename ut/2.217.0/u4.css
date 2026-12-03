@@ -1279,3 +1279,4 @@ body.kerfi #view .vvtbt .vvrow{border-top:1px solid var(--line);padding:8px 0}
 }
 body.kerfi #view .vvnow{margin-bottom:20px}
 body.kerfi #view .vvbar.warn small{color:var(--t-amb,#9C6410)}
+body.vettui .vt .vvbar{margin:0 0 12px}
