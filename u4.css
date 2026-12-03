@@ -1399,3 +1399,8 @@ html body .vtcard .vtbig b{font-size:32px;font-weight:500;line-height:1.1}
 .erch.cp{background:#2B63A6}.erch.cs{background:#2C7A57}.erch.ct{background:#3E8E7E}.erch.cv{background:#7A6BB8}.erch.cm{background:#C47A3A}
 html:not([data-theme="light"]) .erbub{background:#1E2830}html:not([data-theme="light"]) .ermsg.me .erbub{background:#D9E2E8;color:#0E1418}
 .erath{display:flex;gap:8px;flex-wrap:wrap}.erath select{flex:none;max-width:210px}.erath input{flex:1;min-width:160px}
+/* 2.232.0 (U5): tóm-stöður */
+.utom{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:44px 16px}
+.utom svg{width:44px;height:44px;fill:none;stroke:var(--muted,#5E6976);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
+.utom p{margin:0;max-width:42ch;color:var(--muted,#5E6976);font-size:14px}
+@media (min-width:701px){:root body.kerfi #view .pfferill.r5{grid-template-columns:repeat(5,minmax(0,1fr))!important}}

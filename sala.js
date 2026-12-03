@@ -345,7 +345,7 @@
       const xs = all.filter(T => !TS.leiga || T.stada === TS.leiga).slice().sort((a, b) => String(b.dags || "").localeCompare(String(a.dags || "")) || String(b.nr).localeCompare(String(a.nr)));
       const opin = all.filter(T => ["Drög", "Sent"].includes(T.stada)), sam = all.filter(T => T.stada === "Samþykkt"), sum = a => a.reduce((s, T) => s + totals(T).net, 0);
       let h = `<div class="fsels" style="margin:16px 0 12px">${ON("leiga") || ON("sala") ? fsel([["", "Allar línur"], ...(ON("leiga") ? [["leiga", "Leiga"]] : []), ...(ON("sala") ? [["sala", "Sala"]] : []), ["vinna", "Þjónusta"]].map(([k, l]) => [`tbf:${k}`, l, TL.f === k]), "Línur") : ""}${fsel([[`tbs:leiga:`, "Allar stöður", !TS.leiga], ...STADA.map(s => [`tbs:leiga:${s}`, s, TS.leiga === s])], "Staða")}</div>`;
-      if (all.length) h += `<div class="kpis"><div class="card"><b>${opin.length}</b><span>Opin tilboð · ${esc(krs(sum(opin)))}</span></div><div class="card"><b>${sam.length}</b><span>Samþykkt · ${esc(krs(sum(sam)))}</span></div></div>`;
+      if (false && all.length) h += `<div class="kpis"><div class="card"><b>${opin.length}</b><span>Opin tilboð · ${esc(krs(sum(opin)))}</span></div><div class="card"><b>${sam.length}</b><span>Samþykkt · ${esc(krs(sum(sam)))}</span></div></div>`;
       if (!base.length) h += `<div class="empty">Engin tilboð ennþá.${MCP ? " Búðu til tilboð með +." : ""}</div>`;
       else if (!xs.length) h += `<div class="empty">Engin tilboð passa við síuna.</div>`;
       else h += `<div class="viewtitle">Tilboð · ${xs.length}</div>` + llist(xs.map(tbRow));
@@ -354,7 +354,7 @@
     const opin = all.filter(T => ["Drög", "Sent"].includes(T.stada)), sam = all.filter(T => T.stada === "Samþykkt");
     const sum = a => a.reduce((s, T) => s + totals(T).net, 0);
     let h = `<div class="chips" style="margin:16px 0 12px">${chip(`tbs:${D}:`, "Öll", !TS[D])}${STADA.map(s => chip(`tbs:${D}:${s}`, s, TS[D] === s)).join("")}</div>`;
-    if (all.length) h += `<div class="kpis"><div class="card"><b>${opin.length}</b><span>Opin tilboð · ${esc(krs(sum(opin)))}</span></div><div class="card"><b>${sam.length}</b><span>Samþykkt · ${esc(krs(sum(sam)))}</span></div></div>`;
+    if (false && all.length) h += `<div class="kpis"><div class="card"><b>${opin.length}</b><span>Opin tilboð · ${esc(krs(sum(opin)))}</span></div><div class="card"><b>${sam.length}</b><span>Samþykkt · ${esc(krs(sum(sam)))}</span></div></div>`;
     if (!all.length) h += `<div class="empty">Engin ${D === "leiga" ? "leigutilboð" : "sölutilboð"} ennþá.${MCP ? " Búðu til tilboð með +." : ""}${!VRd(D).length && MCP && ADM() ? ` Byrjaðu á ${D === "leiga" ? "Búnaði" : "Vörum"} – þar má líka hlaða inn prufugögnum.` : ""}</div>`;
     else if (!xs.length) h += `<div class="empty">Engin tilboð passa við síuna.</div>`;
     else h += `<div class="viewtitle">${D === "leiga" ? "Leigutilboð" : "Sölutilboð"} · ${xs.length}</div>` + llist(xs.map(tbRow));
@@ -457,7 +457,7 @@
       .sort((a, b) => String(a.fra || "9").localeCompare(String(b.fra || "9")) || String(a.nr).localeCompare(String(b.nr)));
     const afh = all.filter(P => P.fra === idag && ["Ný", "Staðfest"].includes(P.stada)), skil = all.filter(P => P.stada === "Afhent" && tilOf(P) <= idag), uti = all.filter(P => P.stada === "Afhent");
     let h = `<div class="fsels" style="margin:16px 0 12px">${fsel([["pnf:s:opnar", "Opnar pantanir", PF.s === "opnar"], ["pnf:s:", "Allar pantanir", !PF.s], ...PSTADA.map(x => ["pnf:s:" + x, x, PF.s === x])], "Staða")}${fsel([["pnf:u:", "Allur uppruni", !PF.u], ...UPPRUNI.map(([k, l]) => ["pnf:u:" + k, l, PF.u === k])], "Uppruni")}</div>`;
-    if (all.length) h += `<div class="kpis"><div class="card"><b>${afh.length}</b><span>afhendingar í dag</span></div><div class="card"><b>${skil.length}</b><span>skil í dag eða seint</span></div><div class="card"><b>${uti.length}</b><span>úti núna</span></div></div>`;
+    if (false && all.length) h += `<div class="kpis"><div class="card"><b>${afh.length}</b><span>afhendingar í dag</span></div><div class="card"><b>${skil.length}</b><span>skil í dag eða seint</span></div><div class="card"><b>${uti.length}</b><span>úti núna</span></div></div>`;
     if (!all.length) return h + `<div class="empty">Engar pantanir ennþá.${MCP ? " Skráðu pöntun með + – t.d. þegar viðskiptavinur hringir og vantar einn hljóðnema." : ""}</div>`;
     if (!xs.length) return h + `<div class="empty">Engar pantanir passa við síuna.</div>`;
     return h + PSTADA.map(st => { const ys = xs.filter(P => P.stada === st); return ys.length ? `<div class="viewtitle">${esc(st)} · ${ys.length}</div>${llist(ys.map(P => pnRow(P, true)))}` : ""; }).join("");
