@@ -11,8 +11,8 @@ html.ro {
   --ro-fill: #E3E3E8;        /* leit, hlutaval */
   --ro-sel: #D9DCE3;         /* virkur liður í stiku */
   --ro-ink: #111418;
-  --ro-ink2: #6B7280;        /* grár texti */
-  --ro-ink3: #8A8A8E;        /* daufur texti, talnamerki */
+  --ro-ink2: #50555E;        /* grár texti (7,5:1 á hvítu) */
+  --ro-ink3: #6E6E73;        /* daufur texti, talnamerki (5,1:1 á hvítu; verkstjóri 4.12.2026). ink2 dekkri svo stigveldið haldist */
   --ro-line: #E5E5EA;        /* línur milli raða */
   --ro-ring: #C7C7CC;        /* tómur stöðuhringur */
   /* Palletta A · Fjörður (ákvörðun Dags 4.12.2026): dempaðir kaldir tónar, sami ljósstyrkur og mettun (OKLCH L .56, C .055) */
@@ -54,7 +54,7 @@ html.ro[data-theme="dark"] {
   --ro-fill: #252B34;
   --ro-sel: #283040;
   --ro-ink: #F2F2F7;
-  --ro-ink2: #A1A1A8;
+  --ro-ink2: #BCC0C8;   /* ljósari en ink3 svo stigveldið haldist (1,55:1 á milli) */
   --ro-ink3: #969AA3;   /* ≥ 4,5:1 á fill og sel (#8E8E93 var 4,37:1) */
   --ro-line: #2A313C;
   --ro-ring: #47505E;
@@ -309,7 +309,7 @@ html.ro .sheet.ro-blad .ro-meira[open] { gap: var(--ro-s4); }
 html.ro .sheet.ro-blad .ro-meira > summary { cursor: pointer; font: 500 14px/1.3 var(--ro-font); color: var(--ro-acc); list-style: none; }
 html.ro .sheet.ro-blad .ro-meira > summary::-webkit-details-marker { display: none; }
 html.ro .sheet.ro-blad .ro-meira > summary span { color: var(--ro-ink3); font-weight: 400; margin-left: 4px; }
-html.ro .sheet.ro-blad .ro-meira label.chk { flex-direction: row !important; align-items: center !important; color: var(--ro-ink) !important; }
+html.ro .sheet.ro-blad label.chk { flex-direction: row !important; align-items: center !important; color: var(--ro-ink) !important; }
 html.ro .sheet.ro-blad .btn { min-height: 36px !important; padding: 0 16px !important; border: 0 !important; border-radius: var(--ro-r-btn) !important; background: var(--ro-fill) !important; color: var(--ro-ink) !important; font: 600 14px/1 var(--ro-font) !important; box-shadow: none !important; }
 html.ro .sheet.ro-blad .btn.primary { background: var(--ro-acc) !important; color: var(--ro-on-acc) !important; }
 html.ro .sheet.ro-blad h3, html.ro .sheet.ro-blad #sheet-h { font: 700 22px/1.2 var(--ro-font) !important; color: var(--ro-ink) !important; letter-spacing: -.01em; }
@@ -323,3 +323,5 @@ html.ro .sheet.ro-blad { --kacc: var(--ro-pri); --on-kacc: var(--ro-on-pri); --g
 /* Sími: simi.css setur hvern reit í sér spjald (5 auðkenni) og flipastikan liggur yfir blaðinu */
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re) #sheetwrap .sheet.ro-blad form > label, html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re) #sheetwrap .sheet.ro-blad .ro-meira > label { background: none !important; box-shadow: none !important; border: 0 !important; border-radius: 0 !important; padding: 0 !important; margin: 0 !important; }
 html.ro #sheetwrap .sheet.ro-blad { z-index: 45 !important; }
+/* Reglurnar hér að ofan gefa label display:flex !important – hidden (t.d. Rukka þegar verkefni er valið) verður að vinna */
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf) #sheetwrap .sheet.ro-blad [hidden] { display: none !important; }
