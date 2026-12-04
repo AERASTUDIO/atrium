@@ -1373,20 +1373,20 @@ html[data-dagur="kvold"]:not([data-theme="light"]) #u4bg i:nth-child(6){opacity:
 @media (max-width:1023px){#u4bg i:nth-child(5),#u4bg i:nth-child(6){width:520px;height:280px}}
 @media (prefers-reduced-motion:reduce){#u4bg i:nth-child(5),#u4bg i:nth-child(6){animation:none;transition:none}}
 /* 2.230.0: Vikan í tölum (G6) */
-.vtcard svg{width:100%;height:auto;display:block;margin-top:6px}
-.vtbig{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:-2px 0 6px}
-.vtbig b{font-size:32px;font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-.vtbig .up{color:#2C7A57;font-weight:600;font-size:13px}.vtbig .dn{color:#B13E36;font-weight:600;font-size:13px}
-.vtg{stroke:var(--line,#DFE3E8);stroke-width:1}.vtt{font-size:11px;fill:var(--muted,#5E6976)}.vtt.nu{fill:var(--ink,#0F1720);font-weight:600}
-rect.vtL,.vtlg i.vtL{fill:#2A3441;background:#2A3441}rect.vtS,.vtlg i.vtS{fill:#2B63A6;background:#2B63A6}rect.vtV,.vtlg i.vtV{fill:#9AA6B2;background:#9AA6B2}
-html:not([data-theme="light"]) rect.vtL,html:not([data-theme="light"]) .vtlg i.vtL{fill:#D9E2E8;background:#D9E2E8}
-html:not([data-theme="light"]) rect.vtS,html:not([data-theme="light"]) .vtlg i.vtS{fill:#7FB0E8;background:#7FB0E8}
-html:not([data-theme="light"]) rect.vtV,html:not([data-theme="light"]) .vtlg i.vtV{fill:#5E6976;background:#5E6976}
-html:not([data-theme="light"]) .vtt.nu{fill:#E6ECF0}
-.vtlg{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted,#5E6976);margin-top:4px}
-.vtlg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-html body .vtcard svg{max-width:660px}
-html body .vtcard .vtbig b{font-size:32px;font-weight:500;line-height:1.1}
+.vkcard svg{width:100%;height:auto;display:block;margin-top:6px}
+.vkbig{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:-2px 0 6px}
+.vkbig b{font-size:32px;font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.vkbig .up{color:#2C7A57;font-weight:600;font-size:13px}.vkbig .dn{color:#B13E36;font-weight:600;font-size:13px}
+.vkgl{stroke:var(--line,#DFE3E8);stroke-width:1}.vktx{font-size:11px;fill:var(--muted,#5E6976)}.vktx.nu{fill:var(--ink,#0F1720);font-weight:600}
+rect.vkL,.vklg i.vkL{fill:#2A3441;background:#2A3441}rect.vkS,.vklg i.vkS{fill:#2B63A6;background:#2B63A6}rect.vkV,.vklg i.vkV{fill:#9AA6B2;background:#9AA6B2}
+html:not([data-theme="light"]) rect.vkL,html:not([data-theme="light"]) .vklg i.vkL{fill:#D9E2E8;background:#D9E2E8}
+html:not([data-theme="light"]) rect.vkS,html:not([data-theme="light"]) .vklg i.vkS{fill:#7FB0E8;background:#7FB0E8}
+html:not([data-theme="light"]) rect.vkV,html:not([data-theme="light"]) .vklg i.vkV{fill:#5E6976;background:#5E6976}
+html:not([data-theme="light"]) .vktx.nu{fill:#E6ECF0}
+.vklg{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted,#5E6976);margin-top:4px}
+.vklg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+html body .vkcard svg{max-width:660px}
+html body .vkcard .vkbig b{font-size:32px;font-weight:500;line-height:1.1}
 /* 2.231.0: Erindi sem samtalsþráður (G10) */
 .ersamtal .erthr{display:flex;flex-direction:column;gap:10px;margin-top:6px}
 .ermsg{display:flex}.ermsg.me{justify-content:flex-end}
@@ -1446,11 +1446,11 @@ html[data-utlit="u4"]:not([data-theme="light"]):not(#u4a):not(#u4b):not(#u4c):no
 .smtm{display:flex;flex-direction:column;gap:4px;margin-top:8px;font-size:13.5px}
 .smtm div{display:flex;gap:10px}.smtm span{width:44px;flex:none;color:var(--muted,#5E6976);font-variant-numeric:tabular-nums}
 /* 2.237.0: Bíll og fólk á pöntun (F10) */
-.vprow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.vprow label{font-size:13px;color:var(--muted,#5E6976);width:40px}
-.vprow select{min-width:160px;flex:0 1 220px}.vprow input{flex:1 1 180px;min-width:140px}
-.vpw{margin-top:10px;padding:8px 12px;border-radius:var(--r-innri,12px);background:color-mix(in srgb,#B13E36 9%,transparent);color:#B13E36;font-size:13.5px;font-weight:500}
-html:not([data-theme="light"]) .vpw{color:#F08A82}
+.vpkr{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.vpkr label{font-size:13px;color:var(--muted,#5E6976);width:40px}
+.vpkr select{min-width:160px;flex:0 1 220px}.vpkr input{flex:1 1 180px;min-width:140px}
+.vpkw{margin-top:10px;padding:8px 12px;border-radius:var(--r-innri,12px);background:color-mix(in srgb,#B13E36 9%,transparent);color:#B13E36;font-size:13.5px;font-weight:500}
+html:not([data-theme="light"]) .vpkw{color:#F08A82}
 /* 2.238.0 (U1): Dagurinn sem tímalína */
 html body .udags .udsr{position:relative;padding-left:18px!important}
 html body .udags .udsr::before{content:"";position:absolute;left:4px;top:0;bottom:0;width:2px;background:var(--line,#DFE3E8)}
@@ -1465,3 +1465,16 @@ html body #view [data-open]:focus-visible{outline:2px solid #2B63A6!important;ou
 .erfs{max-width:170px}
 .snid{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid var(--line,#DFE3E8)}
 .snid textarea{font:inherit;font-size:14px}.snid .btn{align-self:flex-start}
+
+/* 2.241.0 nr. 83: draga pöntun milli daga */
+:root body.kerfi #view .pdgrid:not(.bun) .pdb[data-act^="u1go:pantanir:tb:"]{cursor:grab}
+body.pddragging,body.pddragging *{cursor:grabbing!important;user-select:none}
+:root body.kerfi #view .pdb.pddrag{position:relative;overflow:visible;z-index:5;opacity:.92;outline:2px solid var(--blue,#2B63A6);outline-offset:1px;box-shadow:0 8px 22px rgba(15,23,32,.18)!important}
+:root body.kerfi #view .pdb.pddrag[data-pdn]:not([data-pdn=""])::after{content:attr(data-pdn);position:absolute;top:-22px;left:0;font-size:12px;font-weight:600;background:#2A3441;color:#fff;border-radius:6px;padding:1px 6px;white-space:nowrap}
+:root body.kerfi #view .vpdays .vpc[data-vk]{cursor:grab}
+:root body.kerfi #view .vpdays .vpc.pddrag{opacity:.35}
+:root body.kerfi #view .vpdays .vpcol.vpdrop{background:color-mix(in srgb,#2B63A6 8%,transparent);outline:2px dashed color-mix(in srgb,#2B63A6 55%,transparent);outline-offset:-4px;border-radius:var(--r-innri,12px)}
+.vpghost{position:fixed!important;left:0;top:0;z-index:9999;pointer-events:none;margin:0!important;box-shadow:0 12px 28px rgba(15,23,32,.22)!important;border-radius:var(--r-innri,12px);background:var(--card,#fff)}
+/* 2.242.0 (U18): sami haus alls staðar – yfirmerki jafnlangt frá titli og „+ Nýtt“ með texta */
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .phead>.spsup+.phrow{margin-top:-10px}
+html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .phead .btn.pnew.u1pn{width:auto!important;min-width:0!important;padding:0 14px!important;white-space:nowrap}

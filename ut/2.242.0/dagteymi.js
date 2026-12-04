@@ -298,7 +298,7 @@
     const card = it => { const [lab, c] = VT[it.k], dv = it.k === "dv", col = dv ? it.rail : c;
       const topT = dv ? (it.t ? it.t + " · " + it.lab : it.lab) : lab + (it.t ? " · " + it.t : "");
       const chk = dv ? `<button type="button" class="vpchk${it.done ? " on" : ""}" data-act="dvlok:${E(it.id)}" aria-label="${it.done ? "Merkja ólokið" : "Merkja lokið"}" title="${it.done ? "Lokið – smelltu til að opna aftur" : "Merkja lokið"}">${CK}</button>` : "";
-      return `<div class="vpc${it.done ? " vpdone" : ""}" data-act="${E(it.go)}" role="button" tabindex="0" style="--vpr:${col}">${chk}<span class="dvt" style="color:${dv ? "var(--muted)" : c}">${E(topT)}</span><b>${E(it.txt)}</b>${it.sub ? `<small>${E(it.sub)}</small>` : ""}${whoH(it)}</div>`; };
+      return `<div class="vpc${it.done ? " vpdone" : ""}" data-act="${E(it.go)}" data-vk="${E(it.k)}" role="button" tabindex="0" style="--vpr:${col}">${chk}<span class="dvt" style="color:${dv ? "var(--muted)" : c}">${E(topT)}</span><b>${E(it.txt)}</b>${it.sub ? `<small>${E(it.sub)}</small>` : ""}${whoH(it)}</div>`; };
     const n = days.length, wk = d => (dd(d).getDay() + 6) % 7, G = days.map(d => wk(d) >= 5 && n > 1 ? "minmax(0,.85fr)" : "minmax(0,1fr)").join(" ");
     const dlab = d => { const x = dd(d); return `<span>${DN[x.getDay()]}</span><b>${x.getDate()}.</b>`; };
     const head = days.map(d => { const c = (R.get(d) || []).filter(pass).length; return `<div class="vph${d === ti ? " vptd" : ""}${wk(d) >= 5 ? " vpwe" : ""}">${dlab(d)}<small>${c ? c + (c === 1 ? " atriði" : " atriði") : ""}</small></div>`; }).join("");
@@ -306,7 +306,7 @@
       const rng = dd(it.a).getDate() + "." + (it.a.slice(5, 7) !== it.b.slice(5, 7) ? " " + MN[dd(it.a).getMonth()] : "") + "–" + dd(it.b).getDate() + ". " + MN[dd(it.b).getMonth()];
       return `<div class="vpb${it.a < days[0] ? " vpbl" : ""}${it.b > days[n - 1] ? " vpbr" : ""}${it.done ? " vpdone" : ""}" style="grid-column:${s0 + 1}/${e0 + 2};--vpr:${it.rail}" data-act="${E(it.go)}" role="button" tabindex="0"><b>${E(it.txt)}</b><small>${E(it.sub)} · ${E(rng)}</small>${whoH(it)}</div>`; }).join("");
     const cols = days.map(d => { const xs = (R.get(d) || []).filter(pass);
-      return `<section class="vpcol${d === ti ? " vptd" : ""}${wk(d) >= 5 ? " vpwe" : ""}"><div class="vpch">${dlab(d)}</div>${xs.map(card).join("")}<button type="button" class="vpadd" data-act="dvny2:${d}">+ Verk</button></section>`; }).join("");
+      return `<section class="vpcol${d === ti ? " vptd" : ""}${wk(d) >= 5 ? " vpwe" : ""}" data-dag="${d}"><div class="vpch">${dlab(d)}</div>${xs.map(card).join("")}<button type="button" class="vpadd" data-act="dvny2:${d}">+ Verk</button></section>`; }).join("");
     return top + bar + `<div class="card vpwk${VMODE === "d" ? " vpday" : ""}" style="--vpg:${G}"><div class="vprow vphead">${head}</div>${bandH ? `<div class="vprow vpband">${bandH}</div>` : ""}<div class="vprow vpdays">${cols}</div></div>`;
   }
 
