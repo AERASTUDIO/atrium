@@ -429,4 +429,5 @@ html.ro #view .ro-hd .ro-hd-s { font: 500 15px/1.2 var(--ro-font); color: var(--
 .ro-vorur .ro-pnh .ro-r { text-align: right; }
 
 .ro-vll.ro-late, .ro-pnv small.ro-late { color: var(--ro-late); }
-@media (max-width: 480px) { .ro-vorur > .ro-head .ro-vlverd { display: none; } }
+.ro-vlverd svg { display: none; width: 18px; height: 18px; }
+@media (max-width: 480px) { .ro-vorur > .ro-head .ro-vlverd { min-width: 36px; padding: 0 9px; } .ro-vorur > .ro-head .ro-vlverd svg { display: block; } }
