@@ -9,6 +9,9 @@
   const get = () => { try { return localStorage.getItem(KEY) === "1"; } catch (e) { return false; } };
   const set = on => { try { on ? localStorage.setItem(KEY, "1") : localStorage.removeItem(KEY); } catch (e) {} };
   try { const q = new URLSearchParams(location.search).get("ro"); if (q === "1" || q === "0") set(q === "1"); } catch (e) {}
+  // Innskráning og opnunarskjár: rofinn er stilling tækisins (localStorage), svo html.ro er sett strax – áður en innskráningin teiknast.
+  // Eftir innskráningu ræður teikna() (t.d. Vettvangur fær ekki Ró). Gluggahamur (#…&w=1) er undanskilinn eins og áður.
+  try { if (get() && !/[#&]w=1\b/.test(location.hash)) document.documentElement.classList.add("ro"); } catch (e) {}
   const E = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const tr = (f, d) => { try { const v = f(); return v == null ? d : v; } catch (e) { return d; } };
   const vett = () => { try { return !!(window.isVett && isVett()); } catch (e) { return false; } };
