@@ -1,0 +1,177 @@
+/* Ró – nýr grunnur og ný stika (stefna A, ákvörðun Dags 4.12.2026). Útlitið ro.css.
+   Rofi á tæki: Stillingar › Útlit › „Nýtt útlit (í smíðum)“, eða ?ro=1 / ?ro=0 í slóð. Sjálfgefið slökkt.
+   Þegar kveikt er: html.ro, eldri stika og neðri valmynd faldar og ný teiknuð hér.
+   Stikan (9 liðir): Mitt (Í dag, Tímar, Dagatal) · Sala (Pantanir, Tilboð, Reikningar) · Skrár (Viðskiptavinir, Vörulisti);
+   annað (Verkefni, Erindi, Póstur, Spjall, Starfsfólk, Skjöl) undir Meira. Án Pantana kemur Verkefni í stað Pantana og hópurinn heitir Vinna.
+   Sími: Í dag · Tímar · Pantanir (eða Verkefni) · Meira. Vettvangur og gluggahamur halda sínu viðmóti. */
+(function () {
+  const KEY = "atr-ro";
+  const get = () => { try { return localStorage.getItem(KEY) === "1"; } catch (e) { return false; } };
+  const set = on => { try { on ? localStorage.setItem(KEY, "1") : localStorage.removeItem(KEY); } catch (e) {} };
+  try { const q = new URLSearchParams(location.search).get("ro"); if (q === "1" || q === "0") set(q === "1"); } catch (e) {}
+  const E = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const vett = () => { try { return !!(window.isVett && isVett()); } catch (e) { return false; } };
+  const virkt = () => get() && !vett() && !document.body.classList.contains("solowin");
+  window.roVirkt = virkt;
+
+  const LIT = { heim: "#0A6CDB", timar: "#2C7A57", dagatal: "#D9483B", pantanir: "#E8833A", tilbod: "#8E6BD6", fjarmal: "#5E6976", verkefni: "#3E8E7E", vidsk: "#2B8A9E", bunadur: "#C47A3A" };
+  const SECS = () => { try { return SECTIONS; } catch (e) { return []; } };
+  const by = k => SECS().find(x => x.k === k);
+  function skipan() {
+    const pn = !!by("pantanir");
+    const hopar = [["Mitt", ["heim", "timar", "dagatal"]], [pn ? "Sala" : "Vinna", [pn ? "pantanir" : "verkefni", "tilbod", "fjarmal"]], ["Skrár", ["vidsk", "bunadur"]]]
+      .map(([l, ks]) => [l, ks.map(by).filter(Boolean)]).filter(([, xs]) => xs.length);
+    const inni = new Set(hopar.flatMap(([, xs]) => xs.map(x => x.k)));
+    const meira = SECS().filter(x => !inni.has(x.k) && x.k !== "meira" && !x.nobar);
+    const simi = ["heim", "timar", pn ? "pantanir" : "verkefni"].map(by).filter(Boolean);
+    return { hopar, meira, simi };
+  }
+  // Virkur hluti: sá sem flipinn tilheyrir, eða sá sem opið atriði á heima í
+  function virkur() {
+    let t; try { t = tab; } catch (e) { return null; }
+    if (t === "leit" || t === "stillingar") return null;
+    let cur = null; try { cur = secOf(t); } catch (e) {}
+    try { if (typeof DETAIL === "string" && DETAIL) { const dk = DETAIL.split(":")[0], did = DETAIL.slice(DETAIL.indexOf(":") + 1);
+      const k = dk === "tb" ? ((window.salaAPI?.PN() || []).some(P => P.id === did) ? "pantanir" : "tilbod") : ({ verk: "verkefni", reikn: "fjarmal", vsk: "vidsk", vara: "bunadur" })[dk];
+      if (k && by(k)) cur = by(k); } } catch (e) {}
+    return cur;
+  }
+  const tolur = () => { try { return window.stikaBidur ? stikaBidur() : {}; } catch (e) { return {}; } };
+  const fara = t => { try { tab = t; DETAIL = null; window.STSUB = null; localStorage.setItem("aera-tab", t); } catch (e) {} lokaMeira(); render(); window.scrollTo({ top: 0 }); };
+
+  const IC = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+  const IC_LEIT = IC('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>');
+  const IC_PLUS = IC('<path d="M12 5v14M5 12h14"/>');
+  const IC_MEIRA = IC('<circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/>');
+  const IC_STILL = IC('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>');
+
+  // Tímar opnast á „Vikan mín“ (ro-timar.js) – eigin tímar fyrst; Yfirlit tíma (teymið) er flipi á skjánum
+  const fyrsti = x => x.k === "timar" && window.roSkjair?.timar && x.tabs.some(t => t[0] === "timar") ? "timar" : x.tabs[0][0];
+  const lidur = (x, cur, n) => `<button type="button" class="ro-item" data-ro-tab="${E(fyrsti(x))}"${x === cur ? ' aria-current="page"' : ""}><span class="ro-dot" style="--c:${LIT[x.k] || "var(--ro-ink3)"}">${x.ic || ""}</span><span>${E(x.l)}</span>${n ? `<span class="ro-n">${E(n)}</span>` : ""}</button>`;
+
+  /* ---------- Vinstri stika ---------- */
+  function byggjaStiku() {
+    let s = document.querySelector(".ro-side"); if (s) return s;
+    s = document.createElement("aside"); s.className = "ro-side"; s.setAttribute("aria-label", "Valmynd");
+    const lg = window.ORG?.merki || window.ORG?.logo || {};
+    s.innerHTML = `<button type="button" class="ro-brand" data-ro-heim>${lg.ljos || lg.dokk ? `<img alt="" data-ro-logo>` : ""}<span><b>Atrium</b><small>${E(window.ORG?.nafn || "")}</small></span></button>
+      <div class="ro-sq"><div class="ro-search" role="search">${IC_LEIT}<input type="search" placeholder="Leita" aria-label="Leita í Atrium" autocomplete="off" data-ro-leit></div><button type="button" class="ro-btn" data-ro-nytt aria-label="Búa til nýtt" title="Búa til nýtt">${IC_PLUS.replace("<svg", '<svg width="16" height="16"')}</button></div>
+      <nav class="ro-nav" data-ro-nav></nav><div class="ro-foot" data-ro-foot></div>`;
+    document.body.appendChild(s);
+    const q = s.querySelector("[data-ro-leit]");
+    // Eldra CSS setur bólstrun, hæð og ramma á öll leitarsvæði með !important – innfelldur stíll gengur framar
+    [["padding", "0"], ["margin", "0"], ["height", "auto"], ["min-height", "0"], ["border", "0"], ["background", "transparent"], ["box-shadow", "none"], ["width", "0"], ["flex", "1 1 0"], ["font", "400 14px/1.3 var(--ro-font)"], ["color", "var(--ro-ink)"]].forEach(([k, v]) => q.style.setProperty(k, v, "important"));
+    q.addEventListener("input", () => { try { leitQ = q.value; if (tab !== "leit") { tab = "leit"; DETAIL = null; render(); } else { const r = document.getElementById("leitres"); if (r) r.innerHTML = leitResults(leitQ); const c = document.getElementById("leitchips"); if (c) c.innerHTML = leitChips(leitQ); } } catch (e) { console.warn("ro leit", e); } });
+    q.addEventListener("keydown", e => { if (e.key === "Escape") { q.value = ""; try { leitQ = ""; } catch (x) {} fara("yfirlit"); q.blur(); } });
+    return s;
+  }
+  function teiknaStiku() {
+    const s = byggjaStiku(), { hopar, meira } = skipan(), cur = virkur(), B = tolur();
+    s.querySelector("[data-ro-nav]").innerHTML = hopar.map(([l, xs]) => `<div class="ro-nav-grp">${E(l)}</div>` + xs.map(x => lidur(x, cur, B[x.k])).join("")).join("")
+      + (meira.length || by("meira") ? `<div class="ro-nav-grp"></div><button type="button" class="ro-item" data-ro-meira${cur && meira.includes(cur) ? ' aria-current="page"' : ""}><span class="ro-dot">${IC_MEIRA}</span><span>${cur && meira.includes(cur) ? E(cur.l) : "Meira"}</span></button>` : "");
+    const U = window.USER, ini = (U?.sk || String(U?.nafn || "?").split(/\s+/).map(w => w[0] || "").join("").slice(0, 2)).toUpperCase();
+    let t = ""; try { t = tab; } catch (e) {}
+    s.querySelector("[data-ro-foot]").innerHTML = (U ? `<button type="button" class="ro-me" data-ro-tab="meira"><span class="ro-av">${E(ini)}</span><span><b>${E(U.nafn || U.email || "")}</b><small>${E(window.ROLES?.[U.hlutverk]?.heiti || U.hlutverk || "")}</small></span></button>` : "<span style='flex:1'></span>")
+      + `<button type="button" class="ro-btn ro-t" data-ro-tab="stillingar" aria-label="Stillingar" title="Stillingar"${t === "stillingar" ? ' aria-current="page"' : ""}>${IC_STILL.replace("<svg", '<svg width="18" height="18"')}</button>`;
+    const img = s.querySelector("[data-ro-logo]"), lg = window.ORG?.merki || window.ORG?.logo || {};
+    if (img) { const dk = document.documentElement.dataset.theme === "dark", src = dk ? (lg.dokk || lg.ljos) : (lg.ljos || lg.dokk); if (img.getAttribute("src") !== src) img.src = src; }
+  }
+
+  /* ---------- Neðri valmynd (sími) ---------- */
+  function teiknaSima() {
+    let b = document.querySelector(".ro-tabbar");
+    if (!b) { b = document.createElement("nav"); b.className = "ro-tabbar"; b.setAttribute("aria-label", "Valmynd"); document.body.appendChild(b); }
+    const { simi, meira, hopar } = skipan(), cur = virkur(), B = tolur(), iBar = simi.includes(cur);
+    const restin = [...hopar.flatMap(([, xs]) => xs).filter(x => !simi.includes(x)), ...meira];
+    b.innerHTML = simi.map(x => `<button type="button" class="ro-tab" data-ro-tab="${E(fyrsti(x))}"${x === cur ? ' aria-current="page"' : ""}>${x.ic || ""}<span>${E(x.l)}</span>${B[x.k] ? `<span class="ro-badge">${E(B[x.k])}</span>` : ""}</button>`).join("")
+      + `<button type="button" class="ro-tab" data-ro-meira${!iBar && cur && restin.includes(cur) ? ' aria-current="page"' : ""}>${IC_MEIRA}<span>${!iBar && cur && restin.includes(cur) ? E(cur.l) : "Meira"}</span></button>`;
+  }
+
+  /* ---------- Meira-blað ---------- */
+  function opnaMeira() {
+    lokaMeira();
+    const { meira, simi, hopar } = skipan(), cur = virkur(), B = tolur(), sm = matchMedia("(max-width:1023px)").matches;
+    const hp = sm ? [...hopar.map(([l, x]) => [l, x.filter(y => !simi.includes(y))]), ["Meira", meira]] : [["", meira]];
+    const sc = document.createElement("div"); sc.className = "ro-scrim"; sc.dataset.roLoka = "";
+    const sh = document.createElement("div"); sh.className = "ro-sheet"; sh.setAttribute("role", "dialog"); sh.setAttribute("aria-label", "Meira");
+    sh.innerHTML = hp.filter(([, x]) => x.length).map(([l, x]) => (l ? `<div class="ro-nav-grp">${E(l)}</div>` : "") + x.map(y => lidur(y, cur, B[y.k])).join("")).join("") + (by("meira") ? `<div class="ro-nav-grp"></div>` + lidur({ ...by("meira"), l: sm ? "Ég og stillingar" : by("meira").l }, cur, "") : "");
+    document.body.append(sc, sh); sh.querySelector("button")?.focus();
+  }
+  function lokaMeira() { document.querySelectorAll(".ro-scrim,.ro-sheet").forEach(e => e.remove()); }
+
+  /* ---------- Sviðaflipar í haus merktir svo ro.css feli þá ---------- */
+  function svidaflipar() {
+    const SV = window.SVID_TABS; if (!SV) return;
+    // Eldra CSS sýnir flipana með !important, svo þeir eru faldir með innfelldum stíl (gengur framar öllu í stílsíðum)
+    // Aðeins þar sem listi með öllu er til (t.d. „Allar“); Vörulisti hefur engan slíkan og heldur flipunum sínum
+    // Tölva: .hdtabs (data-act="tab:x"); sími: .smtrack (data-tab="x")
+    const K = b => b.dataset.tab || String(b.dataset.act || "").slice(4);
+    document.querySelectorAll(".hdtabs, .smtrack").forEach(h => { const bs = [...h.querySelectorAll("button[data-act^='tab:'], button[data-tab]")], ok = bs.some(b => !SV.has(K(b)));
+      bs.forEach(b => { const sv = ok && SV.has(K(b)); b.classList.toggle("ro-svid", sv); sv ? b.style.setProperty("display", "none", "important") : b.style.removeProperty("display"); });
+      // Einn flipi eftir (t.d. „Allar“) segir ekkert – þá hverfur röðin
+      bs.filter(b => !(ok && SV.has(K(b)))).length < 2 && ok ? h.style.setProperty("display", "none", "important") : h.style.removeProperty("display"); });
+  }
+
+  /* ---------- Teikna eftir hverja teikningu appsins ---------- */
+  function teikna() {
+    const on = virkt(); document.documentElement.classList.toggle("ro", on);
+    if (!on) { document.querySelectorAll(".ro-side,.ro-tabbar").forEach(e => e.remove()); lokaMeira(); const v = document.getElementById("view"); if (v?.classList.contains("ro-v")) { v.classList.remove("ro-v"); v.style.removeProperty("background"); } return; }
+    try { teiknaStiku(); teiknaSima(); svidaflipar(); } catch (e) { console.warn("ro", e); }
+    try { skjar(); } catch (e) { console.warn("ro skjár", e); }
+  }
+  /* ---------- Skjáir í Ró (ro-<skjár>.js skráir sig í window.roSkjair) ----------
+     Teiknað yfir #view eftir að appið hefur teiknað, aðeins á lista-/yfirlitsskjá (ekkert atriði opið). */
+  function skjar() {
+    let t, det; try { t = tab; det = DETAIL; } catch (e) { return; }
+    const f = window.roSkjair?.[t], v = document.getElementById("view");
+    if (!v) return; if (!f || det) { if (v.classList.contains("ro-v")) { v.classList.remove("ro-v"); v.style.removeProperty("background"); } return; }
+    // Eldra CSS setur bakgrunn #view með !important – Ró-skjár er á gráum grunni með hvítum hópum
+    v.innerHTML = f(); v.classList.add("ro-v"); v.style.setProperty("background", "var(--ro-bg)", "important");
+  }
+  window.roTeikna = teikna;
+  const hook = () => { if (typeof window.render !== "function" || window.render.__ro) return false;
+    const o = window.render; window.render = function () { const r = o.apply(this, arguments); teikna(); return r; }; window.render.__ro = true; try { render = window.render; } catch (e) {} return true; };
+  if (!hook()) document.addEventListener("DOMContentLoaded", hook);
+  // html.ro er ekki sett fyrr en við fyrstu teikningu (teikna()), þegar hlutverk er þekkt – annars flöktir viðmót Vettvangs.
+  // Opnunarskjárinn hylur appið fram að fyrstu teikningu, svo aðrir sjá ekki eldri stikuna.
+  // hausflipar.js teiknar flipana líka utan render (MutationObserver) – merkja þá aftur þegar það gerist
+  { let q = 0; new MutationObserver(() => { if (q || !document.documentElement.classList.contains("ro")) return; q = requestAnimationFrame(() => { q = 0; try { svidaflipar(); } catch (e) {} }); })
+      .observe(document.body || document.documentElement, { childList: true, subtree: true }); }
+
+  /* ---------- Smellir ---------- */
+  document.addEventListener("click", e => {
+    const t = e.target.closest?.("[data-ro-tab],[data-ro-meira],[data-ro-heim],[data-ro-nytt],[data-ro-loka],[data-ro]"); if (!t) return;
+    if (t.hasAttribute("data-ro")) { const v = t.dataset.ro; e.preventDefault();
+      if (v === "demo") return synishorn(); if (v === "lokadem") return document.querySelector(".ro-demo")?.remove();
+      set(v === "1"); teikna(); try { render(); } catch (x) {} return; }
+    e.preventDefault();
+    if (t.hasAttribute("data-ro-loka")) return lokaMeira();
+    if (t.hasAttribute("data-ro-meira")) return document.querySelector(".ro-sheet") ? lokaMeira() : opnaMeira();
+    if (t.hasAttribute("data-ro-nytt")) { lokaMeira(); return window.nyttMenu ? nyttMenu() : window.openFab?.(); }
+    if (t.hasAttribute("data-ro-heim")) { lokaMeira(); try { return goHome(); } catch (x) { return fara("yfirlit"); } }
+    fara(t.dataset.roTab);
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && document.querySelector(".ro-sheet")) { lokaMeira(); } if (e.key === "Escape") document.querySelector(".ro-demo")?.remove(); });
+
+  /* ---------- Rofi í Stillingar › Útlit ---------- */
+  window.roStillingHTML = () => vett() ? "" : `<div class="viewtitle" style="margin-top:18px">Nýtt útlit (í smíðum)</div>
+    <div class="stat-row" role="group" aria-label="Nýtt útlit">${[["0", "Af"], ["1", "Á"]].map(([k, l]) => `<button type="button" class="chipbtn" data-ro="${k}" aria-pressed="${get() === (k === "1")}">${l}</button>`).join("")}
+    ${get() ? `<button type="button" class="chipbtn" data-ro="demo">Sýnishorn íhluta</button>` : ""}</div>
+    <p class="hint">Ró – nýja útlitið sem er í smíðum. Ný stika og skjáir eftir því sem þeir klárast. Gildir aðeins á þessu tæki og má slökkva hvenær sem er.</p>`;
+
+  /* ---------- Sýnishorn íhluta (til prófunar í ljósu og dökku, tölvu og síma) ---------- */
+  function synishorn() {
+    document.querySelector(".ro-demo")?.remove();
+    const R = [["ro-st ro-bad", "Jólatónleikar", "Skil verkefnis", "Seint", 1], ["ro-st ro-half", "Loftahátalarar", "Álfaborg ehf. · P-0906", "219.480 kr."], ["ro-st ro-wait", "Fundarsalur – hljóð og mynd", "Tilboð bíður svars", "4 dagar"], ["ro-st", "Partýpakki", "Anna Gunnarsdóttir", "5. des"], ["ro-st ro-done", "Hljóðnemi fyrir afmæli", "Afhent", "19.530 kr."]];
+    const d = document.createElement("div"); d.className = "ro-demo"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Sýnishorn íhluta");
+    d.innerHTML = `<div><div class="ro-head"><div class="ro-title" role="heading" aria-level="1">Sýnishorn</div><button type="button" class="ro-btn" data-ro="lokadem">Loka</button></div>
+      <p class="ro-sub">Íhlutir Ró. Dæmin eru tilbúin, ekki gögn úr appinu.</p>
+      <div class="ro-head"><span class="ro-seg" role="group" aria-label="Sía"><button type="button" aria-pressed="false">Allar</button><button type="button" aria-pressed="true">Opnar</button><button type="button" aria-pressed="false">Lokið</button></span><span style="flex:1"></span><button type="button" class="ro-btn ro-t">Hætta við</button><button type="button" class="ro-btn">Afrita</button><button type="button" class="ro-btn ro-p">+ Ný pöntun</button></div>
+      <div class="ro-stats"><div class="ro-stat"><small>Viðvera í dag</small><b>5:37</b></div><div class="ro-stat"><small>Vikan þín</small><b>35 af 40</b></div><div class="ro-stat"><small>Opnar pantanir</small><b>7</b></div></div>
+      <div class="ro-gh"><span>Í dag</span><span>${R.length}</span></div><div class="ro-grp">${R.map(([c, t, s, v, l]) => `<div class="ro-row" tabindex="0"><span class="${c}"></span><span><b>${t}</b><small>${s}</small></span><span class="ro-end${l ? " ro-late" : ""}">${v}</span></div>`).join("")}</div>
+      <div class="ro-cols"><div><div class="ro-gh"><span>Pöntun</span></div><div class="ro-grp"><div class="ro-kv"><span>Viðskiptavinur</span><b>Álfaborg ehf.</b></div><div class="ro-kv"><span>Afhending</span><b>4. des</b></div><div class="ro-kv"><span>Samtals m. vsk</span><b>219.480 kr.</b></div></div></div>
+      <div><div class="ro-gh"><span>Tómt</span></div><div class="ro-grp"><div class="ro-empty"><b>Engar pantanir</b>Nýjar pantanir birtast hér.</div></div></div></div></div>`;
+    document.body.appendChild(d); d.querySelector("[data-ro='lokadem']").focus();
+    d.addEventListener("click", e => { const b = e.target.closest(".ro-seg button"); if (b) b.parentNode.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); });
+  }
+})();
