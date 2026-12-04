@@ -326,6 +326,24 @@ html.ro #sheetwrap .sheet.ro-blad { z-index: 45 !important; }
 /* Reglurnar hér að ofan gefa label display:flex !important – hidden (t.d. Rukka þegar verkefni er valið) verður að vinna */
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf) #sheetwrap .sheet.ro-blad [hidden] { display: none !important; }
 
+/* ---------- Grunnur fyrir eldri skjái í Ró (4.12.2026) ----------
+   Skjáir sem hafa ekki enn fengið Ró-útlit (Dagatal, Stillingar, opin atriði, gluggar …) fá liti Ró með því að
+   eldri breyturnar (fagun.css, u2d.css, u4.css, kerfi.css) vísa í Ró-táknin. Ekkert útlit er skrifað hér – aðeins litir,
+   svo hver skjár haldi uppbyggingu sinni þar til hann fær sitt. Aðeins þegar Ró er virkt.
+   Sértæki: u4.css skilgreinir breyturnar með 3 auðkennum (:not(#u4a)…) og u2d.css (data-litur) með 2 – hér 4. */
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd) body.kerfi {
+  --bg: var(--ro-bg); --surface: var(--ro-card); --u-det: var(--ro-card); --u4-pan: var(--ro-card); --u4-svif: var(--ro-card);
+  --ink: var(--ro-ink); --ink2: var(--ro-ink2); --muted: var(--ro-ink2); --glass-tx: var(--ro-ink2); --glass-mu: var(--ro-ink3);
+  --line: var(--ro-line); --line2: var(--ro-ring); --field: var(--ro-fill); --hover: color-mix(in srgb, var(--ro-fill) 60%, var(--ro-card)); --gra-soft: var(--ro-fill);
+  --kacc: var(--ro-acc); --on-kacc: var(--ro-on-acc); --accent: var(--ro-acc); --on-accent: var(--ro-on-acc); --acc-soft: color-mix(in srgb, var(--ro-acc) 14%, var(--ro-card));
+  --gra: var(--ro-pri); --on-gra: var(--ro-on-pri); --hi: var(--ro-pri); --on-hi: var(--ro-on-pri); --ui1hi: var(--ro-pri); --ui1sel: var(--ro-sel);
+  --u-key: var(--ro-pri); --u-key-ac: var(--ro-acc); --u-key-bar: var(--ro-acc); --u-ring: 0 0 0 2px var(--ro-acc);
+  --t-red: var(--ro-late); --late: var(--ro-late); --crit: var(--ro-late); --t-amb: var(--ro-warn); --t-amb-tx: var(--ro-warn); --warn: var(--ro-warn);
+  --t-grn: var(--ro-good); --t-grn-tx: var(--ro-good); --t-blu: var(--ro-acc); --today: var(--ro-acc);
+  --late-soft: color-mix(in srgb, var(--ro-late) 12%, var(--ro-card)); --crit-soft: color-mix(in srgb, var(--ro-late) 12%, var(--ro-card)); --warn-soft: color-mix(in srgb, var(--ro-warn) 12%, var(--ro-card));
+  --e1: 0 0 0 .5px var(--ro-line); --e2: 0 0 0 .5px var(--ro-line), 0 2px 6px -2px rgba(0, 0, 0, .08);
+}
+
 /* ---------- Pantanir (ro-pantanir.js) ---------- */
 .ro-tsub { font-weight: 400; color: var(--ro-ink3); }
 .ro-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
