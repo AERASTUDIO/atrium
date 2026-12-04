@@ -66,7 +66,7 @@ html.ro, html.ro body { background: var(--ro-bg); }
 /* ---------- Vinstri stika (tölva) ---------- */
 .ro-side { display: none; }
 html.ro .ro-side {
-  position: fixed; inset: 0 auto 0 0; width: var(--ro-side-w); z-index: 40;
+  position: fixed; inset: 0 auto 0 0; width: var(--ro-side-w); box-sizing: border-box; z-index: 40;
   display: flex; flex-direction: column; gap: var(--ro-s2);
   padding: calc(var(--ro-s4) + env(safe-area-inset-top, 0px)) var(--ro-s3) var(--ro-s3);
   background: var(--ro-side); color: var(--ro-ink); font: var(--ro-t-body);
@@ -240,6 +240,6 @@ html.ro .ro-side {
 html.ro #u4bg, html.ro body > .side, html.ro #subnav2, html.ro #pvnew, html.ro #pvver, html.ro #mbtn { display: none !important; }
 @media (max-width: 1023px) { html.ro #tbar { display: none !important; } }
 /* Skjár í Ró hefur sinn „+“ hnapp í hausnum */
-html.ro body:has(#view.ro-v) #fab, html.ro body:has(#view.ro-v) .smbplus { display: none !important; }
+html.ro body:has(#view.ro-v) #fab { display: none !important; }
 /* Sviðaflipar (Leiga · Sala · Þjónusta) hverfa úr hausflipum – listinn „Öll“ sýnir allt; sía kemur með hverjum skjá.
    Faldir með innfelldum stíl í ro.js (svidaflipar()), því eldra CSS sýnir þá með !important. */
