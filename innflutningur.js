@@ -513,9 +513,10 @@
   const raunS = s => { const t = s.ts; if (!t) return null; return (+t.tollverd || 0) + (+t.tollur || 0) + (!tom(t.urv) ? +t.urv : +t.gjold || 0) + (+t.utan || 0) + (+t.midlun || 0) + (+t.innlent || 0); };
   function tollskyrsla(T, s) {
     const R = reikna(T.ink), r = R.send.find(x => x.s.id === s.id), t = s.ts || {}, est = r ? r.sum : {};
+    const fj = tr(() => can("fjarmal"), false);   // staðgenglar eru reiknaðir úr kostnaðaráætlun: aðeins admin sér þá (sjálfgildin gilda áfram við vistun)
     const pre = { nr: t.nr || "", dags: t.dags || new Date().toISOString().slice(0, 10), gengi: t.gengi ?? "", tollverd: t.tollverd ?? "", tollur: t.tollur ?? "", urv: t.urv ?? t.gjold ?? "", vsk: t.vsk ?? "", kg: t.kg ?? "", flutn: t.flutn ?? "", utan: t.utan ?? "", midlun: t.midlun ?? "", innlent: t.innlent ?? "" };
     const ph = { gengi: r?.g ? fx(r.g, 3) : "", tollverd: String(Math.round(est.tollverd || 0)), tollur: "0", urv: String(Math.round(est.urv || 0)), vsk: String(Math.round(est.vsk || 0)), kg: r?.kg ? fx(r.kg, 1) : "", flutn: "", utan: String(Math.round(est.utan || 0)), midlun: String(Math.round(est.midlun || 0)), innlent: "0" };
-    const f = (k, l) => `<label>${l}<input id="ikts-${k}" ${k === "dags" ? 'type="date"' : `inputmode="${k === "nr" ? "text" : "decimal"}"`} value="${E(pre[k] === "" || pre[k] == null ? "" : String(pre[k]).replace(".", ","))}" placeholder="${E(ph[k] || "")}"></label>`;
+    const f = (k, l) => `<label>${l}<input id="ikts-${k}" ${k === "dags" ? 'type="date"' : `inputmode="${k === "nr" ? "text" : "decimal"}"`} value="${E(pre[k] === "" || pre[k] == null ? "" : String(pre[k]).replace(".", ","))}" placeholder="${fj ? E(ph[k] || "") : ""}"></label>`;
     const { w, close } = modal("Tollskýrsla · " + (s.birgir || ""), `<label class="iktsdrop" id="ikts-drop"><input type="file" accept="application/pdf" multiple hidden id="ikts-file"><b>Lesa úr PDF</b><span>Dragðu tollskýrsluna (SAD) og skuldfærslutilkynninguna (CUSTAR) hingað, eða smelltu til að velja. Reitirnir fyllast sjálfkrafa.</span></label><div class="pfhint" id="ikts-lest"></div>
       <div class="ikg3">${f("nr", "Tollskjalanúmer")}${f("dags", "Tollafgreiðsludagur")}${f("gengi", "Tollgengi " + E(s.mynt))}</div>
       <div class="ikg3">${f("tollverd", "Tollverð / hagskýrsluverð (kr.)")}${f("tollur", "Tollur (kr.)")}${f("urv", "Önnur gjöld – úrvinnslugjöld (kr.)")}</div>
@@ -524,10 +525,10 @@
       <div class="pfhint" id="ikts-sum"></div>
       <div class="pfact"><button type="button" class="btn" data-x="1">Hætta við</button><button type="button" class="btn primary" id="ikts-ok">Vista tollskýrslu</button></div>`);
     const el = k => w.querySelector("#ikts-" + k);
-    const val = k => { const e = el(k); if (!e) return ""; if (k === "nr" || k === "dags") return e.value.trim(); return e.value.trim() === "" ? (["tollur", "utan", "innlent", "flutn"].includes(k) ? 0 : num(e.placeholder)) : num(e.value); };
+    const val = k => { const e = el(k); if (!e) return ""; if (k === "nr" || k === "dags") return e.value.trim(); return e.value.trim() === "" ? (["tollur", "utan", "innlent", "flutn"].includes(k) ? 0 : num(fj ? e.placeholder : ph[k] || "")) : num(e.value); };
     const kaupM = kaupMyntS(s), inni = flM(s) === "inni";
     const upd = () => { const kISK = kaupM * (s.mynt === "ISK" ? 1 : val("gengi")), flCalc = Math.max(0, Math.round(val("tollverd") - kISK));
-      el("flutn").placeholder = inni ? "innifalinn" : String(flCalc);
+      el("flutn").placeholder = inni ? "innifalinn" : fj ? String(flCalc) : "";
       const raun = val("tollverd") + val("tollur") + val("urv") + val("utan") + val("midlun") + val("innlent"), d = raun - (est.kostn || 0), kg = val("kg"), fl = el("flutn").value.trim() ? val("flutn") : flCalc;
       if (!tr(() => can("fjarmal"), false)) { el("sum").innerHTML = ""; return; }   // kostnaður og frávik: aðeins admin
       el("sum").innerHTML = `Raunkostnaður <b>${E(kr(raun))}</b> · áætlað ${E(kr(est.kostn || 0))} · frávik <b style="color:${d > 0 ? "#b4462f" : "#1d7a4f"}">${d > 0 ? "+" : ""}${E(kr(d))}</b>`
@@ -577,7 +578,7 @@
   function stripHTML() {
     const L = allSend(); if (!L.length) return "";
     const ekki = L.filter(x => !x.s.stada).length, leid = L.filter(x => x.s.stada === "pantad").length, vant = L.filter(x => x.s.stada === "komid" && !x.s.ts).length, m = L.filter(x => x.raun != null), frav = m.reduce((a, x) => a + x.raun - x.aetl, 0);
-    return `<div class="ikstrip" data-ikp="ikyf:${E(L[0].P.id)}" role="button" tabindex="0"><b>Innkaup frá birgjum</b><span>${ekki} ekki pantað</span><span>${leid} á leiðinni</span><span>${vant} vantar tollskýrslu</span>${m.length ? `<span>Frávik frá áætlun: <b class="${frav > 0 ? "neg" : "pos"}">${frav > 0 ? "+" : ""}${E(kr(frav))}</b> (${m.length} ${m.length === 1 ? "sending" : "sendingar"})</span>` : ""}<span style="margin-left:auto">Opna →</span></div>`;
+    return `<div class="ikstrip" data-ikp="ikyf:${E(L[0].P.id)}" role="button" tabindex="0"><b>Innkaup frá birgjum</b><span>${ekki} ekki pantað</span><span>${leid} á leiðinni</span><span>${vant} vantar tollskýrslu</span>${m.length && tr(() => can("fjarmal"), false) ? `<span>Frávik frá áætlun: <b class="${frav > 0 ? "neg" : "pos"}">${frav > 0 ? "+" : ""}${E(kr(frav))}</b> (${m.length} ${m.length === 1 ? "sending" : "sendingar"})</span>` : ""}<span style="margin-left:auto">Opna →</span></div>`;
   }
   function yfirlitModal() {
     const fj = tr(() => can("fjarmal"), false);   // áætlaður og raunkostnaður: aðeins admin
