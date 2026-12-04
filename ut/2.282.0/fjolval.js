@@ -9,7 +9,7 @@
   const curTab = () => { try { return tab; } catch (e) { return ""; } };
   const canEd = () => { try { return !!MCP; } catch (e) { return false; } };
   const rows = () => { const k = kindOf(curTab()), pre = { rk: /^reikn:/, vr: /^vara:/ }[k];   // 2.113.2: aðeins raðir sem eiga við (t.d. ekki óreikningsfærð verkefni í Reikningum)
-    return [...document.querySelectorAll("#view .splist .urow[data-open], #view .uwl .urow[data-open]")].filter(r => !pre || pre.test(r.getAttribute("data-open") || "")); };
+    return [...document.querySelectorAll("#view .splist .urow[data-open], #view .uwl .urow[data-open], #view .ro-skjar .ro-row[data-open]")].filter(r => !pre || pre.test(r.getAttribute("data-open") || "")); };
   const idOf = r => { const o = r.getAttribute("data-open") || ""; return o.slice(o.indexOf(":") + 1); };
   const isPant = () => /^(pantanir|pn[lst])$/.test(curTab());
   const findT = id => (window.salaAPI ? [...salaAPI.TB(), ...salaAPI.PN()] : []).find(x => String(x.id) === String(id));
@@ -23,27 +23,40 @@
   }
   function deco() {
     const t = curTab(), k = kindOf(t); if (t !== selTab) { SEL.clear(); selTab = t; last = null; }
-    const list = document.querySelector("#view .splist") || document.querySelector("#view .uwl"); if (!k || !list || !canEd()) return;
+    const ro = document.querySelector("#view .ro-skjar");   // Ró (4.12.2026): Ró-listinn, líka þegar atriði er opið
+    const list = ro || document.querySelector("#view .splist") || document.querySelector("#view .uwl"); if (!k || !list || !canEd()) return;
     // Aðeins í tölvu: í síma ruglaði gátreiturinn röð dálka (heiti hvarf úr listum pantana og tilboða)
-    if (!matchMedia("(min-width:1024px)").matches) { document.querySelectorAll("#view .fvck, #view .fvtr, #view .fvbar").forEach(x => x.remove()); SEL.clear(); document.querySelector("#view")?.classList.remove("fvon"); return; }
+    if (!matchMedia("(min-width:1024px)").matches) { document.querySelectorAll("#view .fvck, #view .fvtr, #view .fvbar").forEach(x => x.remove()); document.querySelector("#view .ro-fvl")?.classList.remove("ro-fvl"); SEL.clear(); document.querySelector("#view")?.classList.remove("fvon"); return; }
     const delOk = k === "tb" || typeof can !== "function" || can("eyda");
     const rs = rows(); const ids = new Set(rs.map(idOf)); [...SEL].forEach(id => { if (!ids.has(id)) SEL.delete(id); });
     rs.forEach(r => { if (!r.querySelector(":scope > .fvck")) r.insertAdjacentHTML("afterbegin", `<span class="fvck" role="checkbox" tabindex="-1" aria-label="Velja">${CK}</span>`);
       if (delOk && !r.querySelector(":scope > .fvtr")) r.insertAdjacentHTML("beforeend", `<span class="fvtr" role="button" tabindex="-1" title="Eyða" aria-label="Eyða">${TR}</span>`);
       const on = SEL.has(idOf(r)); r.classList.toggle("fvsel", on); r.querySelector(".fvck").setAttribute("aria-checked", on); });
-    const hd = list.querySelector(".ucols"); if (hd && !hd.querySelector(".fvck")) hd.insertAdjacentHTML("afterbegin", `<span class="fvck fvall" role="checkbox" tabindex="0" aria-label="Velja allt">${CK}</span>`);
+    if (ro) ro.classList.add("ro-fvl");   // pláss fyrir gátreitinn vinstra megin (ro.css)
+    const hd = ro ? ro.querySelector(".ro-pnh") : list.querySelector(".ucols");   // Ró: „velja allt“ í dálkahausnum (breiða taflan), eins og í eldra útliti
+    if (ro && hd) hd.removeAttribute("aria-hidden");   // hausinn geymir nú gátreit sem þarf að ná til
+    if (hd && !hd.querySelector(".fvck")) hd.insertAdjacentHTML("afterbegin", `<span class="fvck fvall" role="checkbox" tabindex="0" aria-label="Velja allt">${CK}</span>`);
     const all = hd?.querySelector(".fvall"); if (all) { const n = rs.filter(r => SEL.has(idOf(r))).length; all.setAttribute("aria-checked", n && n === rs.length ? "true" : n ? "mixed" : "false"); }
     document.querySelector("#view")?.classList.toggle("fvon", SEL.size > 0);
     bar(k);
   }
   function bar(k) {
-    const host = document.querySelector("#view .splist .phead") || document.querySelector("#view .phead"); let b = document.querySelector("#view .fvbar");
+    const roh = document.querySelector("#view .ro-skjar > .ro-head");   // Ró: stikan undir hausnum, með „Velja allt“ (Ró-töflur hafa engan dálkahaus með gátreit)
+    const host = roh || document.querySelector("#view .splist .phead") || document.querySelector("#view .phead"); let b = document.querySelector("#view .fvbar");
     if (!SEL.size) { b?.remove(); return; } if (!host) return;
     const st = statuses(k), del = k === "tb" || typeof can !== "function" || can("eyda");
-    const html = `<span class="fvn">${SEL.size} ${SEL.size === 1 ? "valið" : "valin"}</span>${st.length ? `<label class="fvst"><select aria-label="Breyta stöðu"><option value="">Breyta stöðu…</option>${st.map(s => `<option>${E(s)}</option>`).join("")}</select></label>` : ""}${del ? `<button type="button" class="btn fvdel">Eyða</button>` : ""}<button type="button" class="btn fvx">Hætta</button>`;
-    if (!b) { host.insertAdjacentHTML("beforeend", `<div class="fvbar" role="toolbar" aria-label="Aðgerðir á valin atriði">${html}</div>`); b = host.querySelector(".fvbar"); }
-    else if (b.dataset.n !== String(SEL.size) + k) b.innerHTML = html;
-    b.dataset.n = String(SEL.size) + k;
+    const all = roh ? `<button type="button" class="btn fvall2">${rows().every(r => SEL.has(idOf(r))) ? "Afvelja allt" : "Velja allt"}</button>` : "";
+    const html = `<span class="fvn">${SEL.size} ${SEL.size === 1 ? "valið" : "valin"}</span>${all}${st.length ? `<label class="fvst"><select aria-label="Breyta stöðu"><option value="">Breyta stöðu…</option>${st.map(s => `<option>${E(s)}</option>`).join("")}</select></label>` : ""}${del ? `<button type="button" class="btn fvdel">Eyða</button>` : ""}<button type="button" class="btn fvx">Hætta</button>`;
+    if (!b) { host.insertAdjacentHTML(roh ? "afterend" : "beforeend", `<div class="fvbar" role="toolbar" aria-label="Aðgerðir á valin atriði">${html}</div>`); b = document.querySelector("#view .fvbar"); b.dataset.n = String(SEL.size) + k + all; }
+    else if (b.dataset.n !== String(SEL.size) + k + all) b.innerHTML = html;
+    b.dataset.n = String(SEL.size) + k + all;
+  }
+  // Ró-lína: heiti (fyrsta b utan hægri dálks) með númeri á undan (.ro-pnnr í töflu, fremst í undirtexta í mjóa listanum), t.d. „P-0901 Hljóðnemi fyrir afmæli“
+  function roNafn(r) {
+    const b = [...r.querySelectorAll("b")].find(x => !x.closest(".ro-end, .fvbar")); const h = (b?.textContent || "").trim();
+    let nr = (r.querySelector(".ro-pnnr")?.textContent || "").trim();
+    if (!nr && b) { const f = (b.parentElement?.querySelector("small")?.textContent || "").split(" · ")[0].trim(); if (/^[A-ZÁÐÉÍÓÚÝÞÆÖ]{0,3}-?\d[\d-]*$/.test(f)) nr = f; }
+    return [nr, h].filter(Boolean).join(" ");
   }
   const pause = ms => new Promise(r => setTimeout(r, ms));
   async function setStatus(k, st) {
@@ -87,17 +100,18 @@
     const c = e.target.closest("#view .fvck"); if (c) { e.preventDefault(); e.stopPropagation();
       const rs = rows();
       if (c.classList.contains("fvall")) { const allOn = rs.length && rs.every(r => SEL.has(idOf(r))); rs.forEach(r => allOn ? SEL.delete(idOf(r)) : SEL.add(idOf(r))); }
-      else { const r = c.closest(".urow"), id = idOf(r);
+      else { const r = c.closest(".urow, .ro-row"), id = idOf(r);
         if (e.shiftKey && last != null) { const a = rs.findIndex(x => idOf(x) === last), b = rs.indexOf(r); rs.slice(Math.min(a, b), Math.max(a, b) + 1).forEach(x => SEL.add(idOf(x))); }
         else SEL.has(id) ? SEL.delete(id) : SEL.add(id); last = id; }
       deco(); return; }
     const k = kindOf(curTab());
-    const tr = e.target.closest("#view .fvtr"); if (tr) { e.preventDefault(); e.stopPropagation(); const r = tr.closest(".urow"); SEL.clear(); SEL.add(idOf(r));
-      const nm = (r.querySelector(".t")?.childNodes[0]?.textContent || r.querySelector(".t")?.textContent || "").trim(); delAll(k, nm || null); return; }
+    const tr = e.target.closest("#view .fvtr"); if (tr) { e.preventDefault(); e.stopPropagation(); const r = tr.closest(".urow, .ro-row"); SEL.clear(); SEL.add(idOf(r));
+      const nm = (r.classList.contains("ro-row") ? roNafn(r) : (r.querySelector(".t")?.childNodes[0]?.textContent || r.querySelector(".t")?.textContent || "")).trim(); delAll(k, nm || null); return; }
     if (e.target.closest("#view .fvbar .fvx")) { SEL.clear(); deco(); return; }
+    if (e.target.closest("#view .fvbar .fvall2")) { const rs = rows(), allOn = rs.every(r => SEL.has(idOf(r))); rs.forEach(r => allOn ? SEL.delete(idOf(r)) : SEL.add(idOf(r))); deco(); return; }
     if (e.target.closest("#view .fvbar .fvdel")) { delAll(k); return; }
     // Með eitthvað valið velur smellur á röð (í stað þess að opna)
-    const r = e.target.closest("#view .splist .urow[data-open], #view .uwl .urow[data-open]"); if (r && SEL.size && kindOf(curTab()) && !e.target.closest("a,button:not(.urow),select,input")) { e.preventDefault(); e.stopPropagation(); const id = idOf(r); SEL.has(id) ? SEL.delete(id) : SEL.add(id); last = id; deco(); }
+    const r = e.target.closest("#view .splist .urow[data-open], #view .uwl .urow[data-open], #view .ro-skjar .ro-row[data-open]"); if (r && SEL.size && kindOf(curTab()) && !e.target.closest("a,button:not(.urow),select,input")) { e.preventDefault(); e.stopPropagation(); const id = idOf(r); SEL.has(id) ? SEL.delete(id) : SEL.add(id); last = id; deco(); }
   }, true);
   document.addEventListener("change", e => { const s = e.target.closest("#view .fvbar select"); if (!s || !s.value) return; setStatus(kindOf(curTab()), s.value); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && SEL.size && !document.querySelector(".dpop")) { SEL.clear(); deco(); } });
