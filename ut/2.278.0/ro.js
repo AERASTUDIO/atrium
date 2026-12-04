@@ -1,14 +1,18 @@
 /* Ró – nýr grunnur og ný stika (stefna A, ákvörðun Dags 4.12.2026). Útlitið ro.css.
    Rofi á tæki: Stillingar › Útlit › „Nýtt útlit (í smíðum)“, eða ?ro=1 / ?ro=0 í slóð. Sjálfgefið slökkt.
+   Uppsetning með ORG.ro = "alltaf" (dev) hefur Ró alltaf á og engan rofa; ?ro=0 slekkur í þeirri heimsókn.
    Þegar kveikt er: html.ro, eldri stika og neðri valmynd faldar og ný teiknuð hér.
    Stikan (9 liðir): Mitt (Í dag, Tímar, Dagatal) · Sala (Pantanir, Tilboð, Reikningar) · Skrár (Viðskiptavinir, Vörulisti);
    annað (Verkefni, Erindi, Póstur, Spjall, Starfsfólk, Skjöl) undir Meira. Án Pantana kemur Verkefni í stað Pantana og hópurinn heitir Vinna.
    Sími: Í dag · Tímar · Pantanir (eða Verkefni) · Meira. Vettvangur og gluggahamur halda sínu viðmóti. */
 (function () {
   const KEY = "atr-ro";
-  const get = () => { try { return localStorage.getItem(KEY) === "1"; } catch (e) { return false; } };
-  const set = on => { try { on ? localStorage.setItem(KEY, "1") : localStorage.removeItem(KEY); } catch (e) {} };
-  try { const q = new URLSearchParams(location.search).get("ro"); if (q === "1" || q === "0") set(q === "1"); } catch (e) {}
+  // ORG.ro === "alltaf" (dev, ósk Dags 4.12.2026): Ró alltaf á, enginn rofi; ?ro=0 slekkur í þeirri heimsókn (lesið einu sinni, ekki vistað)
+  const ALLTAF = (() => { try { return window.ORG?.ro === "alltaf"; } catch (e) { return false; } })();
+  const Q = (() => { try { return new URLSearchParams(location.search).get("ro"); } catch (e) { return null; } })();
+  const get = () => { if (ALLTAF) return Q !== "0"; try { return localStorage.getItem(KEY) === "1"; } catch (e) { return false; } };
+  const set = on => { if (ALLTAF) return; try { on ? localStorage.setItem(KEY, "1") : localStorage.removeItem(KEY); } catch (e) {} };
+  if (Q === "1" || Q === "0") set(Q === "1");
   // html.ro er sett strax í <head> (app.html) svo innskráning og opnunarskjár fá Ró; eftir innskráningu ræður teikna().
   const E = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const tr = (f, d) => { try { const v = f(); return v == null ? d : v; } catch (e) { return d; } };
@@ -195,7 +199,10 @@
   document.addEventListener("keydown", e => { if (e.key === "Escape" && document.querySelector(".ro-sheet")) { lokaMeira(); } if (e.key === "Escape") document.querySelector(".ro-demo")?.remove(); });
 
   /* ---------- Rofi í Stillingar › Útlit ---------- */
-  window.roStillingHTML = () => vett() ? "" : `<div class="viewtitle" style="margin-top:18px">Nýtt útlit (í smíðum)</div>
+  // ORG.ro === "alltaf" (dev): enginn rofi, en sýnishorn íhluta áfram aðgengilegt
+  window.roStillingHTML = () => vett() ? "" : ALLTAF ? `<div class="viewtitle" style="margin-top:18px">Nýtt útlit (í smíðum)</div>
+    <div class="stat-row"><button type="button" class="chipbtn" data-ro="demo">Sýnishorn íhluta</button></div>
+    <p class="hint">Nýja útlitið er alltaf á í þessari uppsetningu. ?ro=0 í slóð sýnir eldra útlitið í einni heimsókn.</p>` : `<div class="viewtitle" style="margin-top:18px">Nýtt útlit (í smíðum)</div>
     <div class="stat-row" role="group" aria-label="Nýtt útlit">${[["0", "Af"], ["1", "Á"]].map(([k, l]) => `<button type="button" class="chipbtn" data-ro="${k}" aria-pressed="${get() === (k === "1")}">${l}</button>`).join("")}
     ${get() ? `<button type="button" class="chipbtn" data-ro="demo">Sýnishorn íhluta</button>` : ""}</div>
     <p class="hint">Ró – nýja útlitið sem er í smíðum. Ný stika og skjáir eftir því sem þeir klárast. Gildir aðeins á þessu tæki og má slökkva hvenær sem er.</p>`;
