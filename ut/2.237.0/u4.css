@@ -1445,3 +1445,9 @@ html[data-utlit="u4"]:not([data-theme="light"]):not(#u4a):not(#u4b):not(#u4c):no
 .smtk .smtw{color:#9C6410;font-weight:600}
 .smtm{display:flex;flex-direction:column;gap:4px;margin-top:8px;font-size:13.5px}
 .smtm div{display:flex;gap:10px}.smtm span{width:44px;flex:none;color:var(--muted,#5E6976);font-variant-numeric:tabular-nums}
+/* 2.237.0: Bíll og fólk á pöntun (F10) */
+.vprow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.vprow label{font-size:13px;color:var(--muted,#5E6976);width:40px}
+.vprow select{min-width:160px;flex:0 1 220px}.vprow input{flex:1 1 180px;min-width:140px}
+.vpw{margin-top:10px;padding:8px 12px;border-radius:var(--r-innri,12px);background:color-mix(in srgb,#B13E36 9%,transparent);color:#B13E36;font-size:13.5px;font-weight:500}
+html:not([data-theme="light"]) .vpw{color:#F08A82}

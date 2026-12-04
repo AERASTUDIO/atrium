@@ -121,11 +121,36 @@
       <div class="vvrl"><span><i class="in"></i>Viðvera · ${E(fH(inniH))}</span><span><i class="vk"></i>Á verkum · ${E(fD(verkH))} klst.</span>${inniH - verkH >= .25 ? `<span><i></i>Óskráð · ${E(fD(Math.max(0, inniH - verkH)))} klst.</span>` : ""}
       ${innri.length < es.length ? `<small>Verktímar án klukkutíma sjást í samtölunni en ekki á hringnum.</small>` : ""}</div></section>`;
   }
+  /* 2.236.0 (F12): Launadagur með einum takka – farið yfir tímabilið (opnar stimplanir, leiðréttingar, virkir dagar án viðveru),
+     því lokað (stillingar.vidvera.lokad[ÁÁÁÁ-MM] = { t, af }) og CSV sótt. Í lokuðu tímabili er ekki hægt að stimpla, skrá eða leiðrétta
+     nema admin opni það aftur. */
+  const lokad = m => tr(() => S.stillingar.vidvera.lokad[m], null);
+  window.vvLokad = d => { const P = timabil(nuM()); for (const k of [nuM(), fluttM(nuM(), -1), fluttM(nuM(), -2)]) { const Q = timabil(k); if (d >= Q.fra && d <= Q.til) return !!lokad(k); } return false; };
+  function launadagur() {
+    const m = F.m || nuM(), P = timabil(m), L = lokad(m), xs = VV().filter(x => iTimabili(x, P)), us = notendur().filter(u => u.virkur !== false && u.email && u.hlutverk !== "vettvangur");
+    const virkir = []; for (let d = new Date(P.fra + "T12:00"); dISO(d) <= P.til && dISO(d) <= dISO(new Date()); d.setDate(d.getDate() + 1)) if (d.getDay() % 6) virkir.push(dISO(d));
+    const R = us.map(u => { const em = String(u.email).toLowerCase(), ys = xs.filter(x => x.eigandi === em), dd = new Set(ys.map(x => x.date));
+      return { em, n: u.nafn || em, h: ys.reduce((s, x) => s + klst(x), 0), opn: ys.filter(x => !x.ut).length, lag: ys.filter(x => x.lagfaert?.length || x.handvirkt).length, vant: ys.length ? virkir.filter(d => !dd.has(d)).length : 0, ekkert: !ys.length }; })
+      .sort((a, b) => (b.opn - a.opn) || a.n.localeCompare(b.n, "is"));
+    const opnAlls = R.reduce((s, r) => s + r.opn, 0);
+    sheet.innerHTML = `<h3 id="sheet-h">Launadagur · ${E(P.heiti)}</h3>${L ? `<p class="hint">Tímabilinu var lokað ${E(tr(() => new Date(L.t).toLocaleString("is-IS", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }), ""))}. Engar breytingar eru leyfðar nema það sé opnað aftur.</p>` : `<p class="hint">Farðu yfir það sem er flaggað, lokaðu tímabilinu og sæktu skrána fyrir launin.</p>`}
+      ${opnAlls ? `<div class="msg err" style="margin:0 0 10px">${opnAlls} ${opnAlls === 1 ? "opin stimplun" : "opnar stimplanir"} – lagaðu áður en tímabilinu er lokað.</div>` : ""}
+      <div class="lgval">${R.map(r => `<div class="lgvr lgvk" data-em="${E(r.em)}"><b>${E(r.n)} · ${E(fH(r.h))}</b><small>${E([r.opn && r.opn + " opin", r.lag && r.lag + (r.lag === 1 ? " leiðrétting" : " leiðréttingar"), r.vant && r.vant + (r.vant === 1 ? " virkur dagur án viðveru" : " virkir dagar án viðveru"), r.ekkert && "engin viðvera á tímabilinu"].filter(Boolean).join(" · ") || "Í lagi")}</small>
+        <span class="lgvb"><button type="button" class="btn sm" data-ld="${E(r.em)}">Skoða</button></span></div>`).join("")}</div>
+      <div id="f-msg"></div><div class="actions"><button type="button" class="btn" id="ld-x">Loka</button>${L ? `<button type="button" class="btn" id="ld-opna">Opna tímabilið aftur</button>` : ""}<button type="button" class="btn primary" id="ld-ok"${opnAlls && !L ? " disabled" : ""}>${L ? "Sækja aftur (CSV)" : "Loka tímabili og sækja CSV"}</button></div>`;
+    sheetwrap.hidden = false;
+    document.getElementById("ld-x").onclick = closeSheet;
+    sheet.querySelectorAll("[data-ld]").forEach(b => b.onclick = () => { closeSheet(); F.em = b.dataset.ld; F.m = m; render(); });
+    const op = document.getElementById("ld-opna"); if (op) op.onclick = () => saveSnapshot(s => { s.stillingar = s.stillingar || {}; const v = { ...(s.stillingar.vidvera || {}) }, l = { ...(v.lokad || {}) }; delete l[m]; v.lokad = l; s.stillingar.vidvera = v; })
+      .then(() => { toast("Tímabilið opnað aftur"); closeSheet(); }).catch(e => toast(tr(() => errText(e), "Villa")));
+    document.getElementById("ld-ok").onclick = async () => { if (!L) { try { await saveSnapshot(s => { s.stillingar = s.stillingar || {}; const v = { ...(s.stillingar.vidvera || {}) }; v.lokad = { ...(v.lokad || {}), [m]: { t: new Date().toISOString(), af: meEm() } }; s.stillingar.vidvera = v; }); toast("Tímabilinu lokað"); } catch (e) { return toast(tr(() => errText(e), "Villa")); } }
+      F.m = m; csv(); closeSheet(); };
+  }
   function vVidvera() {
     if (!on()) return `<div class="empty">Stimpilklukkan er ekki virk. Admin kveikir á henni í Stillingar › Einingar.</div>`;
     F.m = F.m || nuM(); const P = timabil(F.m), adm = isAdm(), em = adm && F.em ? F.em : meEm(), o = opin();
     const nav = `<div class="vvnav"><button type="button" class="btn" data-act="vidv:m:-1" aria-label="Fyrra tímabil">‹</button><b>${E(P.heiti)}</b><button type="button" class="btn" data-act="vidv:m:1" aria-label="Næsta tímabil"${F.m >= nuM() ? " disabled" : ""}>›</button></div>`;
-    let h = `<div class="vvhead">${nav}<div class="links">${!F.em || F.em === meEm() ? (o ? `<button type="button" class="btn" data-act="vidv:ut">Stimpla út</button>` : `<button type="button" class="btn primary" data-act="vidv:inn">Stimpla inn</button>`) : ""}<button type="button" class="btn" data-act="vidv:ny">+ Skrá viðveru</button>${adm ? `<button type="button" class="btn" data-act="vidv:csv">Sækja fyrir laun (CSV)</button>` : ""}</div></div>`;
+    let h = `<div class="vvhead">${nav}<div class="links">${!F.em || F.em === meEm() ? (o ? `<button type="button" class="btn" data-act="vidv:ut">Stimpla út</button>` : `<button type="button" class="btn primary" data-act="vidv:inn">Stimpla inn</button>`) : ""}<button type="button" class="btn" data-act="vidv:ny">+ Skrá viðveru</button>${adm ? `<button type="button" class="btn${lokad(F.m) ? "" : " primary"}" data-act="vidv:launadagur">${lokad(F.m) ? "Tímabil lokað ✓" : "Launadagur"}</button><button type="button" class="btn" data-act="vidv:csv">Sækja fyrir laun (CSV)</button>` : ""}</div></div>`;
     if (adm && !F.em) {   // Admin: allt starfsfólk á tímabilinu
       const xs = VV().filter(x => iTimabili(x, P)), by = new Map();
       xs.forEach(x => { if (!by.has(x.eigandi)) by.set(x.eigandi, []); by.get(x.eigandi).push(x); });
@@ -170,6 +195,7 @@
       const g = id => document.getElementById(id)?.value || "", dd = g("vv-d"), a = g("vv-inn"), b = g("vv-ut"), ast = g("vv-ast").trim();
       const m = (t, c) => { const el = document.getElementById("f-msg"); if (el) el.innerHTML = `<div class="msg ${c || ""}">${E(t)}</div>`; };
       if (!/^\d{4}-\d\d-\d\d$/.test(dd) || !/^\d\d:\d\d$/.test(a)) return m("Veldu dag og hvenær þú komst inn.", "err");
+      if (window.vvLokad && (vvLokad(dd) || (!ny && vvLokad(x.date)))) return m("Launatímabilinu hefur verið lokað. Admin þarf að opna það aftur (Viðvera › Launadagur).", "err");   // 2.236.0
       const innI = new Date(dd + "T" + a), utI = b ? new Date(dd + "T" + b) : null;
       if (utI && utI <= innI) utI.setDate(utI.getDate() + 1);   // næturvakt: út eftir miðnætti
       if (utI && (utI - innI) / 36e5 > 24) return m("Viðvera getur ekki verið lengri en sólarhringur.", "err");
@@ -210,6 +236,7 @@
     if (a === "ny") return form(null);
     if (a === "brt") { const x = VV().find(y => y.id === v); return x ? form(x) : null; }
     if (a === "csv") return csv();
+    if (a === "launadagur") return launadagur();   // 2.236.0 (F12)
     if (a === "up") return saveSnapshot(s => { s.stillingar = s.stillingar || {}; s.stillingar.vidvera = { ...(s.stillingar.vidvera || {}), upphaf: +v || 1 }; }).then(() => { F.m = null; render(); }).catch(e => toast(tr(() => errText(e), "Villa")));
   } });
 
