@@ -43,6 +43,7 @@
     tr(() => window.UI1V?.trk?.(), ""); return window.__roRK || null;
   }
   function reikningar() {
+    if (!tr(() => can("fjarmal"), false)) return "";   // aðeins admin sér reikninga – ekki treyst á að stikan feli liðinn
     const D = gogn(); if (!D) return "";
     const tabs = tr(() => secOf("trk").tabs, []), yf = tabs.some(x => x[0] === "rkyf");
     const seg = yf ? `<div class="ro-seg ro-flipar" role="tablist" aria-label="Reikningar"><button type="button" role="tab" data-act="tab:trk" aria-pressed="true" aria-selected="true">Listi</button><button type="button" role="tab" data-act="tab:rkyf" aria-pressed="false" aria-selected="false">Yfirlit</button></div>` : "";

@@ -173,6 +173,10 @@
     const n = all.filter(p => !isDone(p)).length, nm = all.filter(p => !isDone(p) && mineP(p)).length;
     const flSel = fls.length ? `<label class="uflsel"><select onchange="doAct('u1vf:${key}V:'+this.value)" aria-label="Verkflokkur"><option value="">Allir verkflokkar</option>${fls.map(x => `<option${x === fv ? " selected" : ""}>${E(x)}</option>`).join("")}</select></label>` : "";
     const top = lhead("Verkefni", title, nbtn("Verkefni")) + `<div class="ulbar">${chips([["gangi", "Í gangi · " + n], ["min", "Mín · " + nm], ["skil7", "Skil næstu 7 daga"], ["seint", "Komið fram yfir"], ["lokid", "Lokið"]], f, "u1vf:" + key)}${flSel}</div>`;
+    // Ró (ro-verkefni.js): sömu síur, sama röð og sömu áfangastaðir – teiknað í nýju útliti
+    if (document.documentElement.classList.contains("ro")) { const SN = new Map((tr0(() => STARFS()) || []).map(x => [x.sk, x.nafn || x.sk]));
+      window.__roVK = { key, title, f, sq: SQ(), wide: WIDE(), vfl: !!vfl, fls, fv, sia: [["gangi", "Í gangi", n], ["min", "Mín", nm], ["skil7", "Skil næstu 7 daga", null], ["seint", "Komið fram yfir", null], ["lokid", "Lokið", null]],
+        xs: xs.map(p => ({ at: tapAttr("verk", p.id), nr: p.nr || "", heiti: p.stutt || p.nafn || "", who: p.vidskiptavinur || "", svid: vfl ? (p.thjonusta || []).join(", ") : svidOf(p).join(", "), folk: (p.starfsmenn || []).map(x => SN.get(x.sk || x) || x.sk || x).filter(Boolean), h: +p.timar || 0, a: +p.aklst || 0, skil: String(p.skiladagur || "").slice(0, 10), stada: p.stada || "", lokid: isDone(p) })) }; }
     if (WIDE()) {   // 2.152.4: verkefnalisti í nýju útliti – heiti með viðskiptavini undir, fólk sem merki, tímar með framvindu, skil með lit
       const svT = p => vfl ? (p.thjonusta || []).join(", ") : svidOf(p).join(", "), svOn = new Set(xs.map(svT)).size > 1, ti = isoD(today);
       const SN = new Map((tr0(() => STARFS()) || []).map(x => [x.sk, x.nafn || x.sk]));
