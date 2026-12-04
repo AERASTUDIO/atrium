@@ -51,17 +51,28 @@
       <div class="ro-stat"><small>Eftir</small><b>${H(Math.max(0, g - wk))} <span class="ro-af">klst.</span></b></div></div>`;
   }
 
+  /* Eldri skjárinn er þegar teiknaður í #view í sömu teikningu (utlit-i.js / simi.js kalla á UI1V.yfirlit() á undan ro.js),
+     með öllu sem snjall.js og aðrir bæta við. Hann er lesinn þaðan svo ekkert sé reiknað tvisvar og ekkert umslag sett á UI1V.
+     Ef #view geymir þegar Ró-skjá (t.d. teiknað aftur án render()) er UI1V.yfirlit() kallað beint. */
+  function eldra() {
+    const v = document.getElementById("view");
+    if (v && !v.querySelector(".ro-skjar") && v.querySelector("[data-idag]")) return v.innerHTML;
+    const U = window.UI1V; return U?.yfirlit ? U.yfirlit() : "";
+  }
+
   /* ---------- Skjárinn ---------- */
   function yfirlit() {
     // Eldri skjárinn reiknar línurnar og velur einingarnar (sérsníðing notandans) – sömu reglur, ekkert tvítekið
-    const old = tr(() => window.UI1V?.yfirlit ? UI1V.yfirlit() : "", "");
+    const old = tr(() => eldra(), "");
     const box = document.createElement("div"); box.innerHTML = old;
     const mods = [...box.querySelectorAll("[data-idag]")].map(x => [x.dataset.idag, x.innerHTML]);
     const valid = new Set(mods.map(m => m[0]));
     const hr = new Date().getHours(), nafn = (tr(() => STARFS().find(x => x.sk === ME())?.nafn, "") || window.USER?.nafn || "").split(" ")[0];
     const kv = hr < 5 ? "Góða nótt" : hr < 11 ? "Góðan daginn" : hr < 18 ? "Góðan dag" : "Gott kvöld";
     const bell = document.querySelector("#view .smbell")?.outerHTML || "";
-    const vinstri = (valid.has("bidur") ? bidur() : ""), haegri = (valid.has("dagurinn") ? dagurinn() : "") + (valid.has("vikan") ? vikan() : "");
+    // Röð notandans (Sérsníða) gildir: fyrsta Ró-einingin fer í breiða dálkinn, hinar í þann mjóa í sömu röð
+    const TEIKNA = { bidur, dagurinn, vikan }, rod = mods.map(m => m[0]).filter(k => RO.has(k));
+    const vinstri = rod.slice(0, 1).map(k => TEIKNA[k]()).join(""), haegri = rod.slice(1).map(k => TEIKNA[k]()).join("");
     const adrar = mods.filter(([k]) => !RO.has(k)).map(([, h]) => `<div class="ro-eldra">${h}</div>`).join("");
     return `<div class="ro-skjar ro-idag-s">
       <div class="ro-head"><div><div class="ro-title" role="heading" aria-level="1">${E(kv)}${nafn ? ", " + E(nafn) : ""}</div><div class="ro-sub2">${E(DL[today.getDay()])} ${today.getDate()}. ${E(MNL[today.getMonth()])}</div></div>

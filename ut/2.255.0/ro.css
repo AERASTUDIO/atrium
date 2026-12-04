@@ -11,12 +11,18 @@ html.ro {
   --ro-fill: #E3E3E8;        /* leit, hlutaval */
   --ro-sel: #D9DCE3;         /* virkur liður í stiku */
   --ro-ink: #111418;
-  --ro-ink2: #6B7280;        /* grár texti */
-  --ro-ink3: #8A8A8E;        /* daufur texti, talnamerki */
+  --ro-ink2: #50555E;        /* grár texti (7,5:1 á hvítu) */
+  --ro-ink3: #6E6E73;        /* daufur texti, talnamerki (5,1:1 á hvítu; verkstjóri 4.12.2026). ink2 dekkri svo stigveldið haldist */
   --ro-line: #E5E5EA;        /* línur milli raða */
   --ro-ring: #C7C7CC;        /* tómur stöðuhringur */
-  --ro-acc: #0A6CDB;         /* eini áherslulitur: tenglar, aðalhnappur, virkur flipi í síma */
+  /* Palletta A · Fjörður (ákvörðun Dags 4.12.2026): dempaðir kaldir tónar, sami ljósstyrkur og mettun (OKLCH L .56, C .055) */
+  --ro-acc: #3E6084;         /* tenglar, framvinda, virkur flipi í síma, núna-lína */
   --ro-on-acc: #FFFFFF;
+  --ro-pri: #2E5072;         /* aðalhnappur (Natt) */
+  --ro-on-pri: #FFFFFF;
+  --ro-g1: #597893;          /* hópur Mitt – stálblár */
+  --ro-g2: #4B7E81;          /* hópur Sala/Vinna – sjávargrænblár */
+  --ro-g3: #746F93;          /* hópur Skrár – lyng */
   --ro-good: #2C7A57;        /* lokið, klukka í gangi */
   --ro-warn: #9C6410;        /* bíður */
   --ro-late: #B13E36;        /* seint, hafnað */
@@ -42,17 +48,23 @@ html.ro {
   --ro-side-w: 236px;
 }
 html.ro[data-theme="dark"] {
-  --ro-bg: #000000;
-  --ro-card: #1C1C1E;
-  --ro-side: #161618;
-  --ro-fill: #2C2C2E;
-  --ro-sel: #2E3036;
+  --ro-bg: #10141A;          /* dökkgrár með köldum blæ (í stað svarts), fellur að Firði */
+  --ro-card: #1A1F27;
+  --ro-side: #13171D;
+  --ro-fill: #252B34;
+  --ro-sel: #283040;
   --ro-ink: #F2F2F7;
-  --ro-ink2: #A1A1A8;
-  --ro-ink3: #8E8E93;
-  --ro-line: #2C2C2E;
-  --ro-ring: #48484A;
-  --ro-acc: #3D8CF0;
+  --ro-ink2: #BCC0C8;   /* ljósari en ink3 svo stigveldið haldist (1,55:1 á milli) */
+  --ro-ink3: #969AA3;   /* ≥ 4,5:1 á fill og sel (#8E8E93 var 4,37:1) */
+  --ro-line: #2A313C;
+  --ro-ring: #47505E;
+  --ro-acc: #97B4D4;
+  --ro-on-acc: #14171C;
+  --ro-pri: #A7C1DD;
+  --ro-on-pri: #14171C;
+  --ro-g1: #7C9CB9;
+  --ro-g2: #6FA3A6;
+  --ro-g3: #9793B9;
   --ro-good: #4CC38A;
   --ro-warn: #E0A84A;
   --ro-late: #F0706A;
@@ -116,7 +128,7 @@ html.ro .ro-side {
 .ro-tab { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 48px; padding: 4px 0 0; border: 0; background: none; color: var(--ro-ink3); font: 500 10.5px/1.2 var(--ro-font); cursor: pointer; }
 .ro-tab svg { width: 24px; height: 24px; }
 .ro-tab[aria-current="page"] { color: var(--ro-acc); }
-.ro-tab .ro-badge { position: absolute; top: 0; left: calc(50% + 6px); min-width: 17px; height: 17px; padding: 0 5px; border-radius: 9px; background: var(--ro-acc); color: var(--ro-on-acc); font: 600 11px/17px var(--ro-font); text-align: center; }
+.ro-tab .ro-badge { position: absolute; top: 0; left: calc(50% + 6px); min-width: 17px; height: 17px; padding: 0 5px; border-radius: 9px; background: var(--ro-pri); color: var(--ro-on-pri); font: 600 11px/17px var(--ro-font); text-align: center; }
 
 /* ---------- Meira-blað ---------- */
 .ro-scrim { position: fixed; inset: 0; z-index: 90; background: rgba(0, 0, 0, .1); }
@@ -138,7 +150,7 @@ html.ro .ro-side {
 
 /* Hnappar: aðalhnappur (fylltur), venjulegur (grár) og textahnappur */
 .ro-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 32px; padding: 0 14px; border: 0; border-radius: var(--ro-r-btn); background: var(--ro-fill); color: var(--ro-ink); font: 600 14px/1 var(--ro-font); white-space: nowrap; cursor: pointer; }
-.ro-btn.ro-p { background: var(--ro-acc); color: var(--ro-on-acc); }
+.ro-btn.ro-p { background: var(--ro-pri); color: var(--ro-on-pri); }
 .ro-btn.ro-t { background: none; color: var(--ro-acc); padding: 0 var(--ro-s1); }
 .ro-btn.ro-x { color: var(--ro-late); }
 .ro-btn:disabled { opacity: .45; cursor: default; }
@@ -153,6 +165,8 @@ html.ro .ro-side {
 
 /* Hópur: hvítur innfelldur listi á gráum grunni, með fyrirsögn og fjölda */
 .ro-gh { display: flex; justify-content: space-between; gap: var(--ro-s2); margin: var(--ro-s4) var(--ro-s1) 6px; font: var(--ro-t-sub); font-size: 13px; color: var(--ro-ink2); }
+/* Dökkt: hópar og lykiltölur fá fína línu, eins og spjöld í eldra dökku útliti */
+html.ro[data-theme="dark"] .ro-grp, html.ro[data-theme="dark"] .ro-stat { box-shadow: inset 0 0 0 .5px var(--ro-line); }
 .ro-grp { overflow: hidden; border-radius: var(--ro-r-grp); background: var(--ro-card); font-family: var(--ro-font); color: var(--ro-ink); }
 
 /* Lína: stöðuhringur · heiti og undirtexti · gildi hægra megin */
@@ -275,3 +289,39 @@ html.ro #u4bg, html.ro body > .side, html.ro #subnav2, html.ro #pvnew, html.ro #
 html.ro body:has(#view.ro-v) #fab { display: none !important; }
 /* Sviðaflipar (Leiga · Sala · Þjónusta) hverfa úr hausflipum – listinn „Öll“ sýnir allt; sía kemur með hverjum skjá.
    Faldir með innfelldum stíl í ro.js (svidaflipar()), því eldra CSS sýnir þá með !important. */
+
+/* ---------- Blaðið „Skrá tíma“ (ro-skra.js) ----------
+   Eldra CSS stílar formreiti með !important og auðkennum – hér þarf því !important til að ná fram rólegu útliti. */
+html.ro .sheet.ro-blad { background: var(--ro-card) !important; color: var(--ro-ink) !important; font-family: var(--ro-font) !important; border-radius: 14px !important; box-shadow: var(--ro-float) !important; }
+html.ro .sheet.ro-blad #addf { display: flex !important; flex-direction: column !important; gap: var(--ro-s4) !important; }
+html.ro .sheet.ro-blad label, html.ro .sheet.ro-blad .ro-lbl { display: flex !important; flex-direction: column !important; gap: 6px !important; font: 500 13px/1.3 var(--ro-font) !important; color: var(--ro-ink2) !important; margin: 0 !important; }
+html.ro .sheet.ro-blad input:not([type=checkbox]), html.ro .sheet.ro-blad select { min-height: 40px !important; padding: 0 12px !important; border: 0 !important; border-radius: var(--ro-r-ctl) !important; background: var(--ro-fill) !important; color: var(--ro-ink) !important; font: 400 15px/1.3 var(--ro-font) !important; box-shadow: none !important; outline: 0 !important; }
+html.ro .sheet.ro-blad input:focus, html.ro .sheet.ro-blad select:focus { box-shadow: 0 0 0 2px var(--ro-acc) !important; }
+html.ro .sheet.ro-blad .two { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: var(--ro-s3) !important; }
+html.ro .sheet.ro-blad .ro-dagur .daychips { display: block !important; }
+html.ro .sheet.ro-blad .ro-dagur input[type=date] { width: 100% !important; }
+html.ro .sheet.ro-blad .ro-klk { align-self: flex-start; padding: 0 !important; min-height: 0 !important; }
+html.ro .sheet.ro-blad .seg2 { display: inline-flex !important; align-self: flex-start; padding: 2px !important; border-radius: var(--ro-r-ctl) !important; background: var(--ro-fill) !important; gap: 0 !important; }
+html.ro .sheet.ro-blad .seg2 button { min-height: 30px !important; padding: 0 12px !important; border: 0 !important; border-radius: 7px !important; background: none !important; color: var(--ro-ink) !important; font: 500 13px/1 var(--ro-font) !important; box-shadow: none !important; }
+html.ro .sheet.ro-blad .seg2 button[aria-pressed="true"] { background: var(--ro-card) !important; font-weight: 600 !important; box-shadow: 0 1px 2px rgba(0,0,0,.12) !important; }
+html.ro .sheet.ro-blad .ro-meira { border-top: .5px solid var(--ro-line); padding-top: var(--ro-s3); display: flex; flex-direction: column; gap: var(--ro-s4); }
+html.ro .sheet.ro-blad .ro-meira[open] { gap: var(--ro-s4); }
+html.ro .sheet.ro-blad .ro-meira > summary { cursor: pointer; font: 500 14px/1.3 var(--ro-font); color: var(--ro-acc); list-style: none; }
+html.ro .sheet.ro-blad .ro-meira > summary::-webkit-details-marker { display: none; }
+html.ro .sheet.ro-blad .ro-meira > summary span { color: var(--ro-ink3); font-weight: 400; margin-left: 4px; }
+html.ro .sheet.ro-blad label.chk { flex-direction: row !important; align-items: center !important; color: var(--ro-ink) !important; }
+html.ro .sheet.ro-blad .btn { min-height: 36px !important; padding: 0 16px !important; border: 0 !important; border-radius: var(--ro-r-btn) !important; background: var(--ro-fill) !important; color: var(--ro-ink) !important; font: 600 14px/1 var(--ro-font) !important; box-shadow: none !important; }
+html.ro .sheet.ro-blad .btn.primary { background: var(--ro-acc) !important; color: var(--ro-on-acc) !important; }
+html.ro .sheet.ro-blad h3, html.ro .sheet.ro-blad #sheet-h { font: 700 22px/1.2 var(--ro-font) !important; color: var(--ro-ink) !important; letter-spacing: -.01em; }
+html.ro .sheet.ro-blad .hint { font: var(--ro-t-sub) !important; color: var(--ro-ink2) !important; }
+html.ro #sheetwrap .sheet.ro-blad #f-save { background: var(--ro-acc) !important; color: var(--ro-on-acc) !important; border: 0 !important; box-shadow: none !important; }
+html.ro #sheetwrap .sheet.ro-blad #f-cancel { background: var(--ro-fill) !important; color: var(--ro-ink) !important; border: 0 !important; }
+html.ro #sheetwrap .sheet.ro-blad #f-proj, html.ro #sheetwrap .sheet.ro-blad #f-desc, html.ro #sheetwrap .sheet.ro-blad #f-date, html.ro #sheetwrap .sheet.ro-blad #f-from, html.ro #sheetwrap .sheet.ro-blad #f-to { border: 0 !important; box-shadow: none !important; background: var(--ro-fill) !important; }
+html.ro #sheetwrap .sheet.ro-blad #f-proj:focus, html.ro #sheetwrap .sheet.ro-blad #f-desc:focus, html.ro #sheetwrap .sheet.ro-blad #f-date:focus, html.ro #sheetwrap .sheet.ro-blad #f-from:focus, html.ro #sheetwrap .sheet.ro-blad #f-to:focus { box-shadow: 0 0 0 2px var(--ro-acc) !important; }
+/* Eldra CSS litar aðalhnapp og fókushring með --kacc/--gra í reglum með 4–6 auðkennum; hér er breytunum skipt út innan blaðsins í stað þess að keppa um sértæki. */
+html.ro .sheet.ro-blad { --kacc: var(--ro-pri); --on-kacc: var(--ro-on-pri); --gra: var(--ro-pri); --on-gra: var(--ro-on-pri); --acc: var(--ro-acc); --accent: var(--ro-acc); --acc-soft: color-mix(in srgb, var(--ro-acc) 35%, transparent); --u-ring: 0 0 0 2px var(--ro-acc); }
+/* Sími: simi.css setur hvern reit í sér spjald (5 auðkenni) og flipastikan liggur yfir blaðinu */
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re) #sheetwrap .sheet.ro-blad form > label, html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re) #sheetwrap .sheet.ro-blad .ro-meira > label { background: none !important; box-shadow: none !important; border: 0 !important; border-radius: 0 !important; padding: 0 !important; margin: 0 !important; }
+html.ro #sheetwrap .sheet.ro-blad { z-index: 45 !important; }
+/* Reglurnar hér að ofan gefa label display:flex !important – hidden (t.d. Rukka þegar verkefni er valið) verður að vinna */
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf) #sheetwrap .sheet.ro-blad [hidden] { display: none !important; }
