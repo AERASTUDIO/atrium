@@ -20,7 +20,6 @@
     const seg0 = sh.querySelector(".seg:not(.seg2)"); if (seg0 && annad0 && sh.querySelector("#addf")) { seg0.hidden = true; seg0.style.setProperty("display", "none", "important"); }
     if (k !== "tima") return;
     const f = sh.querySelector("#addf"); if (!f || f.dataset.roRadad) return; f.dataset.roRadad = "1";   // ekki data-ro: ro.js grípur smelli á [data-ro]
-    blad?.classList.add("ro-blad");
     // Tegundaflipar faldir aðeins ef aðrar tegundir eru aðgengilegar annars staðar („+ Nýtt“: valmynd í tölvu, Skrá-blaðið í síma)
     const annad = typeof window.nyttMenu === "function" || typeof window.simiApi?.plus === "function";
     const seg = sh.querySelector(".seg:not(.seg2)"); if (seg && annad) { seg.hidden = true; seg.style.setProperty("display", "none", "important"); }

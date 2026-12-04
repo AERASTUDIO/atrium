@@ -335,7 +335,7 @@ html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf) #sheetwrap .sheet.
 /* „Fleiri valkostir“ (details.more) eins og „Meira“ í Skrá tíma: lína og textahnappur, ekki sér spjald (simi.css) */
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf) #sheetwrap .sheet.ro-blad details.more { background: none !important; border: 0 !important; border-top: .5px solid var(--ro-line) !important; border-radius: 0 !important; box-shadow: none !important; padding: var(--ro-s3) 0 0 !important; margin: 0 !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf) #sheetwrap .sheet.ro-blad details.more > summary { padding: 0 !important; min-height: 0 !important; font: 500 14px/1.3 var(--ro-font) !important; color: var(--ro-acc) !important; }
-/* Fundur: Dagur · Byrjar · Lýkur í þremur dálkum er of þröngt í síma – dagur í heilli línu */
+/* .three (Dagur + tveir reitir, t.d. Fundur) er of þröngt í síma – dagur í heilli línu, hinir tveir hlið við hlið. Viljandi fyrir öll form í blaðinu (#sheetwrap .ro-blad). */
 @media (max-width: 600px) { html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf) #sheetwrap .sheet.ro-blad .three { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: var(--ro-s3) !important; } html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf) #sheetwrap .sheet.ro-blad .three > :first-child { grid-column: 1 / -1; } }
 /* Reglurnar hér að ofan gefa label display:flex !important – hidden (t.d. Rukka þegar verkefni er valið) verður að vinna */
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf) #sheetwrap .sheet.ro-blad [hidden] { display: none !important; }
