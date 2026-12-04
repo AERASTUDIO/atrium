@@ -15,8 +15,14 @@ html.ro {
   --ro-ink3: #8A8A8E;        /* daufur texti, talnamerki */
   --ro-line: #E5E5EA;        /* línur milli raða */
   --ro-ring: #C7C7CC;        /* tómur stöðuhringur */
-  --ro-acc: #0A6CDB;         /* eini áherslulitur: tenglar, aðalhnappur, virkur flipi í síma */
+  /* Palletta A · Fjörður (ákvörðun Dags 4.12.2026): dempaðir kaldir tónar, sami ljósstyrkur og mettun (OKLCH L .56, C .055) */
+  --ro-acc: #3E6084;         /* tenglar, framvinda, virkur flipi í síma, núna-lína */
   --ro-on-acc: #FFFFFF;
+  --ro-pri: #2E5072;         /* aðalhnappur (Natt) */
+  --ro-on-pri: #FFFFFF;
+  --ro-g1: #597893;          /* hópur Mitt – stálblár */
+  --ro-g2: #4B7E81;          /* hópur Sala/Vinna – sjávargrænblár */
+  --ro-g3: #746F93;          /* hópur Skrár – lyng */
   --ro-good: #2C7A57;        /* lokið, klukka í gangi */
   --ro-warn: #9C6410;        /* bíður */
   --ro-late: #B13E36;        /* seint, hafnað */
@@ -42,17 +48,23 @@ html.ro {
   --ro-side-w: 236px;
 }
 html.ro[data-theme="dark"] {
-  --ro-bg: #000000;
-  --ro-card: #1C1C1E;
-  --ro-side: #161618;
-  --ro-fill: #2C2C2E;
-  --ro-sel: #2E3036;
+  --ro-bg: #10141A;          /* dökkgrár með köldum blæ (í stað svarts), fellur að Firði */
+  --ro-card: #1A1F27;
+  --ro-side: #13171D;
+  --ro-fill: #252B34;
+  --ro-sel: #283040;
   --ro-ink: #F2F2F7;
   --ro-ink2: #A1A1A8;
   --ro-ink3: #8E8E93;
-  --ro-line: #2C2C2E;
-  --ro-ring: #48484A;
-  --ro-acc: #3D8CF0;
+  --ro-line: #2A313C;
+  --ro-ring: #47505E;
+  --ro-acc: #97B4D4;
+  --ro-on-acc: #14171C;
+  --ro-pri: #A7C1DD;
+  --ro-on-pri: #14171C;
+  --ro-g1: #7C9CB9;
+  --ro-g2: #6FA3A6;
+  --ro-g3: #9793B9;
   --ro-good: #4CC38A;
   --ro-warn: #E0A84A;
   --ro-late: #F0706A;
@@ -116,7 +128,7 @@ html.ro .ro-side {
 .ro-tab { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 48px; padding: 4px 0 0; border: 0; background: none; color: var(--ro-ink3); font: 500 10.5px/1.2 var(--ro-font); cursor: pointer; }
 .ro-tab svg { width: 24px; height: 24px; }
 .ro-tab[aria-current="page"] { color: var(--ro-acc); }
-.ro-tab .ro-badge { position: absolute; top: 0; left: calc(50% + 6px); min-width: 17px; height: 17px; padding: 0 5px; border-radius: 9px; background: var(--ro-acc); color: var(--ro-on-acc); font: 600 11px/17px var(--ro-font); text-align: center; }
+.ro-tab .ro-badge { position: absolute; top: 0; left: calc(50% + 6px); min-width: 17px; height: 17px; padding: 0 5px; border-radius: 9px; background: var(--ro-pri); color: var(--ro-on-pri); font: 600 11px/17px var(--ro-font); text-align: center; }
 
 /* ---------- Meira-blað ---------- */
 .ro-scrim { position: fixed; inset: 0; z-index: 90; background: rgba(0, 0, 0, .1); }
@@ -138,7 +150,7 @@ html.ro .ro-side {
 
 /* Hnappar: aðalhnappur (fylltur), venjulegur (grár) og textahnappur */
 .ro-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 32px; padding: 0 14px; border: 0; border-radius: var(--ro-r-btn); background: var(--ro-fill); color: var(--ro-ink); font: 600 14px/1 var(--ro-font); white-space: nowrap; cursor: pointer; }
-.ro-btn.ro-p { background: var(--ro-acc); color: var(--ro-on-acc); }
+.ro-btn.ro-p { background: var(--ro-pri); color: var(--ro-on-pri); }
 .ro-btn.ro-t { background: none; color: var(--ro-acc); padding: 0 var(--ro-s1); }
 .ro-btn.ro-x { color: var(--ro-late); }
 .ro-btn:disabled { opacity: .45; cursor: default; }
@@ -153,6 +165,8 @@ html.ro .ro-side {
 
 /* Hópur: hvítur innfelldur listi á gráum grunni, með fyrirsögn og fjölda */
 .ro-gh { display: flex; justify-content: space-between; gap: var(--ro-s2); margin: var(--ro-s4) var(--ro-s1) 6px; font: var(--ro-t-sub); font-size: 13px; color: var(--ro-ink2); }
+/* Dökkt: hópar og lykiltölur fá fína línu, eins og spjöld í eldra dökku útliti */
+html.ro[data-theme="dark"] .ro-grp, html.ro[data-theme="dark"] .ro-stat { box-shadow: inset 0 0 0 .5px var(--ro-line); }
 .ro-grp { overflow: hidden; border-radius: var(--ro-r-grp); background: var(--ro-card); font-family: var(--ro-font); color: var(--ro-ink); }
 
 /* Lína: stöðuhringur · heiti og undirtexti · gildi hægra megin */
