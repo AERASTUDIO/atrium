@@ -7,6 +7,7 @@
    - svið (Leiga · Sala · Þjónusta) eru sía, ekki flipar; flipar skjásins: Listi · Yfirlit · Ferill. Engin ný gögn. */
 (function () {
   const tr = (f, d) => { try { const v = f(); return v == null ? d : v; } catch (e) { return d; } };
+  const rond = it => tr(() => window.roRL.rond(it.rl), "");
   const E = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const DS = ["sun.", "mán.", "þri.", "mið.", "fim.", "fös.", "lau."];
   const MN = ["jan.", "feb.", "mars", "apr.", "maí", "júní", "júlí", "ág.", "sep.", "okt.", "nóv.", "des."];
@@ -39,7 +40,7 @@
   const titill = it => it.heiti || it.who || "Tilboð";
   const lin = it => it.linur ? it.linur + (it.linur === 1 ? " lína" : " línur") : "";
   function simaRod(it) {
-    return `<div class="ro-row ro-pnr" ${it.at}><span class="ro-st ${hringur(it)}" title="${E(it.st)}"></span>
+    return `<div class="ro-row ro-pnr" ${it.at}${rond(it)}><span class="ro-st ${hringur(it)}" title="${E(it.st)}"></span>
       <span><b>${E(titill(it))}</b><small>${E([it.nr, it.heiti ? it.who : "", tim(it)].filter(Boolean).join(" · "))}</small></span>
       <span class="ro-end ro-pnv"><span class="ro-pnhs${tonn(it)}">${E(stTxt(it))}</span></span></div>`;
   }
@@ -47,7 +48,7 @@
   function toflurod(it, vk, sf) {
     const c = (x, cl = "") => `<span class="${cl}">${x}</span>`, no = `<span class="ro-pnno">–</span>`;
     const g = it.gildir ? `<span class="ro-pnd${utr(it) ? " ro-late" : ""}">${E(stutt(it.gildir))}</span>` : no;
-    return `<div class="ro-row ro-pnr ro-pnt" ${it.at}><span class="ro-st ${hringur(it)}"></span>${c(E(it.nr), "ro-pnnr")}
+    return `<div class="ro-row ro-pnr ro-pnt" ${it.at}${rond(it)}><span class="ro-st ${hringur(it)}"></span>${c(E(it.nr), "ro-pnnr")}
       <span><b>${E(titill(it))}</b><small>${E([it.heiti ? it.who : "", lin(it)].filter(Boolean).join(" · "))}</small></span>
       ${vk ? (it.verk ? c(E(it.verk), "ro-pnm") : no) : ""}${tim(it) ? c(E(tim(it)), "ro-pnd") : no}${["Drög", "Sent"].includes(it.stada) ? g : no}
       ${sf ? (it.sf ? c(E(it.sf), "ro-pnm") : no) : ""}${c(E(it.upph || "–"), "ro-pnkr")}${c(E(stTxt(it)), "ro-pns" + tonn(it))}</div>`;
@@ -77,7 +78,7 @@
     return `<div class="ro-skjar ro-pantanir ro-tilbod">
       <div class="ro-head"><div class="ro-title" role="heading" aria-level="1">Tilboð${t !== "ltilbod" ? `<span class="ro-tsub"> · ${E(D.title)}</span>` : ""}</div><span style="flex:1"></span>${bell}<button type="button" class="ro-btn ro-p" data-act="fabnew:ltilbod" aria-label="Nýtt: Tilboð">+<span class="ro-hlb"> Tilboð</span></button></div>
       ${seg}
-      <div class="ro-pnbar">${sia}${svidSel}</div>
+      <div class="ro-pnbar">${sia}${svidSel}${tr(() => window.roRL.sel(), "")}</div>
       ${haus}${listi || tomt}
     </div>`;
   }
