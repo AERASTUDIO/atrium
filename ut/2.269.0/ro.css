@@ -327,6 +327,16 @@ html.ro .sheet.ro-blad { --kacc: var(--ro-pri); --on-kacc: var(--ro-on-pri); --g
 /* Sími: simi.css setur hvern reit í sér spjald (5 auðkenni) og flipastikan liggur yfir blaðinu */
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re) #sheetwrap .sheet.ro-blad form > label, html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re) #sheetwrap .sheet.ro-blad .ro-meira > label { background: none !important; box-shadow: none !important; border: 0 !important; border-radius: 0 !important; padding: 0 !important; margin: 0 !important; }
 html.ro #sheetwrap .sheet.ro-blad { z-index: 45 !important; }
+/* Öll form drawForm (Fundur, Verkefni, Viðskiptavinur, Undirverk) fá sama reitaútlit og Skrá tíma: eldri reglur með allt að 6 auðkennum
+   gefa reitum þykkan dökkan ramma við fókus – hér 6 auðkenni + #sheetwrap */
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf) #sheetwrap .sheet.ro-blad :is(input:not([type=checkbox]):not([type=radio]):not([type=color]), select, textarea) { border: 0 !important; background-color: var(--ro-fill) !important; box-shadow: none !important; border-radius: var(--ro-r-ctl) !important; color: var(--ro-ink) !important; font: 400 15px/1.3 var(--ro-font) !important; outline: 0 !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf) #sheetwrap .sheet.ro-blad textarea { padding: 10px 12px !important; min-height: 80px; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf) #sheetwrap .sheet.ro-blad :is(input:not([type=checkbox]):not([type=radio]):not([type=color]), select, textarea):focus { box-shadow: 0 0 0 2px var(--ro-acc) !important; }
+/* „Fleiri valkostir“ (details.more) eins og „Meira“ í Skrá tíma: lína og textahnappur, ekki sér spjald (simi.css) */
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf) #sheetwrap .sheet.ro-blad details.more { background: none !important; border: 0 !important; border-top: .5px solid var(--ro-line) !important; border-radius: 0 !important; box-shadow: none !important; padding: var(--ro-s3) 0 0 !important; margin: 0 !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf) #sheetwrap .sheet.ro-blad details.more > summary { padding: 0 !important; min-height: 0 !important; font: 500 14px/1.3 var(--ro-font) !important; color: var(--ro-acc) !important; }
+/* .three (Dagur + tveir reitir, t.d. Fundur) er of þröngt í síma – dagur í heilli línu, hinir tveir hlið við hlið. Viljandi fyrir öll form í blaðinu (#sheetwrap .ro-blad). */
+@media (max-width: 600px) { html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf) #sheetwrap .sheet.ro-blad .three { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: var(--ro-s3) !important; } html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf) #sheetwrap .sheet.ro-blad .three > :first-child { grid-column: 1 / -1; } }
 /* Reglurnar hér að ofan gefa label display:flex !important – hidden (t.d. Rukka þegar verkefni er valið) verður að vinna */
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf) #sheetwrap .sheet.ro-blad [hidden] { display: none !important; }
 
@@ -489,3 +499,21 @@ html.ro[data-utlit="u4"]:not(#ra):not(#rb) #splash::before, html.ro[data-utlit="
 .ro-eg .ro-mmout b { color: var(--ro-acc); font-weight: 500; }   /* ekki rautt: stöðulitir aðeins fyrir stöðu (U3) */
 .ro-eg .ro-mmft { display: flex; flex-direction: column; align-items: center; gap: var(--ro-s2); margin: var(--ro-s6, 32px) 0 var(--ro-s4); font: var(--ro-t-sub); color: var(--ro-ink3); }
 .ro-eg .ro-mmft img { height: 18px; width: auto; opacity: .8; }
+
+/* ---------- Gluggar (.qrcard: pantanir2, verkplus, reikn, snidmat, innflutningur, QR …) ----------
+   Sama form og blöðin í Ró: kort-litur, svífandi skuggi, 16 px horn (U3: það sem svífur), fyrirsögn eins og í blaðinu.
+   Innihald og hegðun gluggans óbreytt. Sértæki: kerfi.css/qr.css nota 1–2 klasa; u4.css mest 4 auðkenni. */
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re) .qrcard .qrsheet { background: var(--ro-card) !important; color: var(--ro-ink) !important; font-family: var(--ro-font) !important; box-shadow: var(--ro-float) !important; border-radius: 16px 16px 0 0 !important; }
+@media (min-width: 700px) { html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re) .qrcard .qrsheet { border-radius: 16px !important; } }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re) .qrcard .qrsheet .grab { background: var(--ro-line) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re) .qrcard .qrsheet :is(.pfh h2, .shph b) { font: 700 20px/1.25 var(--ro-font) !important; letter-spacing: -.01em !important; color: var(--ro-ink) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re) .qrcard .qrsheet .qrx { width: 32px !important; height: 32px !important; border: 0 !important; border-radius: 50% !important; background: var(--ro-fill) !important; color: var(--ro-ink2) !important; box-shadow: none !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re) .qrcard .qrsheet .btn { border: 0 !important; border-radius: var(--ro-r-btn) !important; background: var(--ro-fill) !important; color: var(--ro-ink) !important; font-family: var(--ro-font) !important; font-weight: 600 !important; box-shadow: none !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re) .qrcard .qrsheet .btn.primary { background: var(--ro-pri) !important; color: var(--ro-on-pri) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re) .qrcard .qrsheet :is(input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]), select, textarea) { border: 0 !important; background-color: var(--ro-fill) !important; color: var(--ro-ink) !important; border-radius: var(--ro-r-ctl) !important; box-shadow: none !important; font-family: var(--ro-font) !important; outline: 0 !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re) .qrcard .qrsheet :is(input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]), select, textarea):focus { box-shadow: 0 0 0 2px var(--ro-acc) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re) .qrcard .qrsheet :is(.btn, .qrx):focus-visible { outline: 2px solid var(--ro-acc) !important; outline-offset: 1px; }
+/* Reikningadagur (reikn.js): litur „vantar …“ úr Ró-tákninu (u4.css hefur fastan ljósan lit); í síma fer heitið í eigin línu svo það styttist ekki í „P-0701 Þorr…“ */
+html.ro .rkpm .rdr.vant small { color: var(--ro-warn) !important; }
+@media (max-width: 480px) { html.ro .rkpm div.rdr { flex-wrap: wrap; } html.ro .rkpm div.rdr > span:first-child { flex: 1 1 100%; } html.ro .rkpm div.rdr > .rdk { flex: 1; } }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re) .qrcard .qrsheet .pfact { background: var(--ro-card) !important; }
