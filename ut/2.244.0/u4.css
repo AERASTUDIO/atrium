@@ -1478,3 +1478,5 @@ body.pddragging,body.pddragging *{cursor:grabbing!important;user-select:none}
 /* 2.242.0 (U18): sami haus alls staðar – yfirmerki jafnlangt frá titli og „+ Nýtt“ með texta */
 html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .phead>.spsup+.phrow{margin-top:-10px}
 html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .phead .btn.pnew.u1pn{width:auto!important;min-width:0!important;padding:0 14px!important;white-space:nowrap}
+.spsup.bmol a.bmsec{color:inherit;text-decoration:none}.spsup.bmol a.bmsec:hover{color:var(--ink,#0F1720);text-decoration:underline;text-underline-offset:3px}
+.spsup.bmol .bmsep{opacity:.7}
