@@ -549,11 +549,11 @@ html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerf
    .phead · .fsels · .viewtitle · .llist · .lrow fá form listaskjánna: Ró-grunnur, haus án yfirmerkis og línu,
    hópfyrirsagnir eins og .ro-gh, listar sem .ro-grp, línur eins og .ro-row. Innihald og virkni óbreytt. */
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-elv { background: var(--ro-bg) !important; }
-html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-elv > .phead.ro-elh { background: transparent !important; border: 0 !important; box-shadow: none !important; position: static !important; padding-top: var(--ro-s2) !important; padding-bottom: 0 !important; margin-bottom: 0 !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-elv > .phead.ro-elh { background: var(--ro-bg) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; border: 0 !important; box-shadow: none !important; position: static !important; padding-top: var(--ro-s2) !important; padding-bottom: 0 !important; margin-bottom: 0 !important; }
 @media (min-width: 1024px) { html.ro #view.ro-elv > .phead.ro-elh .phrow { padding-right: 56px; } }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-elv > .phead.ro-elh .ptitle { font: var(--ro-t-title) !important; letter-spacing: -.02em !important; color: var(--ro-ink) !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-elv > .phead.ro-elh .btn.primary { background: var(--ro-pri) !important; color: var(--ro-on-pri) !important; border: 0 !important; border-radius: var(--ro-r-btn) !important; box-shadow: none !important; }
-html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-elv > .fsels.ro-elbar { display: flex !important; flex-wrap: nowrap !important; margin: var(--ro-s4) 0 var(--ro-s2) !important; overflow: visible !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-elv > .fsels.ro-elbar { display: flex !important; flex-wrap: nowrap !important; margin: var(--ro-s4) 0 var(--ro-s2) !important; padding-left: 0 !important; padding-right: 0 !important; overflow: visible !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-elv > .fsels.ro-elbar .ro-pnsvid select { min-height: 30px !important; height: auto !important; padding: 0 28px 0 10px !important; border: 0 !important; border-radius: var(--ro-r-ctl) !important; background-color: var(--ro-fill) !important; color: var(--ro-ink) !important; font: 500 13px/1 var(--ro-font) !important; box-shadow: none !important; width: auto !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-elv > .viewtitle { margin: var(--ro-s4) var(--ro-s1) 6px !important; padding: 0 !important; font: var(--ro-t-sub) !important; font-size: 13px !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--ro-ink2) !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-elv > .llist { margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: var(--ro-r-grp) !important; background: var(--ro-card) !important; box-shadow: none !important; overflow: hidden; }
@@ -661,3 +661,33 @@ html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerf
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-tmv .splist .urow.ut4 > .t :is(.m, .msep) { display: inline !important; font-weight: 400 !important; color: var(--ro-ink2) !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-tmv .splist .urow.ut4 > .m:not(.r) { display: block !important; visibility: visible !important; grid-column: 2 !important; grid-row: 2 !important; align-self: start !important; font: var(--ro-t-sub) !important; color: var(--ro-ink2) !important; text-align: left !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-tmv .splist .urow.ut4 > .r { grid-column: 3 !important; grid-row: 1 / 3 !important; font: 400 12px/1.2 var(--ro-font) !important; font-variant-numeric: tabular-nums !important; color: var(--ro-ink3) !important; }
+/* ---------- Innskráning með karakter (ákvörðun Dags 4.12.2026: „A og B saman“) ----------
+   A · merkið í forgrunni: Atrium-merkið stórt fyrir ofan orðmerkið, efnið beint á grunninum (ekkert spjald).
+   B · Fjarðarflötur: mjúkir, óskýrir fletir úr hópalitum Fjarðar (--ro-g1/g2/g3) í hornum bakgrunnsins.
+   Hreyfist ekki. Með merki fyrirtækisins (.lpair) standa merkin hlið við hlið eins og áður, aðeins stærri. */
+html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) body #login { background:
+  radial-gradient(60% 55% at 12% 88%, color-mix(in srgb, var(--ro-g2) 30%, transparent), transparent 70%),
+  radial-gradient(55% 50% at 88% 12%, color-mix(in srgb, var(--ro-g1) 30%, transparent), transparent 70%),
+  radial-gradient(45% 40% at 85% 85%, color-mix(in srgb, var(--ro-g3) 22%, transparent), transparent 70%),
+  var(--ro-bg) !important; }
+html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) body #login .login-in { background: transparent !important; box-shadow: none !important; border: 0 !important; }
+html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) body #login .login-in > .llogo { flex-direction: column !important; gap: 18px !important; margin-bottom: 8px !important; }
+html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) body #login .login-in > .llogo .lmark { width: 96px !important; height: 96px !important; }
+html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) body #login .login-in > .llogo .lword { height: 30px !important; width: auto !important; }
+html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) body #login .lpair .lmark { width: 64px !important; height: 64px !important; }
+html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) body #login .u4lh { font-size: 26px !important; }
+html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) body #login .lpair .lco { height: 64px !important; max-height: 64px !important; }   /* jafnhátt Atrium-merkinu */
+/* Litlir símar: minna merki svo efnið komist fyrir án þess að skruna */
+@media (max-width: 520px) {
+  html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) body #login .login-in > .llogo { gap: 12px !important; }
+  html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) body #login .login-in > .llogo .lmark { width: 72px !important; height: 72px !important; }
+  html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) body #login .login-in > .llogo .lword { height: 24px !important; }
+  html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) body #login .lpair .lmark, html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) body #login .lpair .lco { height: 48px !important; max-height: 48px !important; }
+  html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) body #login .lpair .lmark { width: 48px !important; }
+  html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) body #login .u4lh { font-size: 22px !important; }
+}
+
+/* Skjöl (ro-skjol.js): flipar skjalanna í hausnum sem Ró-flipar */
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-elv > .phead.ro-elh .ro-elseg { display: inline-flex !important; align-self: flex-start !important; width: auto !important; max-width: 100% !important; overflow-x: auto; scrollbar-width: none; padding: 2px !important; margin-top: var(--ro-s3) !important; border: 0 !important; border-radius: var(--ro-r-ctl) !important; background: var(--ro-fill) !important; box-shadow: none !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-elv > .phead.ro-elh .ro-elseg button { min-height: 28px !important; height: auto !important; padding: 0 12px !important; border: 0 !important; border-radius: 7px !important; background: none !important; color: var(--ro-ink) !important; font: 500 13px/1 var(--ro-font) !important; box-shadow: none !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-elv > .phead.ro-elh .ro-elseg button[aria-pressed="true"] { background: var(--ro-card) !important; font-weight: 600 !important; box-shadow: 0 1px 2px rgba(0, 0, 0, .1) !important; }
