@@ -408,6 +408,17 @@ html.ro #view .ro-hd .ro-hd-s { font: 500 15px/1.2 var(--ro-font); color: var(--
 .ro-bar i.ro-wtxt { background: var(--ro-warn); }
 .ro-pnv b.ro-late { color: var(--ro-late); }
 
+/* ---------- Undirflokkar (ro.js › roRL): flokkalitur sem rönd vinstra megin á línu ---------- */
+.ro-row[data-ro-rl] { box-shadow: inset 3px 0 0 var(--ro-rl); }
+
+/* ---------- Viðskiptavinir (ro-vidskiptavinir.js) ---------- */
+.ro-av.ro-vsav { width: 28px; height: 28px; background: var(--ro-fill); color: var(--ro-ink2); font-size: 11px; }
+.ro-vss { display: flex; flex-direction: column; min-width: 0; font: var(--ro-t-body); color: var(--ro-ink2); }
+.ro-vss > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ro-vss small { font: var(--ro-t-sub); color: var(--ro-ink3); }
+.ro-pns.ro-vsoff { color: var(--ro-ink3); }
+.ro-vsl { padding: 10px 14px 4px; font: 600 12.5px/1.2 var(--ro-font); color: var(--ro-ink3); border-bottom: .5px solid var(--ro-line); background: var(--ro-card); }
+.ro-grp > .ro-vsl:first-child { padding-top: 8px; }
 /* ---------- Vörulisti (ro-vorulisti.js) ---------- */
 .ro-vorur .ro-vlr > .ro-pnnr { min-width: 56px; font-size: 13px; }
 .ro-vlt { font: 500 14px/1.3 var(--ro-font); color: var(--ro-ink2); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
