@@ -14,7 +14,9 @@
   const virkt = () => get() && !vett() && !document.body.classList.contains("solowin");
   window.roVirkt = virkt;
 
-  const LIT = { heim: "#0A6CDB", timar: "#2C7A57", dagatal: "#D9483B", pantanir: "#E8833A", tilbod: "#8E6BD6", fjarmal: "#5E6976", verkefni: "#3E8E7E", vidsk: "#2B8A9E", bunadur: "#C47A3A" };
+  // Litur eftir hópi (palletta A · Fjörður, ákvörðun Dags 4.12.2026): Mitt · Sala/Vinna · Skrár; annað (Meira) grátt
+  const HOPLIT = ["var(--ro-g1)", "var(--ro-g2)", "var(--ro-g3)"];
+  const litur = k => { try { const i = skipan().hopar.findIndex(([, xs]) => xs.some(x => x.k === k)); return HOPLIT[i] || "var(--ro-ink3)"; } catch (e) { return "var(--ro-ink3)"; } };
   const SECS = () => { try { return SECTIONS; } catch (e) { return []; } };
   const by = k => SECS().find(x => x.k === k);
   function skipan() {
@@ -30,6 +32,7 @@
   function virkur() {
     let t; try { t = tab; } catch (e) { return null; }
     if (t === "leit" || t === "stillingar") return null;
+    if (t === "upphaf") return by("heim");   // upphafsskjár tölvunnar = Í dag
     let cur = null; try { cur = secOf(t); } catch (e) {}
     try { if (typeof DETAIL === "string" && DETAIL) { const dk = DETAIL.split(":")[0], did = DETAIL.slice(DETAIL.indexOf(":") + 1);
       const k = dk === "tb" ? ((window.salaAPI?.PN() || []).some(P => P.id === did) ? "pantanir" : "tilbod") : ({ verk: "verkefni", reikn: "fjarmal", vsk: "vidsk", vara: "bunadur" })[dk];
@@ -47,7 +50,7 @@
 
   // Tímar opnast á „Vikan mín“ (ro-timar.js) – eigin tímar fyrst; Yfirlit tíma (teymið) er flipi á skjánum
   const fyrsti = x => x.k === "timar" && window.roSkjair?.timar && x.tabs.some(t => t[0] === "timar") ? "timar" : x.tabs[0][0];
-  const lidur = (x, cur, n) => `<button type="button" class="ro-item" data-ro-tab="${E(fyrsti(x))}"${x === cur ? ' aria-current="page"' : ""}><span class="ro-dot" style="--c:${LIT[x.k] || "var(--ro-ink3)"}">${x.ic || ""}</span><span>${E(x.l)}</span>${n ? `<span class="ro-n">${E(n)}</span>` : ""}</button>`;
+  const lidur = (x, cur, n) => `<button type="button" class="ro-item" data-ro-tab="${E(fyrsti(x))}"${x === cur ? ' aria-current="page"' : ""}><span class="ro-dot" style="--c:${litur(x.k)}">${x.ic || ""}</span><span>${E(x.l)}</span>${n ? `<span class="ro-n">${E(n)}</span>` : ""}</button>`;
 
   /* ---------- Vinstri stika ---------- */
   function byggjaStiku() {
@@ -124,10 +127,12 @@
      Teiknað yfir #view eftir að appið hefur teiknað, aðeins á lista-/yfirlitsskjá (ekkert atriði opið). */
   function skjar() {
     let t, det; try { t = tab; det = DETAIL; } catch (e) { return; }
-    const f = window.roSkjair?.[t], v = document.getElementById("view");
-    if (!v) return; if (!f || det) { if (v.classList.contains("ro-v")) { v.classList.remove("ro-v"); v.style.removeProperty("background"); } return; }
+    let gogn = false; try { gogn = !!S; } catch (e) {}   // ekkert teiknað fyrr en gögnin eru komin (innskráning, opnunarskjár)
+    const f = gogn ? window.roSkjair?.[t] : null, v = document.getElementById("view");
+    if (!v) return; if (!f || det) { if (v.classList.contains("ro-v")) { v.classList.remove("ro-v"); v.style.removeProperty("background"); } window.roTikk?.(); return; }
     // Eldra CSS setur bakgrunn #view með !important – Ró-skjár er á gráum grunni með hvítum hópum
     v.innerHTML = f(); v.classList.add("ro-v"); v.style.setProperty("background", "var(--ro-bg)", "important");
+    window.roTikk?.();
   }
   // Efnið byrjar hægra megin við stikuna. Eldra CSS gefur body 60 px (tákn-stika) á 1024–1279 px og 236 px yfir því, með !important –
   // því er bilið sett með innfelldum stíl og fylgir breidd gluggans.

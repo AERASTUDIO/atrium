@@ -36,6 +36,7 @@
     if (typeof tab === "undefined" || typeof DETAIL === "undefined" || DETAIL) return;
     if (tab !== "yfirlit" && tab !== "upphaf") return;
     const v = document.getElementById("view"); if (!v || v.querySelector(".fsk") || !synilegt()) return;
+    const ro = v.querySelector(".ro-fsk"); if (ro) { ro.insertAdjacentHTML("beforeend", html()); return; }   // Ró (ro-idag.js): á eftir Núna
     const st = v.querySelector(".ustart .ustcol");
     if (st) { st.insertAdjacentHTML("beforeend", html()); if (st.closest(".ustdark")) st.querySelector(".fsk").classList.add("fsk-dokk"); return; }
     const sm = v.querySelector(".smheim .smbody"); if (sm) { (sm.firstElementChild || sm).insertAdjacentHTML(sm.firstElementChild ? "afterend" : "afterbegin", html()); return; }   // símaskel 2.155: undir lykilspjaldinu
