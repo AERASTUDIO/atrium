@@ -1552,8 +1552,13 @@
       if (P.stada === "Afhent" && (!window.pnSkil || pnSkil(P)) && til && til <= t) ag.push({ time: hm(P.til), title: [P.nr, P.heiti].filter(Boolean).join(" "), sub: who, kind: til < t ? "Skil – seint" : "Skil pöntunar", open: "tb:" + P.id, late: til < t });
     });
     ag.sort((x, y) => (x.time || "99").localeCompare(y.time || "99"));
-    const rows = ag.map(a => `<div class="udsr${a.late ? " late" : ""}" ${a.open ? `data-open="${E(a.open)}" role="button" tabindex="0"` : ""}><span class="udst">${E(a.time || "–")}</span><span class="udsx"><b>${E(a.title)}</b>${a.sub ? `<small>${E(a.sub)}</small>` : ""}</span><span class="r">${pill(a.kind, a.late ? "late" : "")}</span></div>`).join("");
-    return `<section class="card ucard udags"><div class="uhch"><h3>Dagurinn${ag.length ? ` <span class="m">${ag.length}</span>` : ""}</h3><a href="#" data-act="tab:dteymi">Dagatal →</a></div>${rows || `<div class="uempty">Ekkert á dagskrá í dag.</div>`}</section>`;
+    // 2.238.0 (U1): Dagurinn sem tímalína – lóðrétt lína, liðið dofnar, blá núna-lína milli liðins og komandi
+    let nuEnd = ""; { const n = new Date(), nu = String(n.getHours()).padStart(2, "0") + ":" + String(n.getMinutes()).padStart(2, "0"); let sett = false;
+      ag.forEach(a => { if (a.time && a.time < nu && !a.late) a.past = true; if (!sett && (!a.time || a.time >= nu)) { a.nu = nu; sett = true; } });
+      if (!sett && ag.length) nuEnd = nu; }
+    const rows = ag.map(a => `${a.nu ? `<div class="udnow" aria-label="Núna"><span>${E(a.nu)}</span></div>` : ""}<div class="udsr${a.late ? " late" : ""}${a.past ? " past" : ""} k-${/Afhending|Leiga út/.test(a.kind) ? "afh" : /Skil/.test(a.kind) && !/seint/.test(a.kind) ? "skil" : /seint/.test(a.kind) ? "late" : /Fund/i.test(a.kind) ? "fund" : "ann"}" ${a.open ? `data-open="${E(a.open)}" role="button" tabindex="0"` : ""}><span class="udst">${E(a.time || "–")}</span><span class="udsx"><b>${E(a.title)}</b>${a.sub ? `<small>${E(a.sub)}</small>` : ""}</span><span class="r">${pill(a.kind, a.late ? "late" : "")}</span></div>`).join("");
+    const rowsN = rows + (nuEnd ? `<div class="udnow" aria-label="Núna"><span>${E(nuEnd)}</span></div>` : "");
+    return `<section class="card ucard udags"><div class="uhch"><h3>Dagurinn${ag.length ? ` <span class="m">${ag.length}</span>` : ""}</h3><a href="#" data-act="tab:dteymi">Dagatal →</a></div>${rowsN || `<div class="uempty">Ekkert á dagskrá í dag.</div>`}</section>`;
   }
   // Lesnar tilkynningar (á þessu tæki)
   const SEENK = "u1seen:" + (window.ORG?.lsForskeyti || "");
