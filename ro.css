@@ -76,6 +76,8 @@ html.ro[data-theme="dark"] {
 
 /* ---------- Grunnur: bakgrunnur ---------- */
 html.ro, html.ro body { background: var(--ro-bg); }
+/* u4.css litar html dökkt (#05090C, bakgrunnur „lif“) með sterkari veljara – undir stuttum skjá í síma sást sú rönd */
+html.ro:not(#ra):not(#rb):not(#rc) { background: var(--ro-bg) !important; }
 
 /* ---------- Vinstri stika (tölva) ---------- */
 .ro-side { display: none; }
@@ -472,3 +474,18 @@ html.ro[data-utlit="u4"]:not(#ra):not(#rb) body #login #login-msg:not(:empty) { 
    Litur uppsetningar ræður (<m>/utlit.css setur --spl-bg, reglur U3: eigin litir á opnunarskjá); annars dökkur Ró-grunnur. */
 html.ro[data-utlit="u4"]:not(#ra):not(#rb) #splash { background: var(--spl-bg, #10141A) !important; }
 html.ro[data-utlit="u4"]:not(#ra):not(#rb) #splash::before, html.ro[data-utlit="u4"]:not(#ra):not(#rb) #splash::after { content: none !important; }
+
+/* Ég og stillingar (ro-meira.js, flipinn „meira“): prófíll efst, svo hópar eins og listarnir. Hnappalínur nota .ro-row. */
+.ro-eg .ro-mmp { margin-top: var(--ro-s4); }
+.ro-eg .ro-mmp .ro-row { min-height: 72px; }
+.ro-eg .ro-mmav { width: 44px; height: 44px; font-size: 15px; background: var(--ro-pri); color: var(--ro-on-pri); }
+.ro-eg .ro-mmr { width: 100%; border-left: 0; border-right: 0; border-top: 0; background: none; font: inherit; text-align: left; }
+.ro-eg .ro-mmi { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 8px; background: var(--ro-fill); color: var(--ro-ink2); }
+.ro-eg .ro-mmi svg, .ro-eg .ro-mmch svg { width: 17px; height: 17px; }
+.ro-eg .ro-mmch { color: var(--ro-ink3); display: grid; }
+.ro-eg .ro-mmut { margin-top: var(--ro-s5, 24px); }
+.ro-eg .ro-mmout { grid-template-columns: 1fr; text-align: center; }
+.ro-eg .ro-mmout > span:empty { display: none; }
+.ro-eg .ro-mmout b { color: var(--ro-acc); font-weight: 500; }   /* ekki rautt: stöðulitir aðeins fyrir stöðu (U3) */
+.ro-eg .ro-mmft { display: flex; flex-direction: column; align-items: center; gap: var(--ro-s2); margin: var(--ro-s6, 32px) 0 var(--ro-s4); font: var(--ro-t-sub); color: var(--ro-ink3); }
+.ro-eg .ro-mmft img { height: 18px; width: auto; opacity: .8; }
