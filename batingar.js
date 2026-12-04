@@ -34,7 +34,7 @@
       ${s.out.map(a => `<div class="tbsr"><span class="tbsv">Vantar ${E(a.short)} × ${E(a.v.heiti)}</span><span class="tbsb">${a.alts.length ? a.alts.map(x => `<button type="button" class="btn sm" data-act="tbalt:${E(T.id)}:${E(a.v.id)}:${E(x.v.id)}:${a.short}">Nota ${E(x.v.heiti)} <small>· ${x.laus} laus</small></button>`).join("") : `<small class="tblno">Enginn staðgengill laus</small>`}</span></div>`).join("")}
       ${s.shifts.length ? `<div class="tbsr"><span class="tbsv mut">Eða færa um</span><span class="tbsb">${s.shifts.map(x => `<button type="button" class="btn sm" data-act="tbshift:${E(T.id)}:${x.fra}:${x.til}">${x.n > 0 ? "+" : "−"}${Math.abs(x.n)} ${Math.abs(x.n) === 1 ? "dag" : "daga"} <small>· ${df(x.fra)}–${df(x.til)}</small></button>`).join("")}</span></div>` : ""}</section>`;
   }
-  const wrapTbL = () => { const D = window.DETAIL_EXT; if (!D?.tb || D.tb.__lausn) return; const o = D.tb; D.tb = id => { const h = o(id); return h ? h + tbLausnir(id) : h; }; D.tb.__lausn = 1; };
+  const wrapTbL = () => { const D = window.DETAIL_EXT; if (!D?.tb || D.tb.__lausn) return; const o = D.tb; D.tb = id => { const h = o(id); return h && !h.includes("card tblaus") ? h + tbLausnir(id) : h; }; D.tb.__lausn = 1; };
   wrapTbL(); setTimeout(wrapTbL, 0);
   const saveTB = (id, fn) => saveSnapshot(s => { const q = (s.tilbod || []).find(x => x.id === id); if (q) fn(q, s); });
   Object.assign(window.ACT_EXT = window.ACT_EXT || {}, {
