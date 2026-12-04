@@ -1442,7 +1442,7 @@ html:not(#u2a):not(#u2b) body.kerfi #view .udh2 .ptitle{word-break:normal!import
 
 /* 2.145.16 – Langir listar: vafrinn reiknar aðeins út línur sem sjást (hinar fá áætlaða hæð þar til skrunað er að þeim) */
 #view :is(.urow,.lrow,.u2pA,.vrow,.trow){content-visibility:auto;contain-intrinsic-size:auto 56px}
-#view .u2hid{display:none!important}
+html:not(#s1):not(#s2):not(#s3) #view .u2hid{display:none!important}   /* sterkara en símalistinn (simi/simi.css › .smlc .urow display:flex!important), sem sýndi annars allar línur í síma */
 #view .u2more{display:block;margin:14px auto 6px;height:40px;padding:0 22px;border:0;border-radius:var(--r-hn);background:var(--surface,#fff);color:var(--ink,#0F1720);font:inherit;font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 1px 2px rgba(15,23,32,.06),0 10px 24px -18px rgba(15,23,32,.35)}
 #view .u2more:hover{background:var(--hover,#EEF1F4)}
 

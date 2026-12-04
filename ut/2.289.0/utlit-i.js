@@ -492,11 +492,15 @@
   };
   function applyFilt(sl) {
     const q = fold(flt.trim()), rows = sl.querySelectorAll(".urow,.lrow,.vrow,.row,.item,.porow,tr");
-    rows.forEach(n => { if (n.closest(".phead,.spfilt") || n.matches(".ucols")) return; n.style.display = !q || fold(keyText(n)).includes(q) ? "" : "none"; });
+    // Falið með !important: símalistinn (simi/simi.css › .smlc .urow) setur display með !important, sem venjulegt inline-gildi vinnur ekki – leitin síaði ekkert í síma
+    const syna = (n, s) => { if (s) n.style.removeProperty("display"); else n.style.setProperty("display", "none", "important"); };
+    rows.forEach(n => { if (n.closest(".phead,.spfilt") || n.matches(".ucols")) return; syna(n, !q || fold(keyText(n)).includes(q)); });
     // fela hópfyrirsagnir sem standa eftir tómar
-    sl.querySelectorAll(".ugrp").forEach(g => { let x = g.nextElementSibling, any = false; while (x && !x.matches(".ugrp")) { if (x.style.display !== "none" && (x.matches(".urow,.lrow,.porow"))) { any = true; break; } x = x.nextElementSibling; } g.style.display = !q || any ? "" : "none"; });
+    sl.querySelectorAll(".ugrp").forEach(g => { let x = g.nextElementSibling, any = false; while (x && !x.matches(".ugrp")) { if (x.style.display !== "none" && (x.matches(".urow,.lrow,.porow"))) { any = true; break; } x = x.nextElementSibling; } syna(g, !q || any); });
+    // Símaspjöld (listify í simi/rammi.js) sem standa eftir tóm
+    sl.querySelectorAll(".smlist > .smlc").forEach(c => syna(c, !q || [...c.querySelectorAll(".urow,.lrow,.porow")].some(n => n.style.display !== "none")));
     let e0 = sl.querySelector(".fltnone"), vis = [...rows].some(n => n.style.display !== "none" && !n.closest(".phead"));
-    if (q && !vis) { if (!e0) sl.querySelector(".spfoot")?.insertAdjacentHTML("beforebegin", `<div class="uempty fltnone">Ekkert fannst fyrir „${esc(flt.trim())}“.</div>`); } else e0?.remove();
+    if (q && !vis) { if (e0) e0.textContent = `Ekkert fannst fyrir „${flt.trim()}“.`; else { const ft = sl.querySelector(".spfoot"), ml = sl.querySelector(".smlist"), h = `<div class="uempty fltnone">Ekkert fannst fyrir „${esc(flt.trim())}“.</div>`; if (ft) ft.insertAdjacentHTML("beforebegin", h); else ml?.insertAdjacentHTML("beforebegin", h); } } else e0?.remove();
   }
 
   // Upphafsskjár: ekkert valið í vinstri stiku – aðeins merkið, þrívítt og snýst (CSS 3D, engin aukasöfn)
