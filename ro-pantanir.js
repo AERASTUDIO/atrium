@@ -1,7 +1,7 @@
 /* Ró – Pantanir (4.12.2026). Aðeins þegar Ró er virkt (ro.js › roVirkt()); ro.js kallar á window.roSkjair[tab]().
    Sömu gögn, síur, röð og áfangastaðir og eldri listinn: UI1V.pantanir/pnl/pns/pnt (ui1-skjair.js › pnList) reiknar
    og skilar window.__roPN (síur með fjölda, pantanir í sömu röð, tapAttr hverrar). Hér er aðeins teiknað:
-   - sími: flokkaður listi (Seint · Í dag · Á morgun · Næstu 7 dagar · Síðar · Afhent), staða sem hringur, dagur hægra megin
+   - sími: flokkaður listi (Seint · Ekki afhent · Í dag · Á morgun · Næstu 7 dagar · Síðar · Afhent), staða sem hringur, dagur hægra megin
      (engin upphæð í síma – eldri símalistinn sýndi hana ekki);
    - breiður listi (WIDE() í ui1-skjair.js, sama og eldri taflan): sama flokkun í töflu – Nr., Heiti, (Verkefni), Afhending, Skil, (Stofnandi), Upphæð, Staða;
    - svið (Leiga · Sala · Þjónusta) eru sía, ekki flipar (ákvörðun Dags 4.12.2026); flipar skjásins: Listi · Yfirlit.
@@ -29,13 +29,14 @@
 
   function flokka(xs, f) {
     if (f === "lokid") {   // lokið: eftir mánuði, nýjast fyrst
-      const m = new Map(); [...xs].sort((a, b) => String(b.til || b.fra).localeCompare(String(a.til || a.fra))).forEach(it => { const x = dd(it.til || it.fra), k = x ? MNL[x.getMonth()] + " " + x.getFullYear() : "Án dagsetningar"; if (!m.has(k)) m.set(k, []); m.get(k).push(it); });
+      const m = new Map(); [...xs].sort((a, b) => String(b.til || b.fra || "").localeCompare(String(a.til || a.fra || ""))).forEach(it => { const x = dd(it.til || it.fra), k = x ? MNL[x.getMonth()] + " " + x.getFullYear() : "Án dagsetningar"; if (!m.has(k)) m.set(k, []); m.get(k).push(it); });
       return [...m];
     }
-    const G = [["Seint", []], ["Í dag", []], ["Á morgun", []], ["Næstu 7 dagar", []], ["Síðar", []], ["Án dagsetningar", []], ["Afhent", []], ["Lokið", []]];
+    const G = [["Seint", []], ["Ekki afhent", []], ["Í dag", []], ["Á morgun", []], ["Næstu 7 dagar", []], ["Síðar", []], ["Án dagsetningar", []], ["Afhent", []], ["Lokið", []]];
     const g = k => G.find(x => x[0] === k)[1];
     xs.forEach(it => { if (["Skilað", "Lokið"].includes(it.stada)) return g("Lokið").push(it);
-      if (seint(it) || yfir(it)) return g("Seint").push(it);
+      if (seint(it)) return g("Seint").push(it);   // sama og sían Seint
+      if (yfir(it)) return g("Ekki afhent").push(it);   // Ný/Staðfest og afhendingardagur liðinn
       if (afhent(it)) return g("Afhent").push(it);
       const n = dagar(lykill(it)); g(n == null ? "Án dagsetningar" : n <= 0 ? "Í dag" : n === 1 ? "Á morgun" : n <= 7 ? "Næstu 7 dagar" : "Síðar").push(it); });
     G.forEach(([, L]) => L.sort((a, b) => String(lykill(a) || "9").localeCompare(String(lykill(b) || "9"))));
@@ -83,7 +84,7 @@
     const W = !!D.wide, G = flokka(D.xs, D.sq ? "" : D.f);
     const vk = W && D.xs.some(it => it.verk), sf = W && D.xs.some(it => it.sf);
     const haus = W ? `<div class="ro-pnh" style="--pn:${dalkar(vk, sf)}" aria-hidden="true"><span></span><span>Nr.</span><span>Heiti</span>${vk ? "<span>Verkefni</span>" : ""}<span>Afhending</span><span>Skil</span>${sf ? "<span>Stofnandi</span>" : ""}<span class="ro-r">Upphæð</span><span class="ro-r">Staða</span></div>` : "";
-    const listi = G.map(([h, L]) => `<div class="ro-gh"><span><b class="${h === "Seint" ? "ro-late" : h === "Í dag" ? "ro-idag" : ""}">${E(h)}</b> · ${L.length}</span></div>
+    const listi = G.map(([h, L]) => `<div class="ro-gh"><span><b class="${h === "Seint" || h === "Ekki afhent" ? "ro-late" : h === "Í dag" ? "ro-idag" : ""}">${E(h)}</b> · ${L.length}</span></div>
       <div class="ro-grp${W ? " ro-tafla" : ""}" style="${W ? "--pn:" + dalkar(vk, sf) : ""}">${L.map(it => W ? toflurod(it, vk, sf) : simaRod(it)).join("")}</div>`).join("");
     const tomt = `<div class="ro-grp" style="margin-top:var(--ro-s4)"><div class="ro-empty"><b>${D.sq ? "Engin pöntun passar við leitina" : "Engar pantanir hér"}</b>${D.sq ? "" : "Skráðu pöntun eða veldu aðra síu."}${D.sq ? "" : `<button type="button" class="ro-btn ro-t" data-act="fabnew:pantanir">+ Pöntun</button>`}</div></div>`;
     const bell = document.querySelector("#view .smbell")?.outerHTML || "";
