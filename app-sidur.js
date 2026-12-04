@@ -279,7 +279,9 @@ function pageHead(){if(tab==="yfirlit"||tab==="leit") return "";
   /* 2.145.13: enginn „Til baka“ þegar flett er milli flipa – aðeins í atriðum (spjöldum) */
   const back=false?`<a class="pback" data-act="tab:${sec.tabs[0][0]}" role="button" tabindex="0" aria-label="Til baka – ${esc(sec.tabs[0][1])}" title="Til baka – ${esc(sec.tabs[0][1])}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="sr">${esc(sec.tabs[0][1])}</span></a>`:"";
   const seg=!hid&&vis.length>1?`<div class="seg" role="tablist" aria-label="${esc(sec.l)}">${vis.map(([k,l])=>`<button type="button" role="tab" data-act="tab:${k}" aria-selected="${k===tab}">${esc(l)}</button>`).join("")}</div>`:"";
-  return `<div class="phead">${back}<div class="phrow"><h2 class="ptitle">${esc(hid?cur[1]:sec.l)}</h2>${nb?`<button type="button" class="btn primary pnew" data-act="fabnew" aria-label="Nýtt: ${esc(nb)}" title="Nýtt: ${esc(nb)}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>`:""}</div>${seg}</div>`;}
+  /* 2.242.0 (U18): sami haus alls staðar – yfirmerki (hópurinn) og „+ Nýtt“ með texta, eins og á öðrum skjám */
+  const ttl=hid?cur[1]:sec.l, sup=ttl!==sec.l?sec.l:({meira:"Atrium",erindi:"Samskipti",postur:"Samskipti",spjall:"Samskipti"}[tab]||"");
+  return `<div class="phead">${back}${sup?`<div class="spsup">${esc(sup)}</div>`:""}<div class="phrow"><h2 class="ptitle">${esc(ttl)}</h2>${nb?`<button type="button" class="btn primary pnew u1pn" data-act="fabnew">+ ${esc(nb)}</button>`:""}</div>${seg}</div>`;}
 /* 2.120.3: Skrunstaða lista helst þegar skjárinn teiknast upp á nýtt (gögn berast, sjálfvirk drög, vistun, klukkan) – áður fór
    listinn í tölvu (.splist) alltaf efst. Fylgst er með hvaða hlutar innan #view hafa verið skrunaðir; á sama skjá er staðan sett aftur,
    og listinn (.splist) heldur stöðunni líka þegar spjald er opnað við hliðina eða lokað. */
