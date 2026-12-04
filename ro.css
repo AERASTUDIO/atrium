@@ -1047,5 +1047,5 @@ html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerf
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body :focus-visible { outline: 2px solid var(--ro-acc) !important; outline-offset: 2px !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body :is(.mrow, .ro-row, .urow, .ystep, .yfkp, .lrow, [data-open]):focus-visible { outline-offset: -2px !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body :is(input, select, textarea):focus-visible { outline-offset: 0 !important; }
-/* Minni hreyfing: tilkynningaspjaldið (u2d.css: u2drw/u2fd) rann inn þó notandinn bæði um minni hreyfingu – birtist nú strax */
-@media (prefers-reduced-motion: reduce) { html.ro:not(#ra):not(#rb):not(#rc) body :is(.adrw, .adscrim) { animation: none !important; } }
+/* Minni hreyfing: tilkynningaspjaldið (u2d.css: u2drw/u2fd) og blaðið í síma (smsheet) runnu inn þó notandinn bæði um minni hreyfingu – birtist nú strax */
+@media (prefers-reduced-motion: reduce) { html.ro:not(#ra):not(#rb):not(#rc) body :is(.adrw, .adscrim, #sheetwrap .sheet) { animation: none !important; } }
