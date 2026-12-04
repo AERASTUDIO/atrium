@@ -1460,3 +1460,8 @@ html body .udags .udsr.past{opacity:.5}
 .udnow{position:relative;height:0;border-top:2px solid #2B63A6;margin:6px 0 6px 0}
 .udnow span{position:absolute;left:0;top:-10px;background:#2B63A6;color:#fff;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;font-variant-numeric:tabular-nums}
 html:not([data-theme="light"]) .udnow{border-color:#7FB0E8}html:not([data-theme="light"]) .udnow span{background:#7FB0E8;color:#0E1418}
+html body #view [data-open]:focus-visible{outline:2px solid #2B63A6!important;outline-offset:-2px;border-radius:var(--r-innri,12px)}
+/* 2.239.0: fljótsvör í erindum */
+.erfs{max-width:170px}
+.snid{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid var(--line,#DFE3E8)}
+.snid textarea{font:inherit;font-size:14px}.snid .btn{align-self:flex-start}
