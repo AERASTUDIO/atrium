@@ -431,3 +431,26 @@ html.ro #view .ro-hd .ro-hd-s { font: 500 15px/1.2 var(--ro-font); color: var(--
 .ro-vll.ro-late, .ro-pnv small.ro-late { color: var(--ro-late); }
 .ro-vlverd svg { display: none; width: 18px; height: 18px; }
 @media (max-width: 480px) { .ro-vorur > .ro-head .ro-vlverd { min-width: 36px; padding: 0 9px; } .ro-vorur > .ro-head .ro-vlverd svg { display: block; } }
+
+/* ---------- Stillingar (ro-stillingar.js): flokkaður stillingalisti í Ró-formi ----------
+   7 auðkenni + #view svo reglurnar vinni u4.css/u2d.css (allt að 6 auðkenni). */
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-stv { --sti: var(--ro-fill); }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-stv .splist { background: transparent !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-stv .splist > .phead { background: transparent !important; box-shadow: none !important; backdrop-filter: none !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-stv .ptitle { font: var(--ro-t-title) !important; letter-spacing: -.02em !important; color: var(--ro-ink) !important; }
+@media (min-width: 1024px) { html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-stv .ro-stsup { display: none !important; } }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-stv .mgroup { padding: 0 var(--ro-s1); margin: var(--ro-s5, 24px) 0 var(--ro-s2); font: 600 13px/1.3 var(--ro-font) !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--ro-ink2) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-stv .mlist { margin: 0; border-radius: var(--ro-r-grp) !important; background: var(--ro-card) !important; box-shadow: 0 0 0 .5px var(--ro-line) !important; overflow: hidden; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-stv .mrow { background: transparent !important; box-shadow: none !important; border-bottom: .5px solid var(--ro-line); min-height: 56px; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-stv .mrow:last-child { border-bottom: 0; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-stv .mrow .mt { font: 600 14.5px/1.3 var(--ro-font); color: var(--ro-ink); }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-stv .mrow .mt small { font: 400 12px/1.35 var(--ro-font); color: var(--ro-ink3); }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-stv .mrow .mv { font: 500 13px/1.3 var(--ro-font); color: var(--ro-ink2); }
+@media (hover: hover) { html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-stv .mrow:hover { background: var(--ro-fill) !important; } }
+/* Valin undirsíða (aðeins þegar hún sést við hliðina, ≥1024 px): flötur, ekki rönd */
+@media (min-width: 1024px) { html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-stv .mrow.spsel { background: var(--ro-sel) !important; } }
+/* Undirsíða: fyrirsagnir kafla án hástafabils (U3: smámerki án bils milli stafa) */
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-stv .spdet { background: var(--ro-card) !important; box-shadow: 0 0 0 .5px var(--ro-line) !important; border-radius: var(--ro-r-grp) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-stv .viewtitle { font: 700 16px/1.3 var(--ro-font) !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--ro-ink) !important; margin-top: var(--ro-s5, 24px); }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-stv .stdet > .viewtitle:first-child { margin-top: 0; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-stv .hint { color: var(--ro-ink2) !important; }
