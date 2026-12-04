@@ -45,7 +45,9 @@
   const IC_MEIRA = IC('<circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/>');
   const IC_STILL = IC('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>');
 
-  const lidur = (x, cur, n) => `<button type="button" class="ro-item" data-ro-tab="${E(x.tabs[0][0])}"${x === cur ? ' aria-current="page"' : ""}><span class="ro-dot" style="--c:${LIT[x.k] || "var(--ro-ink3)"}">${x.ic || ""}</span><span>${E(x.l)}</span>${n ? `<span class="ro-n">${E(n)}</span>` : ""}</button>`;
+  // Tímar opnast á „Vikan mín“ (ro-timar.js) – eigin tímar fyrst; Yfirlit tíma (teymið) er flipi á skjánum
+  const fyrsti = x => x.k === "timar" && window.roSkjair?.timar && x.tabs.some(t => t[0] === "timar") ? "timar" : x.tabs[0][0];
+  const lidur = (x, cur, n) => `<button type="button" class="ro-item" data-ro-tab="${E(fyrsti(x))}"${x === cur ? ' aria-current="page"' : ""}><span class="ro-dot" style="--c:${LIT[x.k] || "var(--ro-ink3)"}">${x.ic || ""}</span><span>${E(x.l)}</span>${n ? `<span class="ro-n">${E(n)}</span>` : ""}</button>`;
 
   /* ---------- Vinstri stika ---------- */
   function byggjaStiku() {
@@ -81,7 +83,7 @@
     if (!b) { b = document.createElement("nav"); b.className = "ro-tabbar"; b.setAttribute("aria-label", "Valmynd"); document.body.appendChild(b); }
     const { simi, meira, hopar } = skipan(), cur = virkur(), B = tolur(), iBar = simi.includes(cur);
     const restin = [...hopar.flatMap(([, xs]) => xs).filter(x => !simi.includes(x)), ...meira];
-    b.innerHTML = simi.map(x => `<button type="button" class="ro-tab" data-ro-tab="${E(x.tabs[0][0])}"${x === cur ? ' aria-current="page"' : ""}>${x.ic || ""}<span>${E(x.l)}</span>${B[x.k] ? `<span class="ro-badge">${E(B[x.k])}</span>` : ""}</button>`).join("")
+    b.innerHTML = simi.map(x => `<button type="button" class="ro-tab" data-ro-tab="${E(fyrsti(x))}"${x === cur ? ' aria-current="page"' : ""}>${x.ic || ""}<span>${E(x.l)}</span>${B[x.k] ? `<span class="ro-badge">${E(B[x.k])}</span>` : ""}</button>`).join("")
       + `<button type="button" class="ro-tab" data-ro-meira${!iBar && cur && restin.includes(cur) ? ' aria-current="page"' : ""}>${IC_MEIRA}<span>${!iBar && cur && restin.includes(cur) ? E(cur.l) : "Meira"}</span></button>`;
   }
 
@@ -113,8 +115,18 @@
   /* ---------- Teikna eftir hverja teikningu appsins ---------- */
   function teikna() {
     const on = virkt(); document.documentElement.classList.toggle("ro", on);
-    if (!on) { document.querySelectorAll(".ro-side,.ro-tabbar").forEach(e => e.remove()); lokaMeira(); return; }
+    if (!on) { document.querySelectorAll(".ro-side,.ro-tabbar").forEach(e => e.remove()); lokaMeira(); const v = document.getElementById("view"); if (v?.classList.contains("ro-v")) { v.classList.remove("ro-v"); v.style.removeProperty("background"); } return; }
     try { teiknaStiku(); teiknaSima(); svidaflipar(); } catch (e) { console.warn("ro", e); }
+    try { skjar(); } catch (e) { console.warn("ro skjár", e); }
+  }
+  /* ---------- Skjáir í Ró (ro-<skjár>.js skráir sig í window.roSkjair) ----------
+     Teiknað yfir #view eftir að appið hefur teiknað, aðeins á lista-/yfirlitsskjá (ekkert atriði opið). */
+  function skjar() {
+    let t, det; try { t = tab; det = DETAIL; } catch (e) { return; }
+    const f = window.roSkjair?.[t], v = document.getElementById("view");
+    if (!v) return; if (!f || det) { if (v.classList.contains("ro-v")) { v.classList.remove("ro-v"); v.style.removeProperty("background"); } return; }
+    // Eldra CSS setur bakgrunn #view með !important – Ró-skjár er á gráum grunni með hvítum hópum
+    v.innerHTML = f(); v.classList.add("ro-v"); v.style.setProperty("background", "var(--ro-bg)", "important");
   }
   window.roTeikna = teikna;
   const hook = () => { if (typeof window.render !== "function" || window.render.__ro) return false;
