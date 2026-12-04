@@ -19,7 +19,7 @@
   }
   function haus(v) {
     vakta(v);
-    const h = v.querySelector(".uhead.hdhead, .phead.hdhead"); if (!h || h.dataset.roHaus) return;
+    const h = v.querySelector(".uhead.hdhead, .phead.hdhead"); if (!h) return; if (h.dataset.roHaus) { v.classList.add("ro-dgv"); return; }   // ro.js fjarlægir ro-dgv fyrir hverja teikningu
     const tt = h.querySelector(".ptitle"), tabs = h.querySelector(".hdtabs"); if (!tt) return;
     h.dataset.roHaus = "1"; h.classList.add("ro-hd");
     let t = ""; try { t = tab; } catch (e) {}

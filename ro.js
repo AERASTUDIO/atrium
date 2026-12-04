@@ -140,9 +140,14 @@
     let t, det; try { t = tab; det = DETAIL; } catch (e) { return; }
     let gogn = false; try { gogn = !!S; } catch (e) {}   // ekkert teiknað fyrr en gögnin eru komin (innskráning, opnunarskjár)
     const f = gogn ? window.roSkjair?.[t] : null, v = document.getElementById("view");
-    if (!v) return; if (!f || det) { if (v.classList.contains("ro-v")) { v.classList.remove("ro-v"); v.style.removeProperty("background"); }
+    if (!v) return;
+    // Klasar eldri skjáa (ro-eldri) eru fjarlægðir fyrir hverja teikningu svo CSS þeirra fylgi ekki yfir á næsta skjá; krókurinn setur sinn aftur.
+    v.classList.remove("ro-elv", "ro-dgv", "ro-pov");
+    if (!f || det) { if (v.classList.contains("ro-v")) { v.classList.remove("ro-v"); v.style.removeProperty("background"); }
       // Eldri skjár sem heldur uppbyggingu sinni en fær Ró-haus (ro-<skjár>.js skráir sig í window.roEldri[tab])
-      if (gogn && !det) { try { window.roEldri?.[t]?.(v); } catch (e) { console.warn("ro eldri", e); } }
+      // Með opnu atriði er krókurinn aðeins kallaður ef hann segist eiga við (k.opid, t.d. listinn í tvískiptum Pósti í tölvu).
+      const k = gogn ? window.roEldri?.[t] : null;
+      if (k && (!det || k.opid)) { try { k(v, det); } catch (e) { console.warn("ro eldri", e); } }
       window.roTikk?.(); return; }
     // Eldra CSS setur bakgrunn #view með !important – Ró-skjár er á gráum grunni með hvítum hópum
     v.innerHTML = f(); v.classList.add("ro-v"); v.style.setProperty("background", "var(--ro-bg)", "important");
