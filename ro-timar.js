@@ -55,6 +55,11 @@
     return R.length ? `<div class="ro-gh"><span>Núna</span></div><div class="ro-grp">${R.join("")}</div>` : "";
   }
 
+  /* Fundur telst skráður ef færsla sama dags byrjar á sama tíma og fundurinn, eða lýsing hennar inniheldur allan titil hans
+     (áður: fyrstu 8 stafir titilsins, sem gat falið óskráða fundi með svipuðu heiti, t.d. „Verkfundur 1“ og „Verkfundur 2“) */
+  const skrad = (e, it) => { const t = String(it.title || "").trim().toLowerCase(), l = String(e.lysing || "").toLowerCase(), byrj = it.o?.date ? HM(it.o.date) : "";
+    return (!!byrj && !!e.fra && e.fra === byrj && /T\d/.test(String(it.o.date))) || (!!t && l.includes(t)); };
+
   /* ---------- Vikan ---------- */
   function vikan() {
     const me = ME(), a = mondayOf(today); a.setDate(a.getDate() + 7 * st.wk);
@@ -68,7 +73,7 @@
       const di = iso(x), es = ents.filter(e => e.date === di).sort((p, q) => String(p.fra || "").localeCompare(String(q.fra || ""))), tot = es.reduce((s, e) => s + (+e.timar || 0), 0); wTot += tot;
       const helgi = i > 4, framtid = di > tIso;
       const sug = (helgi && !helg ? [] : cal.get(di) || []).filter(it => it.t === "fund")
-        .filter(it => !es.some(e => String(e.lysing || "").toLowerCase().includes(String(it.title || "").toLowerCase().slice(0, 8))));
+        .filter(it => !es.some(e => skrad(e, it)));
       if (helgi && !es.length && !sug.length) return "";
       if (framtid && !es.length && !sug.length) return "";
       const rows = es.map(e => { const p = tr(() => findProj(e.verkefniId), null), tmp = tr(() => isTmp(e.id), true);
@@ -118,5 +123,5 @@
     if (k === "skra") { kind = "tima"; const D = b.dataset; PREFILL = D.d ? { date: D.d, ...(D.p ? { pid: D.p } : {}), ...(D.desc ? { desc: D.desc } : {}), ...(D.fra && D.til ? { fra: D.fra, til: D.til } : {}) } : null; openSheet(); }
   });
   // Klukkan á línunni telur án þess að teikna skjáinn aftur (app-grunnur.js teiknar allt á mínútu fresti)
-  setInterval(() => document.querySelectorAll(".ro-kt[data-start]").forEach(el => { el.textContent = HMs((Date.now() - new Date(el.dataset.start)) / 36e5); }), 15000);
+  setInterval(() => document.documentElement.classList.contains("ro") && document.querySelectorAll(".ro-kt[data-start]").forEach(el => { el.textContent = HMs((Date.now() - new Date(el.dataset.start)) / 36e5); }), 15000);
 })();
