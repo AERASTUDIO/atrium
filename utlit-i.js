@@ -672,8 +672,9 @@
     const kpi = (l, v) => `<div class="vyk"><small>${l}</small><b>${v}</b></div>`;
     const card = (t, hint, rows, empty) => `<section class="card vyc"><h3>${t}</h3><div class="vyh">${hint}</div>${rows.length ? rows.map(([a, b]) => `<div class="vyr"><span>${a}</span><span>${b}</span></div>`).join("") : `<div class="vyh">${empty}</div>`}</section>`;
     const sw = (c, t) => `<span class="vysw"><i style="background:${c}"></i>${t}</span>`;
-    return `<div class="vyk6">${kpi("Tekjur 12 mán.", krM(tot.L + tot.S + tot.V))}${kpi("Leiga", krM(tot.L))}${kpi("Sala", krM(tot.S))}${kpi("Þjónusta", krM(tot.V))}${kpi("Opin tilboð", krM(opinV))}${fj ? kpi("Lagervirði sölu", krM(lagV)) : ""}</div>
-      <section class="card vyc"><div class="vyt"><h3>Tekjur á mánuði <span class="vyh">· m.kr. · samþykkt tilboð og pantanir</span></h3><span>${sw("#1F5A96", "Leiga")}${sw("#5E86B3", "Sala")}${sw("#9DB7D3", "Þjónusta")}</span></div><div class="vybars">${bars}</div></section>
+    // Tekjur (12 mán. og á mánuði) eru fjármál: aðeins admin – aðrir sjá opin tilboð, bókanir og lager
+    return `<div class="vyk6">${fj ? kpi("Tekjur 12 mán.", krM(tot.L + tot.S + tot.V)) + kpi("Leiga", krM(tot.L)) + kpi("Sala", krM(tot.S)) + kpi("Þjónusta", krM(tot.V)) : ""}${kpi("Opin tilboð", krM(opinV))}${fj ? kpi("Lagervirði sölu", krM(lagV)) : ""}</div>
+      ${fj ? `<section class="card vyc"><div class="vyt"><h3>Tekjur á mánuði <span class="vyh">· m.kr. · samþykkt tilboð og pantanir</span></h3><span>${sw("#1F5A96", "Leiga")}${sw("#5E86B3", "Sala")}${sw("#9DB7D3", "Þjónusta")}</span></div><div class="vybars">${bars}</div></section>` : ""}
       <div class="vy3">${card("Mest bókað", "Næstu 30 dagar", most.slice(0, 4).map(x => [esc(x.v.heiti), `${x.n} bókanir · ${x.max} af ${x.cap}`]), "Engar bókanir framundan.")}
       ${card("Uppbókað", "Íhuga að kaupa fleiri", full.slice(0, 4).map(x => [esc(x.v.heiti), `<span class="vyred">${x.max} af ${x.cap}</span>`]), "Ekkert uppbókað næstu 30 daga.")}
       ${card("Lítið á lager", "Söluvörur með 2 eða færri", lag.slice(0, 4).map(v => [esc(v.heiti), `<span class="${(+v.fjoldi || 0) === 0 ? "vyred" : ""}">${+v.fjoldi || 0} stk.</span>`]), "Allt í lagi.")}
