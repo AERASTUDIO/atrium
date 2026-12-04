@@ -1495,3 +1495,8 @@ html:not([data-theme="light"]) .mnk small.up{color:#6CCB9C}html:not([data-theme=
 .vvhs{display:flex;gap:12px;align-items:flex-start}
 .vvhs>div{display:flex;flex-direction:column;gap:2px;font-size:14px}.vvhs b{font-weight:600}.vvhs span{color:var(--muted,#5E6976)}
 .vvhn{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;background:var(--gra-soft,#E6E9EE);color:var(--ink,#0F1720)}
+/* 2.248.0 (F1): sjálfvirkt svar */
+.ssd{display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:10px}.ssd label{display:flex!important;flex-direction:row!important;align-items:center;gap:6px;margin:0!important;font-weight:500}.ssd input{width:auto!important}
+.ssdemo{display:flex;flex-direction:column;gap:4px;padding:12px 14px!important;margin:12px 0 6px;font-size:13.5px}.ssdemo span{color:var(--muted,#5E6976)}
+.erbid{color:#9C6410;font-weight:600}.erok{color:#2C7A57;font-weight:600}
+html:not([data-theme="light"]) .erbid{color:#E5B160}html:not([data-theme="light"]) .erok{color:#6CCB9C}
