@@ -66,7 +66,7 @@ html.ro, html.ro body { background: var(--ro-bg); }
 /* ---------- Vinstri stika (tölva) ---------- */
 .ro-side { display: none; }
 html.ro .ro-side {
-  position: fixed; inset: 0 auto 0 0; width: var(--ro-side-w); z-index: 40;
+  position: fixed; inset: 0 auto 0 0; width: var(--ro-side-w); box-sizing: border-box; z-index: 40;
   display: flex; flex-direction: column; gap: var(--ro-s2);
   padding: calc(var(--ro-s4) + env(safe-area-inset-top, 0px)) var(--ro-s3) var(--ro-s3);
   background: var(--ro-side); color: var(--ro-ink); font: var(--ro-t-body);
@@ -194,9 +194,52 @@ html.ro .ro-side {
 .ro-demo > div { max-width: 760px; margin: 0 auto; }
 .ro-demo .ro-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(16em, 1fr)); gap: var(--ro-s4); }
 
+/* ---------- Skjár í Ró (#view.ro-v, ro.js › skjar()) ---------- */
+.ro-skjar { max-width: 820px; padding: var(--ro-s2) 0 var(--ro-s6); font-family: var(--ro-font); color: var(--ro-ink); }
+.ro-skjar .ro-head { margin-bottom: var(--ro-s3); }
+.ro-skjar .ro-head .smbell { order: 0; }
+.ro-h2 { font: var(--ro-t-h); font-size: 20px; letter-spacing: -.01em; }
+.ro-sub2 { font: var(--ro-t-sub); color: var(--ro-ink2); margin-top: 2px; }
+.ro-wkhead { margin-top: var(--ro-s5); align-items: flex-end; }
+.ro-wkhead > div:first-child { flex: 1; min-width: 0; }
+.ro-nav-wk { display: inline-flex; gap: var(--ro-s1); }
+.ro-nav-wk .ro-btn { padding: 0 10px; }
+.ro-flipar { max-width: 100%; overflow-x: auto; scrollbar-width: none; margin-bottom: var(--ro-s2); }
+.ro-flipar::-webkit-scrollbar { display: none; }
+.ro-af { font: var(--ro-t-sub); color: var(--ro-ink2); }
+.ro-stat .ro-af { display: block; margin-top: 2px; }
+.ro-stat b .ro-af { display: inline; font-size: 13px; }
+.ro-bar { display: block; height: 4px; margin-top: var(--ro-s2); border-radius: 2px; background: var(--ro-fill); overflow: hidden; }
+.ro-bar i { display: block; height: 100%; border-radius: 2px; background: var(--ro-acc); }
+.ro-gh b { font-weight: 600; color: var(--ro-ink); }
+.ro-gh b.ro-idag { color: var(--ro-acc); }
+.ro-akt { display: inline-flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: var(--ro-s2); }
+.ro-kt { font: var(--ro-t-row); font-variant-numeric: tabular-nums; color: var(--ro-ink2); }
+.ro-row.ro-add { width: 100%; border-left: 0; border-right: 0; border-top: 0; background: none; font: inherit; text-align: left; color: var(--ro-acc); }
+.ro-row.ro-add b { font-weight: 500; }
+/* Upphafstími færslu fremst í línu (í stað stöðuhrings) – færslur eru skráðar, ekki verk sem klárast */
+.ro-kl { width: 3em; font: var(--ro-t-sub); font-variant-numeric: tabular-nums; color: var(--ro-ink2); }
+.ro-kl.ro-live { color: var(--ro-good); font-weight: 600; }
+.ro-sug .ro-kl { color: var(--ro-warn); }
+.ro-sug b { color: var(--ro-ink2); font-weight: 500; }
+.ro-kl.ro-plus { position: relative; align-self: stretch; }
+.ro-kl.ro-plus::before, .ro-kl.ro-plus::after { content: ""; position: absolute; left: 0; top: 50%; width: 12px; height: 1.75px; border-radius: 1px; background: var(--ro-acc); transform: translate(0, -50%); }
+.ro-kl.ro-plus::after { transform: translate(0, -50%) rotate(90deg); }
+.ro-stats.ro-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 600px) {
+  .ro-stats.ro-3 .ro-stat { padding: 10px; }
+  .ro-stats.ro-3 .ro-stat b { font-size: 19px; }
+  .ro-stats.ro-3 .ro-stat b .ro-af { display: block; }
+  .ro-row.ro-nu { grid-template-columns: auto minmax(0, 1fr); }
+  .ro-row.ro-nu > .ro-end { grid-column: 2; justify-content: flex-start; padding-bottom: 4px; }
+  .ro-wkhead .ro-btn.ro-t { order: 3; }
+}
+
 /* ---------- Eldri umgjörð falin þegar Ró er virkt ----------
    (!important er nauðsynlegt hér: eldra CSS sýnir þessa hluta með !important og auðkennum) */
 html.ro #u4bg, html.ro body > .side, html.ro #subnav2, html.ro #pvnew, html.ro #pvver, html.ro #mbtn { display: none !important; }
 @media (max-width: 1023px) { html.ro #tbar { display: none !important; } }
+/* Skjár í Ró hefur sinn „+“ hnapp í hausnum */
+html.ro body:has(#view.ro-v) #fab { display: none !important; }
 /* Sviðaflipar (Leiga · Sala · Þjónusta) hverfa úr hausflipum – listinn „Öll“ sýnir allt; sía kemur með hverjum skjá.
    Faldir með innfelldum stíl í ro.js (svidaflipar()), því eldra CSS sýnir þá með !important. */
