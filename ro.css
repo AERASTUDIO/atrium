@@ -527,3 +527,21 @@ html.ro:not(#ra):not(#rb):not(#rc) .msg.ok { background: color-mix(in srgb, var(
    Eins og .ro-empty á Ró-skjánum: heill flötur í kort-lit í stað brotalínu, grár texti í miðju. Innan spjalds sést
    flöturinn ekki (sami litur), svo þetta á líka við um tómar stöður inni í spjöldum. */
 html.ro:not(#ra):not(#rb):not(#rc) body.kerfi #view .empty { border: 0 !important; background: var(--ro-card) !important; border-radius: var(--ro-r-grp) !important; color: var(--ro-ink2) !important; font: var(--ro-t-body) !important; padding: var(--ro-s6) var(--ro-s4) !important; text-align: center; }
+
+/* ---------- Dagatal – Ró-uppbygging (ro-dagatal.js › uppbygging) ----------
+   Haus í þremur röðum: titill + aðalaðgerð + bjalla · flipar · stjórnstika sýnarinnar. Grindin (vika, mánuður, tímalína) í kort-lit á Ró-grunni. */
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-dgv { background: var(--ro-bg) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-hd { display: flex !important; flex-direction: column !important; align-items: stretch !important; gap: var(--ro-s3) !important; position: static !important; background: transparent !important; border: 0 !important; box-shadow: none !important; padding-top: var(--ro-s2) !important; padding-bottom: var(--ro-s3) !important; margin: 0 0 var(--ro-s2) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-hd > div:not(.ro-dg-top):not(.uhr):not(.ucalctl):empty, html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-hd .phrow:empty { display: none !important; }
+html.ro #view .ro-dg-top { display: flex; align-items: center; gap: var(--ro-s2); min-width: 0; }
+@media (min-width: 1024px) { html.ro #view .ro-dg-top { padding-right: 56px; } }   /* bjallan er föst efst til hægri í tölvu, eins og á listaskjánum */
+html.ro #view .ro-dg-tt { display: flex; align-items: baseline; gap: var(--ro-s3); min-width: 0; }
+html.ro #view .ro-dg-tt .ro-hd-t { margin: 0 !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-hd > .ro-hd-f { align-self: flex-start; margin: 0 !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-hd :is(.uhr, .ucalctl) { display: flex !important; flex-wrap: wrap !important; align-items: center !important; justify-content: flex-start !important; gap: var(--ro-s2) !important; margin: 0 !important; width: auto !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-dg-ny { background: var(--ro-pri) !important; color: var(--ro-on-pri) !important; border: 0 !important; border-radius: var(--ro-r-btn) !important; box-shadow: none !important; white-space: nowrap; }
+/* Verk: „+ Verk“ er komið í hausinn (afrit) – upprunalegi í síustikunni falinn */
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-dgv .vpbar .vpnew { display: none !important; }
+/* Grindin: kort-litur, Ró-horn, fín lína í stað skugga */
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-dgv :is(.card.dwk, .card.vpwk, .cal, .split) { background: var(--ro-card) !important; border-radius: var(--ro-r-grp) !important; box-shadow: 0 0 0 .5px var(--ro-line) !important; border: 0 !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-hd.uhead { padding-left: 0 !important; padding-right: 0 !important; }
