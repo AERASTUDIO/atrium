@@ -284,6 +284,10 @@
     const api = window.salaAPI; if (!api) return "";
     const iso = isoD(today), allL = api.VR().filter(v => api.vDeild(v) === "leiga" && v.tegund !== "vinna"), f = st.vf.lvorur || "", fk = st.vf.lvorurF || "", fls = [...new Set(allL.map(v => v.flokkur).filter(Boolean))].sort((a, b) => a.localeCompare(b, "is"));
     const xs = allL.filter(v => SQ() || (!f || (f === "pakki" ? v.tegund === "pakki" : v.tegund !== "pakki")) && (!fk || v.flokkur === fk)).sort((a, b) => String(a.nr || "").localeCompare(String(b.nr || ""), "is", { numeric: true }));
+    if (document.documentElement.classList.contains("ro")) window.__roVL = { key: "lvorur", teg: "leiga", f, fk, fls, sq: SQ(), wide: WIDE(), ny: "Búnaður", verd: !!tr0(() => can("fjarmal")), vnr: window.vnrMissingHTML ? vnrMissingHTML("leiga") : "",
+      sia: [["", "Allt", allL.length], ["bunadur", "Búnaður", null], ["pakki", "Pakkar", null]], fkey: "lvorurF",
+      xs: xs.map(v => { const pk = v.tegund === "pakki", tot = +v.fjoldi || 0, nx = WIDE() ? api.TB().filter(T => T.fra && T.fra >= iso && !["Hafnað", "Skilað", "Lokið"].includes(T.stada) && (T.linur || []).some(l => String(l.v) === String(v.id))).sort((a, b) => String(a.fra).localeCompare(String(b.fra)))[0] : null;
+        return { at: tapAttr("vara", v.id), g: pk ? "Pakkar" : (String(v.nr || "").split("-")[0] || "–") + (v.flokkur ? " · " + v.flokkur : ""), nr: v.nr || "", heiti: v.heiti || "", fl: pk ? "Pakki" : v.flokkur || "", pk, tot, laust: pk ? null : Math.max(0, tot - u1Ovirk(v) - (api.upptekid(v.id, iso, iso).max || 0)), ov: pk ? 0 : u1Ovirk(v), skemmd: u1OpinSkemmd(v), takn: window.bunTakn ? bunTakn(v) : "", naest: nx ? { d: nx.fra, nr: nx.nr || "" } : null, verd: kr(v.leiguverd) }; }) };
     let h = "", last = "";
     xs.forEach(v => { const g = v.tegund === "pakki" ? "Pakkar" : (String(v.nr || "").split("-")[0] || "–") + (v.flokkur ? " · " + v.flokkur : ""); if (g !== last) { h += grpH(g); last = g; }
       const tot = +v.fjoldi || 0, free = v.tegund === "pakki" ? "" : Math.max(0, tot - u1Ovirk(v) - (api.upptekid(v.id, iso, iso).max || 0));
@@ -298,16 +302,20 @@
   U.svorur = function () {
     const api = window.salaAPI; if (!api) return "";
     const fr = {}; api.TB().filter(T => ["Drög", "Sent"].includes(T.stada)).forEach(T => (T.linur || []).forEach(l => { if (l.teg === "sala" && l.v) fr[l.v] = (fr[l.v] || 0) + (+l.magn || 0); }));
+    const fj = !!tr0(() => can("fjarmal"));   // innkaupsverð er fjármál: aðeins admin
     const allS = api.VR().filter(v => api.vDeild(v) === "sala" && v.tegund !== "vinna"), sf = st.vf.svorur || "", sk = st.vf.svorurF || "", low0 = v => (+v.fjoldi || 0) <= (+v.lagmark || 2);
     const xs = allS.filter(v => SQ() || (!sf || low0(v)) && (!sk || v.flokkur === sk)).sort((a, b) => String(a.flokkur || "").localeCompare(String(b.flokkur || ""), "is") || String(a.nr || "").localeCompare(String(b.nr || ""), "is", { numeric: true }));
+    if (document.documentElement.classList.contains("ro")) window.__roVL = { key: "svorur", teg: "sala", fj, f: sf, fk: sk, fls: [...new Set(allS.map(v => v.flokkur).filter(Boolean))].sort((a, b) => a.localeCompare(b, "is")), sq: SQ(), wide: WIDE(), ny: "Vara", verd: !!tr0(() => can("fjarmal")), vnr: window.vnrMissingHTML ? vnrMissingHTML("sala") : "",
+      sia: [["", "Allar", allS.length], ["low", "Undir lágmarki", allS.filter(low0).length]], fkey: "svorurF",
+      xs: xs.map(v => { const tot = +v.fjoldi || 0; return { at: tapAttr("vara", v.id) + (v.strikamerki || v.fnr ? ` data-k="${E([v.strikamerki, v.fnr].filter(Boolean).join(" "))}"` : ""), g: v.flokkur || "Annað", nr: v.nr || "", heiti: v.heiti || "", fl: v.fnr || "", tot, laust: Math.max(0, tot - (fr[v.id] || 0)), lag: +v.lagmark || 2, low: low0(v), itb: fr[v.id] || 0, ink: fj && v.innkaupsverd ? kr(v.innkaupsverd) : "", verd: kr(v.soluverd) }; }) };
     let h = "", last = "";
     xs.forEach(v => { const g = v.flokkur || "Annað"; if (g !== last) { h += grpH(g); last = g; } const tot = +v.fjoldi || 0, free = Math.max(0, tot - (fr[v.id] || 0)), low = tot <= (+v.lagmark || 2);
       const kA = v.strikamerki || v.fnr ? ` data-k="${E([v.strikamerki, v.fnr].filter(Boolean).join(" "))}"` : "";
-      if (WIDE()) { h += wrow(tapAttr("vara", v.id) + kA, [wc(E(v.nr || ""), "m vlnr"), wc(wT(E(v.heiti || "") + (low ? ' <i class="udot" title="Lítið á lager"></i>' : ""), E(v.fnr || "")), "t"), wc(`<b class="wn">${tot}</b>`), low ? `<span class="ufree red" style="font-weight:600">${free}</span>` : freeCol(free, tot), wc(fr[v.id] || wNo), wc(+v.lagmark || 2), wc(v.innkaupsverd ? E(kr(v.innkaupsverd)) : wNo), wc(wKr(E(kr(v.soluverd))), "r")]); return; }
+      if (WIDE()) { h += wrow(tapAttr("vara", v.id) + kA, [wc(E(v.nr || ""), "m vlnr"), wc(wT(E(v.heiti || "") + (low ? ' <i class="udot" title="Lítið á lager"></i>' : ""), E(v.fnr || "")), "t"), wc(`<b class="wn">${tot}</b>`), low ? `<span class="ufree red" style="font-weight:600">${free}</span>` : freeCol(free, tot), wc(fr[v.id] || wNo), wc(+v.lagmark || 2), ...(fj ? [wc(v.innkaupsverd ? E(kr(v.innkaupsverd)) : wNo)] : []), wc(wKr(E(kr(v.soluverd))), "r")]); return; }
       h += `<div class="urow ul" ${tapAttr("vara", v.id)}${kA}><span class="m">${E(v.nr || "")}</span><span class="t">${E(v.heiti || "")}${low ? ' <i class="udot" title="Lítið á lager"></i>' : ""}</span><span class="m">${tot}</span>${low ? `<span class="ufree red" style="font-weight:600">${free}</span>` : freeCol(free, tot)}<span class="r"><b class="uamt">${kr(v.soluverd)}</b></span></div>`; });
     const fls = [...new Set(allS.map(v => v.flokkur).filter(Boolean))].sort((a, b) => a.localeCompare(b, "is"));
     const top = lhead("Vörulisti", "Sala", (tr0(() => can("fjarmal")) ? `<button type="button" class="btn" data-act="verdlota:sala">Breyta verði</button>` : "") + nbtn("Vara")) + `<div class="ulbar">${chips([["", "Allar · " + allS.length], ["low", "Undir lágmarki · " + allS.filter(low0).length]], sf, "u1vf:svorur")}<label class="uflsel"><select onchange="doAct('u1vf:svorurF:'+this.value)" aria-label="Flokkur"><option value="">Allir flokkar</option>${fls.map(x => `<option${x === sk ? " selected" : ""}>${E(x)}</option>`).join("")}</select></label></div>` + (window.vnrMissingHTML ? vnrMissingHTML("sala") : "");
-    if (WIDE()) return top + wl("84px minmax(0,2fr) 72px 72px 96px 84px 130px 120px", wcols(["Vnr.", "Heiti", "Lager", "Laust", "Í tilboðum", "Lágmark", "Innkaupsverð", "Verð"]) + (h || tomt("vr", SQ() ? "Ekkert passar við leitina." : "Engar söluvörur skráðar. Skráðu vöru eða fluttu inn vörulista úr Excel.")));
+    if (WIDE()) return top + wl("84px minmax(0,2fr) 72px 72px 96px 84px" + (fj ? " 130px" : "") + " 120px", wcols(["Vnr.", "Heiti", "Lager", "Laust", "Í tilboðum", "Lágmark", ...(fj ? ["Innkaupsverð"] : []), "Verð"]) + (h || tomt("vr", SQ() ? "Ekkert passar við leitina." : "Engar söluvörur skráðar. Skráðu vöru eða fluttu inn vörulista úr Excel.")));
     return top + `<div class="ucols ul"><span>Vnr.</span><span>Heiti</span><span>Lager</span><span>Laust</span><span class="r">Verð</span></div>` + (h || tomt("vr", SQ() ? "Ekkert passar við leitina." : "Engar söluvörur skráðar. Skráðu vöru eða fluttu inn vörulista úr Excel."));
   };
 
@@ -316,6 +324,9 @@
     const api = window.salaAPI; if (!api) return "";
     const all = api.VR().filter(v => v.tegund === "vinna"), fl = [...new Set(all.map(v => v.flokkur || "Annað"))], f = st.vf.vvinna || "";
     const xs = all.filter(v => SQ() || !f || (v.flokkur || "Annað") === f).sort((a, b) => String(a.flokkur || "").localeCompare(String(b.flokkur || ""), "is") || String(a.nr || "").localeCompare(String(b.nr || ""), "is", { numeric: true }));
+    if (document.documentElement.classList.contains("ro")) window.__roVL = { key: "vvinna", teg: "vinna", f, fk: "", fls: [], sq: SQ(), wide: WIDE(), ny: "Þjónusta", verd: false, vnr: "", titill: !ON("leiga") && !ON("sala") ? "Þjónustuliðir tilboða" : "",
+      sia: [["", "Allar", all.length], ...fl.map(x => [x, x, null])],
+      xs: xs.map(v => ({ at: tapAttr("vara", v.id), g: v.flokkur || "Annað", nr: v.nr || "", heiti: v.heiti || "", lysing: v.lysing || "", ein: v.eining || "", verd: kr(v.soluverd || v.leiguverd) })) };
     let h = "", last = "";
     xs.forEach(v => { const g = v.flokkur || "Annað"; if (g !== last) { h += grpH(g); last = g; }
       if (WIDE()) { h += wrow(tapAttr("vara", v.id), [wc(E(v.nr || ""), "m vlnr"), wc(wT(E(v.heiti || "")), "t"), wc(v.lysing ? E(v.lysing) : wNo), wc(E(v.eining || "")), wc(wKr(E(kr(v.soluverd || v.leiguverd))), "r")]); return; }

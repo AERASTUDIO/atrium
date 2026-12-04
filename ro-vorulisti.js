@@ -3,7 +3,7 @@
    - flokkað eins og áður: Leiga eftir forskeyti vörunúmers · flokki (pakkar sér), Sala og Þjónusta eftir flokki;
    - laust magn: rautt ef ekkert er laust (eða undir lágmarki í sölu), gulbrúnt ef ¼ eða minna er laust (U3-stöðulitir);
    - sími: listi – vnr., heiti, flokkur; hægra megin laust og verð. Breiður listi (WIDE()): tafla með sömu dálkum og áður;
-   - innkaupsverð aðeins fyrir admin (D.fj); „Breyta verði“ aðeins fyrir admin (D.verd), eins og áður, og ekki í síma (≤480 px);
+   - innkaupsverð aðeins fyrir admin (D.fj); „Breyta verði“ aðeins fyrir admin (D.verd), eins og áður; í síma (≤480 px) sem tákn í hausnum;
    - tegund (Leigubúnaður · Söluvörur · Þjónusta) er fellilisti; flipar skjásins: Listi · Útleiga · Yfirlit. Engin ný gögn. */
 (function () {
   const tr = (f, d) => { try { const v = f(); return v == null ? d : v; } catch (e) { return d; } };
@@ -33,7 +33,7 @@
     const haegri = k === "vvinna" ? `<b>${E(it.verd)}</b>${it.ein ? `<small>${E(it.ein)}</small>` : ""}`
       : `<b>${E(it.verd)}</b>${it.pk ? "<small>Pakki</small>" : `<small class="${lTonn(it).trim()}">${E(it.laust)} af ${E(it.tot)} laus</small>`}`;
     return `<div class="ro-row ro-pnr ro-vlr" ${it.at}>${c(E(it.nr) || "–", "ro-pnnr")}
-      <span><b>${E(it.heiti)}</b>${und || it.skemmd ? `<small>${E(k === "vvinna" ? und : und)}${skodun(it)}</small>` : ""}</span>
+      <span><b>${E(it.heiti)}</b>${und || it.skemmd ? `<small>${E(und)}${skodun(it)}</small>` : ""}</span>
       <span class="ro-end ro-pnv">${haegri}</span></div>`;
   }
   function toflurod(it, k, fj) {
@@ -71,7 +71,7 @@
     const TOM = { lvorur: "Enginn leigubúnaður skráður", svorur: "Engar söluvörur skráðar", vvinna: "Engin þjónusta skráð" };
     const tomt = `<div class="ro-grp" style="margin-top:var(--ro-s4)"><div class="ro-empty"><b>${D.sq ? "Ekkert passar við leitina" : D.f || D.fk ? "Ekkert í þessari síu" : TOM[k]}</b>${D.sq || D.f || D.fk || k === "vvinna" ? "" : "Skráðu fyrstu línuna – eða fluttu inn vörulista úr Excel í Stillingum."}</div></div>`;
     const bell = document.querySelector("#view .smbell")?.outerHTML || "";
-    const verd = D.verd && k !== "vvinna" ? `<button type="button" class="ro-btn ro-vlverd" data-act="verdlota:${E(D.teg)}">Breyta verði</button>` : "";
+    const verd = D.verd && k !== "vvinna" ? `<button type="button" class="ro-btn ro-vlverd" data-act="verdlota:${E(D.teg)}" aria-label="Breyta verði" title="Breyta verði"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.6V4.5a1 1 0 0 1 1-1h8.1l7.9 7.9a1.4 1.4 0 0 1 0 2l-6.1 6.1a1.4 1.4 0 0 1-2 0z"/><circle cx="8.5" cy="8.5" r="1.5"/></svg><span class="ro-hlb">Breyta verði</span></button>` : "";
     return `<div class="ro-skjar ro-pantanir ro-vorur">
       <div class="ro-head"><div class="ro-title" role="heading" aria-level="1">${E(D.titill || "Vörulisti")}</div><span style="flex:1"></span>${bell}${verd}<button type="button" class="ro-btn ro-p" data-act="fabnew:${E(k)}" aria-label="Nýtt: ${E(D.ny)}">+<span class="ro-hlb"> ${E(D.ny)}</span></button></div>
       ${seg}
