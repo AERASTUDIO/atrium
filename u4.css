@@ -1451,3 +1451,12 @@ html[data-utlit="u4"]:not([data-theme="light"]):not(#u4a):not(#u4b):not(#u4c):no
 .vprow select{min-width:160px;flex:0 1 220px}.vprow input{flex:1 1 180px;min-width:140px}
 .vpw{margin-top:10px;padding:8px 12px;border-radius:var(--r-innri,12px);background:color-mix(in srgb,#B13E36 9%,transparent);color:#B13E36;font-size:13.5px;font-weight:500}
 html:not([data-theme="light"]) .vpw{color:#F08A82}
+/* 2.238.0 (U1): Dagurinn sem tímalína */
+html body .udags .udsr{position:relative;padding-left:18px!important}
+html body .udags .udsr::before{content:"";position:absolute;left:4px;top:0;bottom:0;width:2px;background:var(--line,#DFE3E8)}
+html body .udags .udsr::after{content:"";position:absolute;left:0;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:#5E6976;box-shadow:0 0 0 3px var(--card,#fff)}
+html body .udags .udsr.k-afh::after{background:#2B63A6}html body .udags .udsr.k-skil::after{background:#2C7A57}html body .udags .udsr.k-late::after{background:#B13E36}html body .udags .udsr.k-fund::after{background:#9AA6B2}
+html body .udags .udsr.past{opacity:.5}
+.udnow{position:relative;height:0;border-top:2px solid #2B63A6;margin:6px 0 6px 0}
+.udnow span{position:absolute;left:0;top:-10px;background:#2B63A6;color:#fff;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;font-variant-numeric:tabular-nums}
+html:not([data-theme="light"]) .udnow{border-color:#7FB0E8}html:not([data-theme="light"]) .udnow span{background:#7FB0E8;color:#0E1418}
