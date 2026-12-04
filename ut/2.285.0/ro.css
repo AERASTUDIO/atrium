@@ -36,6 +36,9 @@ html.ro {
   --ro-t-sub: 400 12.5px/1.35 var(--ro-font);    /* undirtexti */
   --ro-t-cap: 400 12px/1.3 var(--ro-font);       /* smámerki, minnst */
   --ro-t-num: 600 22px/1.1 var(--ro-font);       /* lykiltala */
+  --ro-t-dtitle: 700 26px/1.15 var(--ro-font);   /* fyrirsögn opins atriðis (spjald hægra megin) */
+  --ro-t-btn: 600 14px/1 var(--ro-font);         /* hnappur */
+  --ro-t-ctl: 500 13px/1 var(--ro-font);         /* hlutaval, flögur, val */
   /* Bil (4-px kvarði) */
   --ro-s1: 4px; --ro-s2: 8px; --ro-s3: 12px; --ro-s4: 16px; --ro-s5: 24px; --ro-s6: 32px;
   /* Horn */
@@ -43,6 +46,8 @@ html.ro {
   --ro-r-ctl: 9px;           /* leit, hlutaval */
   --ro-r-btn: 10px;          /* hnappar */
   --ro-r-nav: 8px;           /* liður í stiku */
+  --ro-r-seg: 7px;           /* hnappur innan hlutavals */
+  --ro-r-chip: 6px;          /* síuflaga, stöðumerki */
   /* Skuggi – aðeins það sem svífur */
   --ro-float: 0 10px 30px rgba(0, 0, 0, .14), 0 0 0 .5px rgba(0, 0, 0, .08);
   --ro-row-h: 44px;          /* lágmarkshæð línu í tölvu */
@@ -733,4 +738,63 @@ html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerf
 @supports (animation-timeline: scroll()) {
   .ro-chips { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--ro-fl), #000 calc(100% - var(--ro-fr)), transparent 100%); mask-image: linear-gradient(to right, transparent 0, #000 var(--ro-fl), #000 calc(100% - var(--ro-fr)), transparent 100%);
     animation: ro-chfade linear both; animation-timeline: scroll(self inline); }
+}
+
+/* ---------- Opið atriði: spjaldið (haus, flipar, lykiltölur) – tölva og sími ----------
+   Gildir um öll opin atriði í tvískiptu útliti (Pantanir, Tilboð, Verkefni, Reikningar, Viðskiptavinir, Vörulisti …).
+   Aðeins form og letur; innihald spjaldanna (línur, ferill) fær Ró í næstu skrefum. Póstur (ro-pov) hefur sitt eigið.
+   Fyrirsögnin brotnar í línur í stað þess að styttast (mjótt spjald í 1100 px). */
+@media (min-width: 1024px) {
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:not(.ro-pov) > .split > .spdet { background: var(--ro-card) !important; border-radius: var(--ro-r-grp) !important; box-shadow: 0 0 0 .5px var(--ro-line) !important; border: 0 !important; font: var(--ro-t-body) !important; color: var(--ro-ink) !important; }
+  /* Tækjaröð efst: tákn án flatar, flötur aðeins við hover */
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:not(.ro-pov) > .split > .spdet > :is(.uback, .spx, .spshr, .spwin, .spexp) { width: 32px !important; height: 32px !important; min-height: 0 !important; padding: 0 !important; border: 0 !important; border-radius: var(--ro-r-btn) !important; background: none !important; box-shadow: none !important; color: var(--ro-ink2) !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:not(.ro-pov) > .split > .spdet > :is(.uback, .spx, .spshr, .spwin, .spexp):hover { background: var(--ro-fill) !important; color: var(--ro-ink) !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:not(.ro-pov) > .split > .spdet > :is(.uback, .spx, .spshr, .spwin, .spexp):focus-visible { outline: 2px solid var(--ro-acc) !important; outline-offset: 1px !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:not(.ro-pov) > .split > .spdet > :is(.uback, .spx, .spshr, .spwin, .spexp) svg { width: 18px !important; height: 18px !important; stroke-width: 1.75 !important; }
+  /* Haus: brauðmolar, fyrirsögn, undirtexti, aðgerðir */
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:not(.ro-pov) > .split > .spdet > .udh2 { padding-right: 32px !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:not(.ro-pov) > .split > .spdet > .udh2 > .udl { padding-right: 0 !important; }   /* tækjaröðin er í eigin röð fyrir ofan brauðmolana, svo fyrirsögnin þarf ekki að víkja fyrir henni */
+}
+/* Tölva og sími: haus, flipar, lykiltölur */
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:not(.ro-pov) > .split > .spdet > .udh2 { border-bottom: .5px solid var(--ro-line) !important; box-shadow: none !important; background: none !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:not(.ro-pov) > .split > .spdet > .udh2 .bmol { font: var(--ro-t-sub) !important; color: var(--ro-ink2) !important; letter-spacing: 0 !important; text-transform: none !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:not(.ro-pov) > .split > .spdet > .udh2 .bmol .bmsec { color: var(--ro-acc) !important; text-decoration: none !important; font-weight: 500 !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:not(.ro-pov) > .split > .spdet > .udh2 .bmol .bmsec:hover { text-decoration: underline !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:not(.ro-pov) > .split > .spdet > .udh2 .ptitle { font: var(--ro-t-dtitle) !important; letter-spacing: -.02em !important; color: var(--ro-ink) !important; white-space: normal !important; overflow: visible !important; text-overflow: clip !important; overflow-wrap: anywhere; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:not(.ro-pov) > .split > .spdet > .udh2 .usub { font: var(--ro-t-sub) !important; color: var(--ro-ink2) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:not(.ro-pov) > .split > .spdet > .udh2 .uact .btn { min-height: 32px !important; height: auto !important; padding: 0 14px !important; border: 0 !important; border-radius: var(--ro-r-btn) !important; background: var(--ro-fill) !important; color: var(--ro-ink) !important; box-shadow: none !important; font: var(--ro-t-btn) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:not(.ro-pov) > .split > .spdet > .udh2 .uact .btn.primary { background: var(--ro-pri) !important; color: var(--ro-on-pri) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:not(.ro-pov) > .split > .spdet > .udh2 .uact .btn:active { transform: scale(.97); }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:not(.ro-pov) > .split > .spdet > .udh2 .uact .ustsel { font: var(--ro-t-sub) !important; color: var(--ro-ink2) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:not(.ro-pov) > .split > .spdet > .udh2 .uact .ustsel select { min-height: 32px !important; border: 0 !important; border-radius: var(--ro-r-btn) !important; background-color: var(--ro-fill) !important; color: var(--ro-ink) !important; box-shadow: none !important; font: var(--ro-t-btn) !important; font-weight: 500 !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:not(.ro-pov) > .split > .spdet > .udh2 .umore > summary { width: 32px !important; height: 32px !important; min-height: 0 !important; border: 0 !important; border-radius: var(--ro-r-btn) !important; background: var(--ro-fill) !important; color: var(--ro-ink) !important; box-shadow: none !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:not(.ro-pov) > .split > .spdet > .udh2 .umore > div { background: var(--ro-card) !important; border: 0 !important; border-radius: var(--ro-r-grp) !important; box-shadow: var(--ro-float) !important; font: var(--ro-t-body) !important; }
+/* Svið (Leiga · Sala · Þjónusta) sem litlar flögur */
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:not(.ro-pov) > .split > .spdet > .udh2 .usvid .upill { min-height: 26px !important; padding: 0 10px !important; border: 0 !important; border-radius: var(--ro-r-chip) !important; background: var(--ro-fill) !important; color: var(--ro-ink2) !important; box-shadow: none !important; font: var(--ro-t-sub) !important; font-weight: 500 !important; line-height: 1 !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:not(.ro-pov) > .split > .spdet > .udh2 .usvid .upill.on { background: var(--ro-pri) !important; color: var(--ro-on-pri) !important; }
+/* Flipar (dtabs, uvt) sem Ró-hlutaval */
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:not(.ro-pov) > .split > .spdet :is(nav.dtabs, .uvt) { display: inline-flex !important; width: auto !important; max-width: 100% !important; gap: 0 !important; padding: 2px !important; margin: var(--ro-s4) 0 var(--ro-s2) !important; border: 0 !important; border-radius: var(--ro-r-ctl) !important; background: var(--ro-fill) !important; box-shadow: none !important; overflow-x: auto !important; scrollbar-width: none !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:not(.ro-pov) > .split > .spdet :is(nav.dtabs, .uvt)::-webkit-scrollbar { display: none; }
+/* Fleiri flipar en komast fyrir (mjótt spjald): brúnin dofnar eins og á síuflögunum (ro-chfade) */
+@supports (animation-timeline: scroll()) { html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:not(.ro-pov) > .split > .spdet :is(nav.dtabs, .uvt) { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--ro-fl), #000 calc(100% - var(--ro-fr)), transparent 100%); mask-image: linear-gradient(to right, transparent 0, #000 var(--ro-fl), #000 calc(100% - var(--ro-fr)), transparent 100%); animation: ro-chfade linear both; animation-timeline: scroll(self inline); } }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:not(.ro-pov) > .split > .spdet :is(nav.dtabs, .uvt) > button { flex: none !important; min-height: 28px !important; padding: 0 12px !important; border: 0 !important; border-radius: var(--ro-r-seg) !important; background: none !important; box-shadow: none !important; color: var(--ro-ink) !important; font: var(--ro-t-ctl) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:not(.ro-pov) > .split > .spdet :is(nav.dtabs, .uvt) > button::after { content: none !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:not(.ro-pov) > .split > .spdet :is(nav.dtabs > button[aria-selected="true"], .uvt > button.on) { background: var(--ro-card) !important; font-weight: 600 !important; box-shadow: 0 1px 2px rgba(0, 0, 0, .1) !important; }
+html.ro[data-theme="dark"]:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:not(.ro-pov) > .split > .spdet :is(nav.dtabs > button[aria-selected="true"], .uvt > button.on) { background: var(--ro-sel) !important; }
+/* Lykiltölur (ukps, yfk) */
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:not(.ro-pov) > .split > .spdet :is(.ukps, .yfk) { border-color: var(--ro-line) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:not(.ro-pov) > .split > .spdet :is(.ukps .ukp, .yfk .yfkp) { background: none !important; box-shadow: none !important; border-color: var(--ro-line) !important; animation: none !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:not(.ro-pov) > .split > .spdet :is(.ukps .ukp, .yfk .yfkp) :is(small, .l, span:first-child) { font: var(--ro-t-cap) !important; color: var(--ro-ink2) !important; letter-spacing: 0 !important; text-transform: none !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:not(.ro-pov) > .split > .spdet :is(.ukps .ukp, .yfk .yfkp) b { font: var(--ro-t-num) !important; letter-spacing: -.02em !important; font-variant-numeric: tabular-nums !important; color: var(--ro-ink) !important; }
+/* Sími (smdetv): sama haus, flipar og lykiltölur og í tölvu (hér fyrir ofan); til baka sem Ró-tengill, lykiltölur sem hópur, aðgerðastikan neðst sem Ró-spjald */
+@media (max-width: 1023px) {
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.smdetv > .smdnav .smback { min-height: 44px !important; padding: 0 8px 0 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; color: var(--ro-acc) !important; font: var(--ro-t-btn) !important; font-weight: 500 !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.smdetv > .smdnav .smback svg { stroke-width: 2 !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.smdetv > .split > .spdet :is(.ukps, .yfk) { padding: 4px var(--ro-s4) !important; border: 0 !important; border-radius: var(--ro-r-grp) !important; background: var(--ro-card) !important; box-shadow: none !important; }
+  /* Aðgerðastikan lá undir Ró-flipastikunni (60 px + öruggt svæði): hún fer upp fyrir hana, og síðan fær pláss neðst svo ekkert hverfi undir */
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.smdetv > .simact { position: fixed !important; left: 12px !important; right: 12px !important; bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important; z-index: 39 !important; padding: 8px !important; gap: var(--ro-s2) !important; border: 0 !important; border-radius: var(--ro-r-grp) !important; background: var(--ro-card) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: var(--ro-float) !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.smdetv:has(> .simact) { padding-bottom: calc(160px + env(safe-area-inset-bottom, 0px)) !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.smdetv > .simact .btn { flex: 1 1 auto !important; padding: 0 12px !important; justify-content: center !important; min-height: 44px !important; border: 0 !important; border-radius: var(--ro-r-btn) !important; background: var(--ro-fill) !important; color: var(--ro-ink) !important; box-shadow: none !important; font: var(--ro-t-btn) !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.smdetv > .simact .btn.primary { background: var(--ro-pri) !important; color: var(--ro-on-pri) !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.smdetv > .simact .btn:active { transform: scale(.97); }
 }
