@@ -26,6 +26,7 @@ html.ro {
   --ro-good: #2C7A57;        /* lokið, klukka í gangi */
   --ro-warn: #9C6410;        /* bíður */
   --ro-late: #B13E36;        /* seint, hafnað */
+  --ro-on-late: #FFFFFF;     /* texti á rauðu (talnamerki, eyða) */
   /* Letur – kerfisletur (SF á Apple, Segoe UI á Windows) */
   --ro-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, "Manrope", sans-serif;
   --ro-t-title: 700 30px/1.1 var(--ro-font);     /* síðufyrirsögn */
@@ -68,6 +69,7 @@ html.ro[data-theme="dark"] {
   --ro-good: #4CC38A;
   --ro-warn: #E0A84A;
   --ro-late: #F0706A;
+  --ro-on-late: #14171C;   /* ljóst rautt í dökku: dökkur texti (hvítt væri ~2,6:1) */
   --ro-float: 0 10px 30px rgba(0, 0, 0, .5), 0 0 0 .5px rgba(255, 255, 255, .08);
 }
 @media (pointer: coarse) { html.ro { --ro-row-h: 52px; } }
@@ -377,3 +379,13 @@ html.ro:not(#ra):not(#rb):not(#rc):not(#rd) body.kerfi {
 @media (max-width: 600px) { .ro-pnbar { flex-wrap: wrap; gap: var(--ro-s2); } .ro-pnbar .ro-chips { flex-basis: 100%; } }
 .ro-pnhs { font: 500 13px/1.3 var(--ro-font); color: var(--ro-ink2); }
 .ro-pnhs.ro-late { color: var(--ro-late); font-weight: 600; }
+
+/* Fastur hvítur texti á endurvörpuðum litum (talnamerki, eyða-hnappur, haus skýrslutöflu) – í dökku eru Ró-litirnir ljósir,
+   svo textinn verður að fylgja --ro-on-* (verkstjóri 4.12.2026). 5 auðkenni svo reglurnar vinni u4.css (3–4) og u2d.css (2). */
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re) body.kerfi :is(.u2bell span, nav.mbar .smbt em, .smib em, .smib span, .smib b, .btn.danger, .spurn-b .spurn-d, .achk.no i) { color: var(--ro-on-late) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re) body.kerfi :is(.btn.danger, .spurn-b .spurn-d) { background: var(--ro-late) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re) body.kerfi .rep th { background: var(--ro-pri) !important; color: var(--ro-on-pri) !important; }
+
+/* ---------- Dagatal (ro-dagatal.js): Ró-haus á eldri dagatalsskjám ---------- */
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-hd .ro-hd-t { font: var(--ro-t-title) !important; letter-spacing: -.02em !important; color: var(--ro-ink) !important; }
+html.ro #view .ro-hd .ro-hd-s { font: 500 15px/1.2 var(--ro-font); color: var(--ro-ink2); white-space: nowrap; }
