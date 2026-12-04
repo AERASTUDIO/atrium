@@ -687,6 +687,13 @@ html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) body #login .lpair .lco { he
 html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) #splash:not(.hasco2) .spl-in { flex-direction: column !important; gap: 18px !important; }
 html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) #splash:not(.hasco2) .spl-in .lmark { width: 96px !important; height: 96px !important; }
 html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) #splash:not(.hasco2) .spl-in .lword { height: 30px !important; width: auto !important; }
+/* Opnunarskjár með merki fyrirtækisins (AERA, Sonik …): sömu stærðir og merkjaparið á innskráningunni (.lpair), svo merkin renna á sinn stað
+   án stökks. Bil: .spl-in gap = bil í .llogo; .spl-sep margin = bil í .lpair + margin .lsep − gap. Áður endaði merkið t.d. í 38 px en ekki 40 px í síma. */
+html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) #splash.hasco2 .spl-in { gap: 12px !important; }
+html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) #splash.hasco2 .spl-in .lmark { width: 64px !important; height: 64px !important; }
+html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) #splash.hasco2 .spl-in .lword { width: 112px !important; height: auto !important; }
+html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) #splash.hasco2 .spl-in .spl-sep { height: 44px !important; margin: 0 6px !important; }
+html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) #splash.hasco2 .spl-in .spl-co { height: 64px !important; max-height: 64px !important; max-width: 110px !important; }
 /* Litlir símar: minna merki svo efnið komist fyrir án þess að skruna */
 @media (max-width: 520px) {
   html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) #splash:not(.hasco2) .spl-in { gap: 12px !important; }
@@ -943,3 +950,36 @@ html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerf
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-yfv > .ikstrip { border: 0 !important; border-radius: var(--ro-r-grp) !important; background: var(--ro-card) !important; box-shadow: none !important; font: var(--ro-t-body) !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-yfv .pdstrip .pdsd { border: 0 !important; border-radius: var(--ro-r-ctl) !important; background: var(--ro-fill) !important; box-shadow: none !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-yfv .pdstrip .pdsd.today { box-shadow: inset 0 2px 0 var(--ro-acc) !important; }
+/* Opnunarskjár með merki fyrirtækisins – litlir símar (sjá ofar; sömu brot og innskráningin) */
+@media (max-width: 520px) {
+  html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) #splash.hasco2 .spl-in { gap: 10px !important; }
+  html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) #splash.hasco2 .spl-in .lmark { width: 48px !important; height: 48px !important; }
+  html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) #splash.hasco2 .spl-in .lword { width: 96px !important; height: auto !important; }
+  html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) #splash.hasco2 .spl-in .spl-sep { height: 44px !important; margin: 0 28px !important; }
+  html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) #splash.hasco2 .spl-in .spl-co { height: 48px !important; max-height: 48px !important; max-width: 80px !important; }
+}
+@media (max-width: 440px) {
+  html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) #splash.hasco2 .spl-in { gap: 10px !important; }
+  html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) #splash.hasco2 .spl-in .lmark { width: 40px !important; height: 40px !important; }
+  html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) #splash.hasco2 .spl-in .lword { width: 76px !important; height: auto !important; }
+  html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) #splash.hasco2 .spl-in .spl-sep { height: 36px !important; margin: 0 8px !important; }
+  html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) #splash.hasco2 .spl-in .spl-co { height: 40px !important; max-height: 40px !important; max-width: 72px !important; }
+}
+/* Opnunarskjár: app.html felur merkið (html.ro #splash .spl-in) þar til þessi skrá er komin, svo það birtist strax í réttri uppsetningu */
+html.ro:not(#ra):not(#rb) #splash .spl-in { visibility: visible !important; }
+
+/* ---------- Opið atriði: innihald spjaldsins (tölva og sími) ----------
+   Haus, flipar og lykiltölur eru í Ró ofar. Hér: innri fletir (ferill, viðskiptavinur, greiðsla, næsta skref, athugasemd o.fl.) sem Ró-hópar
+   á grunnlit, fyrirsagnir kafla í Ró-letri, hnappar og val sem Ró-stýringar, viðvaranir og „í lagi“-merki í stöðulitum sem virka í dökku. */
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:not(.ro-pov) > .split > .spdet :is(.pfsec, .pfferill, .qrbox, .vs3nx, .cmbox, .uvy, .ikcard, .vpcard) { border: 0 !important; border-radius: var(--ro-r-grp) !important; background: var(--ro-bg) !important; box-shadow: none !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:not(.ro-pov) > .split > .spdet :is(.ush2, .u2tbh, .pfsh, .viewtitle, .uhch h3) { font: var(--ro-t-h) !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--ro-ink) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:not(.ro-pov) > .split > .spdet > :not(.udh2) :is(.btn, .vs3b) { border: 0 !important; border-radius: var(--ro-r-btn) !important; background: var(--ro-fill) !important; color: var(--ro-ink) !important; box-shadow: none !important; font-family: var(--ro-font) !important; font-weight: 600 !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:not(.ro-pov) > .split > .spdet > :not(.udh2) :is(.btn.primary, .vs3b.w) { background: var(--ro-pri) !important; color: var(--ro-on-pri) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:not(.ro-pov) > .split > .spdet > :not(.udh2) :is(.btn, .vs3b):active { transform: scale(.97); }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:not(.ro-pov) > .split > .spdet > :not(.udh2) select { border: 0 !important; border-radius: var(--ro-r-ctl) !important; background-color: var(--ro-fill) !important; color: var(--ro-ink) !important; box-shadow: none !important; font-family: var(--ro-font) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:not(.ro-pov) > .split > .spdet .uwarn { border: 0 !important; border-radius: var(--ro-r-grp) !important; background: color-mix(in srgb, var(--ro-late) 10%, transparent) !important; color: var(--ro-ink) !important; box-shadow: none !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:not(.ro-pov) > .split > .spdet :is(.upill, .vs3p).ok { background: color-mix(in srgb, var(--ro-good) 14%, transparent) !important; color: var(--ro-good) !important; }
+/* Hlutar opins atriðis (Upplýsingar, Línur) eru opnir fletir, ekki spjöld – annars lendir spjald í spjaldi. */
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:not(.ro-pov) > .split > .spdet .u2tbc { border: 0 !important; background: transparent !important; box-shadow: none !important; }
+/* Í síma er spjaldið sjálft á grunnlit, svo hlutarnir verða hvít Ró-spjöld (eins og lykiltölurnar). */
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.smdetv:not(.ro-pov) > .split > .spdet :is(.pfsec, .pfferill, .qrbox, .vs3nx, .cmbox, .uvy, .ikcard, .vpcard) { background: var(--ro-card) !important; }
