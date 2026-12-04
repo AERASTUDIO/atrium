@@ -100,7 +100,7 @@
     const hp = sm ? [...hopar.map(([l, x]) => [l, x.filter(y => !simi.includes(y))]), ["Meira", meira]] : [["", meira]];
     const sc = document.createElement("div"); sc.className = "ro-scrim"; sc.dataset.roLoka = "";
     const sh = document.createElement("div"); sh.className = "ro-sheet"; sh.setAttribute("role", "dialog"); sh.setAttribute("aria-label", "Meira");
-    sh.innerHTML = hp.filter(([, x]) => x.length).map(([l, x]) => (l ? `<div class="ro-nav-grp">${E(l)}</div>` : "") + x.map(y => lidur(y, cur, B[y.k])).join("")).join("") + (by("meira") ? `<div class="ro-nav-grp"></div>` + lidur({ ...by("meira"), l: sm ? "Ég og stillingar" : by("meira").l }, cur, "") : "");
+    sh.innerHTML = hp.filter(([, x]) => x.length).map(([l, x]) => (l ? `<div class="ro-nav-grp">${E(l)}</div>` : "") + x.map(y => lidur(y, cur, B[y.k])).join("")).join("") + (by("meira") ? `<div class="ro-nav-grp"></div>` + lidur({ ...by("meira"), l: "Ég og stillingar" }, cur, "") : "");
     document.body.append(sc, sh); sh.querySelector("button")?.focus();
   }
   function lokaMeira() { document.querySelectorAll(".ro-scrim,.ro-sheet").forEach(e => e.remove()); }
