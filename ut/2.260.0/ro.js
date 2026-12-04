@@ -49,7 +49,7 @@
   const IC_STILL = IC('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>');
 
   // Tímar opnast á „Vikan mín“ (ro-timar.js), Pantanir og Tilboð á listanum (ro-pantanir.js, ro-tilbod.js); Yfirlit er flipi á skjánum
-  const LISTI = { timar: "timar", pantanir: "pantanir", tilbod: "ltilbod" };   // hluti → flipinn sem opnast (ef Ró-skjár er til)
+  const LISTI = { timar: "timar", pantanir: "pantanir", tilbod: "ltilbod", fjarmal: "trk", verkefni: "verk" };   // hluti → flipinn sem opnast (ef Ró-skjár er til)
   const fyrsti = x => { const t = LISTI[x.k]; return t && window.roSkjair?.[t] && x.tabs.some(y => y[0] === t) ? t : x.tabs[0][0]; };
   const lidur = (x, cur, n) => `<button type="button" class="ro-item" data-ro-tab="${E(fyrsti(x))}"${x === cur ? ' aria-current="page"' : ""}><span class="ro-dot" style="--c:${litur(x.k)}">${x.ic || ""}</span><span>${E(x.l)}</span>${n ? `<span class="ro-n">${E(n)}</span>` : ""}</button>`;
 
