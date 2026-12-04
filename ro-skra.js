@@ -15,6 +15,8 @@
     // Útlit blaðsins (ro-blad) gildir um öll form drawForm (Fundur, Verkefni, Viðskiptavinur …); uppröðunin hér á eftir aðeins um Skrá tíma
     if (!on()) return;
     blad?.classList.add("ro-blad");
+    // Villuboð formsins (#f-msg, app-form.js › msg) eru lesin upp af skjálesara þegar þau birtast
+    sh.querySelector("#f-msg")?.setAttribute("aria-live", "polite");
     // Tegundaflipar (Tími, Fundur, Verkefni …) faldir í öllum formum ef „+ Nýtt“ er til – hver tegund er opnuð þaðan
     const annad0 = typeof window.nyttMenu === "function" || typeof window.simiApi?.plus === "function";
     const seg0 = sh.querySelector(".seg:not(.seg2)"); if (seg0 && annad0 && sh.querySelector("#addf")) { seg0.hidden = true; seg0.style.setProperty("display", "none", "important"); }
