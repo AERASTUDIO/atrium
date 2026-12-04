@@ -1039,3 +1039,13 @@ html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerf
 @media (max-width: 1023px) { html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view > .ro-skjar { margin-inline: 0 !important; } }
 /* Sími: síðufyrirsögn skjáa sem ekki eru Ró-listar (.smh1, 28 px/600) fær sama letur og Ró-listarnir (30 px/700) */
 @media (max-width: 1023px) { html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .smh1 { font: var(--ro-t-title) !important; letter-spacing: -.02em !important; color: var(--ro-ink) !important; } }
+
+/* ---------- Aðgengi: sýnilegur fókushringur alls staðar með lyklaborði ----------
+   Yfirferð 5.12.2026: 30 gerðir stjórnhluta (leit, bjalla, flipar, síur, aðalhnappar, stillingalínur) höfðu outline: none og engan staðgengil.
+   :focus-visible kviknar aðeins við lyklaborð (og í textareitum), svo músarsmellir eru óbreyttir.
+   Línur í hópum með overflow: hidden fá hringinn inn á við svo hann skerist ekki. */
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body :focus-visible { outline: 2px solid var(--ro-acc) !important; outline-offset: 2px !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body :is(.mrow, .ro-row, .urow, .ystep, .yfkp, .lrow, [data-open]):focus-visible { outline-offset: -2px !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body :is(input, select, textarea):focus-visible { outline-offset: 0 !important; }
+/* Minni hreyfing: tilkynningaspjaldið (u2d.css: u2drw/u2fd) rann inn þó notandinn bæði um minni hreyfingu – birtist nú strax */
+@media (prefers-reduced-motion: reduce) { html.ro:not(#ra):not(#rb):not(#rc) body :is(.adrw, .adscrim) { animation: none !important; } }
