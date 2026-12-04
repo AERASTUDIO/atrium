@@ -1,5 +1,5 @@
 # Útgáfa sem hver uppsetning notar (tools/gefa-ut.py). Dev fylgir alltaf nýjasta kóðanum.
-aera = 2.245.0
+aera = 2.246.0
 demo = 2.167.1
 party = 2.167.1
-sonik = 2.245.0
+sonik = 2.246.0
