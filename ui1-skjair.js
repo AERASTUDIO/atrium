@@ -200,18 +200,19 @@
   U.tverk = () => vlist("tverk", "Þjónusta", p => svidOf(p).includes("Þjónusta"), true);
   // 2.70.0: Viðskiptavinir eru ein síða – lykiltölur efst (smellanlegar síur), síur (staða + svið) og listinn með viðskiptum síðustu 12 mánaða.
   const vskMain = (key, x) => function () {
-    const api = window.salaAPI, L0 = (S?.vidskiptavinir || []), L = (x ? L0.filter(c => vskSvid(c).has(x)) : L0).slice();
+    // Velta viðskiptavinar (Viðskipti 12 mán.) eru fjármál: aðeins admin (can("fjarmal")) – annars hvorki dálkur, röðun né upphæð
+    const fj = !!tr0(() => can("fjarmal")), api = fj ? window.salaAPI : null, L0 = (S?.vidskiptavinir || []), L = (x ? L0.filter(c => vskSvid(c).has(x)) : L0).slice();
     const cnt = v => verkefni().filter(p => p.vskId === v.id && !isDone(p)).length;
     const m12 = isoD(new Date(today.getFullYear() - 1, today.getMonth(), today.getDate())), seld = api ? api.seld().filter(T => String(T.fra || T.dags) >= m12 && String(T.fra || T.dags).slice(0, 10) <= isoD(today)) : [];
     const rev = c => seld.filter(T => T.vskId ? String(T.vskId) === String(c.id) : T.vidskiptavinur === c.name).reduce((a, T) => a + tbSum(T), 0);
     const R = new Map(L.map(c => [c.id, rev(c)])), tot = [...R.values()].reduce((a, v) => a + v, 0);
-    const f = st.vf.vsk || "", so = st.vf.vsksort || "nafn";
+    const f = st.vf.vsk || "", so = fj ? st.vf.vsksort || "nafn" : "nafn";
     const FV = { "": () => true, opin: v => cnt(v), an: v => !cnt(v), anv: v => !vskSvid(v).size };
     const xs = L.filter(v => SQ() || (FV[f] || FV[""])(v)).sort(so === "vid" ? (a, b) => (R.get(b.id) || 0) - (R.get(a.id) || 0) : (a, b) => String(a.name || "").localeCompare(String(b.name || ""), "is"));
     const kp = true ? "" /* 2.232.0 (U10): lykiltölur aðeins á yfirlitum */ : kp4([["Viðskiptavinir", L.length, key + ":"], ["Með opin verkefni", L.filter(FV.opin).length, key + ":opin"], ["Selt 12 mán. án vsk", api ? mkr(tot) : "–", api ? key + ":vid" : ""], ["Án viðskipta", L0.filter(FV.anv).length, "vsk:anv"]]);
-    const top = lhead("", x ? svH(x) : "Viðskiptavinir", nbtn("Viðskiptavinur")) + kp + `<div class="ulbar">${chips([["", "Allir · " + L.length], ["opin", "Með opin verkefni"], ["an", "Án verkefna"], ["anv", "Án viðskipta"]], f, "u1vf:vsk")}<label class="usort"><span>Raða</span><select onchange="doAct('u1vf:vsksort:'+this.value)" aria-label="Raða eftir"><option value="nafn"${so === "nafn" ? " selected" : ""}>Nafni</option><option value="vid"${so === "vid" ? " selected" : ""}>Viðskiptum</option></select></label></div>`;
+    const top = lhead("", x ? svH(x) : "Viðskiptavinir", nbtn("Viðskiptavinur")) + kp + `<div class="ulbar">${chips([["", "Allir · " + L.length], ["opin", "Með opin verkefni"], ["an", "Án verkefna"], ["anv", "Án viðskipta"]], f, "u1vf:vsk")}${fj ? `<label class="usort"><span>Raða</span><select onchange="doAct('u1vf:vsksort:'+this.value)" aria-label="Raða eftir"><option value="nafn"${so === "nafn" ? " selected" : ""}>Nafni</option><option value="vid"${so === "vid" ? " selected" : ""}>Viðskiptum</option></select></label>` : ""}</div>`;
     const rk = v => R.get(v.id) ? kr(R.get(v.id)) : "";
-    if (document.documentElement.classList.contains("ro")) window.__roVS = { key, title: x ? svH(x) : "Viðskiptavinir", f, so, sq: SQ(), wide: WIDE(), mx: Math.max(1, ...R.values()),
+    if (document.documentElement.classList.contains("ro")) window.__roVS = { key, title: x ? svH(x) : "Viðskiptavinir", f, so, fj, sq: SQ(), wide: WIDE(), mx: Math.max(1, ...R.values()),
       sia: [["", "Allir", L.length], ["opin", "Með opin verkefni", L.filter(FV.opin).length], ["an", "Án verkefna", null], ["anv", "Án viðskipta", null]],
       xs: xs.map(v => ({ at: tapAttr("vsk", v.id), nafn: v.name || "", teng: v.tengilidur || "", nf: v.netfangT || v.netfang || "", sm: v.simiT || v.simi || "", n: cnt(v), rv: R.get(v.id) || 0, kr: rk(v) })) };
     let h = "", last = "";
@@ -220,8 +221,8 @@
     if (WIDE()) { let w = ""; last = "";
       xs.forEach(v => { if (so === "nafn") { const l = String(v.name || "?").charAt(0).toLocaleUpperCase("is"); if (l !== last) { w += grpH(l); last = l; } } const n = cnt(v);
         const nf = v.netfangT || v.netfang || "", sm = v.simiT || v.simi || "", rv = R.get(v.id) || 0, mx = Math.max(1, ...R.values());
-        w += wrow(tapAttr("vsk", v.id), [wc(`<span class="wcoh">${coAv(v.name)}${wT(E(v.name || ""), E(v.tengilidur || ""))}</span>`, "t"), wc(nf || sm ? wT(E(nf || sm), nf && sm ? E(sm) : "") : wNo), wc(n ? `<b class="wn">${n}</b> <small class="wns">verkefni</small>` : wNo), wc(rv ? `<span class="vltm"><b>${E(kr(rv))}</b><span class="vlbar"><i style="width:${Math.max(3, Math.round(rv / mx * 100))}%"></i></span></span>` : wNo), wc(pill(n ? "Í gangi" : "Óvirkur"), "r")]); });
-      return top + wl("minmax(0,1.7fr) minmax(0,1.4fr) 110px 180px 104px", wcols(["Heiti", "Samskipti", "Verkefni", "Viðskipti 12 mán.", "Staða"]) + (w || tomt("vsk", SQ() ? "Enginn viðskiptavinur passar við leitina." : "Engir viðskiptavinir ennþá. Skráðu þann fyrsta – eða fluttu inn lista úr Excel í Stillingum.", nbtn("Viðskiptavinur")))); }
+        w += wrow(tapAttr("vsk", v.id), [wc(`<span class="wcoh">${coAv(v.name)}${wT(E(v.name || ""), E(v.tengilidur || ""))}</span>`, "t"), wc(nf || sm ? wT(E(nf || sm), nf && sm ? E(sm) : "") : wNo), wc(n ? `<b class="wn">${n}</b> <small class="wns">verkefni</small>` : wNo), ...(fj ? [wc(rv ? `<span class="vltm"><b>${E(kr(rv))}</b><span class="vlbar"><i style="width:${Math.max(3, Math.round(rv / mx * 100))}%"></i></span></span>` : wNo)] : []), wc(pill(n ? "Í gangi" : "Óvirkur"), "r")]); });
+      return top + wl("minmax(0,1.7fr) minmax(0,1.4fr) 110px" + (fj ? " 180px" : "") + " 104px", wcols(["Heiti", "Samskipti", "Verkefni", ...(fj ? ["Viðskipti 12 mán."] : []), "Staða"]) + (w || tomt("vsk", SQ() ? "Enginn viðskiptavinur passar við leitina." : "Engir viðskiptavinir ennþá. Skráðu þann fyrsta – eða fluttu inn lista úr Excel í Stillingum.", nbtn("Viðskiptavinur")))); }
     return top + `<div class="ucols uv"><span>Heiti · Tengiliður</span><span>Verkefni</span><span class="r">Staða</span></div>` + (h || tomt("vsk", SQ() ? "Enginn viðskiptavinur passar við leitina." : "Engir viðskiptavinir ennþá. Skráðu þann fyrsta – eða fluttu inn lista úr Excel í Stillingum.", nbtn("Viðskiptavinur")));
   };
   U.vsk = vskMain("vsk", "");
@@ -986,14 +987,15 @@
   };
   U.vskl = vskMain("vskl", "Leiga"); U.vsks = vskMain("vsks", "Sala"); U.vskt = vskMain("vskt", "Þjónusta");
   U.vskyf_gamalt = function () {
-    const api = window.salaAPI, L = S?.vidskiptavinir || [], m12 = isoD(new Date(today.getFullYear() - 1, today.getMonth(), today.getDate()));
+    const fj = !!tr0(() => can("fjarmal")), api = fj ? window.salaAPI : null;   // velta aðeins fyrir admin
+    const L = S?.vidskiptavinir || [], m12 = isoD(new Date(today.getFullYear() - 1, today.getMonth(), today.getDate()));
     const rev = c => api ? api.seld().filter(T => String(T.fra || T.dags) >= m12 && String(T.fra || T.dags).slice(0, 10) <= isoD(today) && (T.vskId ? String(T.vskId) === String(c.id) : T.vidskiptavinur === c.name)).reduce((a, T) => a + tbSum(T), 0) : 0;
     const act = L.filter(c => verkefni().some(p => p.vskId === c.id && !isDone(p))), none = L.filter(c => !vskSvid(c).size);
     const top = L.map(c => ({ c, r: rev(c) })).filter(x => x.r).sort((a, b) => b.r - a.r), tot = top.reduce((a, x) => a + x.r, 0);
     const nyj = L.slice().sort((a, b) => String(b.stofnad || b.id).localeCompare(String(a.stofnad || a.id))).slice(0, 6);
-    return head("Viðskiptavinir", "Yfirlit", nbtn("Viðskiptavinur")) + kpY([["Viðskiptavinir", L.length, "vsk:"], ["Með opin verkefni", act.length, "vsk:opin"], ["Selt 12 mán. án vsk", api ? mkr(tot) : "–", "vsk:vid"], ["Án viðskipta", none.length, "vsk:anv"]])
+    return head("Viðskiptavinir", "Yfirlit", nbtn("Viðskiptavinur")) + kpY([["Viðskiptavinir", L.length, "vsk:"], ["Með opin verkefni", act.length, "vsk:opin"], ...(fj ? [["Selt 12 mán. án vsk", api ? mkr(tot) : "–", "vsk:vid"]] : []), ["Án viðskipta", none.length, "vsk:anv"]])
       + svCards(x => { const n = L.filter(c => vskSvid(c).has(x)).length; return { n, t: "viðskiptavinir" }; }, { Leiga: "vskl", Sala: "vsks", "Þjónusta": "vskt" })
-      + `<div class="udash">${dcard("Stærstu viðskiptavinir · 12 mán.", top.map(({ c, r }) => drow(go("vskt", "vsk:" + c.id), E(c.name), E(kr(r)), Math.round(r / Math.max(1, tot) * 100) + " %")), "", "Engin samþykkt tilboð síðustu 12 mánuði.")}`
+      + `<div class="udash">${fj ? dcard("Stærstu viðskiptavinir · 12 mán.", top.map(({ c, r }) => drow(go("vskt", "vsk:" + c.id), E(c.name), E(kr(r)), Math.round(r / Math.max(1, tot) * 100) + " %")), "", "Engin samþykkt tilboð síðustu 12 mánuði.") : ""}`
       + dcard("Með opin verkefni", act.map(c => { const n = verkefni().filter(p => p.vskId === c.id && !isDone(p)).length; return drow(go("vskt", "vsk:" + c.id), E(c.name), E(c.tengilidur || ""), n + " verkefni"); }), "", "Enginn með opin verkefni.")
       + dcard("Án viðskipta", none.map(c => drow(go("vsk", "vsk:" + c.id), E(c.name), E(c.tengilidur || ""), "Nýr")), "vsk:anv", "Allir viðskiptavinir eru með verkefni eða tilboð.") + `</div>`;
   };
