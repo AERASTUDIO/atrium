@@ -33,7 +33,9 @@
       if (delOk && !r.querySelector(":scope > .fvtr")) r.insertAdjacentHTML("beforeend", `<span class="fvtr" role="button" tabindex="-1" title="Eyða" aria-label="Eyða">${TR}</span>`);
       const on = SEL.has(idOf(r)); r.classList.toggle("fvsel", on); r.querySelector(".fvck").setAttribute("aria-checked", on); });
     if (ro) ro.classList.add("ro-fvl");   // pláss fyrir gátreitinn vinstra megin (ro.css)
-    const hd = ro ? null : list.querySelector(".ucols"); if (hd && !hd.querySelector(".fvck")) hd.insertAdjacentHTML("afterbegin", `<span class="fvck fvall" role="checkbox" tabindex="0" aria-label="Velja allt">${CK}</span>`);
+    const hd = ro ? ro.querySelector(".ro-pnh") : list.querySelector(".ucols");   // Ró: „velja allt“ í dálkahausnum (breiða taflan), eins og í eldra útliti
+    if (ro && hd) hd.removeAttribute("aria-hidden");   // hausinn geymir nú gátreit sem þarf að ná til
+    if (hd && !hd.querySelector(".fvck")) hd.insertAdjacentHTML("afterbegin", `<span class="fvck fvall" role="checkbox" tabindex="0" aria-label="Velja allt">${CK}</span>`);
     const all = hd?.querySelector(".fvall"); if (all) { const n = rs.filter(r => SEL.has(idOf(r))).length; all.setAttribute("aria-checked", n && n === rs.length ? "true" : n ? "mixed" : "false"); }
     document.querySelector("#view")?.classList.toggle("fvon", SEL.size > 0);
     bar(k);
@@ -48,6 +50,13 @@
     if (!b) { host.insertAdjacentHTML(roh ? "afterend" : "beforeend", `<div class="fvbar" role="toolbar" aria-label="Aðgerðir á valin atriði">${html}</div>`); b = document.querySelector("#view .fvbar"); b.dataset.n = String(SEL.size) + k + all; }
     else if (b.dataset.n !== String(SEL.size) + k + all) b.innerHTML = html;
     b.dataset.n = String(SEL.size) + k + all;
+  }
+  // Ró-lína: heiti (fyrsta b utan hægri dálks) með númeri á undan (.ro-pnnr í töflu, fremst í undirtexta í mjóa listanum), t.d. „P-0901 Hljóðnemi fyrir afmæli“
+  function roNafn(r) {
+    const b = [...r.querySelectorAll("b")].find(x => !x.closest(".ro-end, .fvbar")); const h = (b?.textContent || "").trim();
+    let nr = (r.querySelector(".ro-pnnr")?.textContent || "").trim();
+    if (!nr && b) { const f = (b.parentElement?.querySelector("small")?.textContent || "").split(" · ")[0].trim(); if (/^[A-ZÁÐÉÍÓÚÝÞÆÖ]{0,3}-?\d[\d-]*$/.test(f)) nr = f; }
+    return [nr, h].filter(Boolean).join(" ");
   }
   const pause = ms => new Promise(r => setTimeout(r, ms));
   async function setStatus(k, st) {
@@ -97,7 +106,7 @@
       deco(); return; }
     const k = kindOf(curTab());
     const tr = e.target.closest("#view .fvtr"); if (tr) { e.preventDefault(); e.stopPropagation(); const r = tr.closest(".urow, .ro-row"); SEL.clear(); SEL.add(idOf(r));
-      const nm = (r.querySelector(".t")?.childNodes[0]?.textContent || r.querySelector(".t")?.textContent || r.querySelector(":scope > span > b")?.textContent || "").trim(); delAll(k, nm || null); return; }
+      const nm = (r.classList.contains("ro-row") ? roNafn(r) : (r.querySelector(".t")?.childNodes[0]?.textContent || r.querySelector(".t")?.textContent || "")).trim(); delAll(k, nm || null); return; }
     if (e.target.closest("#view .fvbar .fvx")) { SEL.clear(); deco(); return; }
     if (e.target.closest("#view .fvbar .fvall2")) { const rs = rows(), allOn = rs.every(r => SEL.has(idOf(r))); rs.forEach(r => allOn ? SEL.delete(idOf(r)) : SEL.add(idOf(r))); deco(); return; }
     if (e.target.closest("#view .fvbar .fvdel")) { delAll(k); return; }
