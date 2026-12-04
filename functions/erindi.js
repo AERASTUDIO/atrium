@@ -155,9 +155,51 @@ module.exports = ({ db, admin, logger, onDocumentWritten, defineSecret, graph, M
       forgangur: { type: "string", enum: ["Hár", "Venjulegur", "Lágur"], description: "Hár: tímabundið (t.d. á morgun), óánægja eða stór viðskipti. Lágur: kynning, fréttabréf, engin aðgerð." },
       samantekt: { type: "string", description: "Ein stutt lína á íslensku (mest 110 stafir): hvað viðskiptavinurinn vill, með dagsetningum og magni ef þau koma fram." },
       nafn: { type: "string", description: "Nafn þess sem skrifar, ef það kemur fram í texta (annars tómt)" },
-      simi: { type: "string", description: "Símanúmer ef það kemur fram (annars tómt)" }
+      simi: { type: "string", description: "Símanúmer ef það kemur fram (annars tómt)" },
+      vantar: { type: "array", items: { type: "string", enum: ["dagsetning", "fjoldi", "stadur", "afhending", "timi"] },
+        description: "Aðeins fyrir Tilboðsbeiðni og Pöntun: hvaða lykilatriði vantar til að gera tilboð – dagsetning (hvenær), fjoldi (gestir eða magn), stadur (hvar), afhending (sótt eða sent/keyrt), timi (klukkan hvað). Tómt ef allt kemur fram eða á ekki við." }
     }, required: ["tegund", "forgangur", "samantekt"] } };
   const html2txt = h => String(h || "").replace(/<style[\s\S]*?<\/style>/gi, "").replace(/<br\s*\/?>|<\/p>|<\/div>/gi, "\n").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/\n{3,}/g, "\n\n").trim();
+
+  /* ---------- 2.248.0 (F1): svar á mínútunni, líka utan opnunartíma ----------
+     Þegar Huginn hefur flokkað nýtt erindi úr sameiginlega pósthólfinu (Tilboðsbeiðni, Pöntun, Spurning, Breyting eða afbókun)
+     svarar pósthólfið strax: „Móttekið – við svörum <hvenær>“, og spyr um það sem vantar fyrir tilboð (vantar úr flokkuninni).
+     Stillt af admin (app/state › stillingar.erindi.sjalfsvar = { virkt, fra: "09:00", til: "17:00", dagar: [1..5], klst: 2, texti }).
+     Sjálfgefið óvirkt. Einu sinni á hvert erindi (sjalfsvar á erindinu). Svarið er sent sem svar í sama póstþræði (Graph /reply,
+     Mail.Send) og skráist í feril erindisins. Erindið helst „Nýtt“ – starfsmaður á eftir að svara efnislega. */
+  const VANTAR = { dagsetning: "Dagsetning (og hvort hún sé föst)", fjoldi: "Fjöldi gesta eða magn", stadur: "Staðsetning", afhending: "Hvort þið sækið eða viljið að við sendum/keyrum", timi: "Klukkan hvað þið þurfið búnaðinn eða þjónustuna" };
+  const DAGAR = ["sunnudag", "mánudag", "þriðjudag", "miðvikudag", "fimmtudag", "föstudag", "laugardag"];
+  function hvenaer(cfg, d = new Date()) {
+    const isl = new Date(d.toLocaleString("en-US", { timeZone: TZ })), mm = s => { const m = /^(\d{1,2}):(\d{2})/.exec(s || ""); return m ? +m[1] * 60 + +m[2] : null; };
+    const fra = mm(cfg.fra) ?? 540, til = mm(cfg.til) ?? 1020, dagar = Array.isArray(cfg.dagar) && cfg.dagar.length ? cfg.dagar.map(Number) : [1, 2, 3, 4, 5], klst = +cfg.klst > 0 ? +cfg.klst : 2;
+    const nu = isl.getHours() * 60 + isl.getMinutes(), hh = m => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+    if (dagar.includes(isl.getDay()) && nu >= fra && nu < til) { const t = Math.min(til, nu + klst * 60); return { opid: true, txt: t - nu <= 60 ? "innan klukkustundar" : "í síðasta lagi kl. " + hh(Math.ceil(t / 15) * 15) + " í dag" }; }
+    for (let i = 0; i < 8; i++) { const x = new Date(isl); x.setDate(isl.getDate() + i); if (!dagar.includes(x.getDay()) || (i === 0 && nu >= fra)) continue;
+      const kl = hh(fra + 60); return { opid: false, txt: i === 0 ? "fyrir kl. " + kl + " í dag" : i === 1 ? "fyrir kl. " + kl + " í fyrramálið" : "fyrir kl. " + kl + " á " + DAGAR[x.getDay()] }; }
+    return { opid: false, txt: "eins fljótt og auðið er" };
+  }
+  out.erindiHvenaer = hvenaer;
+  async function sjalfsvar(ref, E, flokkun, vantar) {
+    try {
+      const st = (await db.doc("app/state").get()).data() || {}, cfg = ((st.stillingar || {}).erindi || {}).sjalfsvar || {};
+      if (cfg.virkt !== true || E.uppruni !== "postur" || !E.post?.box || !E.post?.msg || E.sjalfsvar || E.stada !== "Nýtt") return;
+      if (!["Tilboðsbeiðni", "Pöntun", "Spurning", "Breyting eða afbókun"].includes(flokkun?.tegund)) return;
+      const to = lc(E.fra?.netfang); if (!to || !/@/.test(to) || to === lc(E.post.box)) return;
+      const nyjast = (await ref.get()).data() || {}; if (nyjast.sjalfsvar || nyjast.stada !== "Nýtt") return;   // enginn starfsmaður búinn að svara
+      await ref.update({ sjalfsvar: { t: now(), stada: "sendist" } });   // læsing: aðeins eitt svar
+      const co = (st.stillingar || {}).reikn || {}, nafn = String(E.fra?.nafn || "").trim().split(/\s+/)[0], h = hvenaer(cfg);
+      const V = (["Tilboðsbeiðni", "Pöntun"].includes(flokkun.tegund) ? (vantar || []) : []).filter(k => VANTAR[k]).slice(0, 4);
+      const escH = x => String(x ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+      const html = `<p>Sæl/l${nafn ? " " + escH(nafn) : ""},</p><p>Takk fyrir póstinn. Við höfum móttekið hann og svörum ${escH(h.txt)}.</p>`
+        + (V.length ? `<p>Til að við getum gert tilboð sem fyrst væri gott að fá:</p><ul>${V.map(k => `<li>${escH(VANTAR[k])}</li>`).join("")}</ul><p>Þú getur svarað þessum pósti beint.</p>` : "")
+        + (cfg.texti ? `<p>${escH(cfg.texti)}</p>` : "")
+        + `<p>Kveðja,<br>${escH(co.nafn || "")}${co.simi ? "<br>" + escH(co.simi) : ""}</p><p style="color:#8A939E;font-size:12px">Þetta er sjálfvirkt svar.</p>`;
+      await graph(`/users/${encodeURIComponent(E.post.box)}/messages/${encodeURIComponent(E.post.msg)}/reply`, { method: "POST", body: { comment: html } });
+      await ref.update({ sjalfsvar: { t: now(), stada: "sent", til: to, vantar: V, opid: h.opid },
+        skraning: admin.firestore.FieldValue.arrayUnion({ t: now(), af: "Huginn", texti: "Svarað sjálfkrafa: móttekið, svar " + h.txt + (V.length ? " – spurt um " + V.map(k => ({ dagsetning: "dagsetningu", fjoldi: "fjölda", stadur: "staðsetningu", afhending: "afhendingu", timi: "tíma" })[k]).join(", ") : "") }) });
+      logger.info("erindi sjálfvirkt svar", ref.id);
+    } catch (e) { logger.warn("sjalfsvar", e.message); await ref.update({ sjalfsvar: { t: now(), stada: "villa", villa: String(e.message).slice(0, 160) } }).catch(() => {}); }
+  }
 
   out.erindiFlokka = onDocumentWritten({ document: "erindi/{id}", secrets: [KEY, MS_SECRET], timeoutSeconds: 60 }, async ev => {
     const E = ev.data.after && ev.data.after.exists ? ev.data.after.data() : null; if (!E || E.flokka !== true) return;
@@ -191,10 +233,10 @@ module.exports = ({ db, admin, logger, onDocumentWritten, defineSecret, graph, M
       if (E.sia === "bid") {   // 2.209.0: síun – aðeins raunveruleg erindi birtast
         if (["Ekki erindi", "Ruslpóstur"].includes(upp.flokkun.tegund)) { upp.sia = "fra"; upp.siaAst = upp.flokkun.tegund === "Ruslpóstur" ? "Ruslpóstur" : "Huginn: ekki erindi"; upp.nyttInn = false; }
         else upp.sia = admin.firestore.FieldValue.delete();
-        await ref.update(upp); return;
+        await ref.update(upp); if (!upp.siaAst) await sjalfsvar(ref, E, upp.flokkun, x.vantar); return;
       }
       if (upp.flokkun.tegund === "Ruslpóstur" && E.stada === "Nýtt") { upp.stada = "Lokið"; upp.skraning = admin.firestore.FieldValue.arrayUnion({ t: now(), af: "Huginn", texti: "Flokkað sem ruslpóstur og lokað" }); }
-      await ref.update(upp);
+      await ref.update(upp); await sjalfsvar(ref, E, upp.flokkun, x.vantar);
     } catch (e) { logger.error("erindiFlokka", e.message); await ref.update({ flokka: admin.firestore.FieldValue.delete(), ...(E.sia === "bid" ? { sia: admin.firestore.FieldValue.delete() } : {}) }).catch(() => {}); }
   });
   return out;
