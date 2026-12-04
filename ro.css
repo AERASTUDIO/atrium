@@ -1022,3 +1022,20 @@ html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerf
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-stv .spdet :is(.uchip.on, .chipbtn[aria-pressed="true"], .chipbtn.on) { background: var(--ro-pri) !important; color: var(--ro-on-pri) !important; }
 /* Sími: röð stöðu (val + 4 hnappar) fór 15 px út fyrir skjáinn (eldra) – valið minnkar svo hnapparnir komist fyrir */
 @media (max-width: 1023px) { html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-stv .spdet .cfgrow .ctl { min-width: 0 !important; } html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-stv .spdet .cfgrow .ctl select { flex: 1 1 0 !important; min-width: 0 !important; padding-right: 24px !important; } html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-stv .spdet .cfgrow .ctl { gap: 6px !important; } html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-stv .spdet .cfgrow .ctl .mini { flex: none !important; min-width: 36px !important; width: 36px !important; padding: 0 !important; } }
+
+/* ---------- Heildaryfirferð (5.12.2026): síðufyrirsögn á sama stað á öllum Ró-skjám ----------
+   Viðmið: Ró-listarnir (.ro-title) – fyrirsögn efst 8 px neðan við efri brún svæðisins, vinstri brún með innihaldinu.
+   Mælt á 1400 px: yfirlit, Færslur og Skýrslur voru 17 px neðar; skiptir skjáir (Starfsfólk, Póstur, Stillingar) 11 px neðar;
+   Dagatal (mánuður/vika) 32 px of innarlega. */
+@media (min-width: 1024px) {
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:is(.ro-yfv, .ro-tfv, .ro-tsv) > .uhead { padding-top: 8px !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:is(.ro-yfv, .ro-tfv, .ro-tsv) > .uhead .phrow { align-items: flex-start !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-tfv > .split > .splist > .phead { padding-top: 8px !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-tfv > .split > .splist > .phead .phrow { align-items: flex-start !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:is(.ro-tmv, .ro-pov) > .split > .splist > .phead, html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-stv > .splist > .phead { padding-top: 8px !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-dgv > .phead.hdhead.ro-hd { padding-left: 0 !important; }
+}
+/* Sími: Ró-listarnir voru 32 px frá brún (16 px innfelling #view + 16 px úr simi.css) en aðrir skjáir 16 px – nú 16 px alls staðar */
+@media (max-width: 1023px) { html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view > .ro-skjar { margin-inline: 0 !important; } }
+/* Sími: síðufyrirsögn skjáa sem ekki eru Ró-listar (.smh1, 28 px/600) fær sama letur og Ró-listarnir (30 px/700) */
+@media (max-width: 1023px) { html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .smh1 { font: var(--ro-t-title) !important; letter-spacing: -.02em !important; color: var(--ro-ink) !important; } }
