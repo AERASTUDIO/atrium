@@ -9,9 +9,7 @@
   const get = () => { try { return localStorage.getItem(KEY) === "1"; } catch (e) { return false; } };
   const set = on => { try { on ? localStorage.setItem(KEY, "1") : localStorage.removeItem(KEY); } catch (e) {} };
   try { const q = new URLSearchParams(location.search).get("ro"); if (q === "1" || q === "0") set(q === "1"); } catch (e) {}
-  // Innskráning og opnunarskjár: rofinn er stilling tækisins (localStorage), svo html.ro er sett strax – áður en innskráningin teiknast.
-  // Eftir innskráningu ræður teikna() (t.d. Vettvangur fær ekki Ró). Gluggahamur (#…&w=1) er undanskilinn eins og áður.
-  try { if (get() && !/[#&]w=1\b/.test(location.hash)) document.documentElement.classList.add("ro"); } catch (e) {}
+  // html.ro er sett strax í <head> (app.html) svo innskráning og opnunarskjár fá Ró; eftir innskráningu ræður teikna().
   const E = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const tr = (f, d) => { try { const v = f(); return v == null ? d : v; } catch (e) { return d; } };
   const vett = () => { try { return !!(window.isVett && isVett()); } catch (e) { return false; } };
@@ -121,8 +119,9 @@
   }
 
   /* ---------- Teikna eftir hverja teikningu appsins ---------- */
+  let teiknad = false;
   function teikna() {
-    const on = virkt(); document.documentElement.classList.toggle("ro", on);
+    const on = virkt(); teiknad = true; document.documentElement.classList.toggle("ro", on);
     if (!on) { document.querySelectorAll(".ro-side,.ro-tabbar").forEach(e => e.remove()); lokaMeira(); rymi(); const v = document.getElementById("view"); if (v?.classList.contains("ro-v")) { v.classList.remove("ro-v"); v.style.removeProperty("background"); } return; }
     try { teiknaStiku(); teiknaSima(); svidaflipar(); } catch (e) { console.warn("ro", e); }
     try { skjar(); } catch (e) { console.warn("ro skjár", e); }
@@ -169,10 +168,10 @@
   const hook = () => { if (typeof window.render !== "function" || window.render.__ro) return false;
     const o = window.render; window.render = function () { const r = o.apply(this, arguments); teikna(); return r; }; window.render.__ro = true; try { render = window.render; } catch (e) {} return true; };
   if (!hook()) document.addEventListener("DOMContentLoaded", hook);
-  // html.ro er ekki sett fyrr en við fyrstu teikningu (teikna()), þegar hlutverk er þekkt – annars flöktir viðmót Vettvangs.
-  // Opnunarskjárinn hylur appið fram að fyrstu teikningu, svo aðrir sjá ekki eldri stikuna.
+  // html.ro er sett í <head> (innskráning og opnunarskjár). Eftir innskráningu ákveður teikna() þegar hlutverk er þekkt:
+  // Vettvangur og gluggahamur missa klasann. Stika og flipar teiknast aðeins eftir fyrstu teikningu (teiknad).
   // hausflipar.js teiknar flipana líka utan render (MutationObserver) – merkja þá aftur þegar það gerist
-  { let q = 0; new MutationObserver(() => { if (q || !document.documentElement.classList.contains("ro")) return; q = requestAnimationFrame(() => { q = 0; try { svidaflipar(); } catch (e) {} }); })
+  { let q = 0; new MutationObserver(() => { if (q || !teiknad || !tr(() => !!window.USER?.hlutverk, false) || !document.documentElement.classList.contains("ro")) return; q = requestAnimationFrame(() => { q = 0; try { svidaflipar(); } catch (e) {} }); })
       .observe(document.body || document.documentElement, { childList: true, subtree: true }); }
 
   /* ---------- Smellir ---------- */

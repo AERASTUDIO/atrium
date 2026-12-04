@@ -11,4 +11,4 @@
 }
 
 /* 2.141.0: áherslu- og stöðulitir fyrirtækisins inni í appinu fjarlægðir – U2d gildir. */
-#splash{background:#0C2127!important}
+#splash{background:#0C2127!important; --spl-bg:#0C2127} /* --spl-bg: Ró notar hann á opnunarskjá (ro.css) */

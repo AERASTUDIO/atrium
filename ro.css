@@ -469,6 +469,6 @@ html.ro[data-utlit="u4"]:not(#ra):not(#rb) body #login .lval .lopt.pri { box-sha
 html.ro[data-utlit="u4"]:not(#ra):not(#rb) body #login .lval .lopt:focus-visible { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ro-acc) 45%, transparent) !important; }
 html.ro[data-utlit="u4"]:not(#ra):not(#rb) body #login #login-msg:not(:empty) { color: var(--ro-late); }
 /* Opnunarskjár: dökkur Ró-grunnur í stað norðurljósa (merkin eru ljós, svo flöturinn er dökkur í báðum þemum).
-   Litir Sonik/party.is í <m>/utlit.css (#splash{background:…!important}) víkja nú þegar fyrir u4.css (sterkari veljari) – óbreytt hér. */
-html.ro[data-utlit="u4"]:not(#ra):not(#rb) #splash { background: #10141A !important; }
+   Litur uppsetningar ræður (<m>/utlit.css setur --spl-bg, reglur U3: eigin litir á opnunarskjá); annars dökkur Ró-grunnur. */
+html.ro[data-utlit="u4"]:not(#ra):not(#rb) #splash { background: var(--spl-bg, #10141A) !important; }
 html.ro[data-utlit="u4"]:not(#ra):not(#rb) #splash::before, html.ro[data-utlit="u4"]:not(#ra):not(#rb) #splash::after { content: none !important; }
