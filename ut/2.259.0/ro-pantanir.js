@@ -52,14 +52,14 @@
   // Hægra megin í síma: það sem þarf að vita – seint/ekki afhent, ný (bíður staðfestingar) eða næsti dagur
   const haegri = it => seint(it) || yfir(it) || afhent(it) ? stTxt(it) : it.stada === "Ný" ? ["Ný", dagTxt(it)].filter(Boolean).join(" · ") : dagTxt(it) || stTxt(it);
   function simaRod(it) {
-    return `<div class="ro-row ro-pnr" ${it.at} role="button" tabindex="0"><span class="ro-st ${hringur(it)}" title="${E(stTxt(it))}"></span>
+    return `<div class="ro-row ro-pnr" ${it.at}><span class="ro-st ${hringur(it)}" title="${E(stTxt(it))}"></span>
       <span><b>${E(titill(it))}</b><small>${E(undir(it))}</small></span>
       <span class="ro-end ro-pnv"><span class="ro-pnhs${tonn(it)}">${E(haegri(it))}</span></span></div>`;
   }
   const dalkar = (vk, sf) => "18px 64px minmax(0,1fr)" + (vk ? " 84px" : "") + " 108px 108px" + (sf ? " 120px" : "") + " 128px 96px";
   function toflurod(it, vk, sf) {
     const c = (x, cl = "") => `<span class="${cl}">${x}</span>`, dagur = (s, tone) => s ? `<span class="ro-pnd${tone}">${E(stutt(s))}</span>` : `<span class="ro-pnno">–</span>`;
-    return `<div class="ro-row ro-pnr ro-pnt" ${it.at} role="button" tabindex="0"><span class="ro-st ${hringur(it)}"></span>${c(E(it.nr), "ro-pnnr")}
+    return `<div class="ro-row ro-pnr ro-pnt" ${it.at}><span class="ro-st ${hringur(it)}"></span>${c(E(it.nr), "ro-pnnr")}
       <span><b>${E(titill(it))}</b><small>${E([it.heiti ? it.who : "", it.linur ? it.linur + (it.linur === 1 ? " lína" : " línur") : ""].filter(Boolean).join(" · "))}</small></span>
       ${vk ? c(it.verk ? E(it.verk) : "–", it.verk ? "ro-pnm" : "ro-pnno") : ""}${dagur(it.fra, yfir(it) ? " ro-late" : "")}${dagur(it.til, seint(it) ? " ro-late" : "")}
       ${sf ? c(it.sf ? E(it.sf) : "–", it.sf ? "ro-pnm" : "ro-pnno") : ""}${c(E(it.upph || "–"), "ro-pnkr")}${c(E(stTxt(it)), "ro-pns" + tonn(it))}</div>`;
@@ -89,7 +89,7 @@
     const tomt = `<div class="ro-grp" style="margin-top:var(--ro-s4)"><div class="ro-empty"><b>${D.sq ? "Engin pöntun passar við leitina" : "Engar pantanir hér"}</b>${D.sq ? "" : "Skráðu pöntun eða veldu aðra síu."}${D.sq ? "" : `<button type="button" class="ro-btn ro-t" data-act="fabnew:pantanir">+ Pöntun</button>`}</div></div>`;
     const bell = document.querySelector("#view .smbell")?.outerHTML || "";
     return `<div class="ro-skjar ro-pantanir">
-      <div class="ro-head"><div class="ro-title" role="heading" aria-level="1">Pantanir${t !== "pantanir" ? `<span class="ro-tsub"> · ${E(D.title)}</span>` : ""}</div><span style="flex:1"></span>${bell}<button type="button" class="ro-btn ro-p" data-act="fabnew:pantanir">+ Pöntun</button></div>
+      <div class="ro-head"><div class="ro-title" role="heading" aria-level="1">Pantanir${t !== "pantanir" ? `<span class="ro-tsub"> · ${E(D.title)}</span>` : ""}</div><span style="flex:1"></span>${bell}<button type="button" class="ro-btn ro-p" data-act="fabnew:pantanir" aria-label="Nýtt: Pöntun">+<span class="ro-hlb"> Pöntun</span></button></div>
       ${seg}
       <div class="ro-pnbar">${sia}${svidSel}</div>
       ${D.sq ? `<div class="ro-sub2 ro-pnleit">Leit í öllum stöðum · ${D.xs.length} ${D.xs.length === 1 ? "pöntun" : "pantanir"}</div>` : ""}
