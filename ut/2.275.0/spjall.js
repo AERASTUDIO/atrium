@@ -42,7 +42,12 @@
     if (typeof drawMenu === "function") drawMenu();
     if (onPage()) { const box = document.getElementById("spmsgs"); if (box) { const at = box.scrollHeight - box.scrollTop - box.clientHeight < 60; box.innerHTML = msgList(); if (at) box.scrollTop = box.scrollHeight; spChans(); thumbs(); return; } render(); }
   }
-  const spChans = () => { const el = document.getElementById("spchans"); if (el) el.innerHTML = chanList(); };
+  // 4.12.2026: haus listans (fyrirsögn og síur) og fótur, sem utlit-i.js setur inn í tölvu, haldast þegar listinn er teiknaður aftur
+  // við ný skilaboð (hurfu áður þar til næsta render()); sían Rásir/Bein skilaboð (window._spf) er sett aftur á línurnar.
+  const spChans = () => { const el = document.getElementById("spchans"); if (!el) return;
+    const ph = el.querySelector(":scope > .phead"), ft = el.querySelector(":scope > .spfoot"); el.innerHTML = chanList();
+    if (ph) { el.prepend(ph); const f = window._spf || ""; el.querySelectorAll(".spch").forEach(b => { const r = (b.getAttribute("data-act") || "").slice(6); if (f === "r" && r !== "almennt" || f === "d" && r === "almennt") b.style.display = "none"; }); }
+    if (ft) el.append(ft); };
 
   /* ---------- Spjall ---------- */
   function chanList() {
