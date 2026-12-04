@@ -691,3 +691,36 @@ html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) body #login .lpair .lco { he
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-elv > .phead.ro-elh .ro-elseg { display: inline-flex !important; align-self: flex-start !important; width: auto !important; max-width: 100% !important; overflow-x: auto; scrollbar-width: none; padding: 2px !important; margin-top: var(--ro-s3) !important; border: 0 !important; border-radius: var(--ro-r-ctl) !important; background: var(--ro-fill) !important; box-shadow: none !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-elv > .phead.ro-elh .ro-elseg button { min-height: 28px !important; height: auto !important; padding: 0 12px !important; border: 0 !important; border-radius: 7px !important; background: none !important; color: var(--ro-ink) !important; font: 500 13px/1 var(--ro-font) !important; box-shadow: none !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-elv > .phead.ro-elh .ro-elseg button[aria-pressed="true"] { background: var(--ro-card) !important; font-weight: 600 !important; box-shadow: 0 1px 2px rgba(0, 0, 0, .1) !important; }
+
+/* Opin atriði í tölvu (ro.js › skjar): Ró-listinn helst vinstra megin þegar atriði er opið; valda línan er flötur */
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view > .split > .splist.ro-spl { background: var(--ro-bg) !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view > .split > .splist.ro-spl .ro-valid { background: var(--ro-fill) !important; }
+
+/* Fjölval í Ró-listum (fjolval.js, 4.12.2026): gátreitur vinstra megin í línunni (við bendil, alltaf þegar eitthvað er valið), ruslafata hægra megin,
+   og aðgerðastika undir hausnum með „Velja allt“. Aðeins í tölvu, líka í mjóa listanum þegar atriði er opið. ro-fvl gefur pláss fyrir gátreitinn. */
+@media (min-width: 1024px) {
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-skjar.ro-fvl .ro-row[data-open] { position: relative; padding-left: 40px !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-skjar.ro-fvl .ro-pnh { padding-left: 40px !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-row > .fvck { position: absolute !important; left: 13px !important; top: 50% !important; width: 18px !important; height: 18px !important; margin: -9px 0 0 !important; box-sizing: border-box; display: grid !important; place-items: center; border: 1.5px solid var(--ro-ring) !important; border-radius: 5px !important; background: var(--ro-card) !important; color: var(--ro-on-pri) !important; opacity: 0; cursor: pointer; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-row:hover > .fvck, html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.fvon .ro-row > .fvck, html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-row > .fvck:focus-visible { opacity: 1 !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-row > .fvck[aria-checked="true"] { background: var(--ro-pri) !important; border-color: var(--ro-pri) !important; opacity: 1 !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-row.fvsel { background: color-mix(in srgb, var(--ro-pri) 10%, var(--ro-card)) !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-row > .fvtr { position: absolute !important; right: 8px !important; top: 50% !important; width: 30px !important; height: 30px !important; margin: -15px 0 0 !important; display: grid !important; place-items: center; border-radius: var(--ro-r-btn) !important; background: var(--ro-fill) !important; color: var(--ro-ink2) !important; box-shadow: none !important; opacity: 0; cursor: pointer; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-row:hover > .fvtr, html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-row > .fvtr:focus-visible { opacity: 1 !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-row > .fvtr:hover { color: var(--ro-late) !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-skjar > .fvbar { display: flex !important; align-items: center; flex-wrap: wrap; gap: var(--ro-s2) !important; margin: var(--ro-s3) 0 var(--ro-s3) !important; padding: 6px 8px 6px 14px !important; border: 0 !important; border-radius: var(--ro-r-grp) !important; background: var(--ro-card) !important; box-shadow: 0 0 0 .5px var(--ro-line) !important; font: var(--ro-t-body) !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-skjar > .fvbar .fvn { margin-right: auto !important; font: 600 14px/1.2 var(--ro-font) !important; color: var(--ro-ink) !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-skjar > .fvbar .btn, html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-skjar > .fvbar select { min-height: 30px !important; height: 30px !important; padding: 0 12px !important; border: 0 !important; border-radius: var(--ro-r-btn) !important; background-color: var(--ro-fill) !important; color: var(--ro-ink) !important; box-shadow: none !important; font: 600 13px/1 var(--ro-font) !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-skjar > .fvbar select { padding-right: 28px !important; font-weight: 500 !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-skjar > .fvbar .fvdel { color: var(--ro-late) !important; }
+}
+
+/* Síuflögur sem skrunast (mjói listinn þegar atriði er opið, sími): brúnin dofnar þar sem fleiri flögur eru, svo sést að hægt er að skruna.
+   Fylgir skruninu (animation-timeline); án stuðnings (t.d. Firefox) er engin dofnun, og þegar allar flögur komast fyrir er engin skrunlína og þá engin dofnun. */
+@property --ro-fl { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --ro-fr { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@keyframes ro-chfade { from { --ro-fl: 0px; --ro-fr: 28px; } 10%, 90% { --ro-fl: 28px; --ro-fr: 28px; } to { --ro-fl: 28px; --ro-fr: 0px; } }
+@supports (animation-timeline: scroll()) {
+  .ro-chips { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--ro-fl), #000 calc(100% - var(--ro-fr)), transparent 100%); mask-image: linear-gradient(to right, transparent 0, #000 var(--ro-fl), #000 calc(100% - var(--ro-fr)), transparent 100%);
+    animation: ro-chfade linear both; animation-timeline: scroll(self inline); }
+}
