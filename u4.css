@@ -1489,3 +1489,9 @@ html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f
 html:not([data-theme="light"]) .mnk small.up{color:#6CCB9C}html:not([data-theme="light"]) .mnk small.dn{color:#F08A82}
 .mnspar{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line,#DFE3E8);font-size:13.5px;color:var(--muted,#5E6976)}.mnspar b{color:var(--ink,#0F1720);font-weight:600}
 @media(max-width:699px){.mngrid{grid-template-columns:repeat(2,minmax(0,1fr));--mnb:22px}}
+/* 2.247.0 (nr. 99): leiðbeiningar stimpilklukku */
+.vvhj{color:var(--t-blu,#2B63A6);text-decoration:none;font-weight:600}.vvhj:hover{text-decoration:underline}
+.vvhl{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:12px}
+.vvhs{display:flex;gap:12px;align-items:flex-start}
+.vvhs>div{display:flex;flex-direction:column;gap:2px;font-size:14px}.vvhs b{font-weight:600}.vvhs span{color:var(--muted,#5E6976)}
+.vvhn{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;background:var(--gra-soft,#E6E9EE);color:var(--ink,#0F1720)}
