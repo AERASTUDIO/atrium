@@ -325,3 +325,55 @@ html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re) #sheetwrap .sheet.ro-blad f
 html.ro #sheetwrap .sheet.ro-blad { z-index: 45 !important; }
 /* Reglurnar hér að ofan gefa label display:flex !important – hidden (t.d. Rukka þegar verkefni er valið) verður að vinna */
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf) #sheetwrap .sheet.ro-blad [hidden] { display: none !important; }
+
+/* ---------- Grunnur fyrir eldri skjái í Ró (4.12.2026) ----------
+   Skjáir sem hafa ekki enn fengið Ró-útlit (Dagatal, Stillingar, opin atriði, gluggar …) fá liti Ró með því að
+   eldri breyturnar (fagun.css, u2d.css, u4.css, kerfi.css) vísa í Ró-táknin. Ekkert útlit er skrifað hér – aðeins litir,
+   svo hver skjár haldi uppbyggingu sinni þar til hann fær sitt. Aðeins þegar Ró er virkt.
+   Sértæki: u4.css skilgreinir breyturnar með 3 auðkennum (:not(#u4a)…) og u2d.css (data-litur) með 2 – hér 4. */
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd) body.kerfi {
+  --bg: var(--ro-bg); --surface: var(--ro-card); --u-det: var(--ro-card); --u4-pan: var(--ro-card); --u4-svif: var(--ro-card);
+  --ink: var(--ro-ink); --ink2: var(--ro-ink2); --muted: var(--ro-ink2); --glass-tx: var(--ro-ink2); --glass-mu: var(--ro-ink3);
+  --line: var(--ro-line); --line2: var(--ro-ring); --field: var(--ro-fill); --hover: color-mix(in srgb, var(--ro-fill) 60%, var(--ro-card)); --gra-soft: var(--ro-fill);
+  --kacc: var(--ro-acc); --on-kacc: var(--ro-on-acc); --accent: var(--ro-acc); --on-accent: var(--ro-on-acc); --acc-soft: color-mix(in srgb, var(--ro-acc) 14%, var(--ro-card));
+  --gra: var(--ro-pri); --on-gra: var(--ro-on-pri); --hi: var(--ro-pri); --on-hi: var(--ro-on-pri); --ui1hi: var(--ro-pri); --ui1sel: var(--ro-sel);
+  --u-key: var(--ro-pri); --u-key-ac: var(--ro-acc); --u-key-bar: var(--ro-acc); --u-ring: 0 0 0 2px var(--ro-acc);
+  --t-red: var(--ro-late); --late: var(--ro-late); --crit: var(--ro-late); --t-amb: var(--ro-warn); --t-amb-tx: var(--ro-warn); --warn: var(--ro-warn);
+  --t-grn: var(--ro-good); --t-grn-tx: var(--ro-good); --t-blu: var(--ro-acc); --today: var(--ro-acc);
+  --late-soft: color-mix(in srgb, var(--ro-late) 12%, var(--ro-card)); --crit-soft: color-mix(in srgb, var(--ro-late) 12%, var(--ro-card)); --warn-soft: color-mix(in srgb, var(--ro-warn) 12%, var(--ro-card));
+  --e1: 0 0 0 .5px var(--ro-line); --e2: 0 0 0 .5px var(--ro-line), 0 2px 6px -2px rgba(0, 0, 0, .08);
+}
+
+/* ---------- Pantanir (ro-pantanir.js) ---------- */
+.ro-tsub { font-weight: 400; color: var(--ro-ink3); }
+.ro-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ro-pnbar { display: flex; align-items: center; gap: var(--ro-s3); margin-top: var(--ro-s4); min-width: 0; }
+.ro-chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; min-width: 0; flex: 1; padding: 1px; }
+.ro-chips::-webkit-scrollbar { display: none; }
+.ro-chip { flex: none; min-height: 30px; padding: 0 12px; border: 0; border-radius: 6px; background: var(--ro-fill); color: var(--ro-ink); font: 500 13px/1 var(--ro-font); cursor: pointer; white-space: nowrap; }
+.ro-chip span { color: var(--ro-ink3); font-variant-numeric: tabular-nums; margin-left: 2px; }
+.ro-chip[aria-pressed="true"] { background: var(--ro-pri); color: var(--ro-on-pri); }
+.ro-chip[aria-pressed="true"] span { color: inherit; opacity: .75; }
+.ro-chip:focus-visible { outline: 2px solid var(--ro-acc); outline-offset: 1px; }
+@media (pointer: coarse) { .ro-chip { min-height: 36px; } }
+.ro-pnsvid select { min-height: 30px; padding: 0 28px 0 10px; border: 0; border-radius: var(--ro-r-ctl); background: var(--ro-fill); color: var(--ro-ink); font: 500 13px/1 var(--ro-font); }
+.ro-pnleit { margin: var(--ro-s3) var(--ro-s1) 0; }
+.ro-wtxt { color: var(--ro-warn) !important; }
+.ro-pnv b { font: 600 14px/1.3 var(--ro-font); font-variant-numeric: tabular-nums; }
+.ro-pnv small { font-size: 12.5px; }
+.ro-gh b.ro-late { color: var(--ro-late); }
+/* Tafla í tölvu: sömu hópar, dálkar í einni grind (--pn) */
+.ro-pnh { display: grid; grid-template-columns: var(--pn); gap: var(--ro-s3); padding: 0 14px; margin-top: var(--ro-s4); font: var(--ro-t-sub); color: var(--ro-ink3); }
+.ro-pnh .ro-r, .ro-tafla .ro-pnkr, .ro-tafla .ro-pns { text-align: right; }
+.ro-tafla .ro-row.ro-pnt { grid-template-columns: var(--pn); }
+.ro-tafla .ro-row > span:not(.ro-st) { min-width: 0; }
+.ro-pnnr, .ro-pnm, .ro-pnd { font: var(--ro-t-body); color: var(--ro-ink2); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ro-pnd.ro-late { color: var(--ro-late); font-weight: 600; }
+.ro-pnno { color: var(--ro-ink3); }
+.ro-pnkr { font: 600 14px/1.3 var(--ro-font); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ro-pns { font: 500 13px/1.3 var(--ro-font); color: var(--ro-ink2); white-space: nowrap; }
+.ro-pns.ro-late { color: var(--ro-late); font-weight: 600; }
+@media (min-width: 1024px) { .ro-pantanir { max-width: 1180px; } }
+@media (max-width: 600px) { .ro-pnbar { flex-wrap: wrap; gap: var(--ro-s2); } .ro-pnbar .ro-chips { flex-basis: 100%; } }
+.ro-pnhs { font: 500 13px/1.3 var(--ro-font); color: var(--ro-ink2); }
+.ro-pnhs.ro-late { color: var(--ro-late); font-weight: 600; }
