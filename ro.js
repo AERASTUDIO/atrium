@@ -30,6 +30,7 @@
   function virkur() {
     let t; try { t = tab; } catch (e) { return null; }
     if (t === "leit" || t === "stillingar") return null;
+    if (t === "upphaf") return by("heim");   // upphafsskjár tölvunnar = Í dag
     let cur = null; try { cur = secOf(t); } catch (e) {}
     try { if (typeof DETAIL === "string" && DETAIL) { const dk = DETAIL.split(":")[0], did = DETAIL.slice(DETAIL.indexOf(":") + 1);
       const k = dk === "tb" ? ((window.salaAPI?.PN() || []).some(P => P.id === did) ? "pantanir" : "tilbod") : ({ verk: "verkefni", reikn: "fjarmal", vsk: "vidsk", vara: "bunadur" })[dk];
@@ -124,10 +125,12 @@
      Teiknað yfir #view eftir að appið hefur teiknað, aðeins á lista-/yfirlitsskjá (ekkert atriði opið). */
   function skjar() {
     let t, det; try { t = tab; det = DETAIL; } catch (e) { return; }
-    const f = window.roSkjair?.[t], v = document.getElementById("view");
-    if (!v) return; if (!f || det) { if (v.classList.contains("ro-v")) { v.classList.remove("ro-v"); v.style.removeProperty("background"); } return; }
+    let gogn = false; try { gogn = !!S; } catch (e) {}   // ekkert teiknað fyrr en gögnin eru komin (innskráning, opnunarskjár)
+    const f = gogn ? window.roSkjair?.[t] : null, v = document.getElementById("view");
+    if (!v) return; if (!f || det) { if (v.classList.contains("ro-v")) { v.classList.remove("ro-v"); v.style.removeProperty("background"); } window.roTikk?.(); return; }
     // Eldra CSS setur bakgrunn #view með !important – Ró-skjár er á gráum grunni með hvítum hópum
     v.innerHTML = f(); v.classList.add("ro-v"); v.style.setProperty("background", "var(--ro-bg)", "important");
+    window.roTikk?.();
   }
   // Efnið byrjar hægra megin við stikuna. Eldra CSS gefur body 60 px (tákn-stika) á 1024–1279 px og 236 px yfir því, með !important –
   // því er bilið sett með innfelldum stíl og fylgir breidd gluggans.
