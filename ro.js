@@ -199,7 +199,10 @@
   document.addEventListener("keydown", e => { if (e.key === "Escape" && document.querySelector(".ro-sheet")) { lokaMeira(); } if (e.key === "Escape") document.querySelector(".ro-demo")?.remove(); });
 
   /* ---------- Rofi í Stillingar › Útlit ---------- */
-  window.roStillingHTML = () => vett() || ALLTAF ? "" : `<div class="viewtitle" style="margin-top:18px">Nýtt útlit (í smíðum)</div>
+  // ORG.ro === "alltaf" (dev): enginn rofi, en sýnishorn íhluta áfram aðgengilegt
+  window.roStillingHTML = () => vett() ? "" : ALLTAF ? `<div class="viewtitle" style="margin-top:18px">Nýtt útlit (í smíðum)</div>
+    <div class="stat-row"><button type="button" class="chipbtn" data-ro="demo">Sýnishorn íhluta</button></div>
+    <p class="hint">Nýja útlitið er alltaf á í þessari uppsetningu. ?ro=0 í slóð sýnir eldra útlitið í einni heimsókn.</p>` : `<div class="viewtitle" style="margin-top:18px">Nýtt útlit (í smíðum)</div>
     <div class="stat-row" role="group" aria-label="Nýtt útlit">${[["0", "Af"], ["1", "Á"]].map(([k, l]) => `<button type="button" class="chipbtn" data-ro="${k}" aria-pressed="${get() === (k === "1")}">${l}</button>`).join("")}
     ${get() ? `<button type="button" class="chipbtn" data-ro="demo">Sýnishorn íhluta</button>` : ""}</div>
     <p class="hint">Ró – nýja útlitið sem er í smíðum. Ný stika og skjáir eftir því sem þeir klárast. Gildir aðeins á þessu tæki og má slökkva hvenær sem er.</p>`;
