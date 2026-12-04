@@ -35,7 +35,8 @@
     if (ro) ro.classList.add("ro-fvl");   // pláss fyrir gátreitinn vinstra megin (ro.css)
     const hd = ro ? ro.querySelector(".ro-pnh") : list.querySelector(".ucols");   // Ró: „velja allt“ í dálkahausnum (breiða taflan), eins og í eldra útliti
     if (ro && hd) hd.removeAttribute("aria-hidden");   // hausinn geymir nú gátreit sem þarf að ná til
-    if (hd && !hd.querySelector(".fvck")) hd.insertAdjacentHTML("afterbegin", `<span class="fvck fvall" role="checkbox" tabindex="0" aria-label="Velja allt">${CK}</span>`);
+    if (hd && !rs.length) hd.querySelector(".fvck")?.remove();   // engar línur sem má velja (t.d. aðeins óreikningsfært í Reikningum): enginn „velja allt“
+    if (hd && rs.length && !hd.querySelector(".fvck")) hd.insertAdjacentHTML("afterbegin", `<span class="fvck fvall" role="checkbox" tabindex="0" aria-label="Velja allt">${CK}</span>`);
     const all = hd?.querySelector(".fvall"); if (all) { const n = rs.filter(r => SEL.has(idOf(r))).length; all.setAttribute("aria-checked", n && n === rs.length ? "true" : n ? "mixed" : "false"); }
     document.querySelector("#view")?.classList.toggle("fvon", SEL.size > 0);
     bar(k);
@@ -54,10 +55,13 @@
   // Ró-lína: heiti (fyrsta b utan hægri dálks) með númeri á undan (.ro-pnnr í töflu, fremst í undirtexta í mjóa listanum), t.d. „P-0901 Hljóðnemi fyrir afmæli“
   function roNafn(r) {
     const b = [...r.querySelectorAll("b")].find(x => !x.closest(".ro-end, .fvbar")); const h = (b?.textContent || "").trim();
+    const isNr = x => /^[A-ZÁÐÉÍÓÚÝÞÆÖ]{0,3}-?\d[\d-]*$/.test(x);   // „–“ (ekkert númer) og annar texti telst ekki númer
     let nr = (r.querySelector(".ro-pnnr")?.textContent || "").trim();
-    if (!nr && b) { const f = (b.parentElement?.querySelector("small")?.textContent || "").split(" · ")[0].trim(); if (/^[A-ZÁÐÉÍÓÚÝÞÆÖ]{0,3}-?\d[\d-]*$/.test(f)) nr = f; }
+    if (!isNr(nr) && b) nr = (b.parentElement?.querySelector("small")?.textContent || "").split(" · ")[0].trim();
+    if (!isNr(nr) || h.includes(nr)) nr = "";   // sleppa tómu og tvíteknu (heitið getur sjálft verið númerið)
     return [nr, h].filter(Boolean).join(" ");
   }
+  const nafnOf = r => (r.classList.contains("ro-row") ? roNafn(r) : (r.querySelector(".t")?.childNodes[0]?.textContent || r.querySelector(".t")?.textContent || "")).trim();
   const pause = ms => new Promise(r => setTimeout(r, ms));
   async function setStatus(k, st) {
     const ids = [...SEL]; if (!ids.length || !st) return;
@@ -96,7 +100,7 @@
       toast(`${n} eytt`, () => saveSnapshot(s => { Object.keys(s).forEach(q => delete s[q]); Object.assign(s, structuredClone(before)); }).then(() => toast("Hætt við að eyða")));
     } catch (e) { toast(window.errText ? errText(e) : String(e)); }
   }
-  document.addEventListener("click", e => {
+  window.addEventListener("click", e => {   // Ró (4.12.2026): window í stað document svo þetta keyri á undan utlit-i.js, sem lokar opna atriðinu við smell á línu þess
     const c = e.target.closest("#view .fvck"); if (c) { e.preventDefault(); e.stopPropagation();
       const rs = rows();
       if (c.classList.contains("fvall")) { const allOn = rs.length && rs.every(r => SEL.has(idOf(r))); rs.forEach(r => allOn ? SEL.delete(idOf(r)) : SEL.add(idOf(r))); }
@@ -106,10 +110,10 @@
       deco(); return; }
     const k = kindOf(curTab());
     const tr = e.target.closest("#view .fvtr"); if (tr) { e.preventDefault(); e.stopPropagation(); const r = tr.closest(".urow, .ro-row"); SEL.clear(); SEL.add(idOf(r));
-      const nm = (r.classList.contains("ro-row") ? roNafn(r) : (r.querySelector(".t")?.childNodes[0]?.textContent || r.querySelector(".t")?.textContent || "")).trim(); delAll(k, nm || null); return; }
+      delAll(k, nafnOf(r) || null); return; }
     if (e.target.closest("#view .fvbar .fvx")) { SEL.clear(); deco(); return; }
     if (e.target.closest("#view .fvbar .fvall2")) { const rs = rows(), allOn = rs.every(r => SEL.has(idOf(r))); rs.forEach(r => allOn ? SEL.delete(idOf(r)) : SEL.add(idOf(r))); deco(); return; }
-    if (e.target.closest("#view .fvbar .fvdel")) { delAll(k); return; }
+    if (e.target.closest("#view .fvbar .fvdel")) { const one = SEL.size === 1 ? rows().find(r => SEL.has(idOf(r))) : null; delAll(k, (one && nafnOf(one)) || undefined); return; }   // eitt valið: nafnið í staðfestingunni
     // Með eitthvað valið velur smellur á röð (í stað þess að opna)
     const r = e.target.closest("#view .splist .urow[data-open], #view .uwl .urow[data-open], #view .ro-skjar .ro-row[data-open]"); if (r && SEL.size && kindOf(curTab()) && !e.target.closest("a,button:not(.urow),select,input")) { e.preventDefault(); e.stopPropagation(); const id = idOf(r); SEL.has(id) ? SEL.delete(id) : SEL.add(id); last = id; deco(); }
   }, true);
