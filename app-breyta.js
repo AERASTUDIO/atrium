@@ -205,6 +205,23 @@ window.aeraStart=function(db){
       db.getColOnce("timar").then(r=>{ T.old=r.docs; merge(); }).catch(e=>{ console.warn("Eldri tímafærslur",e); T.old=[]; merge(); });
       db.watchCol("timar",["date",cut,">="],r=>{T.rec=r.docs; P.pend.timar=r.pending; merge(); if(!r.fromCache&&window.msTick) msTick();},e=>{console.warn("Safn timar",e); T.rec=T.rec||[]; merge();});
       continue; }
+    /* 2.246.0 (nr. 98): pantanir – sama og tímafærslur: síðustu 13 mánuðir (eftir afhendingu, fra) og allar opnar pantanir í beinni;
+       eldri lesnar einu sinni úr geymslu á tækinu (af netþjóni í mesta lagi vikulega). Pöntun sem dettur úr opnu hlustuninni og er eldri
+       en 13 mánaða er sótt einu sinni af netþjóni svo staðan sé rétt. Breytingar héðan á eldri pöntunum eru settar beint inn (pantanirOldOps). */
+    if(c.k==="pantanir"&&!vt&&db.getColOnce&&!window.AERA_DEMO){ const d0=new Date(); d0.setMonth(d0.getMonth()-13,1); const cut=d0.toISOString().slice(0,10);
+      const Q={rec:null,opn:null,old:null,inB:new Set()}; window.__pnCut=cut;
+      const OPN=["Ný","Staðfest","Afhent"], ny=x=>String(x?.fra||"").slice(0,10)>=cut;
+      const sannreyna=id=>db.get("pantanir/"+id).then(d=>{ if(!Q.old) return; if(d.exists) Q.old.set(id,d.data()); else Q.old.delete(id); merge(); }).catch(()=>{});
+      const merge=()=>{ if(!Q.rec||!Q.opn||!Q.old) return;
+        if(Q.chk){ Q.chk=false; const opn=new Set(Q.opn.map(x=>x.id)); Q.old.forEach((x,id)=>{ if(OPN.includes(x.stada)&&!opn.has(id)&&!ny(x)) sannreyna(id); }); }   // eldri pöntun sem var opin í geymslu en er það ekki lengur
+        const m=new Map(); Q.old.forEach((x,id)=>{ if(!ny(x)) m.set(id,x); }); Q.rec.forEach(x=>m.set(x.id,x)); Q.opn.forEach(x=>m.set(x.id,x)); P.cols.pantanir=[...m.values()]; P.ready.add("pantanir"); rebuild(); };
+      window.pantanirOldOps=ops=>{ if(!Q.old) return; let ch=false; ops.forEach(o=>{ if(!o.path.startsWith("pantanir/")) return; const id=o.path.slice(9); if(o.del){ if(Q.old.delete(id)) ch=true; } else { Q.old.set(id,o.data); ch=true; } }); if(ch) merge(); };
+      db.getColOnce("pantanir").then(r=>{ Q.old=new Map(r.docs.filter(x=>x&&x.id).map(x=>[x.id,x])); merge(); }).catch(e=>{ console.warn("Eldri pantanir",e); Q.old=new Map(); merge(); });
+      db.watchCol("pantanir",["fra",cut,">="],r=>{Q.rec=r.docs; P.pend.pantanir=r.pending; merge(); if(!r.fromCache&&window.msTick) msTick();},e=>{console.warn("Safn pantanir",e); Q.rec=Q.rec||[]; merge();});
+      db.watchCol("pantanir",["stada",OPN,"in"],r=>{ const now=new Set(r.docs.map(x=>x.id));
+          if(!r.fromCache){ [...Q.inB].filter(id=>!now.has(id)&&!(Q.rec||[]).some(x=>x.id===id)).forEach(sannreyna); Q.chk=true; }
+          Q.inB=now; Q.opn=r.docs; merge(); },e=>{console.warn("Opnar pantanir",e); Q.opn=Q.opn||[]; merge();});
+      continue; }
     db.watchCol(c.k, c.eigandi&&!fj?["eigandi",USER.email]:vt?["menn",USER.email,"array-contains"]:null,
       r=>{P.cols[c.k]=r.docs; P.pend[c.k]=r.pending; P.ready.add(c.k); rebuild(); if(!r.fromCache&&window.msTick) msTick();},
       e=>{console.warn("Safn "+c.k,e); P.cols[c.k]=P.cols[c.k]||[]; P.ready.add(c.k); rebuild();}); }

@@ -332,7 +332,7 @@ function saveSplit(mut){
   const me=USER?.email||""; GOGN.stamp(prev,cur,me,ownerOf);
   const clean=fsClean(cur); S=clean; rendS();
   const fail=e=>{saveErr=e; if(S===clean){S=prev; render();} toast("Vistun mistókst – breytingin fór ekki upp. ("+(e?.code||e?.message||"villa")+")");};
-  const ops=GOGN.ops(prev,clean,me); try{window.timarOldOps?.(ops);}catch(e){} /* 2.145.16: eldri tímafærslur eru ekki í beinni hlustun */
+  const ops=GOGN.ops(prev,clean,me); try{window.timarOldOps?.(ops);}catch(e){} try{window.pantanirOldOps?.(ops);}catch(e){} /* 2.145.16: eldri tímafærslur eru ekki í beinni hlustun */
   if(ops.length) DB.commit(ops).catch(fail);
   if(!GOGN.restChanged(prev,clean)) return;
   const restOf=c=>{const r=fsClean(GOGN.rest(c)); r.skipting=2; r.uppfaert=new Date().toISOString(); return r;};
