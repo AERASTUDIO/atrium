@@ -21,6 +21,7 @@
   const ed = () => tr(() => !!MCP, false);
   const vett = () => tr(() => window.isVett && isVett(), false);
   const nowIso = () => new Date().toISOString();
+  const lc = s => String(s || "").trim().toLowerCase();   // 2.240.0
   const STADA = ["Nýtt", "Í vinnslu", "Bíður svars", "Lokið"];
   const OPIN = x => x.stada !== "Lokið";
   const UPP = [["postur", "Tölvupóstur"], ["simi", "Sími"], ["stadur", "Á staðnum"], ["vefur", "Vefsíða"], ["messenger", "Messenger / Instagram"], ["annad", "Annað"]];
@@ -121,6 +122,18 @@
   document.addEventListener("change", e => { const s = e.target.closest("[data-erfs]"); if (!s || s.value === "") return; const x = ER().find(y => y.id === s.dataset.erfs), t = SNID()[+s.value]; s.value = ""; if (!x || !t || !x.post) return;
     poReplyConv({ conv: x.post.conv, box: x.post.box ? "/users/" + encodeURIComponent(x.post.box) : null, to: x.fra?.netfang, body: fylla(t.texti, x),
       onSent: () => save(x.id, y => { log(y, "Svar sent í pósti (" + t.heiti + ")"); if (y.stada !== "Lokið") y.stada = "Bíður svars"; y.nyttInn = false; }).catch(() => {}) }); });
+  /* 2.240.0 (nr. 78): sameina tvö erindi – þetta erindi rennur inn í hitt: texti, skráning, tengingar og póstþráður fylgja; þetta lokast (sameinad = id hins). Ekkert eytt. */
+  document.addEventListener("change", async e => { const s = e.target.closest("[data-ermerge]"); if (!s || !s.value) return; const fra = s.dataset.ermerge, til = s.value; s.value = "";
+    const X = ER().find(y => y.id === fra), T = ER().find(y => y.id === til); if (!X || !T) return;
+    if (!(await atrJa(`Sameina þetta erindi við „${[T.fra?.nafn, T.efni].filter(Boolean).join(" · ")}“?\n\nTextinn, ferillinn og tengingar færast yfir og þetta erindi lokast. Engu er eytt.`))) return;
+    const t = nowIso(), af = me();
+    saveSnapshot(st => { const L = st.erindi || [], x = L.find(y => y.id === fra), y = L.find(z => z.id === til); if (!x || !y) return;
+      y.skraning = [...(y.skraning || []), ...(x.skraning || []), { t, af, texti: "Sameinað við erindi frá " + (x.fra?.nafn || x.fra?.netfang || "?") + (x.efni ? " („" + x.efni + "“)" : "") }];
+      if (x.texti && x.texti !== y.texti) y.texti = (y.texti || "") + "\n\n— Úr sameinuðu erindi (" + (x.efni || "") + ") —\n" + x.texti;
+      y.tengt = [...(y.tengt || []), ...(x.tengt || []).filter(a => !(y.tengt || []).some(b => b.id === a.id))];
+      if (x.post) y.adrirPostar = [...(y.adrirPostar || []), x.post]; if (!y.vskId && x.vskId) { y.vskId = x.vskId; y.vidskiptavinur = x.vidskiptavinur; }
+      y.sidast = t; x.stada = "Lokið"; x.lokad = t; x.sameinad = til; x.skraning = [...(x.skraning || []), { t, af, texti: "Sameinað inn í annað erindi" }]; })
+      .then(() => { toast("Erindin sameinuð"); openDetail("er:" + til); }).catch(er => toast(tr(() => errText(er), "Villa"))); });
   function snidEdit() {
     const L = SNID().map(t => ({ ...t }));
     const teikna = () => { sheet.innerHTML = `<h3 id="sheet-h">Fljótsvör</h3><p class="hint">Breytur: {fornafn} {nafn} {efni} {fyrirtaeki} {undirritun}</p>
@@ -167,7 +180,8 @@
         <label>Ábyrgð${fsel([[`eri:ab:${x.id}:`, "Óúthlutað", !x.abyrgd], ...ST.map(p => [`eri:ab:${x.id}:${p.sk}`, p.nafn || p.sk, x.abyrgd === p.sk])], "Ábyrgð")}</label></div>
       <div class="links">${x.abyrgd !== me() ? `<button type="button" class="btn" data-act="eri:min:${E_(x.id)}">Taka að mér</button>` : ""}
         ${hugOn() ? `<button type="button" class="btn primary erhugb" data-act="eri:hug:${E_(x.id)}">${I(IC.hug)}Huginn leggur til</button>` : ""}
-        ${naer && tr(() => typeof poReplyConv === "function", false) ? `<button type="button" class="btn" data-act="eri:svara:${E_(x.id)}">${I(IC.svara)}Svara</button>` : ""}${naer && tr(() => typeof poReplyConv === "function", false) ? `<select class="fsel erfs" data-erfs="${E_(x.id)}" aria-label="Fljótsvar"><option value="">Fljótsvar…</option>${SNID().map((t, i) => `<option value="${i}">${E_(t.heiti)}</option>`).join("")}</select>` : ""}
+        ${naer && tr(() => typeof poReplyConv === "function", false) ? `<button type="button" class="btn" data-act="eri:svara:${E_(x.id)}">${I(IC.svara)}Svara</button>` : ""}${naer && tr(() => typeof poReplyConv === "function", false) ? `<select class="fsel erfs" data-erfs="${E_(x.id)}" aria-label="Fljótsvar"><option value="">Fljótsvar…</option>${SNID().map((t, i) => `<option value="${i}">${E_(t.heiti)}</option>`).join("")}</select>` : ""}${(() => { const O = ER().filter(y => y.id !== x.id && !y.sia && y.stada !== "Lokið" && !y.sameinad).sort((p, q) => (lc(q.fra?.netfang) === lc(x.fra?.netfang)) - (lc(p.fra?.netfang) === lc(x.fra?.netfang))).slice(0, 15);
+          return O.length && x.stada !== "Lokið" ? `<select class="fsel erfs" data-ermerge="${E_(x.id)}" aria-label="Sameina við annað erindi"><option value="">Sameina við…</option>${O.map(y => `<option value="${E_(y.id)}">${E_([y.fra?.nafn || y.fra?.netfang, y.efni].filter(Boolean).join(" · ").slice(0, 60))}</option>`).join("")}</select>` : ""; })()}
         ${stofnaOpts(x).length ? `<select class="fsel" data-actsel aria-label="Stofna úr erindi"><option value="">Stofna…</option>${stofnaOpts(x).map(([k, l]) => `<option value="eri:ny:${E_(x.id)}:${k}">${l}</option>`).join("")}</select>` : ""}
         ${tengjaOpts(x).length ? `<select class="fsel" data-actsel aria-label="Tengja við"><option value="">Tengja við…</option>${tengjaOpts(x).map(([k, l]) => `<option value="eri:tg:${E_(x.id)}:${E_(k)}">${E_(l)}</option>`).join("")}</select>` : ""}
         ${x.stada !== "Lokið" ? `<button type="button" class="btn" data-act="eri:st:${E_(x.id)}:Lokið">Loka erindi</button>` : ""}</div>`;
