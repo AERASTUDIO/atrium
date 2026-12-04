@@ -682,8 +682,23 @@ html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) body #login .login-in > .llo
 html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) body #login .lpair .lmark { width: 64px !important; height: 64px !important; }
 html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) body #login .u4lh { font-size: 26px !important; }
 html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) body #login .lpair .lco { height: 64px !important; max-height: 64px !important; }   /* jafnhátt Atrium-merkinu */
+/* Opnunarskjár: sama merkjauppsetning og innskráningin hér að ofan (merkið fyrir ofan orðmerkið, sömu stærðir), svo merkið rennur á sinn stað án þess
+   að skipta um lögun. Áður stóð merkið við hlið orðmerkisins á opnunarskjánum, minnkaði um helming og rann upp í horn áður en innskráningin birtist. */
+html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) #splash:not(.hasco2) .spl-in { flex-direction: column !important; gap: 18px !important; }
+html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) #splash:not(.hasco2) .spl-in .lmark { width: 96px !important; height: 96px !important; }
+html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) #splash:not(.hasco2) .spl-in .lword { height: 30px !important; width: auto !important; }
+/* Opnunarskjár með merki fyrirtækisins (AERA, Sonik …): sömu stærðir og merkjaparið á innskráningunni (.lpair), svo merkin renna á sinn stað
+   án stökks. Bil: .spl-in gap = bil í .llogo; .spl-sep margin = bil í .lpair + margin .lsep − gap. Áður endaði merkið t.d. í 38 px en ekki 40 px í síma. */
+html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) #splash.hasco2 .spl-in { gap: 12px !important; }
+html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) #splash.hasco2 .spl-in .lmark { width: 64px !important; height: 64px !important; }
+html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) #splash.hasco2 .spl-in .lword { width: 112px !important; height: auto !important; }
+html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) #splash.hasco2 .spl-in .spl-sep { height: 44px !important; margin: 0 6px !important; }
+html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) #splash.hasco2 .spl-in .spl-co { height: 64px !important; max-height: 64px !important; max-width: 110px !important; }
 /* Litlir símar: minna merki svo efnið komist fyrir án þess að skruna */
 @media (max-width: 520px) {
+  html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) #splash:not(.hasco2) .spl-in { gap: 12px !important; }
+  html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) #splash:not(.hasco2) .spl-in .lmark { width: 72px !important; height: 72px !important; }
+  html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) #splash:not(.hasco2) .spl-in .lword { height: 24px !important; }
   html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) body #login .login-in > .llogo { gap: 12px !important; }
   html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) body #login .login-in > .llogo .lmark { width: 72px !important; height: 72px !important; }
   html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) body #login .login-in > .llogo .lword { height: 24px !important; }
@@ -935,3 +950,20 @@ html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerf
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-yfv > .ikstrip { border: 0 !important; border-radius: var(--ro-r-grp) !important; background: var(--ro-card) !important; box-shadow: none !important; font: var(--ro-t-body) !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-yfv .pdstrip .pdsd { border: 0 !important; border-radius: var(--ro-r-ctl) !important; background: var(--ro-fill) !important; box-shadow: none !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-yfv .pdstrip .pdsd.today { box-shadow: inset 0 2px 0 var(--ro-acc) !important; }
+/* Opnunarskjár með merki fyrirtækisins – litlir símar (sjá ofar; sömu brot og innskráningin) */
+@media (max-width: 520px) {
+  html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) #splash.hasco2 .spl-in { gap: 10px !important; }
+  html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) #splash.hasco2 .spl-in .lmark { width: 48px !important; height: 48px !important; }
+  html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) #splash.hasco2 .spl-in .lword { width: 96px !important; height: auto !important; }
+  html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) #splash.hasco2 .spl-in .spl-sep { height: 44px !important; margin: 0 28px !important; }
+  html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) #splash.hasco2 .spl-in .spl-co { height: 48px !important; max-height: 48px !important; max-width: 80px !important; }
+}
+@media (max-width: 440px) {
+  html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) #splash.hasco2 .spl-in { gap: 10px !important; }
+  html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) #splash.hasco2 .spl-in .lmark { width: 40px !important; height: 40px !important; }
+  html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) #splash.hasco2 .spl-in .lword { width: 76px !important; height: auto !important; }
+  html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) #splash.hasco2 .spl-in .spl-sep { height: 36px !important; margin: 0 8px !important; }
+  html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) #splash.hasco2 .spl-in .spl-co { height: 40px !important; max-height: 40px !important; max-width: 72px !important; }
+}
+/* Opnunarskjár: app.html felur merkið (html.ro #splash .spl-in) þar til þessi skrá er komin, svo það birtist strax í réttri uppsetningu */
+html.ro:not(#ra):not(#rb) #splash .spl-in { visibility: visible !important; }
