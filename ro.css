@@ -1,0 +1,202 @@
+/* Ró – nýr grunnur Atrium (stefna A, ákvörðun Dags 4.12.2026).
+   Gildir aðeins þegar html.ro er sett (rofi í Stillingar › Útlit, ro.js). Allir klasar byrja á ro- og öll tákn á --ro-
+   svo ekkert rekst á eldra CSS. Skjáir færast hingað einn í einu; eldra CSS skjásins er þá tekið út.
+   Reglur: engin !important nema til að fela eldri umgjörð (neðst), föst gildi aðeins í táknunum. */
+
+html.ro {
+  /* Litir – ljóst */
+  --ro-bg: #F2F2F7;          /* grunnur */
+  --ro-card: #FFFFFF;        /* hópar og spjöld */
+  --ro-side: #E9E9EE;        /* vinstri stika */
+  --ro-fill: #E3E3E8;        /* leit, hlutaval */
+  --ro-sel: #D9DCE3;         /* virkur liður í stiku */
+  --ro-ink: #111418;
+  --ro-ink2: #6B7280;        /* grár texti */
+  --ro-ink3: #8A8A8E;        /* daufur texti, talnamerki */
+  --ro-line: #E5E5EA;        /* línur milli raða */
+  --ro-ring: #C7C7CC;        /* tómur stöðuhringur */
+  --ro-acc: #0A6CDB;         /* eini áherslulitur: tenglar, aðalhnappur, virkur flipi í síma */
+  --ro-on-acc: #FFFFFF;
+  --ro-good: #2C7A57;        /* lokið, klukka í gangi */
+  --ro-warn: #9C6410;        /* bíður */
+  --ro-late: #B13E36;        /* seint, hafnað */
+  /* Letur – kerfisletur (SF á Apple, Segoe UI á Windows) */
+  --ro-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, "Manrope", sans-serif;
+  --ro-t-title: 700 30px/1.1 var(--ro-font);     /* síðufyrirsögn */
+  --ro-t-h: 600 17px/1.3 var(--ro-font);         /* fyrirsögn hóps/spjalds */
+  --ro-t-row: 500 14.5px/1.3 var(--ro-font);     /* lína í lista */
+  --ro-t-body: 400 14px/1.45 var(--ro-font);     /* meginmál */
+  --ro-t-sub: 400 12.5px/1.35 var(--ro-font);    /* undirtexti */
+  --ro-t-cap: 400 12px/1.3 var(--ro-font);       /* smámerki, minnst */
+  --ro-t-num: 600 22px/1.1 var(--ro-font);       /* lykiltala */
+  /* Bil (4-px kvarði) */
+  --ro-s1: 4px; --ro-s2: 8px; --ro-s3: 12px; --ro-s4: 16px; --ro-s5: 24px; --ro-s6: 32px;
+  /* Horn */
+  --ro-r-grp: 12px;          /* hópar og spjöld */
+  --ro-r-ctl: 9px;           /* leit, hlutaval */
+  --ro-r-btn: 10px;          /* hnappar */
+  --ro-r-nav: 8px;           /* liður í stiku */
+  /* Skuggi – aðeins það sem svífur */
+  --ro-float: 0 10px 30px rgba(0, 0, 0, .14), 0 0 0 .5px rgba(0, 0, 0, .08);
+  --ro-row-h: 44px;          /* lágmarkshæð línu í tölvu */
+  --ro-side-w: 236px;
+}
+html.ro[data-theme="dark"] {
+  --ro-bg: #000000;
+  --ro-card: #1C1C1E;
+  --ro-side: #161618;
+  --ro-fill: #2C2C2E;
+  --ro-sel: #2E3036;
+  --ro-ink: #F2F2F7;
+  --ro-ink2: #A1A1A8;
+  --ro-ink3: #8E8E93;
+  --ro-line: #2C2C2E;
+  --ro-ring: #48484A;
+  --ro-acc: #3D8CF0;
+  --ro-good: #4CC38A;
+  --ro-warn: #E0A84A;
+  --ro-late: #F0706A;
+  --ro-float: 0 10px 30px rgba(0, 0, 0, .5), 0 0 0 .5px rgba(255, 255, 255, .08);
+}
+@media (pointer: coarse) { html.ro { --ro-row-h: 52px; } }
+
+/* ---------- Grunnur: bakgrunnur ---------- */
+html.ro, html.ro body { background: var(--ro-bg); }
+
+/* ---------- Vinstri stika (tölva) ---------- */
+.ro-side { display: none; }
+html.ro .ro-side {
+  position: fixed; inset: 0 auto 0 0; width: var(--ro-side-w); z-index: 40;
+  display: flex; flex-direction: column; gap: var(--ro-s2);
+  padding: calc(var(--ro-s4) + env(safe-area-inset-top, 0px)) var(--ro-s3) var(--ro-s3);
+  background: var(--ro-side); color: var(--ro-ink); font: var(--ro-t-body);
+  border-right: .5px solid var(--ro-line);
+}
+.ro-brand { display: flex; align-items: center; gap: var(--ro-s2); padding: 0 var(--ro-s2) var(--ro-s2); border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-align: left; }
+.ro-brand b { display: block; font: var(--ro-t-h); font-size: 15px; }
+.ro-brand small { display: block; font: var(--ro-t-cap); color: var(--ro-ink2); }
+.ro-brand img { width: 26px; height: 26px; object-fit: contain; }
+.ro-sq { display: flex; gap: var(--ro-s2); }
+.ro-search { display: flex; flex-flow: row nowrap; align-items: center; gap: 6px; flex: 1; min-width: 0; height: 32px; padding: 0 10px; border-radius: var(--ro-r-ctl); background: var(--ro-fill); color: var(--ro-ink3); }
+.ro-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ro-ink); font: var(--ro-t-body); }
+.ro-search input::placeholder { color: var(--ro-ink3); }
+.ro-search svg { width: 15px; height: 15px; flex: none; }
+.ro-nav { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 1px; margin: 0 calc(-1 * var(--ro-s1)); padding: 0 var(--ro-s1); }
+.ro-nav-grp { font: var(--ro-t-cap); color: var(--ro-ink3); padding: var(--ro-s4) var(--ro-s2) var(--ro-s1); }
+.ro-nav-grp:first-child { padding-top: var(--ro-s1); }
+.ro-item { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 32px; padding: 5px var(--ro-s2); border: 0; border-radius: var(--ro-r-nav); background: none; color: var(--ro-ink); font: var(--ro-t-body); font-size: 14px; text-align: left; cursor: pointer; }
+.ro-item:hover { background: color-mix(in srgb, var(--ro-sel) 60%, transparent); }
+.ro-item[aria-current="page"] { background: var(--ro-sel); font-weight: 600; }
+.ro-item:focus-visible, .ro-tab:focus-visible, .ro-btn:focus-visible, .ro-seg button:focus-visible, .ro-row:focus-visible { outline: 2px solid var(--ro-acc); outline-offset: 1px; }
+.ro-dot { width: 20px; height: 20px; border-radius: 50%; flex: none; display: grid; place-items: center; color: #fff; background: var(--c, var(--ro-ink3)); }
+.ro-dot svg { width: 12px; height: 12px; }
+.ro-item .ro-n { margin-left: auto; font: var(--ro-t-cap); color: var(--ro-ink3); font-variant-numeric: tabular-nums; }
+.ro-foot { display: flex; align-items: center; gap: var(--ro-s2); padding-top: var(--ro-s2); border-top: .5px solid var(--ro-line); }
+.ro-me { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--ro-s2); padding: 6px var(--ro-s2); border: 0; border-radius: var(--ro-r-nav); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.ro-me:hover { background: color-mix(in srgb, var(--ro-sel) 60%, transparent); }
+.ro-av { width: 28px; height: 28px; border-radius: 50%; flex: none; display: grid; place-items: center; background: var(--ro-ink2); color: var(--ro-bg); font: 600 11px/1 var(--ro-font); }
+.ro-me span { min-width: 0; }
+.ro-me b, .ro-me small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ro-me b { font: 500 13px/1.3 var(--ro-font); }
+.ro-me small { font: var(--ro-t-cap); color: var(--ro-ink2); }
+
+/* ---------- Neðri valmynd (sími) ---------- */
+.ro-tabbar { display: none; }
+@media (max-width: 1023px) {
+  html.ro .ro-side { display: none; }
+  html.ro .ro-tabbar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 6px var(--ro-s2) calc(6px + env(safe-area-inset-bottom, 0px));
+    background: color-mix(in srgb, var(--ro-card) 92%, transparent);
+    -webkit-backdrop-filter: saturate(1.8) blur(20px); backdrop-filter: saturate(1.8) blur(20px);
+    border-top: .5px solid var(--ro-line);
+  }
+}
+.ro-tab { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 48px; padding: 4px 0 0; border: 0; background: none; color: var(--ro-ink3); font: 500 10.5px/1.2 var(--ro-font); cursor: pointer; }
+.ro-tab svg { width: 24px; height: 24px; }
+.ro-tab[aria-current="page"] { color: var(--ro-acc); }
+.ro-tab .ro-badge { position: absolute; top: 0; left: calc(50% + 6px); min-width: 17px; height: 17px; padding: 0 5px; border-radius: 9px; background: var(--ro-acc); color: var(--ro-on-acc); font: 600 11px/17px var(--ro-font); text-align: center; }
+
+/* ---------- Meira-blað ---------- */
+.ro-scrim { position: fixed; inset: 0; z-index: 90; background: rgba(0, 0, 0, .1); }
+.ro-sheet { position: fixed; z-index: 91; left: var(--ro-s3); bottom: 64px; width: 280px; max-height: 70vh; overflow-y: auto; padding: var(--ro-s2); border-radius: var(--ro-r-grp); background: var(--ro-card); box-shadow: var(--ro-float); font: var(--ro-t-body); color: var(--ro-ink); }
+@media (max-width: 1023px) {
+  .ro-sheet { left: var(--ro-s2); right: var(--ro-s2); width: auto; bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ro-sheet { animation: ro-up 220ms cubic-bezier(.23, 1, .32, 1); }
+  @keyframes ro-up { from { opacity: 0; transform: translateY(8px); } }
+}
+.ro-sheet .ro-item { min-height: 40px; }
+
+/* ---------- Íhlutir fyrir skjái ---------- */
+/* Síðuhaus: fyrirsögn vinstra megin, aðgerðir hægra megin */
+.ro-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ro-s3); margin: 0 0 var(--ro-s4); font-family: var(--ro-font); }
+.ro-title { flex: 1; min-width: 0; margin: 0; font: var(--ro-t-title); letter-spacing: -.02em; color: var(--ro-ink); }
+.ro-sub { font: var(--ro-t-body); color: var(--ro-ink2); margin: calc(-1 * var(--ro-s3)) 0 var(--ro-s4); }
+
+/* Hnappar: aðalhnappur (fylltur), venjulegur (grár) og textahnappur */
+.ro-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 32px; padding: 0 14px; border: 0; border-radius: var(--ro-r-btn); background: var(--ro-fill); color: var(--ro-ink); font: 600 14px/1 var(--ro-font); white-space: nowrap; cursor: pointer; }
+.ro-btn.ro-p { background: var(--ro-acc); color: var(--ro-on-acc); }
+.ro-btn.ro-t { background: none; color: var(--ro-acc); padding: 0 var(--ro-s1); }
+.ro-btn.ro-x { color: var(--ro-late); }
+.ro-btn:disabled { opacity: .45; cursor: default; }
+@media (prefers-reduced-motion: no-preference) { .ro-btn:active { transform: scale(.97); transition: transform 160ms; } }
+@media (pointer: coarse) { .ro-btn { min-height: 44px; } }
+
+/* Hlutaval (segmented control) – eina sían á lista */
+.ro-seg { display: inline-flex; padding: 2px; border-radius: var(--ro-r-ctl); background: var(--ro-fill); font: 500 13px/1 var(--ro-font); }
+.ro-seg button { min-height: 28px; padding: 0 12px; border: 0; border-radius: 7px; background: none; color: var(--ro-ink); font: inherit; cursor: pointer; white-space: nowrap; }
+.ro-seg button[aria-pressed="true"] { background: var(--ro-card); font-weight: 600; box-shadow: 0 1px 2px rgba(0, 0, 0, .1); }
+@media (pointer: coarse) { .ro-seg button { min-height: 36px; } }
+
+/* Hópur: hvítur innfelldur listi á gráum grunni, með fyrirsögn og fjölda */
+.ro-gh { display: flex; justify-content: space-between; gap: var(--ro-s2); margin: var(--ro-s4) var(--ro-s1) 6px; font: var(--ro-t-sub); font-size: 13px; color: var(--ro-ink2); }
+.ro-grp { overflow: hidden; border-radius: var(--ro-r-grp); background: var(--ro-card); font-family: var(--ro-font); color: var(--ro-ink); }
+
+/* Lína: stöðuhringur · heiti og undirtexti · gildi hægra megin */
+.ro-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--ro-s3); min-height: var(--ro-row-h); padding: 8px 14px; border-bottom: .5px solid var(--ro-line); color: inherit; text-decoration: none; cursor: pointer; }
+.ro-row:last-child { border-bottom: 0; }
+.ro-row:hover { background: color-mix(in srgb, var(--ro-fill) 45%, transparent); }
+.ro-row b { display: block; font: var(--ro-t-row); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ro-row small { display: block; font: var(--ro-t-sub); color: var(--ro-ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ro-end { text-align: right; font: var(--ro-t-body); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ro-end small { color: var(--ro-ink2); }
+.ro-late { color: var(--ro-late); }
+
+/* Stöðuhringur: opið · í vinnslu (hálfur) · bíður (strikaður) · lokið (fylltur) · seint (rauður) */
+.ro-st { width: 18px; height: 18px; border-radius: 50%; border: 1.75px solid var(--ro-ring); flex: none; }
+.ro-st.ro-half { border-color: var(--ro-acc); background: linear-gradient(90deg, var(--ro-acc) 50%, transparent 50%); }
+.ro-st.ro-wait { border-color: var(--ro-warn); border-style: dashed; }
+.ro-st.ro-done { border-color: var(--ro-good); background: var(--ro-good); }
+.ro-st.ro-bad { border-color: var(--ro-late); }
+
+/* Lykill og gildi (opið atriði) */
+.ro-kv { display: flex; justify-content: space-between; gap: var(--ro-s3); min-height: var(--ro-row-h); align-items: center; padding: 8px 14px; border-bottom: .5px solid var(--ro-line); font: var(--ro-t-body); font-size: 14.5px; }
+.ro-kv:last-child { border-bottom: 0; }
+.ro-kv > span { color: var(--ro-ink2); }
+.ro-kv > b { font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Lykiltölur: í hóp, hlið við hlið */
+.ro-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(9em, 1fr)); gap: var(--ro-s2); }
+.ro-stat { padding: var(--ro-s3) 14px; border-radius: var(--ro-r-grp); background: var(--ro-card); font-family: var(--ro-font); }
+.ro-stat small { display: block; font: var(--ro-t-cap); color: var(--ro-ink2); }
+.ro-stat b { display: block; margin-top: 2px; font: var(--ro-t-num); font-variant-numeric: tabular-nums; color: var(--ro-ink); }
+
+/* Tómt ástand */
+.ro-empty { padding: var(--ro-s6) var(--ro-s4); text-align: center; font: var(--ro-t-body); color: var(--ro-ink2); }
+.ro-empty b { display: block; font: var(--ro-t-h); color: var(--ro-ink); margin-bottom: var(--ro-s1); }
+
+/* Sýnishorn íhluta (Stillingar › Útlit) */
+.ro-demo { position: fixed; inset: 0; z-index: 95; overflow-y: auto; background: var(--ro-bg); color: var(--ro-ink); font: var(--ro-t-body);
+  padding: calc(var(--ro-s5) + env(safe-area-inset-top, 0px)) max(5vw, 16px) calc(var(--ro-s6) + env(safe-area-inset-bottom, 0px)); }
+.ro-demo > div { max-width: 760px; margin: 0 auto; }
+.ro-demo .ro-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(16em, 1fr)); gap: var(--ro-s4); }
+
+/* ---------- Eldri umgjörð falin þegar Ró er virkt ----------
+   (!important er nauðsynlegt hér: eldra CSS sýnir þessa hluta með !important og auðkennum) */
+html.ro #u4bg, html.ro body > .side, html.ro #subnav2, html.ro #pvnew, html.ro #pvver, html.ro #mbtn { display: none !important; }
+@media (max-width: 1023px) { html.ro #tbar { display: none !important; } }
+/* Sviðaflipar (Leiga · Sala · Þjónusta) hverfa úr hausflipum – listinn „Öll“ sýnir allt; sía kemur með hverjum skjá.
+   Faldir með innfelldum stíl í ro.js (svidaflipar()), því eldra CSS sýnir þá með !important. */
