@@ -377,3 +377,12 @@ html.ro:not(#ra):not(#rb):not(#rc):not(#rd) body.kerfi {
 @media (max-width: 600px) { .ro-pnbar { flex-wrap: wrap; gap: var(--ro-s2); } .ro-pnbar .ro-chips { flex-basis: 100%; } }
 .ro-pnhs { font: 500 13px/1.3 var(--ro-font); color: var(--ro-ink2); }
 .ro-pnhs.ro-late { color: var(--ro-late); font-weight: 600; }
+
+/* ---------- Reikningar (ro-reikningar.js) ---------- */
+.ro-rkan { margin-top: var(--ro-s4); }
+.ro-reikn .ro-pnr b .rkbk, .ro-reikn .ro-pnr b > span { margin-left: 6px; }
+/* Fyrirsögn skjás brotnar ekki milli stafa í þröngum haus (sími: bjalla og „+ …“ hægra megin) */
+.ro-head .ro-title { flex: 1 1 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ro-pantanir > .ro-head { flex-wrap: nowrap; }
+/* Sími: „+“ eitt og sér í haus listaskjáa svo fyrirsögnin haldist heil (heitið er í aria-label) */
+@media (max-width: 480px) { .ro-pantanir > .ro-head .ro-p { min-width: 36px; padding: 0 12px; font-size: 18px; } .ro-pantanir > .ro-head .ro-hlb { display: none; } }
