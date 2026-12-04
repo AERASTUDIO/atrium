@@ -12,7 +12,7 @@
       Kostnaður telst í sama mánaðarþak og Huginn (claude/<ÁÁÁÁ-MM>, notandinn „erindi“). Huginn þarf að vera virkur.
    2.209.0: Huginn síar póst í sameiginlega pósthólfinu (sia: bid/fra) – aðeins raunveruleg erindi birtast; hitt undir „Síað frá“.
    Dagur samþykkti 1.12.2026 að póstur í sameiginlega pósthólfinu fari sjálfkrafa til Claude til flokkunar. */
-module.exports = ({ db, admin, logger, onDocumentWritten, defineSecret, graph, MS_SECRET, lc, TZ }) => {
+module.exports = ({ db, admin, logger, onDocumentWritten, defineSecret, graph, MS_SECRET, lc, TZ, send, activeUsers }) => {
   const crypto = require("crypto");
   const out = {};
   const now = () => new Date().toISOString();
@@ -59,6 +59,7 @@ module.exports = ({ db, admin, logger, onDocumentWritten, defineSecret, graph, M
         if (lc(E.post?.box) === lc(sub.mailbox)) upp["post.msg"] = msgId;   // nýjasti póstur – aðeins ef hann er í sama pósthólfi
         if (E.sia) { delete upp.nyttInn; await ref.update(upp); return; }   // 2.209.0: síað frá – helst falið
         if (["Lokið", "Bíður svars"].includes(E.stada)) { upp.stada = "Nýtt"; upp.skraning = admin.firestore.FieldValue.arrayUnion({ t, af: "kerfi", texti: "Nýr póstur frá " + fn + " – erindið opnað aftur" }); }
+        if (E.sjalfsvar?.vantar?.length && fa === lc(E.fra?.netfang)) upp.flokka = true;   // 2.249.0 (F2): viðskiptavinur svarar spurningum sjálfvirka svarsins – Huginn les aftur
         await ref.update(upp); return;
       }
       const v = await vskAf(fa), tengt = await tengtAf(m.conversationId);
@@ -201,6 +202,20 @@ module.exports = ({ db, admin, logger, onDocumentWritten, defineSecret, graph, M
     } catch (e) { logger.warn("sjalfsvar", e.message); await ref.update({ sjalfsvar: { t: now(), stada: "villa", villa: String(e.message).slice(0, 160) } }).catch(() => {}); }
   }
 
+  /* 2.249.0 (F2): viðskiptavinur fyllir sjálfur inn það sem vantar – með því að svara sjálfvirka svarinu. Þegar Huginn sér að ekkert
+     vantar lengur skráist það á erindið og sá sem er með það (annars admin) fær tilkynningu: tilbúið í tilboð. */
+  async function vantarKomid(ref, E, vantar) {
+    try {
+      const fyrr = E.sjalfsvar?.vantar || []; if (!fyrr.length) return;
+      const nu = (Array.isArray(vantar) ? vantar : []).filter(k => fyrr.includes(k));
+      if (nu.length === fyrr.length) return;
+      await ref.update({ "sjalfsvar.vantar": nu, skraning: admin.firestore.FieldValue.arrayUnion({ t: now(), af: "Huginn", texti: nu.length ? "Viðskiptavinur svaraði – enn vantar " + nu.length + " atriði" : "Viðskiptavinur svaraði öllu sem vantaði – tilbúið í tilboð" }) });
+      if (nu.length || !send || !activeUsers) return;
+      const U = await activeUsers(), to = E.abyrgd ? U.filter(u => u.sk === E.abyrgd).map(u => u.email) : U.filter(u => u.hlutverk === "admin").map(u => u.email);
+      await send(to, "erindi", { title: "Allt komið fram – " + (E.fra?.nafn || E.fra?.netfang || "erindi"), body: (E.efni || "") + " · tilbúið í tilboð", link: "#t=erindi&o=er:" + encodeURIComponent(ref.id), tag: "erindi-" + ref.id });
+    } catch (e) { logger.warn("vantarKomid", e.message); }
+  }
+
   out.erindiFlokka = onDocumentWritten({ document: "erindi/{id}", secrets: [KEY, MS_SECRET], timeoutSeconds: 60 }, async ev => {
     const E = ev.data.after && ev.data.after.exists ? ev.data.after.data() : null; if (!E || E.flokka !== true) return;
     const ref = ev.data.after.ref;
@@ -214,7 +229,7 @@ module.exports = ({ db, admin, logger, onDocumentWritten, defineSecret, graph, M
         try { const g = await graph(`/users/${encodeURIComponent(E.post.box)}/messages/${encodeURIComponent(E.post.msg)}?$select=subject,uniqueBody,body`);
           texti = html2txt((g.uniqueBody && g.uniqueBody.content) || (g.body && g.body.content) || texti); } catch (e) { logger.warn("erindi graph", e.message); }
       }
-      const inn0 = `Uppruni: ${E.uppruni}\nFrá: ${[E.fra?.nafn, E.fra?.netfang].filter(Boolean).join(", ") || "óþekkt"}${E.vidskiptavinur ? "\nSkráður viðskiptavinur: " + E.vidskiptavinur : ""}\nEfni: ${E.efni || ""}\n\n${texti.slice(0, 8000)}`;
+      const inn0 = `Uppruni: ${E.uppruni}\nFrá: ${[E.fra?.nafn, E.fra?.netfang].filter(Boolean).join(", ") || "óþekkt"}${E.vidskiptavinur ? "\nSkráður viðskiptavinur: " + E.vidskiptavinur : ""}\nEfni: ${E.efni || ""}${E.sjalfsvar?.vantar?.length && E.flokkun?.samantekt ? "\n\nÞetta er svar viðskiptavinar í sama póstþræði. Fyrri samantekt erindisins: " + E.flokkun.samantekt + "\nSameinaðu fyrri samantekt og nýju upplýsingarnar í samantekt, haltu tegundinni nema ljóst sé að hún hafi breyst, og telji aðeins það sem enn vantar í vantar." : ""}\n\n${texti.slice(0, 8000)}`;
       // 2.223.0: kennitölur, síma-, korta- og reikningsnúmer tekin út áður en textinn fer til Hugins (functions/hreinsa.js)
       const { texti: inn, fjoldi: hreinsad } = require("./hreinsa").hreinsa(inn0); if (hreinsad) logger.info("erindi hreinsað", { fjoldi: hreinsad });
       const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST",
@@ -236,7 +251,7 @@ module.exports = ({ db, admin, logger, onDocumentWritten, defineSecret, graph, M
         await ref.update(upp); if (!upp.siaAst) await sjalfsvar(ref, E, upp.flokkun, x.vantar); return;
       }
       if (upp.flokkun.tegund === "Ruslpóstur" && E.stada === "Nýtt") { upp.stada = "Lokið"; upp.skraning = admin.firestore.FieldValue.arrayUnion({ t: now(), af: "Huginn", texti: "Flokkað sem ruslpóstur og lokað" }); }
-      await ref.update(upp); await sjalfsvar(ref, E, upp.flokkun, x.vantar);
+      await ref.update(upp); await sjalfsvar(ref, E, upp.flokkun, x.vantar); await vantarKomid(ref, E, x.vantar);
     } catch (e) { logger.error("erindiFlokka", e.message); await ref.update({ flokka: admin.firestore.FieldValue.delete(), ...(E.sia === "bid" ? { sia: admin.firestore.FieldValue.delete() } : {}) }).catch(() => {}); }
   });
   return out;

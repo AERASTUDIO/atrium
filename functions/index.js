@@ -881,7 +881,7 @@ exports.tollgengi = onRequest({ cors: true, maxInstances: 2 }, async (req, res) 
 if (process.env.CLAUDE === "1") Object.assign(exports, require("./claude")({ db, admin, logger, onRequest, onSchedule, defineSecret, send, lc, TZ }));
 
 /* 2.201.0: Erindi (functions/erindi.js) – póstur og spurningar af síðum verða erindi; flokkun Hugins þar sem CLAUDE=1 */
-const ER = require("./erindi")({ db, admin, logger, onDocumentWritten, defineSecret, graph, MS_SECRET, lc, TZ });
+const ER = require("./erindi")({ db, admin, logger, onDocumentWritten, defineSecret, graph, MS_SECRET, lc, TZ, send, activeUsers });
 if (ER.erindiFlokka) exports.erindiFlokka = ER.erindiFlokka;
 if (ER.erindiOutlook) exports.erindiOutlook = ER.erindiOutlook;   // 2.225.0
 
