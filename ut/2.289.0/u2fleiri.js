@@ -1,7 +1,7 @@
 /* u2fleiri.js (2.145.16) – Langir listar: fyrstu 100 línurnar sýndar og hnappurinn „Sýna fleiri“ undir.
    Á við samfelldar runur af línum (.urow, .lrow) með fleiri en 120 línum, t.d. Tímar › Færslur.
    Hópaðir listar (t.d. verkefni eftir stöðu) eru ekki styttir – þar reiknar vafrinn aðeins út línur sem sjást (content-visibility í u2d.css).
-   Röðun (u2rada.js) og leit virka áfram: eftir hverja breytingu eru fyrstu 100 í núverandi röð sýndar. */
+   Röðun (u2rada.js) og leit virka áfram: eftir hverja breytingu eru fyrstu 100 í núverandi röð sýndar (af þeim sem leitin sýnir). */
 (function () {
   const ROW = ".urow,.lrow", LIM = 100, MIN = 120, STEP = 200;
   const OPEN = {};            // lykill (flipi + númer runu) → fjöldi sýndra lína
@@ -22,8 +22,11 @@
     try {
       const tk = (typeof tab !== "undefined" ? tab : "") + "|" + (typeof DTAB !== "undefined" ? DTAB : "") + "|" + (typeof DETAIL !== "undefined" ? "" : ""); if (tk !== lastTab) { lastTab = tk; for (const k in OPEN) delete OPEN[k]; }
       v.querySelectorAll(".u2more").forEach(b => { if (!b.previousElementSibling || !isRow(b.previousElementSibling)) b.remove(); });
-      runs(v).forEach((rows, i) => {
-        const key = tk + ":" + i, last = rows[rows.length - 1], btn = last.nextElementSibling?.classList?.contains("u2more") ? last.nextElementSibling : null;
+      runs(v).forEach((run, i) => {
+        // Línur sem leitin faldi (utlit-i.js › applyFilt, style display:none) teljast ekki með – annars sáust aðeins þær sem lentu í fyrstu 100
+        const rows = run.filter(r => r.style.display !== "none");
+        run.forEach(r => { if (r.style.display === "none") r.classList.remove("u2hid"); });
+        const key = tk + ":" + i, last = run[run.length - 1], btn = last.nextElementSibling?.classList?.contains("u2more") ? last.nextElementSibling : null;
         if (rows.length <= MIN) { rows.forEach(r => r.classList.remove("u2hid")); btn?.remove(); return; }
         const n = Math.min(rows.length, OPEN[key] || LIM);
         rows.forEach((r, k) => r.classList.toggle("u2hid", k >= n));
@@ -45,7 +48,7 @@
   }, true);
   const start = () => {
     const v = document.getElementById("view"); if (!v) return setTimeout(start, 200);
-    new MutationObserver(() => { if (!busy) kick(); }).observe(v, { childList: true, subtree: true });
+    new MutationObserver(() => { if (!busy) kick(); }).observe(v, { childList: true, subtree: true, attributes: true, attributeFilter: ["style"] });   // style: leit felur línur
     kick();
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
