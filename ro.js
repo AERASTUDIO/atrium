@@ -142,7 +142,7 @@
     const f = gogn ? window.roSkjair?.[t] : null, v = document.getElementById("view");
     if (!v) return;
     // Klasar eldri skjáa (ro-eldri) eru fjarlægðir fyrir hverja teikningu svo CSS þeirra fylgi ekki yfir á næsta skjá; krókurinn setur sinn aftur.
-    v.classList.remove("ro-elv", "ro-dgv", "ro-pov");
+    v.classList.remove("ro-elv", "ro-dgv", "ro-pov", "ro-spv");
     if (!f || det) { if (v.classList.contains("ro-v")) { v.classList.remove("ro-v"); v.style.removeProperty("background"); }
       // Eldri skjár sem heldur uppbyggingu sinni en fær Ró-haus (ro-<skjár>.js skráir sig í window.roEldri[tab])
       // Með opnu atriði er krókurinn aðeins kallaður ef hann segist eiga við (k.opid, t.d. listinn í tvískiptum Pósti í tölvu).
