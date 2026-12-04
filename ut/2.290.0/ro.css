@@ -682,8 +682,16 @@ html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) body #login .login-in > .llo
 html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) body #login .lpair .lmark { width: 64px !important; height: 64px !important; }
 html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) body #login .u4lh { font-size: 26px !important; }
 html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) body #login .lpair .lco { height: 64px !important; max-height: 64px !important; }   /* jafnhátt Atrium-merkinu */
+/* Opnunarskjár: sama merkjauppsetning og innskráningin hér að ofan (merkið fyrir ofan orðmerkið, sömu stærðir), svo merkið rennur á sinn stað án þess
+   að skipta um lögun. Áður stóð merkið við hlið orðmerkisins á opnunarskjánum, minnkaði um helming og rann upp í horn áður en innskráningin birtist. */
+html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) #splash:not(.hasco2) .spl-in { flex-direction: column !important; gap: 18px !important; }
+html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) #splash:not(.hasco2) .spl-in .lmark { width: 96px !important; height: 96px !important; }
+html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) #splash:not(.hasco2) .spl-in .lword { height: 30px !important; width: auto !important; }
 /* Litlir símar: minna merki svo efnið komist fyrir án þess að skruna */
 @media (max-width: 520px) {
+  html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) #splash:not(.hasco2) .spl-in { gap: 12px !important; }
+  html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) #splash:not(.hasco2) .spl-in .lmark { width: 72px !important; height: 72px !important; }
+  html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) #splash:not(.hasco2) .spl-in .lword { height: 24px !important; }
   html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) body #login .login-in > .llogo { gap: 12px !important; }
   html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) body #login .login-in > .llogo .lmark { width: 72px !important; height: 72px !important; }
   html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) body #login .login-in > .llogo .lword { height: 24px !important; }
@@ -691,6 +699,17 @@ html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) body #login .lpair .lco { he
   html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) body #login .lpair .lmark { width: 48px !important; }
   html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) body #login .u4lh { font-size: 22px !important; }
 }
+/* Mjög litlir símar (≤440 px): merkjaparið (Atrium | fyrirtæki) minnkar svo það rúmist í efnisdálkinum (360 px: 234 px) */
+@media (max-width: 440px) {
+  html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) body #login .lpair .lmark, html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) body #login .lpair .lco { height: 40px !important; max-height: 40px !important; }
+  html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) body #login .lpair .lmark { width: 40px !important; }
+  html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) body #login .lpair .lword { width: 76px !important; height: auto !important; }
+  html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) body #login .lpair { gap: 0 !important; }
+  html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) body #login .lpair .lsep { height: 36px !important; margin: 0 18px !important; }
+  html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) body #login .lpair .lco { max-width: 72px !important; }
+}
+/* Meðan innskráningin er opin skrunast síðan á bak við hana ekki (appið undir er hærra en glugginn í síma) */
+html.ro:has(body > #login:not([hidden])), html.ro:has(body > #login:not([hidden])) body { overflow: hidden !important; height: 100% !important; }
 
 /* Skjöl (ro-skjol.js): flipar skjalanna í hausnum sem Ró-flipar */
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-elv > .phead.ro-elh .ro-elseg { display: inline-flex !important; align-self: flex-start !important; width: auto !important; max-width: 100% !important; overflow-x: auto; scrollbar-width: none; padding: 2px !important; margin-top: var(--ro-s3) !important; border: 0 !important; border-radius: var(--ro-r-ctl) !important; background: var(--ro-fill) !important; box-shadow: none !important; }
