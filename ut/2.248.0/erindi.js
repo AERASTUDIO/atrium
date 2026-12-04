@@ -76,8 +76,9 @@
     let h = `<div class="fsels" style="margin:16px 0 12px">${fsel([["eri:f:s:opin", "Opin erindi", F.s === "opin"], ["eri:f:s:", "Öll erindi", !F.s], ...STADA.map(s => ["eri:f:s:" + s, s, F.s === s]), ...(SIAD().length || F.s === "sia" ? [["eri:f:s:sia", "Síað frá", F.s === "sia"]] : [])], "Staða")}${fsel([["eri:f:h:", "Allir", !F.h], ["eri:f:h:min", "Mín erindi", F.h === "min"], ["eri:f:h:enginn", "Óúthlutað", F.h === "enginn"]], "Ábyrgð")}${fsel([["eri:f:u:", "Allar rásir", !F.u], ...UPP.map(([k, l]) => ["eri:f:u:" + k, l, F.u === k])], "Rás")}</div>`;
     if (false && all.length) h += `<div class="kpis"><div class="card"><b>${nyju.length}</b><span>ný erindi</span></div><div class="card"><b>${mine.length}</b><span>mín opin erindi</span></div><div class="card"><b>${bidur.length}</b><span>bíða svars</span></div></div>`;
     const outlH = () => { if (!tr(() => USER.hlutverk === "admin", false)) return ""; const on = tr(() => S.stillingar.erindi.outlookFlokkur, true) !== false;
-      return `<p class="hint" style="margin:0 0 12px">Samspil við Outlook: svar úr Outlook merkir erindið „Bíður svars“, Atrium breytir aldrei lesið/ólesið í sameiginlega pósthólfinu, og hver er með erindið sést í Outlook sem flokkur („Atrium · nafn“) – <a class="plink" data-act="eri:outl:${on ? 0 : 1}">${on ? "slökkva á flokknum" : "kveikja á flokknum"}</a>. <a class="plink" data-act="eri:snid">Breyta fljótsvörum</a>.</p>`; };
-    const sd = SIAD(), siaL = sd.length ? `<p class="hint ersial"><a class="plink" data-act="eri:f:s:sia">Síað frá · ${sd.length}</a> – póstur sem Huginn taldi ekki erindi (fréttabréf, reikningar frá birgjum, innanhúss o.fl.)</p>` : "";
+      return `<p class="hint" style="margin:0 0 12px">Samspil við Outlook: svar úr Outlook merkir erindið „Bíður svars“, Atrium breytir aldrei lesið/ólesið í sameiginlega pósthólfinu, og hver er með erindið sést í Outlook sem flokkur („Atrium · nafn“) – <a class="plink" data-act="eri:outl:${on ? 0 : 1}">${on ? "slökkva á flokknum" : "kveikja á flokknum"}</a>. <a class="plink" data-act="eri:snid">Breyta fljótsvörum</a>. <a class="plink" data-act="eri:sjalfsvar">Sjálfvirkt svar: ${tr(() => S.stillingar.erindi.sjalfsvar.virkt, false) === true ? "kveikt" : "slökkt"}</a>.</p>`; };
+    const ssL = tr(() => USER.hlutverk === "admin", false) ? ` <a class="plink" data-act="eri:sjalfsvar">Sjálfvirkt svar: ${tr(() => S.stillingar.erindi.sjalfsvar.virkt, false) === true ? "kveikt" : "slökkt"}</a>` : "";   // 2.248.0
+    const sd = SIAD(), siaL = (sd.length ? `<p class="hint ersial"><a class="plink" data-act="eri:f:s:sia">Síað frá · ${sd.length}</a> – póstur sem Huginn taldi ekki erindi (fréttabréf, reikningar frá birgjum, innanhúss o.fl.).${ssL}</p>` : ssL ? `<p class="hint ersial">${ssL.trim()}</p>` : "");
     if (F.s === "sia") return h + `<div class="viewtitle">Síað frá · ${sd.length}</div><p class="hint" style="margin:0 0 12px">Póstur í sameiginlega pósthólfinu sem Huginn taldi ekki erindi. Opnaðu og veldu „Þetta er erindi“ ef hann hafði rangt fyrir sér.</p>` + outlH() +
       (sd.length ? `<div class="llist">${sd.slice().sort((a, b) => String(b.barst || "").localeCompare(String(a.barst || ""))).slice(0, 100).map(rowHTML).join("")}</div>` : `<div class="empty">Ekkert síað frá.</div>`);
     if (!all.length) return h + `<div class="empty">Engin erindi ennþá. Fyrirspurnir í sameiginlega pósthólfið og spurningar af tilboðssíðunni birtast hér sjálfkrafa – Huginn síar annan póst frá.${ed() ? " Skráðu símtal eða heimsókn með +." : ""}</div>`;
@@ -134,6 +135,28 @@
       if (x.post) y.adrirPostar = [...(y.adrirPostar || []), x.post]; if (!y.vskId && x.vskId) { y.vskId = x.vskId; y.vidskiptavinur = x.vidskiptavinur; }
       y.sidast = t; x.stada = "Lokið"; x.lokad = t; x.sameinad = til; x.skraning = [...(x.skraning || []), { t, af, texti: "Sameinað inn í annað erindi" }]; })
       .then(() => { toast("Erindin sameinuð"); openDetail("er:" + til); }).catch(er => toast(tr(() => errText(er), "Villa"))); });
+  /* 2.248.0 (F1): sjálfvirkt svar – netþjónninn (functions/erindi.js › sjalfsvar) svarar nýjum erindum úr pósthólfinu strax */
+  function sjalfsvarForm() {
+    const c = tr(() => S.stillingar.erindi.sjalfsvar, null) || {}, D = Array.isArray(c.dagar) && c.dagar.length ? c.dagar.map(Number) : [1, 2, 3, 4, 5];
+    const DN = [[1, "Mán"], [2, "Þri"], [3, "Mið"], [4, "Fim"], [5, "Fös"], [6, "Lau"], [0, "Sun"]];
+    sheet.innerHTML = `<h3 id="sheet-h">Sjálfvirkt svar</h3><form id="ssf" novalidate>
+      <p class="hint" style="margin:0 0 12px">Þegar Huginn hefur flokkað nýja fyrirspurn úr sameiginlega pósthólfinu svarar pósthólfið strax: að pósturinn sé móttekinn og hvenær svar berst. Ef það vantar dagsetningu, fjölda, stað eða afhendingu fyrir tilboð er spurt um það í sama pósti. Erindið helst Nýtt þar til einhver svarar efnislega. Aðeins einu sinni á hvert erindi, og aldrei á ruslpóst, fréttabréf eða innanhússpóst.</p>
+      <label class="rdr" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="ss-on" style="width:auto"${c.virkt === true ? " checked" : ""}> Svara nýjum erindum sjálfkrafa</label>
+      <div class="row2"><label>Opnar kl.<input id="ss-fra" type="time" value="${E_(c.fra || "09:00")}"></label><label>Lokar kl.<input id="ss-til" type="time" value="${E_(c.til || "17:00")}"></label></div>
+      <div class="kind" style="margin:10px 0 6px">Opið þessa daga</div><div class="ssd">${DN.map(([n, l]) => `<label><input type="checkbox" value="${n}"${D.includes(n) ? " checked" : ""}> ${l}</label>`).join("")}</div>
+      <label>Svar innan (klst.) á opnunartíma<input id="ss-klst" type="number" min="1" max="8" step="1" value="${E_(String(+c.klst > 0 ? +c.klst : 2))}"></label>
+      <label>Aukatexti neðst (valfrjálst)<textarea id="ss-tx" rows="2" placeholder="T.d. Í neyðartilvikum: sími 555 1234">${E_(c.texti || "")}</textarea></label>
+      <div class="card ssdemo"><b>Dæmi utan opnunartíma</b><span>Sæl/l Sigríður, takk fyrir póstinn. Við höfum móttekið hann og svörum fyrir kl. ${E_(String(c.fra || "09:00").replace(/^(\d\d):\d\d/, (m, h) => String(+h + 1).padStart(2, "0") + ":00"))} í fyrramálið. Til að við getum gert tilboð sem fyrst væri gott að fá: fjöldi gesta eða magn, staðsetning.</span></div>
+      <p class="hint">Krefst þess að netþjónsföllin hafi verið uppfærð (erindi) og að Huginn sé virkur.</p>
+      <div class="actions"><button type="button" class="btn" id="ss-x">Hætta við</button><button class="btn primary" id="ss-ok">Vista</button></div></form>`;
+    sheetwrap.hidden = false;
+    document.getElementById("ss-x").onclick = closeSheet;
+    document.getElementById("ssf").onsubmit = e => { e.preventDefault();
+      const v = { virkt: document.getElementById("ss-on").checked, fra: document.getElementById("ss-fra").value || "09:00", til: document.getElementById("ss-til").value || "17:00",
+        dagar: [...sheet.querySelectorAll(".ssd input:checked")].map(i => +i.value), klst: Math.max(1, Math.min(8, +document.getElementById("ss-klst").value || 2)), texti: document.getElementById("ss-tx").value.trim() || null };
+      saveSnapshot(s => { s.stillingar = s.stillingar || {}; s.stillingar.erindi = { ...(s.stillingar.erindi || {}), sjalfsvar: v }; })
+        .then(() => { closeSheet(); toast(v.virkt ? "Sjálfvirkt svar er virkt" : "Slökkt á sjálfvirku svari"); render(); }).catch(er => toast(errText(er))); };
+  }
   function snidEdit() {
     const L = SNID().map(t => ({ ...t }));
     const teikna = () => { sheet.innerHTML = `<h3 id="sheet-h">Fljótsvör</h3><p class="hint">Breytur: {fornafn} {nafn} {efni} {fyrirtaeki} {undirritun}</p>
@@ -379,6 +402,7 @@ Finndu viðskiptavininn, athugaðu framboð á umbeðnum dögum og veldu línur 
     const [a, id, ...rest] = r, v = rest.join(":");
     if (a === "f") { F[id] = v; render(); return; }
     if (a === "snid") return snidEdit();
+    if (a === "sjalfsvar") return sjalfsvarForm();   // 2.248.0 (F1)
     if (a === "outl") return saveSnapshot(s => { s.stillingar = s.stillingar || {}; s.stillingar.erindi = { ...(s.stillingar.erindi || {}), outlookFlokkur: id === "1" }; }).then(() => { toast(id === "1" ? "Kveikt á flokki í Outlook" : "Slökkt á flokki í Outlook"); render(); }).catch(e => toast(errText(e)));   // 2.225.0
     if (a === "ny" && !id) return nyttForm();
     const x = findE(id); if (!x) return;
@@ -446,7 +470,7 @@ Finndu viðskiptavininn, athugaðu framboð á umbeðnum dögum og veldu línur 
     const sk = (st.stillingar?.starfsmenn || [])[1]?.sk || "";
     const m = (id, o) => ({ id, tengt: [], skraning: [], abyrgd: "", nyttInn: true, ...o, sidast: o.sidast || o.barst });
     return [
-      m("ed1", { uppruni: "postur", stada: "Nýtt", fra: { nafn: "Sigríður Jónsdóttir", netfang: v(0).netfang || "sigga@daemi.is", simi: "" }, vskId: v(0).id || null, vidskiptavinur: v(0).name || null, efni: "Hljóðkerfi fyrir árshátíð 12. des.", texti: "Sæl, við erum að halda árshátíð 12. desember fyrir um 120 manns. Getið þið útvegað hljóðkerfi með tveimur þráðlausum hljóðnemum og einhvern til að setja upp? Kv. Sigga", barst: h(0, 9), flokkun: { tegund: "Tilboðsbeiðni", forgangur: "Hár", samantekt: "Hljóðkerfi og 2 þráðlausir hljóðnemar fyrir árshátíð 12. des., ~120 manns, með uppsetningu" } }),
+      m("ed1", { uppruni: "postur", stada: "Nýtt", fra: { nafn: "Sigríður Jónsdóttir", netfang: v(0).netfang || "sigga@daemi.is", simi: "" }, vskId: v(0).id || null, vidskiptavinur: v(0).name || null, efni: "Hljóðkerfi fyrir árshátíð 12. des.", texti: "Sæl, við erum að halda árshátíð 12. desember fyrir um 120 manns. Getið þið útvegað hljóðkerfi með tveimur þráðlausum hljóðnemum og einhvern til að setja upp? Kv. Sigga", barst: h(0, 9), flokkun: { tegund: "Tilboðsbeiðni", forgangur: "Hár", samantekt: "Hljóðkerfi og 2 þráðlausir hljóðnemar fyrir árshátíð 12. des., ~120 manns, með uppsetningu" }, sjalfsvar: { t: h(0, 9), stada: "sent", vantar: ["stadur", "afhending"] }, skraning: [{ t: h(0, 9), af: "Huginn", texti: "Svarað sjálfkrafa: móttekið, svar í síðasta lagi kl. 11:15 í dag – spurt um staðsetningu, afhendingu" }] }),
       m("ed2", { uppruni: "simi", stada: "Í vinnslu", abyrgd: sk, nyttInn: false, fra: { nafn: "Jón Ólafsson", netfang: "", simi: "699 1234" }, texti: "Jón hringdi – vantar einn hljóðnema og lítinn hátalara á föstudaginn, sækir sjálfur.", barst: h(0, 8), flokkun: { tegund: "Pöntun", forgangur: "Venjulegur", samantekt: "1 hljóðnemi og lítill hátalari á föstudag – sótt" }, skraning: [{ t: h(0, 8), af: sk, texti: "Athuga hvort Shure SM58 sé laus" }] }),
       m("ed3", { uppruni: "vefur", stada: "Nýtt", fra: { nafn: v(1).tengilidur || "Anna Björk", netfang: v(1).netfang || "", simi: "" }, vskId: v(1).id || null, vidskiptavinur: v(1).name || null, efni: "Spurning um tilboð", texti: "Er hægt að bæta við skjávarpa og fá afslátt ef við tökum búnaðinn í tvo daga?", barst: h(-1, 15), flokkun: { tegund: "Spurning", forgangur: "Venjulegur", samantekt: "Vill bæta skjávarpa við tilboðið og spyr um afslátt fyrir 2 daga" } }),
       m("ed4", { uppruni: "postur", stada: "Bíður svars", abyrgd: sk, nyttInn: false, fra: { nafn: "Gunnar Páll", netfang: "gunnar@fyrirtaeki.is", simi: "" }, efni: "Reikningur nr. 1042", texti: "Góðan dag, getið þið sent reikninginn aftur á bokhald@fyrirtaeki.is?", barst: h(-2, 11), flokkun: { tegund: "Reikningsmál", forgangur: "Lágur", samantekt: "Biður um að reikningur 1042 verði sendur á bókhaldsnetfang" } }),
