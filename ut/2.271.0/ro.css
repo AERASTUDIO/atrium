@@ -517,3 +517,13 @@ html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re) .qrcard .qrsheet :is(.btn, 
 html.ro .rkpm .rdr.vant small { color: var(--ro-warn) !important; }
 @media (max-width: 480px) { html.ro .rkpm div.rdr { flex-wrap: wrap; } html.ro .rkpm div.rdr > span:first-child { flex: 1 1 100%; } html.ro .rkpm div.rdr > .rdk { flex: 1; } }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re) .qrcard .qrsheet .pfact { background: var(--ro-card) !important; }
+/* ---------- Skilaboð í formum (.msg, app-form.js › msg) ----------
+   Áður grár flötur, eins og reitur – nú texti í stöðulit á daufum fleti: villa (hafnað) rauð, vistað grænt (U3-stöðulitir). */
+html.ro:not(#ra):not(#rb):not(#rc) .msg { padding: 10px 12px !important; border-radius: var(--ro-r-ctl) !important; font: 500 13.5px/1.4 var(--ro-font) !important; }
+html.ro:not(#ra):not(#rb):not(#rc) .msg.err { background: color-mix(in srgb, var(--ro-late) 10%, transparent) !important; color: var(--ro-late) !important; }
+html.ro:not(#ra):not(#rb):not(#rc) .msg.ok { background: color-mix(in srgb, var(--ro-good) 12%, transparent) !important; color: var(--ro-good) !important; }
+
+/* ---------- Tómar stöður á eldri skjám (.empty: Erindi, Skjöl, Póstur, Spjall …) ----------
+   Eins og .ro-empty á Ró-skjánum: heill flötur í kort-lit í stað brotalínu, grár texti í miðju. Innan spjalds sést
+   flöturinn ekki (sami litur), svo þetta á líka við um tómar stöður inni í spjöldum. */
+html.ro:not(#ra):not(#rb):not(#rc) body.kerfi #view .empty { border: 0 !important; background: var(--ro-card) !important; border-radius: var(--ro-r-grp) !important; color: var(--ro-ink2) !important; font: var(--ro-t-body) !important; padding: var(--ro-s6) var(--ro-s4) !important; text-align: center; }
