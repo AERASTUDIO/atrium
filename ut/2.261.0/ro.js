@@ -10,6 +10,7 @@
   const set = on => { try { on ? localStorage.setItem(KEY, "1") : localStorage.removeItem(KEY); } catch (e) {} };
   try { const q = new URLSearchParams(location.search).get("ro"); if (q === "1" || q === "0") set(q === "1"); } catch (e) {}
   const E = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const tr = (f, d) => { try { const v = f(); return v == null ? d : v; } catch (e) { return d; } };
   const vett = () => { try { return !!(window.isVett && isVett()); } catch (e) { return false; } };
   const virkt = () => get() && !vett() && !document.body.classList.contains("solowin");
   window.roVirkt = virkt;
@@ -49,7 +50,7 @@
   const IC_STILL = IC('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>');
 
   // Tímar opnast á „Vikan mín“ (ro-timar.js), Pantanir og Tilboð á listanum (ro-pantanir.js, ro-tilbod.js); Yfirlit er flipi á skjánum
-  const LISTI = { timar: "timar", pantanir: "pantanir", tilbod: "ltilbod", fjarmal: "trk" };   // hluti → flipinn sem opnast (ef Ró-skjár er til)
+  const LISTI = { timar: "timar", pantanir: "pantanir", tilbod: "ltilbod", fjarmal: "trk", verkefni: "verk", vidsk: "vsk" };   // hluti → flipinn sem opnast (ef Ró-skjár er til)
   const fyrsti = x => { const t = LISTI[x.k]; return t && window.roSkjair?.[t] && x.tabs.some(y => y[0] === t) ? t : x.tabs[0][0]; };
   const lidur = (x, cur, n) => `<button type="button" class="ro-item" data-ro-tab="${E(fyrsti(x))}"${x === cur ? ' aria-current="page"' : ""}><span class="ro-dot" style="--c:${litur(x.k)}">${x.ic || ""}</span><span>${E(x.l)}</span>${n ? `<span class="ro-n">${E(n)}</span>` : ""}</button>`;
 
@@ -124,6 +125,13 @@
     try { skjar(); } catch (e) { console.warn("ro skjár", e); }
     try { rymi(); } catch (e) { console.warn("ro rými", e); }
   }
+  /* ---------- Undirflokkar (rlinur.js): fellilisti í síustiku og flokkalitur sem rönd á línu (U3: flokkalitir aðeins sem merki og rönd) ---------- */
+  window.roRL = {
+    sel() { const L = tr(() => window.RL(), []); if (!L.length) return ""; const s = tr(() => window.RLSEL(), "");
+      return `<label class="ro-pnsvid"><span class="ro-sr">Undirflokkur</span><select onchange="doAct('rlsel:'+this.value)" aria-label="Undirflokkur"><option value="">Allir flokkar</option>${L.map(r => `<option value="${E(r.id)}"${r.id === s ? " selected" : ""}>${E(r.heiti)}</option>`).join("")}</select></label>`; },
+    rond(id) { if (!id) return ""; const r = tr(() => window.RL(), []).find(x => x.id === id); return r && r.litur ? ` style="--ro-rl:${E(r.litur)}" data-ro-rl="${E(r.heiti)}" title="${E(r.heiti)}"` : ""; }
+  };
+
   /* ---------- Skjáir í Ró (ro-<skjár>.js skráir sig í window.roSkjair) ----------
      Teiknað yfir #view eftir að appið hefur teiknað, aðeins á lista-/yfirlitsskjá (ekkert atriði opið). */
   function skjar() {
