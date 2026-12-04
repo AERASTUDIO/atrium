@@ -43,9 +43,9 @@
     const B = BILAR(), R = arekstrar().filter(r => r.x.P.id === id || r.y.P.id === id), adm = tr(() => USER.hlutverk === "admin", false);
     if (!B.length && !adm && !R.length) return "";
     return `<section class="card vpcard"><div class="uhch"><h3>Bíll og fólk</h3><span class="m">${E((P.starfsmenn || []).map(nafn).join(", ") || "enginn skráður")}</span></div>
-      <div class="vprow"><label for="vp-bill">Bíll</label><select id="vp-bill" data-vpp="${E(id)}"><option value="">Enginn</option>${B.map(b => `<option${P.bill === b ? " selected" : ""}>${E(b)}</option>`).join("")}</select>
+      <div class="vpkr"><label for="vp-bill">Bíll</label><select id="vp-bill" data-vpp="${E(id)}"><option value="">Enginn</option>${B.map(b => `<option${P.bill === b ? " selected" : ""}>${E(b)}</option>`).join("")}</select>
       ${adm ? `<input id="vp-ny" placeholder="Nýr bíll, t.d. Sendibíll" aria-label="Nýr bíll"><button type="button" class="btn sm" data-vpny="1">Bæta við</button>` : ""}</div>
-      ${R.map(r => { const o = r.x.P.id === id ? r.y : r.x; return `<div class="vpw">${E(r.hver)} er líka á ${E(o.k.toLowerCase())} ${E(o.nm.trim())} kl. ${hhmm(o.m)} sama dag.</div>`; }).join("")}</section>`;
+      ${R.map(r => { const o = r.x.P.id === id ? r.y : r.x; return `<div class="vpkw">${E(r.hver)} er líka á ${E(o.k.toLowerCase())} ${E(o.nm.trim())} kl. ${hhmm(o.m)} sama dag.</div>`; }).join("")}</section>`;
   }
   const wrap = () => { const D = window.DETAIL_EXT; if (!D?.tb || D.tb.__vp) return; const o = D.tb; D.tb = id => { const h = o(id); return h && !h.includes("card vpcard") ? h + spjald(id) : h; }; D.tb.__vp = 1; };
   wrap(); setTimeout(wrap, 0); setTimeout(wrap, 500);

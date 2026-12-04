@@ -24,13 +24,13 @@
     const br = fyrir.t ? Math.round((nu.t - fyrir.t) / fyrir.t * 100) : null, mx = Math.max(1, ...W.map(w => w.t));
     const st = [1, 2, 2.5, 5, 10], p10 = Math.pow(10, Math.floor(Math.log10(mx))), top = (st.find(k => k * p10 >= mx) || 10) * p10, H = 150, X0 = 46, BW = 34, G = (560 - X0) / 8;
     const yy = v => 10 + H - v / top * H;
-    const grid = [0, .5, 1].map(f => `<line x1="${X0}" x2="580" y1="${yy(top * f).toFixed(1)}" y2="${yy(top * f).toFixed(1)}" class="vtg"/><text x="${X0 - 6}" y="${(yy(top * f) + 4).toFixed(1)}" text-anchor="end" class="vtt">${!f ? "0" : top >= 1e6 ? kom(Math.round(top * f / 1e5) / 10) + " m" : Math.round(top * f / 1e3) + " þ"}</text>`).join("");
-    const bars = W.map((w, i) => { const x = X0 + 8 + i * G; let y = 10 + H; return ["L", "S", "V"].map(k => { const h = w[k] / top * H; if (h < .5) return ""; y -= h; return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${BW}" height="${h.toFixed(1)}" rx="3" class="vt${k}"><title>${E("Vika " + w.nr + " · " + { L: "Leiga", S: "Sala", V: "Þjónusta" }[k] + ": " + mkr(w[k]))}</title></rect>`; }).join("")
-      + `<text x="${(x + BW / 2).toFixed(1)}" y="${H + 26}" text-anchor="middle" class="vtt${i === 7 ? " nu" : ""}">v${w.nr}</text>`; }).join("");
-    const lg = [["L", "Leiga"], ["S", "Sala"], ["V", "Þjónusta"]].filter(([k]) => W.some(w => w[k])).map(([k, n]) => `<span><i class="vt${k}"></i>${n}</span>`).join("");
-    return `<section class="card ucard vtcard"><div class="uhch"><h3>Vikan í tölum</h3><span class="m">án VSK · eftir afhendingu</span></div>
-      <div class="vtbig"><b style="font-size:32px;font-weight:500;line-height:1.1">${E(mkr(nu.t))}</b>${br == null ? "" : `<span class="${br >= 0 ? "up" : "dn"}">${br >= 0 ? "+" : "−"}${Math.abs(br)} % frá v${fyrir.nr}</span>`}</div>
-      <svg viewBox="0 0 590 ${H + 34}" role="img" aria-label="${E("Velta síðustu 8 vikna eftir sviðum")}">${grid}${bars}</svg><div class="vtlg">${lg}</div></section>`;
+    const grid = [0, .5, 1].map(f => `<line x1="${X0}" x2="580" y1="${yy(top * f).toFixed(1)}" y2="${yy(top * f).toFixed(1)}" class="vkgl"/><text x="${X0 - 6}" y="${(yy(top * f) + 4).toFixed(1)}" text-anchor="end" class="vktx">${!f ? "0" : top >= 1e6 ? kom(Math.round(top * f / 1e5) / 10) + " m" : Math.round(top * f / 1e3) + " þ"}</text>`).join("");
+    const bars = W.map((w, i) => { const x = X0 + 8 + i * G; let y = 10 + H; return ["L", "S", "V"].map(k => { const h = w[k] / top * H; if (h < .5) return ""; y -= h; return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${BW}" height="${h.toFixed(1)}" rx="3" class="vk${k}"><title>${E("Vika " + w.nr + " · " + { L: "Leiga", S: "Sala", V: "Þjónusta" }[k] + ": " + mkr(w[k]))}</title></rect>`; }).join("")
+      + `<text x="${(x + BW / 2).toFixed(1)}" y="${H + 26}" text-anchor="middle" class="vktx${i === 7 ? " nu" : ""}">v${w.nr}</text>`; }).join("");
+    const lg = [["L", "Leiga"], ["S", "Sala"], ["V", "Þjónusta"]].filter(([k]) => W.some(w => w[k])).map(([k, n]) => `<span><i class="vk${k}"></i>${n}</span>`).join("");
+    return `<section class="card ucard vkcard"><div class="uhch"><h3>Vikan í tölum</h3><span class="m">án VSK · eftir afhendingu</span></div>
+      <div class="vkbig"><b style="font-size:32px;font-weight:500;line-height:1.1">${E(mkr(nu.t))}</b>${br == null ? "" : `<span class="${br >= 0 ? "up" : "dn"}">${br >= 0 ? "+" : "−"}${Math.abs(br)} % frá v${fyrir.nr}</span>`}</div>
+      <svg viewBox="0 0 590 ${H + 34}" role="img" aria-label="${E("Velta síðustu 8 vikna eftir sviðum")}">${grid}${bars}</svg><div class="vklg">${lg}</div></section>`;
   }
   window.vikuTolur = spjald;
   Object.assign(window.IDAG_EXT = window.IDAG_EXT || {}, { vikutolur: ["Vikan í tölum", "Velta síðustu 8 vikna eftir sviðum (aðeins admin)", 3, spjald, 0] });
