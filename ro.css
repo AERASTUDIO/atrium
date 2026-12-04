@@ -55,7 +55,7 @@ html.ro[data-theme="dark"] {
   --ro-sel: #283040;
   --ro-ink: #F2F2F7;
   --ro-ink2: #A1A1A8;
-  --ro-ink3: #8E8E93;
+  --ro-ink3: #969AA3;   /* ≥ 4,5:1 á fill og sel (#8E8E93 var 4,37:1) */
   --ro-line: #2A313C;
   --ro-ring: #47505E;
   --ro-acc: #97B4D4;

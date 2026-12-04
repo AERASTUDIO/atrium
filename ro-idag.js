@@ -51,14 +51,13 @@
       <div class="ro-stat"><small>Eftir</small><b>${H(Math.max(0, g - wk))} <span class="ro-af">klst.</span></b></div></div>`;
   }
 
-  /* Eldri skjárinn er þegar teiknaður í sömu teikningu (utlit-i.js / simi.js kalla á UI1V.yfirlit() á undan ro.js).
-     Útkoman er geymd hér svo hún sé ekki reiknuð tvisvar; ef hún er ekki nýleg (< 200 ms) er kallað aftur.
-     Umslagið er sett yst (líka utan um snjall.js), svo geymda útkoman er sú sama og notandinn hefði séð. */
-  let sidast = null;
+  /* Eldri skjárinn er þegar teiknaður í #view í sömu teikningu (utlit-i.js / simi.js kalla á UI1V.yfirlit() á undan ro.js),
+     með öllu sem snjall.js og aðrir bæta við. Hann er lesinn þaðan svo ekkert sé reiknað tvisvar og ekkert umslag sett á UI1V.
+     Ef #view geymir þegar Ró-skjá (t.d. teiknað aftur án render()) er UI1V.yfirlit() kallað beint. */
   function eldra() {
-    const U = window.UI1V; if (!U?.yfirlit) return "";
-    if (!U.yfirlit.__roC) { const o = U.yfirlit; U.yfirlit = function () { const h = o.apply(this, arguments); sidast = { h, t: performance.now() }; return h; }; U.yfirlit.__roC = 1; Object.assign(U.yfirlit, { __snj: o.__snj }); }
-    return sidast && performance.now() - sidast.t < 200 ? sidast.h : U.yfirlit();
+    const v = document.getElementById("view");
+    if (v && !v.querySelector(".ro-skjar") && v.querySelector("[data-idag]")) return v.innerHTML;
+    const U = window.UI1V; return U?.yfirlit ? U.yfirlit() : "";
   }
 
   /* ---------- Skjárinn ---------- */
