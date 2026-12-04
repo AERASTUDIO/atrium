@@ -419,3 +419,15 @@ html.ro #view .ro-hd .ro-hd-s { font: 500 15px/1.2 var(--ro-font); color: var(--
 .ro-pns.ro-vsoff { color: var(--ro-ink3); }
 .ro-vsl { padding: 10px 14px 4px; font: 600 12.5px/1.2 var(--ro-font); color: var(--ro-ink3); border-bottom: .5px solid var(--ro-line); background: var(--ro-card); }
 .ro-grp > .ro-vsl:first-child { padding-top: 8px; }
+/* ---------- Vörulisti (ro-vorulisti.js) ---------- */
+.ro-vorur .ro-vlr > .ro-pnnr { min-width: 56px; font-size: 13px; }
+.ro-vlt { font: 500 14px/1.3 var(--ro-font); color: var(--ro-ink2); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.ro-vll { font-weight: 600; color: var(--ro-ink); }
+.ro-vlsk { margin-left: 6px; font-style: normal; color: var(--ro-warn); font-weight: 600; }
+.ro-vlvnr .vnrmiss { display: flex; align-items: center; gap: var(--ro-s3); margin-top: var(--ro-s4); padding: 10px 14px; border-radius: var(--ro-r-grp); background: color-mix(in srgb, var(--ro-warn) 10%, var(--ro-card)); color: var(--ro-ink); font: var(--ro-t-body); }
+.ro-vlvnr .vnrmiss span { flex: 1; }
+.ro-vorur .ro-pnh .ro-r { text-align: right; }
+
+.ro-vll.ro-late, .ro-pnv small.ro-late { color: var(--ro-late); }
+.ro-vlverd svg { display: none; width: 18px; height: 18px; }
+@media (max-width: 480px) { .ro-vorur > .ro-head .ro-vlverd { min-width: 36px; padding: 0 9px; } .ro-vorur > .ro-head .ro-vlverd svg { display: block; } }
