@@ -120,7 +120,8 @@
   const hook = () => { if (typeof window.render !== "function" || window.render.__ro) return false;
     const o = window.render; window.render = function () { const r = o.apply(this, arguments); teikna(); return r; }; window.render.__ro = true; try { render = window.render; } catch (e) {} return true; };
   if (!hook()) document.addEventListener("DOMContentLoaded", hook);
-  if (get()) document.documentElement.classList.add("ro");
+  // html.ro er ekki sett fyrr en við fyrstu teikningu (teikna()), þegar hlutverk er þekkt – annars flöktir viðmót Vettvangs.
+  // Opnunarskjárinn hylur appið fram að fyrstu teikningu, svo aðrir sjá ekki eldri stikuna.
   // hausflipar.js teiknar flipana líka utan render (MutationObserver) – merkja þá aftur þegar það gerist
   { let q = 0; new MutationObserver(() => { if (q || !document.documentElement.classList.contains("ro")) return; q = requestAnimationFrame(() => { q = 0; try { svidaflipar(); } catch (e) {} }); })
       .observe(document.body || document.documentElement, { childList: true, subtree: true }); }
