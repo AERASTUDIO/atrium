@@ -327,6 +327,16 @@ html.ro .sheet.ro-blad { --kacc: var(--ro-pri); --on-kacc: var(--ro-on-pri); --g
 /* Sími: simi.css setur hvern reit í sér spjald (5 auðkenni) og flipastikan liggur yfir blaðinu */
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re) #sheetwrap .sheet.ro-blad form > label, html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re) #sheetwrap .sheet.ro-blad .ro-meira > label { background: none !important; box-shadow: none !important; border: 0 !important; border-radius: 0 !important; padding: 0 !important; margin: 0 !important; }
 html.ro #sheetwrap .sheet.ro-blad { z-index: 45 !important; }
+/* Öll form drawForm (Fundur, Verkefni, Viðskiptavinur, Undirverk) fá sama reitaútlit og Skrá tíma: eldri reglur með allt að 6 auðkennum
+   gefa reitum þykkan dökkan ramma við fókus – hér 6 auðkenni + #sheetwrap */
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf) #sheetwrap .sheet.ro-blad :is(input:not([type=checkbox]):not([type=radio]):not([type=color]), select, textarea) { border: 0 !important; background-color: var(--ro-fill) !important; box-shadow: none !important; border-radius: var(--ro-r-ctl) !important; color: var(--ro-ink) !important; font: 400 15px/1.3 var(--ro-font) !important; outline: 0 !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf) #sheetwrap .sheet.ro-blad textarea { padding: 10px 12px !important; min-height: 80px; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf) #sheetwrap .sheet.ro-blad :is(input:not([type=checkbox]):not([type=radio]):not([type=color]), select, textarea):focus { box-shadow: 0 0 0 2px var(--ro-acc) !important; }
+/* „Fleiri valkostir“ (details.more) eins og „Meira“ í Skrá tíma: lína og textahnappur, ekki sér spjald (simi.css) */
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf) #sheetwrap .sheet.ro-blad details.more { background: none !important; border: 0 !important; border-top: .5px solid var(--ro-line) !important; border-radius: 0 !important; box-shadow: none !important; padding: var(--ro-s3) 0 0 !important; margin: 0 !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf) #sheetwrap .sheet.ro-blad details.more > summary { padding: 0 !important; min-height: 0 !important; font: 500 14px/1.3 var(--ro-font) !important; color: var(--ro-acc) !important; }
+/* Fundur: Dagur · Byrjar · Lýkur í þremur dálkum er of þröngt í síma – dagur í heilli línu */
+@media (max-width: 600px) { html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf) #sheetwrap .sheet.ro-blad .three { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: var(--ro-s3) !important; } html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf) #sheetwrap .sheet.ro-blad .three > :first-child { grid-column: 1 / -1; } }
 /* Reglurnar hér að ofan gefa label display:flex !important – hidden (t.d. Rukka þegar verkefni er valið) verður að vinna */
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf) #sheetwrap .sheet.ro-blad [hidden] { display: none !important; }
 

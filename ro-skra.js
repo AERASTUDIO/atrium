@@ -12,7 +12,13 @@
     const sh = document.getElementById("sheet"); if (!sh) return;
     const blad = sh.closest(".sheet"); blad?.classList.toggle("ro-blad", false);
     let k; try { k = kind; } catch (e) { return; }
-    if (!on() || k !== "tima") return;
+    // Útlit blaðsins (ro-blad) gildir um öll form drawForm (Fundur, Verkefni, Viðskiptavinur …); uppröðunin hér á eftir aðeins um Skrá tíma
+    if (!on()) return;
+    blad?.classList.add("ro-blad");
+    // Tegundaflipar (Tími, Fundur, Verkefni …) faldir í öllum formum ef „+ Nýtt“ er til – hver tegund er opnuð þaðan
+    const annad0 = typeof window.nyttMenu === "function" || typeof window.simiApi?.plus === "function";
+    const seg0 = sh.querySelector(".seg:not(.seg2)"); if (seg0 && annad0 && sh.querySelector("#addf")) { seg0.hidden = true; seg0.style.setProperty("display", "none", "important"); }
+    if (k !== "tima") return;
     const f = sh.querySelector("#addf"); if (!f || f.dataset.roRadad) return; f.dataset.roRadad = "1";   // ekki data-ro: ro.js grípur smelli á [data-ro]
     blad?.classList.add("ro-blad");
     // Tegundaflipar faldir aðeins ef aðrar tegundir eru aðgengilegar annars staðar („+ Nýtt“: valmynd í tölvu, Skrá-blaðið í síma)
