@@ -63,7 +63,7 @@
     if (o) return `<section class="card vvbar on${lengi ? " warn" : ""}" aria-label="Stimpilklukka"><div class="vvx"><small>${igaer ? "Inni síðan " + E(dTxt(o.date)) + " kl. " + E(HM(o.inn)) + " – gleymdist að stimpla út?" : lengi ? "Inni síðan kl. " + E(HM(o.inn)) + " – yfir 10 klst." : "Inni síðan kl. " + E(HM(o.inn))}</small><b class="vvt" data-inn="${E(o.inn)}" data-fyrr="${dag.filter(x => x.ut).reduce((s, x) => s + klst(x), 0)}">${fH(alls)}</b><span>${igaer ? "samfellt frá innstimplun" : "í vinnu í dag" + verk}</span></div>${igaer || lengi ? `<button type="button" class="btn" data-act="vidv:brt:${E(o.id)}">Leiðrétta</button>` : ""}<button type="button" class="btn" data-act="vidv:ut">Stimpla út</button></section>`;
     const sid = dag.filter(x => x.ut).sort((a, b) => String(a.inn).localeCompare(String(b.inn)));
     const txt = sid.length ? `Í dag: ${sid.map(x => HM(x.inn) + "–" + HM(x.ut)).join(", ")} · ${fH(alls)}${verk}` : "Þú ert ekki stimplaður inn";
-    return `<section class="card vvbar" aria-label="Stimpilklukka"><div class="vvx"><small>Stimpilklukka</small><b>${E(txt)}</b></div><button type="button" class="btn primary" data-act="vidv:inn">Stimpla inn</button></section>`;
+    return `<section class="card vvbar" aria-label="Stimpilklukka"><div class="vvx"><small>Stimpilklukka · <a href="#" class="vvhj" data-act="vidv:hjalp">Hvernig virkar hún?</a></small><b>${E(txt)}</b></div><button type="button" class="btn primary" data-act="vidv:inn">Stimpla inn</button></section>`;
   }
   window.vidveraBar = bar;
   // Klukkan á línunni telur á hálfrar mínútu fresti (án þess að teikna skjáinn aftur)
@@ -150,7 +150,7 @@
     if (!on()) return `<div class="empty">Stimpilklukkan er ekki virk. Admin kveikir á henni í Stillingar › Einingar.</div>`;
     F.m = F.m || nuM(); const P = timabil(F.m), adm = isAdm(), em = adm && F.em ? F.em : meEm(), o = opin();
     const nav = `<div class="vvnav"><button type="button" class="btn" data-act="vidv:m:-1" aria-label="Fyrra tímabil">‹</button><b>${E(P.heiti)}</b><button type="button" class="btn" data-act="vidv:m:1" aria-label="Næsta tímabil"${F.m >= nuM() ? " disabled" : ""}>›</button></div>`;
-    let h = `<div class="vvhead">${nav}<div class="links">${!F.em || F.em === meEm() ? (o ? `<button type="button" class="btn" data-act="vidv:ut">Stimpla út</button>` : `<button type="button" class="btn primary" data-act="vidv:inn">Stimpla inn</button>`) : ""}<button type="button" class="btn" data-act="vidv:ny">+ Skrá viðveru</button>${adm ? `<button type="button" class="btn${lokad(F.m) ? "" : " primary"}" data-act="vidv:launadagur">${lokad(F.m) ? "Tímabil lokað ✓" : "Launadagur"}</button><button type="button" class="btn" data-act="vidv:csv">Sækja fyrir laun (CSV)</button>` : ""}</div></div>`;
+    let h = `<div class="vvhead">${nav}<div class="links">${!F.em || F.em === meEm() ? (o ? `<button type="button" class="btn" data-act="vidv:ut">Stimpla út</button>` : `<button type="button" class="btn primary" data-act="vidv:inn">Stimpla inn</button>`) : ""}<button type="button" class="btn" data-act="vidv:ny">+ Skrá viðveru</button><button type="button" class="btn" data-act="vidv:hjalp">Leiðbeiningar</button>${adm ? `<button type="button" class="btn${lokad(F.m) ? "" : " primary"}" data-act="vidv:launadagur">${lokad(F.m) ? "Tímabil lokað ✓" : "Launadagur"}</button><button type="button" class="btn" data-act="vidv:csv">Sækja fyrir laun (CSV)</button>` : ""}</div></div>`;
     if (adm && !F.em) {   // Admin: allt starfsfólk á tímabilinu
       const xs = VV().filter(x => iTimabili(x, P)), by = new Map();
       xs.forEach(x => { if (!by.has(x.eigandi)) by.set(x.eigandi, []); by.get(x.eigandi).push(x); });
@@ -176,6 +176,23 @@
   // 2.218.0: + í síma og „Nýtt“ á Viðveru opnar Skrá viðveru
   Object.assign(window.FAB_EXT = window.FAB_EXT || {}, { vidvera: () => form(null) });
 
+  /* ---------- 2.247.0 (nr. 99): stuttar leiðbeiningar – sama efni og í Notkunarleiðbeiningum ---------- */
+  function hjalp() {
+    const adm = isAdm(), st = (n, t, x) => `<li class="vvhs"><span class="vvhn" aria-hidden="true">${n}</span><div><b>${t}</b><span>${x}</span></div></li>`;
+    sheet.innerHTML = `<h3 id="sheet-h">Stimpilklukkan</h3>
+      <p class="hint" style="margin:0 0 12px">Stimpilklukkan skráir hvenær þú ert í vinnunni. Hún er grunnur launanna. Tímar á verk, pantanir og tilboð eru skráðir sér og fara á reikninga.</p>
+      <ol class="vvhl">
+        ${st(1, "Stimpla inn þegar þú mætir", "Ýttu á <em>Stimpla inn</em> á Í dag í símanum. Klukkan byrjar að telja og sést efst á skjánum.")}
+        ${st(2, "Stimpla út þegar þú ferð", "Ýttu á <em>Stimpla út</em>. Ef þú ferð og kemur aftur sama dag stimplarðu bara aftur inn. Dagurinn leggst saman.")}
+        ${st(3, "Gleymdirðu að stimpla út?", "Þá færðu áminningu í Bíður mín. Opnaðu Tímar › Viðvera, smelltu á daginn og leiðréttu tímann. Leiðréttingin er skráð með nafni þínu og tíma.")}
+        ${st(4, "Gleymdirðu að stimpla inn?", "Notaðu <em>+ Skrá viðveru</em> í Tímar › Viðvera og skráðu inn- og úttíma. Skrifaðu stutta athugasemd svo sá sem sér um laun viti hvað gerðist.")}
+        ${st(5, "Hvað sérðu?", "Í Tímar › Viðvera sérðu daga launatímabilsins og samtals klukkustundir. Launatímabilið byrjar " + E(String(upphaf())) + ". hvers mánaðar.")}
+        ${adm ? st(6, "Fyrir þann sem sér um laun", "Í Viðveru sérðu allt starfsfólk og hver er inni núna. <em>Launadagur</em> fer yfir opnar stimplanir og leiðréttingar, lokar tímabilinu og sækir skrá fyrir launakerfið. Eftir lokun er ekki hægt að breyta tímabilinu nema opna það aftur.") : st(6, "Eftir launadag", "Þegar launatímabili er lokað er ekki lengur hægt að breyta því. Talaðu við þann sem sér um laun ef eitthvað er rangt.")}
+      </ol>
+      <p class="hint">Matarhlé er ekki dregið sjálfkrafa frá. Stimplaðu út í hléinu ef reglur fyrirtækisins segja svo.</p>
+      <div class="actions"><button type="button" class="btn primary" onclick="closeSheet()">Skilið</button></div>`;
+    sheetwrap.hidden = false;
+  }
   /* ---------- Leiðrétting og handvirk skráning ---------- */
   function form(x) {
     const ny = !x, d = x?.date || dISO(new Date()), adm = isAdm(), em = x?.eigandi || (adm && F.em) || meEm();
@@ -237,6 +254,7 @@
     if (a === "brt") { const x = VV().find(y => y.id === v); return x ? form(x) : null; }
     if (a === "csv") return csv();
     if (a === "launadagur") return launadagur();   // 2.236.0 (F12)
+    if (a === "hjalp") return hjalp();   // 2.247.0 (nr. 99)
     if (a === "up") return saveSnapshot(s => { s.stillingar = s.stillingar || {}; s.stillingar.vidvera = { ...(s.stillingar.vidvera || {}), upphaf: +v || 1 }; }).then(() => { F.m = null; render(); }).catch(e => toast(tr(() => errText(e), "Villa")));
   } });
 
