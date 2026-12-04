@@ -1336,6 +1336,7 @@
     const verb = it => dest(it)[1];
     const tag = it => [it.grp === "Komið fram yfir" ? "Komið fram yfir" : it.k, stat(it)].filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join(" · ");
     const bmRow = it => `<div class="ubm" ${dest(it)[0]} role="button" tabindex="0"><i class="ubmd${it.dark ? " d" : it.warn ? " w" : ""}"></i><div class="ubmx"><small>${E(tag(it))}</small><b>${E(it.title)}</b>${it.sub ? `<span>${E(it.sub)}</span>` : ""}</div>${it.fela ? `<button type="button" class="btn ubmno" data-act="bmfela:${E(it.fela)}">Ekki núna</button>` : ""}<button type="button" class="btn${it.dark ? " primary" : ""}" ${dest(it)[0]}>${E(verb(it))}</button></div>`;
+    window.__roBM = bm.map(it => ({ tag: tag(it), title: it.title, sub: it.sub || "", dark: !!it.dark, warn: !!it.warn, late: it.grp === "Komið fram yfir", fela: it.fela || "", at: dest(it)[0], verb: verb(it) }));   // Ró (ro-idag.js) les sömu línur
     const bmH = `<section class="card ucard ubmc" aria-label="Bíður mín"><div class="uhch"><h3>Bíður mín${bm.length ? ` <span class="ucnt">${bm.length}</span>` : ""}</h3>${bm.length > 6 ? `<a href="#" data-act="tab:hfrag">Sjá öll ${bm.length} →</a>` : ""}</div>${bm.length ? bm.slice(0, 6).map(bmRow).join("") : `<div class="uempty">Ekkert bíður þín – vel gert.</div>`}</section>`;
     // 2.139.0 (U2d): Í dag sem einingar sem hver notandi getur raðað, falið og breikkað (Sérsníða). Sjálfgefið: Vikan framundan · Bíður mín (⅔) + Vikan þín (⅓) · Verkefni í gangi
     const tdI = today2.reduce((x, e) => x + (+e.timar || 0), 0), pc = Math.min(1, wk / g), C = 2 * Math.PI * 31;
@@ -1422,7 +1423,7 @@
     window.__idagMOD = Object.fromEntries(Object.entries(MOD).map(([k, v]) => [k, [v[0], v[1], v[2], v[4]]]));
     const L = idagLayout();
     Object.keys(MOD).forEach(k => { if (!L.order.includes(k)) L.order.splice(1, 0, k); });
-    const body = L.order.filter(k => MOD[k] && (L.on[k] ?? MOD[k][4]) && MOD[k][3]).map(k => `<div class="u2m s${L.span[k] || MOD[k][2]}">${MOD[k][3]}</div>`).join("");
+    const body = L.order.filter(k => MOD[k] && (L.on[k] ?? MOD[k][4]) && MOD[k][3]).map(k => `<div class="u2m s${L.span[k] || MOD[k][2]}" data-idag="${k}">${MOD[k][3]}</div>`).join("");
     return `<div class="uhead uhh"><div><div class="spsup">${E(dayTitle(today))} <button type="button" class="btn u2sers" onclick="idagSersnida()"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Sérsníða</button></div><h2 class="ptitle">${greet}${first ? ", <b>" + E(first) + "</b>" : ""}</h2></div></div>`
       + (window.vidveraBar ? vidveraBar() : "")   // 2.212.0: stimpilklukka efst á Í dag (líka í síma)
       + `<div class="u2grid">${body || `<div class="u2m s3"><section class="card ucard"><div class="uempty">Allar einingar eru faldar. <a href="#" onclick="idagSersnida();return false">Sérsníða Í dag</a></div></section></div>`}</div>`;
@@ -1552,6 +1553,7 @@
       if (P.stada === "Afhent" && (!window.pnSkil || pnSkil(P)) && til && til <= t) ag.push({ time: hm(P.til), title: [P.nr, P.heiti].filter(Boolean).join(" "), sub: who, kind: til < t ? "Skil – seint" : "Skil pöntunar", open: "tb:" + P.id, late: til < t });
     });
     ag.sort((x, y) => (x.time || "99").localeCompare(y.time || "99"));
+    window.__roDag = ag;   // Ró (ro-idag.js) les sömu dagskrá
     // 2.238.0 (U1): Dagurinn sem tímalína – lóðrétt lína, liðið dofnar, blá núna-lína milli liðins og komandi
     let nuEnd = ""; { const n = new Date(), nu = String(n.getHours()).padStart(2, "0") + ":" + String(n.getMinutes()).padStart(2, "0"); let sett = false;
       ag.forEach(a => { if (a.time && a.time < nu && !a.late) a.past = true; if (!sett && (!a.time || a.time >= nu)) { a.nu = nu; sett = true; } });

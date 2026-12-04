@@ -1,7 +1,7 @@
 /* Ró – Tímar › Vikan (fyrsti skjárinn í nýja útlitinu, 4.12.2026). Aðeins þegar Ró er virkt (ro.js › roVirkt()).
    Einn staður fyrir allt sem snýr að tíma notandans í dag og í vikunni:
    - „Núna“: stimpilklukka (viðvera, grunnur launa) og klukka á verkefni (verktími, grunnur reikninga) – hlið við hlið, hvor með sinn hnapp.
-   - Vikan: lykiltölur (vikan, eftir, tímabanki mánaðarins) og færslur flokkaðar eftir dögum, með tillögum úr dagatali.
+   - Vikan: lykiltölur (vikan, eftir, mánuðurinn til dagsins á móti vinnuskyldu) og færslur flokkaðar eftir dögum, með tillögum úr dagatali.
    Sömu gögn og aðgerðir og eldri skjárinn (faerslur(), S.vidvera, S.klukka; vidv:inn/ut, kstop, kedit, kcancel, u1cpw), engin ný gögn.
    ro.js kallar á window.roSkjair[tab]() eftir hverja teikningu og setur útkomuna í #view. */
 (function () {
@@ -55,6 +55,20 @@
     return R.length ? `<div class="ro-gh"><span>Núna</span></div><div class="ro-grp">${R.join("")}</div>` : "";
   }
 
+  /* Fundur telst skráður ef færsla sama dags byrjar á sama tíma og fundurinn (borið saman í mínútum, svo „8:30“ og „08:30“ passi),
+     eða lýsing hennar er titill fundarins eða inniheldur hann sem heil orð – en aðeins ef titillinn er fleiri en eitt orð,
+     svo stuttur titill eins og „Fundur“ passi ekki við hvaða lýsingu sem er. */
+  const min = v => { const m = String(v || "").match(/(?:T|^)(\d{1,2}):(\d{2})/); return m ? +m[1] * 60 + +m[2] : null; };
+  const lagt = v => String(v || "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const skrad = (e, it) => {
+    const fm = min(it.o?.date), em = min(e.fra);
+    if (fm != null && em != null && fm === em) return true;
+    const t = lagt(it.title), l = lagt(tr(() => cleanLys(e.lysing), e.lysing));
+    if (!t || !l) return false; if (l === t) return true;
+    if (t.split(" ").length < 2) return false;
+    return (" " + l + " ").includes(" " + t + " ");
+  };
+
   /* ---------- Vikan ---------- */
   function vikan() {
     const me = ME(), a = mondayOf(today); a.setDate(a.getDate() + 7 * st.wk);
@@ -68,26 +82,30 @@
       const di = iso(x), es = ents.filter(e => e.date === di).sort((p, q) => String(p.fra || "").localeCompare(String(q.fra || ""))), tot = es.reduce((s, e) => s + (+e.timar || 0), 0); wTot += tot;
       const helgi = i > 4, framtid = di > tIso;
       const sug = (helgi && !helg ? [] : cal.get(di) || []).filter(it => it.t === "fund")
-        .filter(it => !es.some(e => String(e.lysing || "").toLowerCase().includes(String(it.title || "").toLowerCase().slice(0, 8))));
+        .filter(it => !es.some(e => skrad(e, it)));
       if (helgi && !es.length && !sug.length) return "";
       if (framtid && !es.length && !sug.length) return "";
       const rows = es.map(e => { const p = tr(() => findProj(e.verkefniId), null), tmp = tr(() => isTmp(e.id), true);
         return `<div class="ro-row" ${tmp ? "" : tapAttr("time", e.id)}><span class="ro-kl${e.live ? " ro-live" : ""}">${E(e.fra || "")}</span><span><b>${E(tr(() => cleanLys(e.lysing), e.lysing) || p?.stutt || p?.nafn || "Tími")}</b><small>${E(p ? p.nr + " " + (p.stutt || "") : "Án verkefnis")}${e.til && e.fra ? " · til " + E(e.til) : ""}${e.live ? " · klukka í gangi" : ""}</small></span><span class="ro-end">${H(e.timar)} klst.</span></div>`; });
       sug.forEach(it => { const pid = it.o?.projectId || "", h = it.o?.end && it.o?.date ? Math.max(.5, Math.round((new Date(it.o.end) - new Date(it.o.date)) / 18e5) / 2) : 1;
         rows.push(`<div class="ro-row ro-sug"><span class="ro-kl">${it.o?.date ? E(HM(it.o.date)) : ""}</span><span><b>${E(it.title || "Fundur")}</b><small>Úr dagatali · ekki skráð</small></span><span class="ro-end ro-akt"><button type="button" class="ro-btn" data-ro-t="skra" data-d="${E(di)}" data-p="${E(pid)}" data-desc="${E(it.title || "")}"${it.o?.date && it.o?.end ? ` data-fra="${E(HM(it.o.date))}" data-til="${E(HM(it.o.end))}"` : ""} aria-label="Skrá ${H(h)} klst. – ${E(it.title || "Fundur")}">Skrá ${H(h)} klst.</button></span></div>`); });
-      if (!framtid) rows.push(`<button type="button" class="ro-row ro-add" data-ro-t="skra" data-d="${E(di)}"><span class="ro-kl ro-plus" aria-hidden="true"></span><span><b>Skrá tíma</b></span><span></span></button>`);
-      const heiti = di === tIso ? "Í dag" : DL[x.getDay()];
-      return `<div class="ro-gh"><span><b class="${di === tIso ? "ro-idag" : ""}">${heiti}</b> · ${E(dagur(x))}</span><span>${tot ? H(tot) + " klst." : "–"}</span></div><div class="ro-grp">${rows.join("")}</div>`;
+      // Aðeins dagurinn í dag fær línuna „Skrá tíma“ í hópnum; aðrir dagar fá lítinn „+“ í fyrirsögn,
+      // og liðinn dagur án færslna er ein létt lína (ekki tómur hópur)
+      const idag = di === tIso, heiti = idag ? "Í dag" : DL[x.getDay()];
+      if (idag) rows.push(`<button type="button" class="ro-row ro-add" data-ro-t="skra" data-d="${E(di)}"><span class="ro-kl ro-plus" aria-hidden="true"></span><span><b>Skrá tíma</b></span><span></span></button>`);
+      const plus = !framtid && !idag ? `<button type="button" class="ro-btn ro-t ro-ghl" data-ro-t="skra" data-d="${E(di)}" aria-label="Skrá tíma – ${E(heiti)} ${E(dagur(x))}">+ Skrá</button>` : "";
+      if (!rows.length) return `<div class="ro-gh ro-tomur"><span><b>${heiti}</b> · ${E(dagur(x))} · <span class="ro-af">ekkert skráð</span></span>${plus}</div>`;
+      return `<div class="ro-gh"><span><b class="${idag ? "ro-idag" : ""}">${heiti}</b> · ${E(dagur(x))}${tot ? " · " + H(tot) + " klst." : ""}</span>${plus}</div><div class="ro-grp">${rows.join("")}</div>`;
     }).join("");
     // Tímabanki mánaðarins: skráð frá 1. degi mánaðar til dagsins í dag á móti vikumarkmiði á virka daga
     const m0 = new Date(today.getFullYear(), today.getMonth(), 1);
     const gert = ents.filter(e => { const x = d(e.date); return x && x >= m0 && x <= today; }).reduce((s, e) => s + (+e.timar || 0), 0);
     let vd = 0; for (let x = new Date(m0); x <= today; x.setDate(x.getDate() + 1)) if (x.getDay() % 6) vd++;
-    const bank = gert - markmid() / 5 * vd, eftir = Math.max(0, markmid() - wTot);
-    const vdEftir = st.wk === 0 ? days.filter((x, i) => i < 5 && iso(x) > tIso).length : st.wk > 0 ? 5 : 0;
+    const skylda = markmid() / 5 * vd, bank = gert - skylda, eftir = Math.max(0, markmid() - wTot);
+    const vdEftir = st.wk === 0 ? days.filter((x, i) => i < 5 && iso(x) >= tIso).length : st.wk > 0 ? 5 : 0;   // dagurinn í dag telst með
     const stats = `<div class="ro-stats ro-3"><div class="ro-stat"><small>Vikan</small><b>${H(wTot)} <span class="ro-af">af ${H(markmid())} klst.</span></b><span class="ro-bar" aria-hidden="true"><i style="width:${Math.min(100, wTot / markmid() * 100)}%"></i></span></div>
       <div class="ro-stat"><small>Eftir</small><b>${H(eftir)} <span class="ro-af">klst.</span></b>${st.wk === 0 ? `<span class="ro-af">${vdEftir} ${vdEftir === 1 ? "virkur dagur" : "virkir dagar"} eftir</span>` : ""}</div>
-      <div class="ro-stat"><small>Tímabanki</small><b>${bank >= 0 ? "+" : "−"}${H(Math.abs(bank))} <span class="ro-af">klst.</span></b><span class="ro-af">í ${E(MNL[today.getMonth()])} til dagsins</span></div></div>`;
+      <div class="ro-stat"><small>${E(MNL[today.getMonth()][0].toUpperCase() + MNL[today.getMonth()].slice(1))} til dagsins</small><b>${H(gert)} <span class="ro-af">af ${H(skylda)} klst.</span></b><span class="ro-af">${Math.abs(bank) < .05 ? "á áætlun" : H(Math.abs(bank)) + " klst. " + (bank > 0 ? "umfram" : "undir")} miðað við ${H(markmid())} klst. viku</span></div></div>`;
     return { a, days, stats, dagar: dagar || `<div class="ro-grp" style="margin-top:var(--ro-s4)"><div class="ro-empty"><b>Ekkert skráð</b>Tímar sem þú skráir birtast hér, flokkaðir eftir dögum.</div></div>` };
   }
 
@@ -101,13 +119,14 @@
     return `<div class="ro-skjar ro-timar">
       <div class="ro-head"><div class="ro-title" role="heading" aria-level="1">Tímar</div>${bell}<button type="button" class="ro-btn ro-p" data-ro-t="skra">+ Skrá tíma</button></div>
       ${seg}
-      ${nuna()}
+      <div class="ro-tvidd"><div class="ro-tv1">${nuna()}
       <div class="ro-head ro-wkhead"><div><div class="ro-h2" role="heading" aria-level="2">Vika ${vikuNr(v.a)}</div><div class="ro-sub2">${E(dagur(v.days[0]))} – ${E(dagur(v.days[6]))}</div></div>${afrita}${nav}</div>
-      ${v.stats}
-      ${v.dagar}
+      ${v.stats}</div>
+      <div class="ro-tv2">${v.dagar}</div></div>
     </div>`;
   }
   window.roSkjair = Object.assign(window.roSkjair || {}, { timar });
+  window.roNuna = nuna;   // sami hópur efst á Í dag (ro-idag.js)
 
   /* ---------- Smellir ---------- */
   document.addEventListener("click", e => {
@@ -117,6 +136,14 @@
     if (k === "klukka") { kind = "tima"; PREFILL = { timer: true }; openSheet(); return; }
     if (k === "skra") { kind = "tima"; const D = b.dataset; PREFILL = D.d ? { date: D.d, ...(D.p ? { pid: D.p } : {}), ...(D.desc ? { desc: D.desc } : {}), ...(D.fra && D.til ? { fra: D.fra, til: D.til } : {}) } : null; openSheet(); }
   });
-  // Klukkan á línunni telur án þess að teikna skjáinn aftur (app-grunnur.js teiknar allt á mínútu fresti)
-  setInterval(() => document.querySelectorAll(".ro-kt[data-start]").forEach(el => { el.textContent = HMs((Date.now() - new Date(el.dataset.start)) / 36e5); }), 15000);
+  // Klukkan á línunni telur án þess að teikna skjáinn aftur (app-grunnur.js teiknar allt á mínútu fresti).
+  // Teljarinn fer af stað þegar klukka sést í Ró (ro.js kallar á roTikk() eftir teikningu) og stöðvast þegar engin er á skjánum.
+  let tId = 0;
+  const tikk = () => {
+    const els = document.documentElement.classList.contains("ro") ? document.querySelectorAll(".ro-kt[data-start]") : [];
+    if (!els.length) { if (tId) { clearInterval(tId); tId = 0; } return; }
+    els.forEach(el => { el.textContent = HMs((Date.now() - new Date(el.dataset.start)) / 36e5); });
+    if (!tId) tId = setInterval(tikk, 15000);
+  };
+  window.roTikk = tikk;
 })();

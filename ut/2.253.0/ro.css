@@ -66,7 +66,7 @@ html.ro, html.ro body { background: var(--ro-bg); }
 /* ---------- Vinstri stika (tölva) ---------- */
 .ro-side { display: none; }
 html.ro .ro-side {
-  position: fixed; inset: 0 auto 0 0; width: var(--ro-side-w); z-index: 40;
+  position: fixed; inset: 0 auto 0 0; width: var(--ro-side-w); box-sizing: border-box; z-index: 40;
   display: flex; flex-direction: column; gap: var(--ro-s2);
   padding: calc(var(--ro-s4) + env(safe-area-inset-top, 0px)) var(--ro-s3) var(--ro-s3);
   background: var(--ro-side); color: var(--ro-ink); font: var(--ro-t-body);
@@ -235,11 +235,43 @@ html.ro .ro-side {
   .ro-wkhead .ro-btn.ro-t { order: 3; }
 }
 
+/* Tímar á breiðum skjá: Núna og lykiltölur vinstra megin (festast), dagarnir hægra megin */
+.ro-gh.ro-tomur { margin-top: var(--ro-s3); padding-bottom: var(--ro-s2); border-bottom: .5px solid var(--ro-line); }
+.ro-gh.ro-tomur b { font-weight: 500; color: var(--ro-ink2); }
+@media (min-width: 1500px) {
+  .ro-timar { max-width: 1320px; }
+  .ro-tvidd { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 0 var(--ro-s6); align-items: start; }
+  .ro-tv1 { position: sticky; top: var(--ro-s4); }
+  .ro-tv1 .ro-stats.ro-3 { grid-template-columns: minmax(0, 1fr); }
+  .ro-tv2 > .ro-gh:first-child { margin-top: 0; }
+}
+
+/* ---------- Í dag (ro-idag.js) ---------- */
+.ro-idag-s { max-width: 1180px; }
+.ro-cols2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 var(--ro-s5); }
+@media (min-width: 1200px) { .ro-cols2 { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } }
+.ro-gh { align-items: center; }
+.ro-ghl { min-height: 0; padding: 0; font-size: 13px; font-weight: 500; }
+/* Núna-lína í dagskrá: blá lína með tímanum */
+.ro-nuna { display: flex; align-items: center; gap: var(--ro-s2); height: 0; margin: 0 14px; border-top: 1.5px solid var(--ro-acc); }
+.ro-nuna span { margin-top: -1px; transform: translateY(-50%); padding: 0 6px; border-radius: 6px; background: var(--ro-acc); color: var(--ro-on-acc); font: 600 11px/16px var(--ro-font); font-variant-numeric: tabular-nums; }
+.ro-row.ro-lidid { opacity: .55; }
+.ro-kl.ro-late, small.ro-late { color: var(--ro-late); }
+/* Einingar sem hafa ekki enn fengið Ró-útlit (eldra spjald óbreytt, aðeins bil) */
+/* Bjallan (#bell) er föst efst til hægri í tölvu – hausinn víkur fyrir henni */
+@media (min-width: 1024px) { html.ro .ro-skjar > .ro-head:first-child { padding-right: 56px; } }
+.ro-cols2 .ro-stat b .ro-af { display: block; }
+.ro-fsk:not(:empty) { margin-top: var(--ro-s4); }
+/* Bíður mín í síma: öll línan opnar – hnappurinn víkur fyrir titlinum */
+@media (max-width: 600px) { .ro-row.ro-bm > .ro-end { display: none; } .ro-row.ro-bm { grid-template-columns: auto minmax(0, 1fr); } }
+.ro-eldri { display: grid; gap: var(--ro-s4); }
+.ro-eldra > * { margin: 0 !important; }
+
 /* ---------- Eldri umgjörð falin þegar Ró er virkt ----------
    (!important er nauðsynlegt hér: eldra CSS sýnir þessa hluta með !important og auðkennum) */
 html.ro #u4bg, html.ro body > .side, html.ro #subnav2, html.ro #pvnew, html.ro #pvver, html.ro #mbtn { display: none !important; }
 @media (max-width: 1023px) { html.ro #tbar { display: none !important; } }
 /* Skjár í Ró hefur sinn „+“ hnapp í hausnum */
-html.ro body:has(#view.ro-v) #fab, html.ro body:has(#view.ro-v) .smbplus { display: none !important; }
+html.ro body:has(#view.ro-v) #fab { display: none !important; }
 /* Sviðaflipar (Leiga · Sala · Þjónusta) hverfa úr hausflipum – listinn „Öll“ sýnir allt; sía kemur með hverjum skjá.
    Faldir með innfelldum stíl í ro.js (svidaflipar()), því eldra CSS sýnir þá með !important. */
