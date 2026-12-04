@@ -48,8 +48,9 @@
   const IC_MEIRA = IC('<circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/>');
   const IC_STILL = IC('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>');
 
-  // Tímar opnast á „Vikan mín“ (ro-timar.js) – eigin tímar fyrst; Yfirlit tíma (teymið) er flipi á skjánum
-  const fyrsti = x => x.k === "timar" && window.roSkjair?.timar && x.tabs.some(t => t[0] === "timar") ? "timar" : x.tabs[0][0];
+  // Tímar opnast á „Vikan mín“ (ro-timar.js) og Pantanir á listanum (ro-pantanir.js); Yfirlit er flipi á skjánum
+  const LISTI = new Set(["timar", "pantanir"]);
+  const fyrsti = x => LISTI.has(x.k) && window.roSkjair?.[x.k] && x.tabs.some(t => t[0] === x.k) ? x.k : x.tabs[0][0];
   const lidur = (x, cur, n) => `<button type="button" class="ro-item" data-ro-tab="${E(fyrsti(x))}"${x === cur ? ' aria-current="page"' : ""}><span class="ro-dot" style="--c:${litur(x.k)}">${x.ic || ""}</span><span>${E(x.l)}</span>${n ? `<span class="ro-n">${E(n)}</span>` : ""}</button>`;
 
   /* ---------- Vinstri stika ---------- */

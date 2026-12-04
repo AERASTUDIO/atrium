@@ -325,3 +325,35 @@ html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re) #sheetwrap .sheet.ro-blad f
 html.ro #sheetwrap .sheet.ro-blad { z-index: 45 !important; }
 /* Reglurnar hér að ofan gefa label display:flex !important – hidden (t.d. Rukka þegar verkefni er valið) verður að vinna */
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf) #sheetwrap .sheet.ro-blad [hidden] { display: none !important; }
+
+/* ---------- Pantanir (ro-pantanir.js) ---------- */
+.ro-tsub { font-weight: 400; color: var(--ro-ink3); }
+.ro-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ro-pnbar { display: flex; align-items: center; gap: var(--ro-s3); margin-top: var(--ro-s4); min-width: 0; }
+.ro-chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; min-width: 0; flex: 1; padding: 1px; }
+.ro-chips::-webkit-scrollbar { display: none; }
+.ro-chip { flex: none; min-height: 30px; padding: 0 12px; border: 0; border-radius: 6px; background: var(--ro-fill); color: var(--ro-ink); font: 500 13px/1 var(--ro-font); cursor: pointer; white-space: nowrap; }
+.ro-chip span { color: var(--ro-ink3); font-variant-numeric: tabular-nums; margin-left: 2px; }
+.ro-chip[aria-pressed="true"] { background: var(--ro-pri); color: var(--ro-on-pri); }
+.ro-chip[aria-pressed="true"] span { color: inherit; opacity: .75; }
+.ro-chip:focus-visible { outline: 2px solid var(--ro-acc); outline-offset: 1px; }
+@media (pointer: coarse) { .ro-chip { min-height: 36px; } }
+.ro-pnsvid select { min-height: 30px; padding: 0 28px 0 10px; border: 0; border-radius: var(--ro-r-ctl); background: var(--ro-fill); color: var(--ro-ink); font: 500 13px/1 var(--ro-font); }
+.ro-pnleit { margin: var(--ro-s3) var(--ro-s1) 0; }
+.ro-wtxt { color: var(--ro-warn) !important; }
+.ro-pnv b { font: 600 14px/1.3 var(--ro-font); font-variant-numeric: tabular-nums; }
+.ro-pnv small { font-size: 12.5px; }
+.ro-gh b.ro-late { color: var(--ro-late); }
+/* Tafla í tölvu: sömu hópar, dálkar í einni grind (--pn) */
+.ro-pnh { display: grid; grid-template-columns: var(--pn); gap: var(--ro-s3); padding: 0 14px; margin-top: var(--ro-s4); font: var(--ro-t-sub); color: var(--ro-ink3); }
+.ro-pnh .ro-r, .ro-tafla .ro-pnkr, .ro-tafla .ro-pns { text-align: right; }
+.ro-tafla .ro-row.ro-pnt { grid-template-columns: var(--pn); }
+.ro-tafla .ro-row > span:not(.ro-st) { min-width: 0; }
+.ro-pnnr, .ro-pnm, .ro-pnd { font: var(--ro-t-body); color: var(--ro-ink2); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ro-pnd.ro-late { color: var(--ro-late); font-weight: 600; }
+.ro-pnno { color: var(--ro-ink3); }
+.ro-pnkr { font: 600 14px/1.3 var(--ro-font); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ro-pns { font: 500 13px/1.3 var(--ro-font); color: var(--ro-ink2); white-space: nowrap; }
+.ro-pns.ro-late { color: var(--ro-late); font-weight: 600; }
+@media (min-width: 1024px) { .ro-pantanir { max-width: 1180px; } }
+@media (max-width: 600px) { .ro-pnbar { flex-wrap: wrap; gap: var(--ro-s2); } .ro-pnbar .ro-chips { flex-basis: 100%; } }
