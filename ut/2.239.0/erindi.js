@@ -75,7 +75,7 @@
     let h = `<div class="fsels" style="margin:16px 0 12px">${fsel([["eri:f:s:opin", "Opin erindi", F.s === "opin"], ["eri:f:s:", "Öll erindi", !F.s], ...STADA.map(s => ["eri:f:s:" + s, s, F.s === s]), ...(SIAD().length || F.s === "sia" ? [["eri:f:s:sia", "Síað frá", F.s === "sia"]] : [])], "Staða")}${fsel([["eri:f:h:", "Allir", !F.h], ["eri:f:h:min", "Mín erindi", F.h === "min"], ["eri:f:h:enginn", "Óúthlutað", F.h === "enginn"]], "Ábyrgð")}${fsel([["eri:f:u:", "Allar rásir", !F.u], ...UPP.map(([k, l]) => ["eri:f:u:" + k, l, F.u === k])], "Rás")}</div>`;
     if (false && all.length) h += `<div class="kpis"><div class="card"><b>${nyju.length}</b><span>ný erindi</span></div><div class="card"><b>${mine.length}</b><span>mín opin erindi</span></div><div class="card"><b>${bidur.length}</b><span>bíða svars</span></div></div>`;
     const outlH = () => { if (!tr(() => USER.hlutverk === "admin", false)) return ""; const on = tr(() => S.stillingar.erindi.outlookFlokkur, true) !== false;
-      return `<p class="hint" style="margin:0 0 12px">Samspil við Outlook: svar úr Outlook merkir erindið „Bíður svars“, Atrium breytir aldrei lesið/ólesið í sameiginlega pósthólfinu, og hver er með erindið sést í Outlook sem flokkur („Atrium · nafn“) – <a class="plink" data-act="eri:outl:${on ? 0 : 1}">${on ? "slökkva á flokknum" : "kveikja á flokknum"}</a>.</p>`; };
+      return `<p class="hint" style="margin:0 0 12px">Samspil við Outlook: svar úr Outlook merkir erindið „Bíður svars“, Atrium breytir aldrei lesið/ólesið í sameiginlega pósthólfinu, og hver er með erindið sést í Outlook sem flokkur („Atrium · nafn“) – <a class="plink" data-act="eri:outl:${on ? 0 : 1}">${on ? "slökkva á flokknum" : "kveikja á flokknum"}</a>. <a class="plink" data-act="eri:snid">Breyta fljótsvörum</a>.</p>`; };
     const sd = SIAD(), siaL = sd.length ? `<p class="hint ersial"><a class="plink" data-act="eri:f:s:sia">Síað frá · ${sd.length}</a> – póstur sem Huginn taldi ekki erindi (fréttabréf, reikningar frá birgjum, innanhúss o.fl.)</p>` : "";
     if (F.s === "sia") return h + `<div class="viewtitle">Síað frá · ${sd.length}</div><p class="hint" style="margin:0 0 12px">Póstur í sameiginlega pósthólfinu sem Huginn taldi ekki erindi. Opnaðu og veldu „Þetta er erindi“ ef hann hafði rangt fyrir sér.</p>` + outlH() +
       (sd.length ? `<div class="llist">${sd.slice().sort((a, b) => String(b.barst || "").localeCompare(String(a.barst || ""))).slice(0, 100).map(rowHTML).join("")}</div>` : `<div class="empty">Ekkert síað frá.</div>`);
@@ -107,6 +107,31 @@
     tr(() => salaAPI.TB(), []).filter(T => !has.has(T.id) && !["Hafnað"].includes(T.stada) && (!vs || T.vskId === vs)).slice(0, 20).forEach(T => out.push(["tilbod:" + T.id, "Tilboð " + T.nr + " " + (T.heiti || T.vidskiptavinur || "")]));
     tr(() => S.verkefni, []).filter(p => !has.has(p.id) && !/lokið/i.test(p.stada || "") && (!vs || p.vskId === vs)).slice(0, 20).forEach(p => out.push(["verkefni:" + p.id, "Verkefni " + (p.nafn || p.nr)]));
     return out;
+  }
+  /* 2.239.0 (nr. 77): fljótsvör – sniðmát með breytum {fornafn} {nafn} {efni} {fyrirtaeki} {undirritun}; admin breytir í Erindi › Síað frá */
+  const SNID0 = [
+    { heiti: "Takk – við skoðum þetta", texti: "Sæl/l {fornafn},\n\nTakk fyrir fyrirspurnina. Við förum yfir þetta og sendum þér tilboð sem fyrst.\n\nKveðja,\n{undirritun}" },
+    { heiti: "Vantar upplýsingar", texti: "Sæl/l {fornafn},\n\nTakk fyrir fyrirspurnina. Til að klára tilboðið vantar okkur:\n- dagsetningu og tíma\n- staðsetningu\n- fjölda gesta\n\nKveðja,\n{undirritun}" },
+    { heiti: "Búnaður ekki laus", texti: "Sæl/l {fornafn},\n\nTakk fyrir fyrirspurnina. Því miður er umbeðinn búnaður ekki laus á þessum dögum. Við getum boðið sambærilegan búnað – viltu að við sendum tillögu?\n\nKveðja,\n{undirritun}" },
+    { heiti: "Pöntun móttekin", texti: "Sæl/l {fornafn},\n\nTakk fyrir pöntunina – við höfum móttekið hana og sendum staðfestingu fljótlega.\n\nKveðja,\n{undirritun}" }];
+  const SNID = () => { const x = tr(() => S.stillingar.erindi.snidmat, null); return Array.isArray(x) && x.length ? x : SNID0; };
+  const fylla = (t, x) => { const n = String(x.fra?.nafn || "").trim(), me = tr(() => USER.nafn || USER.displayName, "") || "";
+    return String(t).replace(/\{fornafn\}/g, n.split(/\s+/)[0] || "").replace(/\{nafn\}/g, n).replace(/\{efni\}/g, x.efni || "").replace(/\{fyrirtaeki\}/g, x.vidskiptavinur || "")
+      .replace(/\{undirritun\}/g, [me, tr(() => ORG.nafn, "")].filter(Boolean).join("\n")).replace(/Sæl\/l ,/g, "Góðan dag,"); };
+  document.addEventListener("change", e => { const s = e.target.closest("[data-erfs]"); if (!s || s.value === "") return; const x = ER().find(y => y.id === s.dataset.erfs), t = SNID()[+s.value]; s.value = ""; if (!x || !t || !x.post) return;
+    poReplyConv({ conv: x.post.conv, box: x.post.box ? "/users/" + encodeURIComponent(x.post.box) : null, to: x.fra?.netfang, body: fylla(t.texti, x),
+      onSent: () => save(x.id, y => { log(y, "Svar sent í pósti (" + t.heiti + ")"); if (y.stada !== "Lokið") y.stada = "Bíður svars"; y.nyttInn = false; }).catch(() => {}) }); });
+  function snidEdit() {
+    const L = SNID().map(t => ({ ...t }));
+    const teikna = () => { sheet.innerHTML = `<h3 id="sheet-h">Fljótsvör</h3><p class="hint">Breytur: {fornafn} {nafn} {efni} {fyrirtaeki} {undirritun}</p>
+      ${L.map((t, i) => `<div class="snid"><input data-sh="${i}" value="${E_(t.heiti)}" aria-label="Heiti"><textarea data-st="${i}" rows="5" aria-label="Texti">${E_(t.texti)}</textarea><button type="button" class="btn sm" data-sx="${i}">Eyða</button></div>`).join("")}
+      <div class="actions"><button type="button" class="btn" id="sn-ny">+ Nýtt</button><button type="button" class="btn" id="sn-x">Hætta við</button><button type="button" class="btn primary" id="sn-ok">Vista</button></div>`;
+      sheet.querySelectorAll("[data-sh]").forEach(i => i.oninput = () => L[+i.dataset.sh].heiti = i.value); sheet.querySelectorAll("[data-st]").forEach(i => i.oninput = () => L[+i.dataset.st].texti = i.value);
+      sheet.querySelectorAll("[data-sx]").forEach(b => b.onclick = () => { L.splice(+b.dataset.sx, 1); teikna(); });
+      document.getElementById("sn-ny").onclick = () => { L.push({ heiti: "Nýtt svar", texti: "Sæl/l {fornafn},\n\n\n\nKveðja,\n{undirritun}" }); teikna(); };
+      document.getElementById("sn-x").onclick = closeSheet;
+      document.getElementById("sn-ok").onclick = () => saveSnapshot(s => { s.stillingar = s.stillingar || {}; s.stillingar.erindi = { ...(s.stillingar.erindi || {}), snidmat: L.filter(t => t.heiti && t.texti) }; }).then(() => { toast("Fljótsvör vistuð"); closeSheet(); }).catch(er => toast(tr(() => errText(er), "Villa"))); };
+    teikna(); sheetwrap.hidden = false;
   }
   const RAS = { postur: ["Póstur", "p"], simi: ["Sími", "s"], stadur: ["Á staðnum", "t"], vefur: ["Vefur", "v"], messenger: ["Skilaboð", "m"], annad: ["Annað", "a"] };
   const SAMT = [[/^Svar sent/, "postur", 0], [/^Svarað úr Outlook/, "postur", 0], [/^Tilboð .+ sent/, "postur", 0], [/^Nýr póstur frá/, "postur", 1]];
@@ -142,7 +167,7 @@
         <label>Ábyrgð${fsel([[`eri:ab:${x.id}:`, "Óúthlutað", !x.abyrgd], ...ST.map(p => [`eri:ab:${x.id}:${p.sk}`, p.nafn || p.sk, x.abyrgd === p.sk])], "Ábyrgð")}</label></div>
       <div class="links">${x.abyrgd !== me() ? `<button type="button" class="btn" data-act="eri:min:${E_(x.id)}">Taka að mér</button>` : ""}
         ${hugOn() ? `<button type="button" class="btn primary erhugb" data-act="eri:hug:${E_(x.id)}">${I(IC.hug)}Huginn leggur til</button>` : ""}
-        ${naer && tr(() => typeof poReplyConv === "function", false) ? `<button type="button" class="btn" data-act="eri:svara:${E_(x.id)}">${I(IC.svara)}Svara</button>` : ""}
+        ${naer && tr(() => typeof poReplyConv === "function", false) ? `<button type="button" class="btn" data-act="eri:svara:${E_(x.id)}">${I(IC.svara)}Svara</button>` : ""}${naer && tr(() => typeof poReplyConv === "function", false) ? `<select class="fsel erfs" data-erfs="${E_(x.id)}" aria-label="Fljótsvar"><option value="">Fljótsvar…</option>${SNID().map((t, i) => `<option value="${i}">${E_(t.heiti)}</option>`).join("")}</select>` : ""}
         ${stofnaOpts(x).length ? `<select class="fsel" data-actsel aria-label="Stofna úr erindi"><option value="">Stofna…</option>${stofnaOpts(x).map(([k, l]) => `<option value="eri:ny:${E_(x.id)}:${k}">${l}</option>`).join("")}</select>` : ""}
         ${tengjaOpts(x).length ? `<select class="fsel" data-actsel aria-label="Tengja við"><option value="">Tengja við…</option>${tengjaOpts(x).map(([k, l]) => `<option value="eri:tg:${E_(x.id)}:${E_(k)}">${E_(l)}</option>`).join("")}</select>` : ""}
         ${x.stada !== "Lokið" ? `<button type="button" class="btn" data-act="eri:st:${E_(x.id)}:Lokið">Loka erindi</button>` : ""}</div>`;
@@ -339,6 +364,7 @@ Finndu viðskiptavininn, athugaðu framboð á umbeðnum dögum og veldu línur 
   Object.assign(window.ACT_EXT = window.ACT_EXT || {}, { eri: (k, r, el) => {
     const [a, id, ...rest] = r, v = rest.join(":");
     if (a === "f") { F[id] = v; render(); return; }
+    if (a === "snid") return snidEdit();
     if (a === "outl") return saveSnapshot(s => { s.stillingar = s.stillingar || {}; s.stillingar.erindi = { ...(s.stillingar.erindi || {}), outlookFlokkur: id === "1" }; }).then(() => { toast(id === "1" ? "Kveikt á flokki í Outlook" : "Slökkt á flokki í Outlook"); render(); }).catch(e => toast(errText(e)));   // 2.225.0
     if (a === "ny" && !id) return nyttForm();
     const x = findE(id); if (!x) return;

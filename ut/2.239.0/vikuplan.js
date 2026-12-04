@@ -47,7 +47,7 @@
       ${adm ? `<input id="vp-ny" placeholder="Nýr bíll, t.d. Sendibíll" aria-label="Nýr bíll"><button type="button" class="btn sm" data-vpny="1">Bæta við</button>` : ""}</div>
       ${R.map(r => { const o = r.x.P.id === id ? r.y : r.x; return `<div class="vpw">${E(r.hver)} er líka á ${E(o.k.toLowerCase())} ${E(o.nm.trim())} kl. ${hhmm(o.m)} sama dag.</div>`; }).join("")}</section>`;
   }
-  const wrap = () => { const D = window.DETAIL_EXT; if (!D?.tb || D.tb.__vp) return; const o = D.tb; D.tb = id => { const h = o(id); return h ? h + spjald(id) : h; }; D.tb.__vp = 1; };
+  const wrap = () => { const D = window.DETAIL_EXT; if (!D?.tb || D.tb.__vp) return; const o = D.tb; D.tb = id => { const h = o(id); return h && !h.includes("card vpcard") ? h + spjald(id) : h; }; D.tb.__vp = 1; };
   wrap(); setTimeout(wrap, 0); setTimeout(wrap, 500);
   document.addEventListener("change", e => { const s = e.target.closest("[data-vpp]"); if (!s) return; const id = s.dataset.vpp, v = s.value || null;
     saveSnapshot(st => { const q = (st.pantanir || []).find(x => x.id === id); if (q) { if (v) q.bill = v; else delete q.bill; } }).then(() => { toast(v ? "Bíll: " + v : "Enginn bíll"); render(); }).catch(er => toast(tr(() => errText(er), "Villa"))); });
