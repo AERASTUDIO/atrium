@@ -682,8 +682,16 @@ html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) body #login .login-in > .llo
 html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) body #login .lpair .lmark { width: 64px !important; height: 64px !important; }
 html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) body #login .u4lh { font-size: 26px !important; }
 html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) body #login .lpair .lco { height: 64px !important; max-height: 64px !important; }   /* jafnhátt Atrium-merkinu */
+/* Opnunarskjár: sama merkjauppsetning og innskráningin hér að ofan (merkið fyrir ofan orðmerkið, sömu stærðir), svo merkið rennur á sinn stað án þess
+   að skipta um lögun. Áður stóð merkið við hlið orðmerkisins á opnunarskjánum, minnkaði um helming og rann upp í horn áður en innskráningin birtist. */
+html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) #splash:not(.hasco2) .spl-in { flex-direction: column !important; gap: 18px !important; }
+html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) #splash:not(.hasco2) .spl-in .lmark { width: 96px !important; height: 96px !important; }
+html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) #splash:not(.hasco2) .spl-in .lword { height: 30px !important; width: auto !important; }
 /* Litlir símar: minna merki svo efnið komist fyrir án þess að skruna */
 @media (max-width: 520px) {
+  html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) #splash:not(.hasco2) .spl-in { gap: 12px !important; }
+  html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) #splash:not(.hasco2) .spl-in .lmark { width: 72px !important; height: 72px !important; }
+  html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) #splash:not(.hasco2) .spl-in .lword { height: 24px !important; }
   html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) body #login .login-in > .llogo { gap: 12px !important; }
   html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) body #login .login-in > .llogo .lmark { width: 72px !important; height: 72px !important; }
   html.ro[data-utlit="u4"]:not(#ra):not(#rb):not(#rc) body #login .login-in > .llogo .lword { height: 24px !important; }
