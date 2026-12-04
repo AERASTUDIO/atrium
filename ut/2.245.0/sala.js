@@ -959,9 +959,15 @@
     linur: (T.linur || []).map(l => ({ ...l, id: gid() })), verkefniId: T.verkefniId || null, tilbodId: T.id, ...(T.ink ? { ink: structuredClone(T.ink) } : {}) });   // ink (2.109.0): innkaup frá birgjum fylgja pöntuninni
   // 2.114.3: verkefni úr tilboði/pöntun fara líka í biðröð möppustofnunar (eins og verkefni úr forminu) – SharePoint-mappa verður til
   const mappaBid = (s, V) => { (s.odBidrod = s.odBidrod || []).push({ verkefniId: V.id, nafn: V.nafn || V.stutt || V.nr, stofnad: new Date().toISOString() }); };
+  /* 2.244.0 (F16): tilboð verður verkefni með áætlun – hver vinnulína í klst. verður undirverk með áætluðum tímum (aklst),
+     svo framvindan sést strax á móti áætlun. Ein vinnulína (eða engin), eða búnaður líka → engin undirverk; verkefnið sjálft ber áætlunina (aklst). */
+  const undirAfTilbodi = (T, nr) => { const V = (T.linur || []).filter(l => l.teg === "vinna" && /klst/i.test(l.ein || "") && +l.magn > 0);
+    if (V.length < 2 || !vinnaEin(T)) return [];   // aðeins tilboð sem eru eingöngu vinna (t.d. hönnun hjá AERA) – ekki viðburðir með búnaði
+    return V.map((l, i) => { const unr = nr + "-" + String(i + 1).padStart(2, "0"), h = String(l.heiti || "Vinna").trim();
+      return { id: gid(), nr: unr, heiti: unr + " " + h, stada: "Not started", skiladagur: null, timar: 0, aklst: +l.magn, mappa: null, serMappa: null, lysing: l.lysing || null, tilbodLina: l.id || null }; }); };
   const mkVerk = (T, id, nr) => { const st = (STODUR().find(x => x.n === "Í vinnslu") || STODUR().find(x => !x.lokid) || STODUR()[0]).n;
     return { id, nr, stutt: T.heiti, nafn: nr + " " + T.heiti, stada: st, vidskiptavinur: T.vidskiptavinur || null, verkkaupi: null, vskId: T.vskId || null, vkId: null,
-      thjonusta: vflOf(T), timar: 0, yfirlit: null, mappa: null, undirverk: [], starfsmenn: [ME()], aklst: klstOf(T), timagjald: window.tgSjalfgefid ? (tgSjalfgefid() || null) : null, innheimta: (T.linur || []).some(l => l.teg !== "vinna") ? "tilbod" : (CFG().innheimta === "tilbod" ? "tilbod" : (CFG().innheimta === "ekki" ? "ekki" : "timar")),   /* 2.166.0: alltaf vistuð */ tilbod: isP(T) ? null : totals(T).net, tilbodId: isP(T) ? null : T.id, ...(isP(T) ? { pontunId: T.id } : {}), deild: isMix(T) ? null : tDeild(T), timabilFra: T.fra || null, timabilTil: T.til || T.fra || null,
+      thjonusta: vflOf(T), timar: 0, yfirlit: null, mappa: null, undirverk: undirAfTilbodi(T, nr), starfsmenn: [ME()], aklst: klstOf(T), timagjald: window.tgSjalfgefid ? (tgSjalfgefid() || null) : null, innheimta: (T.linur || []).some(l => l.teg !== "vinna") ? "tilbod" : (CFG().innheimta === "tilbod" ? "tilbod" : (CFG().innheimta === "ekki" ? "ekki" : "timar")),   /* 2.166.0: alltaf vistuð */ tilbod: isP(T) ? null : totals(T).net, tilbodId: isP(T) ? null : T.id, ...(isP(T) ? { pontunId: T.id } : {}), deild: isMix(T) ? null : tDeild(T), timabilFra: T.fra || null, timabilTil: T.til || T.fra || null,
       lysing: [isMix(T) ? null : DL[tDeild(T)].l, T.stadsetning, T.fra ? dRange(T) : ""].filter(Boolean).join(" · ") || null }; };
   const hefurVorur = T => (T.linur || []).some(l => l.teg !== "vinna"), hefurVinnu = T => (T.linur || []).some(l => l.teg === "vinna");
   // Samþykkt tilboð er læst (2.61.0): breytingar fara í pöntunina eða nýja útgáfu
@@ -999,7 +1005,7 @@
       ${ar.length ? `<div class="msg err smar"><b>⚠ Búnaður ekki laus ${esc(dRange(T))}</b>${ar.map(x => `<div>${esc(x.v.heiti)}: ${esc(fx(x.need))} þarf, ${esc(fx(x.laus))} laus af ${esc(fx(x.fj))}</div>`).join("")}<small>Ef þú samþykkir verður búnaðurinn tvíbókaður.</small></div>` : ""}
       ${canP || canV ? `<div class="kind" style="margin:12px 0 6px">Hvað gerist næst?</div><div class="smopts">
         ${canP ? opt("p", true, "Stofna pöntun", `Afhending, lager, skönnun og rukkun – ${nV} ${nV === 1 ? "lína" : "línur"} af búnaði og vörum`) : ""}
-        ${canV ? opt("v", dfV, "Stofna verkefni", vinnaEin(T) ? `Vinnan rukkuð eftir unnum tímum${kl ? " – áætlun " + esc(fx(kl)) + " klst." : ""}` : hefurVinnu(T) ? `Heldur utan um vinnuna${kl ? " (" + esc(fx(kl)) + " klst.)" : ""}, tíma og skjöl` : "Heldur utan um vinnu, tíma og skjöl") : ""}</div>` : ""}
+        ${canV ? opt("v", dfV, "Stofna verkefni", vinnaEin(T) ? `Vinnan rukkuð eftir unnum tímum${kl ? " – áætlun " + esc(fx(kl)) + " klst." : ""}${(n => n ? ` Línurnar verða ${n} undirverk með áætluðum tímum.` : "")(undirAfTilbodi(T, "").length)}` : hefurVinnu(T) ? `Heldur utan um vinnuna${kl ? " (" + esc(fx(kl)) + " klst.)" : ""}, tíma og skjöl` : "Heldur utan um vinnu, tíma og skjöl") : ""}</div>` : ""}
       ${PO ? `<p class="hint">Pöntun ${esc(PO.nr)} er þegar til úr þessu tilboði.</p>` : ""}${PR ? `<p class="hint">Tilboðið er þegar tengt verkefni ${esc(PR.nr)}.</p>` : ""}
       <div class="card smnext" id="sm-next" role="status" aria-live="polite"></div>
       <p class="hint">Eftir samþykki er tilboðið læst. Breytingar eru gerðar í pöntuninni eða í nýrri útgáfu tilboðsins.</p>

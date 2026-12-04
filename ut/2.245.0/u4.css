@@ -1480,3 +1480,12 @@ html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f
 html[data-utlit="u4"]:not(#u4a):not(#u4b):not(#u4c):not(#u4d):not(#u4e):not(#u4f) body.kerfi #view .phead .btn.pnew.u1pn{width:auto!important;min-width:0!important;padding:0 14px!important;white-space:nowrap}
 .spsup.bmol a.bmsec{color:inherit;text-decoration:none}.spsup.bmol a.bmsec:hover{color:var(--ink,#0F1720);text-decoration:underline;text-underline-offset:3px}
 .spsup.bmol .bmsep{opacity:.7}
+/* 2.245.0 (F20): Mánuðurinn í Atrium */
+.mngrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 20px;margin:6px 0 4px}
+.mnk{display:flex;flex-direction:column;gap:2px;min-width:0}
+.mnk b{font-size:26px;font-weight:500;font-variant-numeric:tabular-nums;line-height:1.15;letter-spacing:-.01em;white-space:nowrap}
+.mnk span{font-size:12.5px;color:var(--muted,#5E6976)}
+.mnk small{font-size:12px;font-weight:600;color:var(--muted,#5E6976)}.mnk small.up{color:#2C7A57}.mnk small.dn{color:#B13E36}
+html:not([data-theme="light"]) .mnk small.up{color:#6CCB9C}html:not([data-theme="light"]) .mnk small.dn{color:#F08A82}
+.mnspar{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line,#DFE3E8);font-size:13.5px;color:var(--muted,#5E6976)}.mnspar b{color:var(--ink,#0F1720);font-weight:600}
+@media(max-width:699px){.mngrid{grid-template-columns:repeat(2,minmax(0,1fr));--mnb:22px}}
