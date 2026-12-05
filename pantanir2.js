@@ -671,7 +671,9 @@
       v?.athugasemd ? row("note", `„${E(v.athugasemd)}“`) : "",
       !v && P.tengillSendur ? row("", `✉ Tengill sendur${P.tengillSendur.af === "sjálfvirkt" ? " sjálfkrafa" : ""}<small>${hm(P.tengillSendur.dags)}${P.tengillSendur.til ? " · " + E(P.tengillSendur.til) : ""}</small>`) : "",
       !v && !P.tengillSendur && P.opinber && TENG().on && P.stada === "Ný" ? row("m", `Tengillinn fer sjálfkrafa ${E(String(TENG().klst).replace(".", ","))} klst. eftir stofnun, í síðasta lagi ${E(String(TENG().fyrir))} klst. fyrir afhendingu`) : "",
-      P.stada !== "Ný" ? (pm && pm.ekki ? row("m", "Staðfestingarpóstur ekki sendur – valið við handvirka staðfestingu") : pm ? row("ok", `✓ Staðfestingarpóstur sendur<small>${hm(pm.dags)} · ${E(pm.til || to)}</small>`) : !to ? row("wait", "Ekkert netfang – staðfestingarpóstur fer ekki") : row("wait", `Staðfestingarpóstur ekki farinn${ed() && (msOn() || DEMO()) && P.opinber ? ` · <button type="button" class="pflink" data-pf="pubmail:${E(P.id)}">Forskoða og senda</button>` : " · fer sjálfkrafa frá netþjóni"}`)) : ""
+      P.stada !== "Ný" ? (pm && pm.ekki ? row("m", "Staðfestingarpóstur ekki sendur – valið við handvirka staðfestingu") : pm ? row("ok", `✓ Staðfestingarpóstur sendur<small>${hm(pm.dags)} · ${E(pm.til || to)}</small>`) : !to ? row("wait", "Ekkert netfang – staðfestingarpóstur fer ekki") : row("wait", `Staðfestingarpóstur ekki farinn${ed() && (msOn() || DEMO()) && P.opinber ? ` · <button type="button" class="pflink" data-pf="pubmail:${E(P.id)}">Forskoða og senda</button>` : " · fer sjálfkrafa frá netþjóni"}`)) : "",
+      // 5.12.2026: ekkert netfang → reitur beint hér (vistast á pöntunina, P.netfang), svo staðfesting og tengill komist til skila
+      !to && ed() ? `<label class="pfnet"><span>Netfang viðskiptavinar</span><input type="email" inputmode="email" autocomplete="email" placeholder="nafn@fyrirtaeki.is" data-pfs="netfang:${E(P.id)}"></label>` : "",
     ].filter(Boolean).join("");
     const hv = ed() && !v ? `<button type="button" class="btn sm" data-pf="handv:${E(P.id)}">✓ Staðfesta handvirkt</button>` : "";
     const acts = !ed() ? "" : !P.opinber ? `${hv}<button type="button" class="btn sm" data-pf="pub:${E(P.id)}">Búa til pöntunarsíðu</button>`
@@ -777,8 +779,9 @@
     if (op === "pubcopy") { const P = findP(id); if (P?.opinber) navigator.clipboard?.writeText(pubUrl(P.opinber)).then(() => toast("Tengill afritaður")); return; }
   }, true);
   document.addEventListener("change", e => { if (!on()) return; const i = e.target.closest("[data-pfs]"); if (!i) return; const [k, id] = i.dataset.pfs.split(":"); let v = i.value.trim();
+    if (k === "netfang" && v && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { toast("Netfangið lítur ekki rétt út"); i.focus?.(); return; }
     if (k === "afhKl" && v) { const m = v.match(/^(\d{1,2})[:.]?(\d{2})?$/); if (m) v = String(m[1]).padStart(2, "0") + ":" + (m[2] || "00"); }
-    savePN(id, P => { P[k] = v || null; }).then(() => toast("Vistað")).catch(() => {}); });
+    savePN(id, P => { P[k] = v || null; }).then(() => { toast("Vistað"); if (k === "netfang") render(); }).catch(() => {}); });
 
   function decorate() {
     if (!on()) return; let D = null, t = ""; try { D = DETAIL; t = tab; } catch (e) {}

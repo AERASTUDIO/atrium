@@ -1049,3 +1049,7 @@ html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body :is(
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body :is(input, select, textarea):focus-visible { outline-offset: 0 !important; }
 /* Minni hreyfing: tilkynningaspjaldið (u2d.css: u2drw/u2fd) og blaðið í síma (smsheet) runnu inn þó notandinn bæði um minni hreyfingu – birtist nú strax */
 @media (prefers-reduced-motion: reduce) { html.ro:not(#ra):not(#rb):not(#rc) body :is(.adrw, .adscrim, #sheetwrap .sheet) { animation: none !important; } }
+/* Netfang á pöntun (pantanir2.js › .pfnet) sem Ró-reitur */
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:not(.ro-pov) > .split > .spdet .pfnet { font: var(--ro-t-cap) !important; color: var(--ro-ink2) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:not(.ro-pov) > .split > .spdet .pfnet input { border: 0 !important; border-radius: var(--ro-r-ctl) !important; background: var(--ro-card) !important; color: var(--ro-ink) !important; font-family: var(--ro-font) !important; box-shadow: inset 0 0 0 .5px var(--ro-line) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:not(.ro-pov) > .split > .spdet .pfnet input:focus { outline: 0 !important; box-shadow: 0 0 0 2px var(--ro-acc) !important; }
