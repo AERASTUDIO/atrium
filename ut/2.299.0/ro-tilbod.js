@@ -70,7 +70,7 @@
     const sia = `<div class="ro-chips" role="group" aria-label="Sía">${D.sia.map(([k, l, n]) => `<button type="button" class="ro-chip" data-act="u1vf:ltilbod:${k}" aria-pressed="${k === D.f && !D.sq}">${E(l)}${n != null ? ` <span>${n}</span>` : ""}</button>`).join("")}</div>`;
     const W = !!D.wide, G = flokka(D.xs, D.sq ? "" : D.f);
     const vk = W && D.xs.some(it => it.verk), sf = W && D.xs.some(it => it.sf);
-    const haus = W && G.length ? `<div class="ro-pnh" style="--pn:${dalkar(vk, sf)}" aria-hidden="true"><span></span><span>Nr.</span><span>Heiti</span>${vk ? "<span>Verkefni</span>" : ""}<span>Tímabil</span><span>Gildir til</span>${sf ? "<span>Stofnandi</span>" : ""}<span class="ro-r">Upphæð</span><span class="ro-r">Staða</span></div>` : "";
+    const haus = W && G.length ? `<div class="ro-pnh" style="--pn:${dalkar(vk, sf)}" aria-hidden="true"><span></span><span>Nr.</span><span>Heiti</span>${vk ? "<span>Verkefni</span>" : ""}<span>Tímabil</span><span>Gildir til</span>${sf ? "<span>Stofnandi</span>" : ""}<span class="ro-r">Upphæð án VSK</span><span class="ro-r">Staða</span></div>` : "";
     const listi = G.map(([h, L]) => `<div class="ro-gh"><span><b>${E(h)}</b> · ${L.length}</span></div>
       <div class="ro-grp${W ? " ro-tafla" : ""}" style="${W ? "--pn:" + dalkar(vk, sf) : ""}">${L.map(it => W ? toflurod(it, vk, sf) : simaRod(it)).join("")}</div>`).join("");
     const tomt = `<div class="ro-grp" style="margin-top:var(--ro-s4)"><div class="ro-empty"><b>${D.sq ? "Ekkert tilboð passar við leitina" : "Engin tilboð hér"}</b>${D.sq ? "" : "Búðu til tilboð eða veldu aðra síu."}${D.sq ? "" : `<button type="button" class="ro-btn ro-t" data-act="fabnew:ltilbod">+ Tilboð</button>`}</div></div>`;

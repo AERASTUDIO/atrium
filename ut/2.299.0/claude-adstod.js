@@ -73,7 +73,7 @@
     // 2.201.0 (Erindi): pantanir og hvað er laust af búnaði – svo Huginn geti lagt til pöntun eða svar við erindi
     pantanir({ leit, stada }) {
       const q = String(leit || "").toLowerCase(), s = String(stada || "").toLowerCase(), A = window.salaAPI; if (!A) return { villa: "Pantanir eru ekki virkar" };
-      const L = A.PN().filter(P => (!q || [P.nr, P.heiti, P.vidskiptavinur, P.tengilidur, P.netfang].join(" ").toLowerCase().includes(q)) && (!s || (s === "opnar" ? !["Skilað", "Lokið"].includes(P.stada) : String(P.stada || "").toLowerCase().includes(s))));
+      const L = A.PN().filter(P => (!q || [P.nr, P.heiti, P.vidskiptavinur, P.tengilidur, P.netfang].join(" ").toLowerCase().includes(q)) && (!s || (s === "opnar" ? (window.pnOpin ? pnOpin(P) : !["Skilað", "Lokið"].includes(P.stada)) : String(P.stada || "").toLowerCase().includes(s))));
       return { fjoldi: L.length, pantanir: L.slice(0, 30).map(P => ({ id: P.id, nr: P.nr, heiti: P.heiti, vidskiptavinur: P.vidskiptavinur || null, tengilidur: P.tengilidur || null, netfang: P.netfang || null, stada: P.stada, afhending: P.fra || null, skil: P.til || null, uppruni: P.uppruni || null, linur: (P.linur || []).slice(0, 15).map(l => (+l.magn || 1) + " × " + l.heiti) })) };
     },
     bunadur({ leit, fra, til }) {

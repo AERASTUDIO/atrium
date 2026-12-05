@@ -71,7 +71,7 @@
     const q = s.querySelector("[data-ro-leit]");
     // Eldra CSS setur bólstrun, hæð og ramma á öll leitarsvæði með !important – innfelldur stíll gengur framar
     [["padding", "0"], ["margin", "0"], ["height", "auto"], ["min-height", "0"], ["border", "0"], ["background", "transparent"], ["box-shadow", "none"], ["width", "0"], ["flex", "1 1 0"], ["font", "400 14px/1.3 var(--ro-font)"], ["color", "var(--ro-ink)"]].forEach(([k, v]) => q.style.setProperty(k, v, "important"));
-    q.addEventListener("input", () => { try { leitQ = q.value; if (tab !== "leit") { tab = "leit"; DETAIL = null; render(); } else { const r = document.getElementById("leitres"); if (r) r.innerHTML = leitResults(leitQ); const c = document.getElementById("leitchips"); if (c) c.innerHTML = leitChips(leitQ); } } catch (e) { console.warn("ro leit", e); } });
+    q.addEventListener("input", () => { try { leitQ = q.value; if (tab !== "leit") { tab = "leit"; DETAIL = null; render(); } else { const r = document.getElementById("leitres"); if (r) r.innerHTML = leitResults(leitQ); const c = document.getElementById("leitchips"); if (c) c.innerHTML = leitChips(leitQ); const v = document.getElementById("view"); if (v) window.roEldri?.leit?.(v); } } catch (e) { console.warn("ro leit", e); } });
     q.addEventListener("keydown", e => { if (e.key === "Escape") { q.value = ""; try { leitQ = ""; } catch (x) {} fara("yfirlit"); q.blur(); } });
     return s;
   }
@@ -146,7 +146,7 @@
     const f = gogn ? window.roSkjair?.[t] : null, v = document.getElementById("view");
     if (!v) return;
     // Klasar eldri skjáa (ro-eldri) eru fjarlægðir fyrir hverja teikningu svo CSS þeirra fylgi ekki yfir á næsta skjá; krókurinn setur sinn aftur.
-    v.classList.remove("ro-elv", "ro-dgv", "ro-pov", "ro-spv", "ro-tmv", "ro-tfv", "ro-tsv", "ro-yfv", "ro-uvv");
+    v.classList.remove("ro-elv", "ro-dgv", "ro-pov", "ro-spv", "ro-tmv", "ro-tfv", "ro-tsv", "ro-yfv", "ro-uvv", "ro-ltv");
     // Opið atriði í tölvu (tvískiptur skjár): Ró-listinn heldur sér vinstra megin í stað eldri listans; valin lína sem flötur.
     // Sömu data-open og áður, svo smellur opnar sama atriði. Spjaldið hægra megin (.spdet) er óbreytt.
     if (f && det && tolvuMq.matches) { const sl = v.querySelector(":scope > .split > .splist");

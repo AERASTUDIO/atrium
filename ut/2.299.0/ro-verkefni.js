@@ -28,7 +28,7 @@
   const timar = it => H(it.h) + (it.a ? " / " + H(it.a) : "") + " klst.";
 
   function flokka(xs, f) {
-    if (f !== "gangi" && f !== "min") return [[f === "lokid" ? "Lokið" : f === "seint" ? "Komið fram yfir" : f === "skil7" ? "Skil næstu 7 daga" : "Verkefni", xs]];
+    if (f !== "gangi" && f !== "min") return [[f === "lokid" ? "Lokið" : f === "fsp" ? "Fyrirspurnir" : f === "afh" ? "Afhent" : f === "seint" ? "Komið fram yfir" : f === "skil7" ? "Skil næstu 7 daga" : "Verkefni", xs]];
     const opin = xs.filter(it => !skilad(it)), sk = xs.filter(skilad);
     const G = [["Komið fram yfir", opin.filter(seint)], ["Skil næstu 7 daga", opin.filter(bratt)], ["Síðar", opin.filter(it => it.skil && !seint(it) && !bratt(it))], ["Án skiladags", opin.filter(it => !it.skil)], [sk[0]?.stada || "Afhent", sk]];
     return G.filter(([, L]) => L.length);
