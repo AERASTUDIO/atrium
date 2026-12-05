@@ -1148,9 +1148,9 @@
     const dTo = (a, b) => { const x = d(a), y = d(b); return x && y ? Math.round((y - x) / 864e5) : null; }, pd = d30.map(r => dTo(r.dags, pdOf(r))).filter(x => x != null && x >= 0);
     const n = (k, a, b) => k + " " + (k === 1 ? a : b);
     const kps = yfk([
-      ["Óreikningsfært", krN(OI.ub), "kr.", OI.ub > 0 ? E([OI.gs.length ? n(OI.gs.length, "verkefni", "verkefni") + " · " + H(OI.h) + " klst." : "", OI.pn.length ? n(OI.pn.length, "pöntun", "pantanir") : ""].filter(Boolean).join(" · ")) : "Allt reikningsfært", "trk:oreikn"],
-      ["Ógreitt", krN(sum(og)), "kr.", og.length ? E(n(og.length, "reikningur", "reikningar")) + (nxt ? " · næsti gjalddagi " + E(fmtD(nxt.gjalddagi)) : "") : "Allt greitt", "trk:ogr", "dk"],
-      ["Fram yfir gjalddaga", krN(sum(late)), "kr.", late.length ? `<i class="bad">${E(n(late.length, "reikningur", "reikningar"))} · elsti ${E(dgr(late.map(r => r.gjalddagi).sort()[0]))}</i>` : `<i class="ok">Allt á tíma</i>`, "trk:ogr"],
+      ["Óreikningsfært", krN(OI.ub), "kr. án VSK", OI.ub > 0 ? E([OI.gs.length ? n(OI.gs.length, "verkefni", "verkefni") + " · " + H(OI.h) + " klst." : "", OI.pn.length ? n(OI.pn.length, "pöntun", "pantanir") : ""].filter(Boolean).join(" · ")) : "Allt reikningsfært", "trk:oreikn"],
+      ["Ógreitt", krN(sum(og)), "kr. með VSK", og.length ? E(n(og.length, "reikningur", "reikningar")) + (nxt ? " · næsti gjalddagi " + E(fmtD(nxt.gjalddagi)) : "") : "Allt greitt", "trk:ogr", "dk"],
+      ["Fram yfir gjalddaga", krN(sum(late)), "kr. með VSK", late.length ? `<i class="bad">${E(n(late.length, "reikningur", "reikningar"))} · elsti ${E(dgr(late.map(r => r.gjalddagi).sort()[0]))}</i>` : `<i class="ok">Allt á tíma</i>`, "trk:ogr"],
       /* 2.151.0: án Payday-tengingar og án greiðslna segir 0 kr. ekkert – þá er sagt hvernig greiðslur sjást */
       !d30.length && S?.stillingar?.reikn?.bokhald !== "payday" ? ["Greitt síðustu 30 daga", "–", "", `<a href="#" data-act="fsk:opna:fyrir">Tengdu Payday</a> til að sjá greiðslur`, ""] :
       ["Greitt síðustu 30 daga", krN(sum(d30)), "kr.", d30.length ? E(n(d30.length, "reikningur", "reikningar")) + " · þar af VSK " + E(kr(d30.reduce((a, r) => a + vskOf(r).reduce((b, x) => b + (+x.vsk || 0), 0), 0))) + (pd.length ? ` · <i class="bl">að meðaltali ${Math.round(pd.reduce((a, x) => a + x, 0) / pd.length)} dagar að greiðast</i>` : "") : "Ekkert greitt", "trk:gr"]]);
