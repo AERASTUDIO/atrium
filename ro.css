@@ -1183,3 +1183,7 @@ html.ro { --ro-max: 1480px; }
 .ro-lsn { font: var(--ro-t-sub); color: var(--ro-ink2); margin: calc(-1 * var(--ro-s2)) 0 var(--ro-s3); }
 .ro-lsn:empty { display: none; }
 .ro-lsf input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }   /* hnappurinn í hausnum lokar og hreinsar */
+
+/* ---------- Einn „+“ í haus símans (Skjáyfirferð 5.12, G1) ----------
+   Eldri skjáir í símaramma: aðalhnappur skjásins (u4.css faldi fabnew-hnappa því + var í neðri stikunni, sem Ró felur) (.ro-plusctx) eða almenni „+ Nýtt“ (.ro-plushd) lengst til hægri, sama ferningur og „+ Pöntun“ á Ró-listum. */
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .smhr > :is(.ro-plusctx, .ro-plushd) { display: flex !important; border-radius: var(--ro-r-ctl, 10px) !important; background: var(--ro-pri) !important; color: var(--ro-on-pri) !important; box-shadow: none !important; }
