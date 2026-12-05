@@ -187,7 +187,7 @@
     for (let i = 0; i < 5; i++) { const x = new Date(a); x.setDate(x.getDate() + i); const k = isoDay(x); if (k >= t) break; if (!mine.has(k)) out.push(["mán", "þri", "mið", "fim", "fös"][i]); } return out; }, []);
   // Flísar: [merki, tákn, tala, eining, undirlína, tónn (bad|warn|ok|"")]
   const TILE = {
-    verkefni: () => { const ps = tr(() => verkefni().filter(p => !isDone(p) && (!vett() || !window.vettMine || vettMine(p))), []), late = ps.filter(p => p.skiladagur && daysTo(p.skiladagur) < 0).length, soon = ps.filter(p => p.skiladagur && daysTo(p.skiladagur) >= 0 && daysTo(p.skiladagur) <= 7).length;
+    verkefni: () => { const ps = tr(() => verkefni().filter(p => !isDone(p) && (!vett() || !window.vettMine || vettMine(p))), []), late = ps.filter(p => p.skiladagur && !tr(() => isSkilad(p), false) && daysTo(p.skiladagur) < 0).length, soon = ps.filter(p => p.skiladagur && !tr(() => isSkilad(p), false) && daysTo(p.skiladagur) >= 0 && daysTo(p.skiladagur) <= 7).length;
       return [ps.length, "", late ? late + " seint" + (soon ? " · " + soon + " skil í vikunni" : "") : soon ? soon + (soon === 1 ? " skil" : " skil") + " í vikunni" : "Allt á áætlun", late ? "bad" : soon ? "" : "ok"]; },
     tilbod: () => { const T = tr(() => salaAPI.TB(), []), dr = T.filter(x => x.stada === "Drög").length, se = T.filter(x => x.stada === "Sent"), old = se.filter(x => daysTo(x.sent || x.dags) <= -7).length, bi = se.filter(x => x.bidur).length;
       return [dr + se.length, "", bi ? bi + " samþykkt – staðfesta" : old ? old + " ósvöruð í 7+ daga" : se.length + " send · " + dr + " drög", bi ? "ok" : old ? "warn" : ""]; },

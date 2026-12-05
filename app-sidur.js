@@ -50,7 +50,7 @@ function dVerk(p){
   const tabs=[["yfirlit","Yfirlit"],["undir","Undirverk",openS.length||""],["fundir","Fundir",upF.length||""],["skrar","Skrár",nFiles||""],["timar","Tímar",Math.round(sumT(tl))?num(Math.round(sumT(tl))):""],["tilbod","Tilboð",window.tbCountFor?tbCountFor(p.id)||"":""],["pantanir","Pantanir",window.pnCountFor?pnCountFor(p.id)||"":""],["stillingar","Stillingar"]]
     .filter(t=>t[0]==="pantanir"?!!window.pnProjTab&&!!window.pnCountFor&&ON("pantanir"):t[0]==="tilbod"?!!window.tbProjTab&&!!window.tbOK&&tbOK():({undir:"undirverk",fundir:"fundir",timar:"timar"})[t[0]]?ON(({undir:"undirverk",fundir:"fundir",timar:"timar"})[t[0]]):t[0]!=="skrar"||ON("skjol")||ON("onedrive"));
   fixTab(tabs);
-  const head=backBar()+`<div class="kicker"><span class="nr">${esc(p.nr)}</span>${statusPill(p.stada)}${p.skiladagur&&!isDone(p)?relPill(daysTo(p.skiladagur)):""}${svcTags(p)}${taxtiTxt(p)?`<span class="pill ptaxti" title="Þjónusta og tímagjald úr verðskrá">${esc(taxtiTxt(p))}</span>`:""}</div>
+  const head=backBar()+`<div class="kicker"><span class="nr">${esc(p.nr)}</span>${statusPill(p.stada)}${p.skiladagur&&!isSkilad(p)?relPill(daysTo(p.skiladagur)):""}${svcTags(p)}${taxtiTxt(p)?`<span class="pill ptaxti" title="Þjónusta og tímagjald úr verðskrá">${esc(taxtiTxt(p))}</span>`:""}</div>
   <h2 class="big" style="margin-top:6px">${esc(p.stutt||p.nafn)}</h2>
   <p class="sub" style="margin-bottom:0">${projVsk(p)?vskLink(projVsk(p)):projVk(p)?vskLink(projVk(p)):esc(p.vidskiptavinur||p.verkkaupi||"")||"Verkefni"}</p>${window.rlRowHTML?rlRowHTML("verk",p):""}`+dtabs(tabs);
   let body="";
@@ -87,7 +87,7 @@ function dVerk(p){
     <div class="viewtitle" style="margin-top:6px">Upplýsingar</div>${settingsCard([
       ["Verknúmer",`<span class="nr">${esc(p.nr)}</span>`],["Heiti",esc(p.stutt||"")],["Viðskiptavinur",projVsk(p)?vskLink(projVsk(p)):projVk(p)?vskLink(projVk(p)):esc(p.vidskiptavinur||p.verkkaupi||"")],
       [VFL(),window.vflOn()&&p.thjonusta?.length?p.thjonusta.map(esc).join(", "):""],
-      ["Skiladagur",p.skiladagur?fmtDT(p.skiladagur)+(!isDone(p)?` <span style="color:var(--muted)">· ${rel(daysTo(p.skiladagur))}</span>`:""):""],
+      ["Skiladagur",p.skiladagur?fmtDT(p.skiladagur)+(!isSkilad(p)?` <span style="color:var(--muted)">· ${rel(daysTo(p.skiladagur))}</span>`:""):""],
       ["Viðburður",p.vidburdur?fmtDT(p.vidburdur):""],["Tímabil verks",timabilTxt(p)],["Tímagjald",window.rateOf&&rateOf(p)?esc(num(rateOf(p))+" kr./klst. · "+(p.timagjald?"eigið tímagjald":taxtiOf(p)?.heiti||"")):""],["Teikningar frá",esc(p.teikningarFra||"")],
       ["Mappa",p.mappa?`<a class="plink" href="${esc(p.mappa)}" target="_blank" rel="noopener">Opna í OneDrive</a>`:""]],linkBtns(p,{edit:"verk"}))}
     <div class="viewtitle">Starfsmenn á verkefni</div><div class="stat-row">${STARFS().map(x=>`<button type="button" class="chipbtn" data-act="pstarf:${esc(p.id)}:${esc(x.sk)}" aria-pressed="${(p.starfsmenn?.length?p.starfsmenn:[ME()]).includes(x.sk)}">${esc(x.nafn)}</button>`).join("")}</div>
