@@ -39,7 +39,7 @@
   const LISTS = {
     verk: {
       title: "Verkefni", items: () => tr(() => verkefni(), []),
-      filters: [["gangi", "Í gangi", p => !isVerkDone(p)], ["seint", "Seint", p => !isVerkSkilad(p) && p.skiladagur && dTo(p.skiladagur) < 0, "bad"], ["min", "Mín", p => !isVerkDone(p) && mineP(p)], ["bid", "Í bið", p => p.stada === "Í bið"], ["lokid", "Lokið", p => isVerkDone(p), "", 1]],
+      filters: [["gangi", "Í gangi", p => tr(() => iGangi(p), !isVerkDone(p))], ["seint", "Seint", p => !isVerkSkilad(p) && p.skiladagur && dTo(p.skiladagur) < 0, "bad"], ["min", "Mín", p => tr(() => iGangi(p), !isVerkDone(p)) && mineP(p)], ["bid", "Í bið", p => p.stada === "Í bið"], ["lokid", "Lokið", p => isVerkDone(p), "", 1]],
       text: p => [p.nr, p.stutt, p.nafn, p.vidskiptavinur],
       sort: (a, b) => String(a.skiladagur || "9").localeCompare(String(b.skiladagur || "9")),
       row: p => { const late = !isVerkSkilad(p) && p.skiladagur && dTo(p.skiladagur) < 0, c = late ? "bad" : p.stada === "Í bið" ? "warn" : isVerkDone(p) ? "mut" : "";
@@ -55,7 +55,7 @@
     },
     pantanir: {
       title: "Pantanir", items: () => tr(() => salaAPI.PN().filter(P => !window.tbMine || !window.isVett?.() || tbMine(P)), []),
-      filters: [["opnar", "Opnar", P => !["Skilað", "Lokið"].includes(P.stada)], ["idag", "Í dag", P => [P.fra, P.til].some(x => String(x || "").slice(0, 10) === iso(new Date()))], ["uti", "Úti", P => P.stada === "Afhent"], ["seint", "Skil sein", P => P.stada === "Afhent" && String(P.til || P.fra || "").slice(0, 10) < iso(new Date()), "bad"], ["lokid", "Lokið", P => ["Skilað", "Lokið"].includes(P.stada), "", 1]],
+      filters: [["opnar", "Opnar", P => window.pnOpin ? pnOpin(P) : !["Skilað", "Lokið"].includes(P.stada)], ["idag", "Í dag", P => [P.fra, P.til].some(x => String(x || "").slice(0, 10) === iso(new Date()))], ["uti", "Úti", P => P.stada === "Afhent"], ["seint", "Skil sein", P => P.stada === "Afhent" && String(P.til || P.fra || "").slice(0, 10) < iso(new Date()), "bad"], ["lokid", "Lokið", P => ["Skilað", "Lokið"].includes(P.stada), "", 1]],
       text: P => [P.nr, P.heiti, P.vidskiptavinur, P.tengilidur],
       sort: (a, b) => String(a.fra || "9").localeCompare(String(b.fra || "9")),
       row: P => { const late = P.stada === "Afhent" && String(P.til || P.fra || "").slice(0, 10) < iso(new Date());
