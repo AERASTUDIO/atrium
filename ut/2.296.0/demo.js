@@ -260,6 +260,18 @@ if (window.vidveraPrufa) { const st = store["app/state"]; st.vidvera = vidveraPr
   }
   if (QV.has("tomt")) { ["verkefni", "fundir", "kostnadur", "reikningar", "tilbod", "pantanir", "skjol", "postar", "thraedir", "dagsverk", "erindi"].forEach(k => { if (Array.isArray(st[k])) st[k] = []; }); if (st.timar) st.timar.faerslur = [];
     Object.keys(store).filter(k => k.startsWith("spjall/")).forEach(k => delete store[k]); }
+  // 5.12.2026: sýniútgáfan sýnir hverju hlutverki aðeins það sem Firestore-reglurnar leyfa því að lesa (dev/firestore.rules),
+  // svo ?demo=starfsmadur og ?demo=vettvangur gefi rétta mynd: reikningar aðeins admin (fjarmal), tímar og kostnaður
+  // aðeins eigin (ownRead; skrifstofa sér líka vettvangstíma), vettvangur aðeins sínar pantanir og erindi (menn).
+  if (demoRole === "starfsmadur" || demoRole === "vettvangur") {
+    const sk = notendur.notendur[email]?.sk, vett = demoRole === "vettvangur", mitt = x => (x.starfsmadur || sk) === sk;
+    st.reikningar = [];
+    if (Array.isArray(st.kostnadur)) st.kostnadur = st.kostnadur.filter(mitt);
+    if (st.timar?.faerslur) st.timar.faerslur = st.timar.faerslur.filter(e => mitt(e) || (!vett && e.vett));
+    if (vett) { const minn = x => !Array.isArray(x.menn) || x.menn.includes(email);
+      if (Array.isArray(st.pantanir)) st.pantanir = st.pantanir.filter(minn);
+      if (Array.isArray(st.erindi)) st.erindi = st.erindi.filter(x => Array.isArray(x.menn) && x.menn.includes(email)); }
+  }
 })();
 const watchers = {}, colw = {};
 const snap = path => ({ exists: store[path] != null, data: () => structuredClone(store[path]), pending: false, fromCache: false });
