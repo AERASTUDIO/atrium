@@ -1099,3 +1099,14 @@ html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerf
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:not(.ro-pov) > .split > .spdet .pfnet { font: var(--ro-t-cap) !important; color: var(--ro-ink2) !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:not(.ro-pov) > .split > .spdet .pfnet input { border: 0 !important; border-radius: var(--ro-r-ctl) !important; background: var(--ro-card) !important; color: var(--ro-ink) !important; font-family: var(--ro-font) !important; box-shadow: inset 0 0 0 .5px var(--ro-line) !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:not(.ro-pov) > .split > .spdet .pfnet input:focus { outline: 0 !important; box-shadow: 0 0 0 2px var(--ro-acc) !important; }
+
+/* ---------- Ein breiddarregla (Skjáyfirferð 5.12, D1) ----------
+   Áður þrjár reglur á breiðum skjá: Ró-listar 1180 px, Í dag 1180/1480 px, eldri yfirlit og Stillingar alla breiddina, og bjallan ein lengst til hægri.
+   Nú: allt efni í einum ramma – efni #view nær mest --ro-max (auk 2 × 32 px bólstrunar), vinstrijafnað við stikuna – og bjallan situr innan rammans.
+   Listar og Í dag fylla rammann (ekkert sér hámark). Undir ~1800 px glugga breytist ekkert (ramminn er breiðari en skjárinn). */
+html.ro { --ro-max: 1480px; }
+@media (min-width: 1024px) {
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view { max-width: var(--ro-max) !important; }   /* #view er content-box með 32 px bólstrun */
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #u2bell { right: max(24px, calc(100vw - var(--ro-side-w) - 8px - var(--ro-max) - 64px + 14px)) !important; }
+  html.ro .ro-pantanir, html.ro .ro-idag-s { max-width: none; }
+}
