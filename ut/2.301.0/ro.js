@@ -160,6 +160,7 @@
       window.roTikk?.(); return; }
     // Eldra CSS setur bakgrunn #view með !important – Ró-skjár er á gráum grunni með hvítum hópum
     v.innerHTML = f(); v.classList.add("ro-v"); v.style.setProperty("background", "var(--ro-bg)", "important");
+    window.roListaleit?.(v, t);   // leit inni í lista í síma (ro-listaleit.js)
     window.roTikk?.();
   }
   // Efnið byrjar hægra megin við stikuna. Eldra CSS gefur body 60 px (tákn-stika) á 1024–1279 px og 236 px yfir því, með !important –
@@ -168,6 +169,7 @@
   // Sími: eldri neðri valmynd (#tbar.smbar) falin alveg (eldra CSS sýnir hana með !important og auðkennum, því innfelldur stíll).
   // „+ Nýtt“ fer efst til hægri í haus hvers skjás: Ró-skjáir hafa sinn hnapp, eldri skjáir fá „+“ inn í haus símans (.smhr).
   const IC_PLUS_S = IC('<path d="M12 5v14M5 12h14"/>').replace("<svg", '<svg width="20" height="20"');
+  const IC_HAK_S = IC('<path d="M5 12.5l4.5 4.5L19 7.5"/>').replace("<svg", '<svg width="20" height="20"');
   function rymi() {
     const b = document.body; if (!b) return; const on = document.documentElement.classList.contains("ro");
     if (on && tolvuMq.matches) b.style.setProperty("padding-left", "var(--ro-side-w)", "important");
@@ -175,7 +177,15 @@
     const tb = document.getElementById("tbar");
     if (tb) { if (on && !tolvuMq.matches) { tb.style.setProperty("display", "none", "important"); tb.dataset.roFalid = "1"; } else if (tb.dataset.roFalid) { tb.style.removeProperty("display"); delete tb.dataset.roFalid; } }
     document.querySelectorAll(".ro-plushd").forEach(x => { if (!on || tolvuMq.matches) x.remove(); });
-    if (on && !tolvuMq.matches) document.querySelectorAll("#view:not(.ro-v) .smhr").forEach(h => { if (!h.querySelector(".ro-plushd") && window.simiApi?.plus) h.insertAdjacentHTML("beforeend", `<button type="button" class="smib ro-plushd" data-simk="plus" aria-label="Nýtt">${IC_PLUS_S}</button>`); });
+    // Einn „+“ í haus (Skjáyfirferð 5.12, G1): eigi skjárinn sinn eigin „+“ (símarammi: .smib.gr, t.d. „Fundur“, „Reikningur“, „Skrá“) er hann
+    // aðalhnappurinn lengst til hægri, eins og „+ Pöntun“ á Ró-listum; annars almenni „+ Nýtt“. „Merkja lesið“ bar „+“-tákn – fær hak og er ekki aðalhnappur.
+    if (on && !tolvuMq.matches) document.querySelectorAll("#view:not(.ro-v) .smhr").forEach(h => {
+      h.querySelectorAll(":scope > .smib.gr:not(.smbell):not(.ro-plusctx)").forEach(b => {
+        if (/u1MarkSeen/.test(b.getAttribute("onclick") || "")) { b.classList.remove("gr"); b.innerHTML = IC_HAK_S; return; }
+        b.classList.add("ro-plusctx"); });
+      const ctx = h.querySelector(":scope > .ro-plusctx");
+      if (ctx) { h.querySelector(":scope > .ro-plushd")?.remove(); if (ctx !== h.lastElementChild) h.append(ctx); }
+      else if (!h.querySelector(".ro-plushd") && window.simiApi?.plus) h.insertAdjacentHTML("beforeend", `<button type="button" class="smib ro-plushd" data-simk="plus" aria-label="Nýtt">${IC_PLUS_S}</button>`); });
   }
   tolvuMq.addEventListener?.("change", rymi);
   window.roTeikna = teikna;
