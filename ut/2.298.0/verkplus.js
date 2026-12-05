@@ -16,6 +16,7 @@
   const G = () => tr(() => ON("vgreind"), false), A = () => tr(() => ON("aukaverk"), false);
   const FIN = () => tr(() => !window.can || can("fjarmal"), false);
   const ED = () => tr(() => !!MCP, false);
+  const ADMV = () => tr(() => !window.can || can("stillingar"), false);
   const KR = n => tr(() => kr(Math.round(n)), Math.round(n) + " kr.");
   const H1 = h => (Math.round((+h || 0) * 10) / 10).toString().replace(".", ",");
   const T0 = () => tr(() => isoDay(new Date()), "");
@@ -54,17 +55,22 @@
     const vkOf = T => { const f = tr(() => window.innflFramlegd ? innflFramlegd(T) : null, null); if (f) return { k: +f.kostn || 0, v: +f.vant || 0 };
       let k = 0, v = 0; (T.linur || []).filter(l => l.teg === "sala" && !l.aukagjald).forEach(l => { const ik = l.ik && l.ik.kostn != null ? +l.ik.kostn : +(tr(() => api.VR().find(x => String(x.id) === String(l.v)), null)?.innkaupsverd) || 0; if (ik) k += ik * (+l.magn || 0); else v++; }); return { k, v }; };
     const vkL = ih === "tilbod" ? tbs.map(vkOf) : [], vorur = vkL.reduce((a, x) => a + x.k, 0), vorVant = vkL.reduce((a, x) => a + x.v, 0);
-    const kostnadur = vinna + utl + vorur, fr = tekjur - kostnadur, pct = tekjur ? fr / tekjur : null;
+    // 5.12.2026: án kostnaðarverðs er vinnan 0 kr. og framlegðin sýndist 100 % – þá er framlegð óþekkt (kvVant), ekki 100 %
+    const kvVant = noKv && h > 0;
+    const kostnadur = vinna + utl + vorur, fr = tekjur - kostnadur, pct = tekjur && !kvVant ? fr / tekjur : null;
     // Spá: fast verð með áætlun – áætlaðir heildartímar út frá framvindu undirverka (eða áætlun), kostnaður hækkar en tekjur ekki
     let spa = null; const a = +p.aklst || 0, subs = p.undirverk || [], dn = subs.filter(u => u.stada === "Done").length;
     if (ih !== "timar" && (a || subs.length) && h > 0) {
       const r = subs.length ? dn / subs.length : 0, projH = Math.max(h, r >= 0.2 ? h / r : a || h), avgKv = h ? vinna / h : 0, pc = projH * avgKv + utl + vorur, pf = tekjur - pc;
       spa = { h: projH, fr: pf, pct: tekjur ? pf / tekjur : null, by: r >= 0.2 ? `${dn} af ${subs.length} undirverkum lokið` : "áætlun" };
     } else if (ih === "timar" && pct != null && tekjur > 0) spa = { same: true, pct };
+    if (kvVant) spa = null;
     // 2.152.1: samþykkt tilboð í tímavinnu – viðmið (telst ekki sem tekjur fyrr en unnið/reikningsfært)
     const tbVid = ih === "timar" && tbs.length ? tbs.reduce((a, T) => a + (tr(() => api.netOf(T), 0) || 0), 0) : 0;
-    return { h, tekjur, kostnadur, vinna, utl, vorur, vorVant, auk, fr, pct, spa, ih, grunnur, noKv, tbVid, tbN: tbs.length };
+    return { h, tekjur, kostnadur, vinna, utl, vorur, vorVant, auk, fr, pct, spa, ih, grunnur, noKv, kvVant, tbVid, tbN: tbs.length };
   }
+  // 5.12.2026: „Kostnaðarverð vantar · Setja“ opnar Stillingar › Verkefnagreining
+  window.ACT_EXT = Object.assign(window.ACT_EXT || {}, { vgkv: () => { tab = "stillingar"; DETAIL = null; window.STSUB = "vgreind"; tr(() => render(), 0); window.scrollTo({ top: 0 }); } });
   window.vpAfkoma = p => (G() && FIN() ? afkoma(p) : null);   // 2.145.0: notað í Framlegð-spjaldi verkefnisyfirlits (verkyfir.js)
   const tone = pc => pc == null ? "" : pc < 0 ? "t-red" : pc < 0.15 ? "t-amb" : ""; /* U3 2.173.0: góð framlegð er ekki staða – venjulegur litur */
   const pctS = pc => pc == null ? "–" : Math.round(pc * 100) + " %";
@@ -75,7 +81,7 @@
       `Spá við lok (${E(k.spa.by)}): ~${H1(k.spa.h)} klst. · framlegð <b class="${tone(k.spa.pct)}">${KR(k.spa.fr)} (${pctS(k.spa.pct)})</b>`) : "";
     return `<section class="vpafk"><div class="vph"><b>Afkoma</b><small>${E(k.grunnur)}${k.auk ? " · með aukaverkum" : ""}</small></div>
       <div class="vpk"><div><small>Tekjur</small><b>${KR(k.tekjur)}</b></div><div><small>Kostnaður</small><b>${KR(k.kostnadur)}</b><small>${H1(k.h)} klst.${k.utl ? " + útlagt " + KR(k.utl) : ""}${k.vorur ? " + vörur " + KR(k.vorur) : ""}</small></div>
-      <div><small>Framlegð</small><b class="${tone(k.pct)}">${KR(k.fr)}</b><small class="${tone(k.pct)}">${pctS(k.pct)}</small></div></div>
+      ${k.kvVant ? `<div><small>Framlegð</small><b>–</b><small>Kostnaðarverð vantar${ADMV() ? ` · <a href="#" data-act="vgkv">Setja</a>` : ""}</small></div>` : `<div><small>Framlegð</small><b class="${tone(k.pct)}">${KR(k.fr)}</b><small class="${tone(k.pct)}">${pctS(k.pct)}</small></div>`}</div>
       ${k.tbVid ? `<p class="vps">Samþykkt tilboð: <b>${KR(k.tbVid)}</b> án VSK – viðmið. Verkið er í tímavinnu, svo tekjur teljast þegar tímar eru skráðir eða reikningur gerður. Ef tilboðið er fast verð: Breyta › Innheimta › Fast verð.</p>` : ""}${spa ? `<p class="vps">${spa}</p>` : ""}${k.vorVant ? `<p class="vps t-amb">${k.vorVant} ${k.vorVant === 1 ? "vörulína er" : "vörulínur eru"} án innkaupsverðs – skráðu það á vörunni svo kostnaðurinn teljist með.</p>` : ""}${k.noKv ? `<p class="vps t-amb">Kostnaðarverð starfsfólks vantar – skráðu það í Stillingar › Verkefnagreining.</p>` : ""}</section>`;
   }
 

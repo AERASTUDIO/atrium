@@ -657,10 +657,18 @@
     const api = A(); if (!api) return `<div class="empty">Vörulistinn er ekki virkur.</div>`;
     const now = new Date(), mon = []; for (let i = 11; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1); mon.push({ k: d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"), l: MN[d.getMonth()], L: 0, S: 0, V: 0 }); }
     const byK = Object.fromEntries(mon.map(m => [m.k, m]));
-    const docs = [...api.TB().filter(T => T.stada === "Samþykkt"), ...api.PN().filter(P => P.stada !== "Ný")];
+    // 5.12.2026: sama skilgreining og „Selt 12 mán.“ hjá Viðskiptavinum (salaAPI.seld: samþykkt tilboð án pöntunar + staðfestar pantanir og síðar).
+    // Áður taldist samþykkt tilboð og pöntunin sem varð úr því bæði – tvítalið.
+    const docs = api.seld ? api.seld() : [...api.TB().filter(T => T.stada === "Samþykkt"), ...api.PN().filter(P => P.stada !== "Ný")];
     docs.forEach(T => { const k = String(T.fra || T.dags || "").slice(0, 7), m = byK[k]; if (!m) return;
       (T.linur || []).forEach(l => { const v = api.lSum(l, T) || 0; if (l.teg === "leiga") m.L += v; else if (l.teg === "sala") m.S += v; else m.V += v; }); });
-    const tot = mon.reduce((a, m) => ({ L: a.L + m.L, S: a.S + m.S, V: a.V + m.V }), { L: 0, S: 0, V: 0 });
+    // 5.12.2026: lykiltölurnar (Samþykkt sala 12 mán. og svið) yfir sama tímabil og „Selt 12 mán.“ hjá Viðskiptavinum – síðustu 12 mánuðir til dagsins í dag,
+    // án VSK og eftir afslátt skjals (netOf), skipt á svið eftir línum. Súluritið eftir mánuðum er óbreytt.
+    const d0 = new Date(now.getFullYear() - 1, now.getMonth(), now.getDate()), isoL = x => x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"), m12 = isoL(d0), t0 = isoL(now);
+    const tot = { L: 0, S: 0, V: 0 };
+    docs.filter(T => { const k = String(T.fra || T.dags || "").slice(0, 10); return k >= m12 && k <= t0; }).forEach(T => {
+      const ls = (T.linur || []).map(l => [l.teg, api.lSum(l, T) || 0]), br = ls.reduce((a, x) => a + x[1], 0), f = br ? ((api.netOf ? api.netOf(T) : br) || 0) / br : 0;
+      ls.forEach(([t, v]) => { if (t === "leiga") tot.L += v * f; else if (t === "sala") tot.S += v * f; else tot.V += v * f; }); });
     const opin = api.TB().filter(T => T.stada === "Sent" || T.stada === "Drög"), opinV = opin.reduce((a, T) => a + (T.linur || []).reduce((b, l) => b + (api.lSum(l, T) || 0), 0), 0);
     const VR = api.VR(), lei = VR.filter(v => api.vDeild(v) === "leiga" && v.tegund !== "vinna" && v.tegund !== "pakki"), sol = VR.filter(v => api.vDeild(v) === "sala" && v.tegund !== "vinna");
     const fj = (() => { try { return can("fjarmal"); } catch (e) { return false; } })();   // lagervirði byggir á innkaupsverði: aðeins admin
@@ -677,7 +685,7 @@
     const card = (t, hint, rows, empty) => `<section class="card vyc"><h3>${t}</h3><div class="vyh">${hint}</div>${rows.length ? rows.map(([a, b]) => `<div class="vyr"><span>${a}</span><span>${b}</span></div>`).join("") : `<div class="vyh">${empty}</div>`}</section>`;
     const sw = (c, t) => `<span class="vysw"><i style="background:${c}"></i>${t}</span>`;
     // Tekjur (12 mán. og á mánuði) eru fjármál: aðeins admin – aðrir sjá opin tilboð, bókanir og lager
-    return `<div class="vyk6">${fj ? kpi("Tekjur 12 mán.", krM(tot.L + tot.S + tot.V)) + kpi("Leiga", krM(tot.L)) + kpi("Sala", krM(tot.S)) + kpi("Þjónusta", krM(tot.V)) : ""}${kpi("Opin tilboð", krM(opinV))}${fj ? kpi("Lagervirði sölu", krM(lagV)) : ""}</div>
+    return `<div class="vyk6">${fj ? kpi("Samþykkt sala 12 mán.", krM(tot.L + tot.S + tot.V)) + kpi("Leiga", krM(tot.L)) + kpi("Sala", krM(tot.S)) + kpi("Þjónusta", krM(tot.V)) : ""}${kpi("Opin tilboð", krM(opinV))}${fj ? kpi("Lagervirði sölu", krM(lagV)) : ""}</div>
       ${fj ? `<section class="card vyc"><div class="vyt"><h3>Tekjur á mánuði <span class="vyh">· m.kr. · samþykkt tilboð og pantanir</span></h3><span>${sw("#1F5A96", "Leiga")}${sw("#5E86B3", "Sala")}${sw("#9DB7D3", "Þjónusta")}</span></div><div class="vybars">${bars}</div></section>` : ""}
       <div class="vy3">${card("Mest bókað", "Næstu 30 dagar", most.slice(0, 4).map(x => [esc(x.v.heiti), `${x.n} bókanir · ${x.max} af ${x.cap}`]), "Engar bókanir framundan.")}
       ${card("Uppbókað", "Íhuga að kaupa fleiri", full.slice(0, 4).map(x => [esc(x.v.heiti), `<span class="vyred">${x.max} af ${x.cap}</span>`]), "Ekkert uppbókað næstu 30 daga.")}
