@@ -12,7 +12,7 @@ html.ro {
   --ro-sel: #D9DCE3;         /* virkur liður í stiku */
   --ro-ink: #111418;
   --ro-ink2: #50555E;        /* grár texti (7,5:1 á hvítu) */
-  --ro-ink3: #6E6E73;        /* daufur texti, talnamerki (5,1:1 á hvítu; verkstjóri 4.12.2026). ink2 dekkri svo stigveldið haldist */
+  --ro-ink3: #606066;        /* daufur texti, talnamerki: ≥ 4,5:1 á öllum flötum (6,3 hvítt · 4,9 fill · 4,6 sel; Dagur 5.12.2026). ink2 dekkri svo stigveldið haldist */
   --ro-line: #E5E5EA;        /* línur milli raða */
   --ro-ring: #C7C7CC;        /* tómur stöðuhringur */
   /* Palletta A · Fjörður (ákvörðun Dags 4.12.2026): dempaðir kaldir tónar, sami ljósstyrkur og mettun (OKLCH L .56, C .055) */
@@ -1076,3 +1076,22 @@ html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerf
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-idag-s .smtk .smtm > div > span { flex: none; min-width: 44px; font: 400 13px/1.3 var(--ro-font); font-variant-numeric: tabular-nums; color: var(--ro-ink2); }
 /* Breiður skjár: Í dag nýtir breiddina (Dagur 5.12.2026 – hægri þriðjungur var tómur á 2000+ px) */
 @media (min-width: 1700px) { html.ro .ro-idag-s { max-width: 1480px; } }
+
+/* ---------- Flipar undir fyrirsögn (Dagur 5.12.2026) ----------
+   Yfirlit (tilboða, verkefna, tíma, reikninga), Færslur og Skýrslur höfðu flipana í miðjum haus, en listarnir (.ro-seg) undir fyrirsögn.
+   Nú alls staðar undir fyrirsögn, 12 px bil, og aðalaðgerð efst til hægri í línu við fyrirsögnina. */
+@media (min-width: 1024px) {
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:is(.ro-tsv, .ro-yfv) > .uhead { align-items: flex-start !important; padding-bottom: 8px !important; }
+  /* 24 px frá flipum að efni, eins og í listunum */
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-tfv > .split > .splist > .phead { padding-bottom: 24px !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:is(.ro-tsv, .ro-yfv) > .uhead > .uhr { align-self: flex-start !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:is(.ro-tsv, .ro-yfv) > .uhead .phrow { flex-direction: column !important; align-items: flex-start !important; gap: var(--ro-s3) !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:is(.ro-tsv, .ro-yfv) > .uhead .phrow > .hdtabs { margin: 0 !important; align-self: flex-start !important; height: auto !important; min-height: 0 !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-tfv > .split > .splist > .phead .phrow { display: grid !important; grid-template-columns: 1fr auto !important; align-items: start !important; row-gap: var(--ro-s3) !important; }
+  /* .hdrow/.hashd hafa fasta hæð (46 px) – flipalínan bætist við, svo hæðin verður að fylgja innihaldinu */
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:is(.ro-tsv, .ro-yfv) > .uhead .phrow, html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-tfv > .split > .splist > .phead .phrow { height: auto !important; min-height: 0 !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:is(.ro-tsv, .ro-yfv) > .uhead .phrow > .hdtabs > button { height: 28px !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-tfv > .split > .splist > .phead .phrow > .ptitle { grid-area: 1 / 1 !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-tfv > .split > .splist > .phead .phrow > .btn { grid-area: 1 / 2 !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-tfv > .split > .splist > .phead .phrow > .hdtabs { grid-area: 2 / 1 / 3 / 3 !important; justify-self: start !important; margin: 0 !important; }
+}
