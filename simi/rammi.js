@@ -29,7 +29,10 @@
     if (s && title.length > 16) title = s.l; // langt flipaheiti („Fyrirtækið – SharePoint“) – flipinn sést í ferlinum undir
     // 2.207.0: alltaf smámerki ofan við titilinn svo allir skjáir byrji eins – hluti, eða hópurinn úr Meira ef titillinn er heiti hlutans
     const GRP = { tilbod: "Vinna", pantanir: "Vinna", verkefni: "Vinna", timar: "Vinna", fjarmal: "Vinna", dagatal: "Vinna", verkdag: "Vinna", erindi: "Samskipti", postur: "Samskipti", spjall: "Samskipti" };
-    const sup = s && title !== s.l ? s.l : s ? (GRP[s.k] || "Skrár") : "";
+    // Ró (Skjáyfirferð 5.12, G2): yfirlína aðeins þegar titillinn er flipi innan hluta („Tímar“ › Yfirlit) – ekki hópur úr gömlu neðri stikunni
+    // („Skrár“, „Samskipti“), sem passaði ekki við hópa Ró-stikunnar, og ekki „Meira“; Ró-listar (Verkefni, Pantanir …) hafa enga yfirlínu.
+    const ro = document.documentElement.classList.contains("ro");
+    const sup = s && title !== s.l && !(ro && s.k === "meira") ? s.l : ro ? "" : s ? (GRP[s.k] || "Skrár") : "";
     return SM.head(E(sup), E(title), `<div class="smhr">${plusAttr ? `<button type="button" class="smib gr" aria-label="${E(plusLabel || "Nýtt")}" ${plusAttr}>${ic("plus", 20, 2)}</button>` : ""}${SM.bell()}</div>`);
   };
   const plusFrom = btn => {
