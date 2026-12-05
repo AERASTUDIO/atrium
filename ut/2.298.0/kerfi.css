@@ -821,6 +821,9 @@ body.kerfi a.maplnk:hover{text-decoration:underline}
 :root body.kerfi #view .pfgrid .pfsh .m{font-size:var(--t-sm);color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 100%}
 :root body.kerfi #view .pfcard .pfbd{padding:0 16px 12px;display:flex;flex-direction:column;gap:8px;flex:1}
 :root body.kerfi #view .pfln{font-size:var(--t-sm);line-height:1.4}
+/* 5.12.2026: netfang skráð beint á pöntun (pantanir2.js › pubHTML) */
+:root body.kerfi #view .pfnet{display:flex;flex-direction:column;gap:4px;margin-top:4px;font-size:var(--t-xs);color:var(--muted)}
+:root body.kerfi #view .pfnet input{min-height:38px;padding:0 10px;border:1px solid var(--line);border-radius:var(--r-hn,10px);background:var(--surface);color:var(--ink);font:inherit;font-size:16px}
 :root body.kerfi #view .pfln small{display:block;color:var(--muted);font-size:var(--t-xs)}
 :root body.kerfi #view .pfln.ok{color:var(--t-grn)}:root body.kerfi #view .pfln.wait{color:var(--t-amb)}:root body.kerfi #view .pfln.m{color:var(--muted)}
 :root body.kerfi #view .pfln.note{color:var(--ink2,var(--ink));font-style:italic}

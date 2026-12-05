@@ -155,6 +155,12 @@ const staffAv=sk=>`<span class="sav" title="${esc(starfName(sk))}">${esc(sk)}</s
 // Stöður sem má velja (2.15.4): falin staða (t.d. „Lokið“) er aðeins sett með „Loka verkefni“
 const STVAL=()=>STODUR().filter(x=>!x.falin), LOKA=()=>STODUR().find(x=>x.falin&&x.lokid);
 const isDone=p=>!!STODUR().find(x=>x.n===p?.stada)?.lokid;
+// 5.12.2026: verki sem er skilað („Afhent“, eða staða merkt skilad:true) er skiladagurinn ekki lengur frestur – aldrei „seint“ né í „Skil framundan“.
+// Í Sonik/dev er Afhent ekki lokið (lokid) – verkið er enn í gangi (skil, reikningur) en ekki of seint.
+const isSkilad=p=>isDone(p)||!!STODUR().find(x=>x.n===p?.stada&&(x.skilad||x.n==="Afhent"));
+// 5.12.2026 (ákvörðun Dags): „Í gangi“ = verk sem unnið er að (Í vinnslu, Í bið …) – ekki forstig (Fyrirspurn/Beiðni/Tilboð, eða staða merkt forstig:true), ekki skilað, ekki lokið
+const isForstig=p=>!isDone(p)&&!!STODUR().find(x=>x.n===p?.stada&&(x.forstig||["Fyrirspurn","Beiðni","Tilboð"].includes(x.n)));
+const iGangi=p=>!isSkilad(p)&&!isForstig(p);
 const stColor=n=>STODUR().find(x=>x.n===n)?.c||"slate";
 const MON=["jan","feb","mar","apr","maí","jún","júl","ágú","sep","okt","nóv","des"], DAY=["sun","mán","þri","mið","fim","fös","lau"];
 document.getElementById("appver").textContent="v"+APP_VERSION; // APP_VERSION er skilgreint í index.html
@@ -286,7 +292,7 @@ function upcoming(){
   (S?.fundir||[]).filter(f=>(!f.projectId||inD(findProj(f.projectId)))&&(!f.persona||fundMinn(f))).forEach(f=>items.push({kind:f.persona?"Viðburður":"Fundur",open:"fund:"+f.id,when:f.date,title:fundNafn(f),nr:f.verknr,extra:[hhmm(f.date)&&"kl. "+hhmm(f.date),f.stadsetning&&""+f.stadsetning].filter(Boolean),o:f}));
   verkD().forEach(p=>{
     (p.undirverk||[]).filter(u=>u.stada!=="Done"&&u.skiladagur).forEach(u=>items.push({kind:"Skil undirverks",open:"sub:"+u.id,when:u.skiladagur,title:subName(u),nr:u.nr+" · "+p.stutt,extra:[],o:{...u,mappa:u.mappa||p.mappa}}));
-    if(!isDone(p)){ if(p.skiladagur) items.push({kind:p.vidburdur===p.skiladagur?"Skil og viðburður":"Skil verkefnis",open:"verk:"+p.id,when:p.skiladagur,title:p.stutt,nr:p.nr,extra:[hhmm(p.skiladagur)&&"kl. "+hhmm(p.skiladagur)].filter(Boolean),o:p});
+    if(!isDone(p)){ if(p.skiladagur&&!isSkilad(p)) items.push({kind:p.vidburdur===p.skiladagur?"Skil og viðburður":"Skil verkefnis",open:"verk:"+p.id,when:p.skiladagur,title:p.stutt,nr:p.nr,extra:[hhmm(p.skiladagur)&&"kl. "+hhmm(p.skiladagur)].filter(Boolean),o:p});
       if(p.vidburdur&&p.vidburdur!==p.skiladagur) items.push({kind:"Viðburður",open:"verk:"+p.id,when:p.vidburdur,title:p.stutt,nr:p.nr,extra:[hhmm(p.vidburdur)&&"kl. "+hhmm(p.vidburdur)].filter(Boolean),o:p}); }});
   (S?.reikningar||[]).filter(r=>r.stada!=="Greitt"&&r.stada!=="Ógilt"&&r.gjalddagi).forEach(r=>items.push({kind:"Gjalddagi reiknings",open:"reikn:"+r.id,when:r.gjalddagi,title:"Reikningur "+r.nr+" · "+(r.kaupandi?.name||""),nr:kr(r.tot),extra:[],o:{}}));
   return items.filter(i=>{const n=daysTo(i.when);return n!==null&&(n>=0||i.kind!=="Fundur");}).sort((a,b)=>d(a.when)-d(b.when));
@@ -340,7 +346,7 @@ function vYfirlit(sub="heim"){
   const tile=(t,n,l,extra,attr)=>`<button type="button" class="htile" ${attr||`data-act="tab:${t}"`}><span class="hx"><b>${n}</b>${extra||""}</span><span>${l}</span></button>`;
   // Spjöld sem notandinn velur á milli (heim.js › Sérsníða Heim › Spjöld). Hvert spjald er ein lykiltala sem opnar sína síðu.
   const kk0=klukka(), dagH=sumT(faerslur().filter(e=>!e.live&&String(e.date||"").slice(0,10)===isoDay(today)&&(e.starfsmadur||ME())===ME()))+(kk0?Math.max(0,(Date.now()-Math.max(new Date(kk0.start),new Date(isoDay(today)+"T00:00:00")))/36e5):0);
-  const lateP=active().filter(p=>p.skiladagur&&daysTo(p.skiladagur)<0).length, spU=window.spUnread?spUnread():0, oin=window.can&&can("fjarmal")&&window.rkOinnheimt?rkOinnheimt():null;
+  const lateP=active().filter(p=>p.skiladagur&&!isSkilad(p)&&daysTo(p.skiladagur)<0).length, spU=window.spUnread?spUnread():0, oin=window.can&&can("fjarmal")&&window.rkOinnheimt?rkOinnheimt():null;
   const krS=n=>n>=1e6?num(Math.round(n/1e5)/10)+" m.kr.":n>=1e3?num(Math.round(n/1e3))+" þ.kr.":kr(n);
   const TILES={
     timar_dag:tile("timar",num(Math.round(dagH*10)/10),"Klst. skráðar í dag",kk0?`<span class="hl ok">klukka í gangi</span>`:dagH?"":`<span class="hl">ekkert skráð</span>`,dagH||kk0?"":`data-act="add:tima"`),
