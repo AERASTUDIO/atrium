@@ -6,3 +6,12 @@
 !.firebaserc
 functions/node_modules/
 __pycache__/
+# Skjámyndir og aðrar png-myndir fara ekki í geymsluna nema í þekktum eignamöppum (5.12.2026)
+*.png
+!/icons/*.png
+!/icons/**/*.png
+!/aera/*.png
+!/sonik/*.png
+!/party/*.png
+!/dev/*.png
+!/demo/*.png
