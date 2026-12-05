@@ -49,7 +49,7 @@
     else if (wait) { t = `Bíður svars við tilboði ${wait.nr || ""}`; d = `Sent ${tr(() => fmtDate(wait.sent || wait.dags), "")}. Ýttu á eftir ef ekkert hefur heyrst.`; B.push(`<button type="button" class="vs3b w" data-open="tb:${E(wait.id)}">Opna tilboð</button>`, klB()); }
     else if (unb > 0 && FIN() && ih === "timar" && hours >= 1) { t = `${KR(unb)} óreikningsfært`; d = "Tímar og kostnaður sem eiga eftir að fara á reikning."; B.push(`<button type="button" class="vs3b w" data-act="rknew:${id}">Búa til reikning</button>`, klB(), tB); }
     else if (!hours) { t = "Skrá fyrsta tímann á verkið"; d = ih === "timar" ? `Tímar sem eru skráðir hér verða að reikningi${p.vidskiptavinur ? " til " + p.vidskiptavinur : ""}.` : "Tímarnir eru bornir saman við tilboðið."; B.push(klB(), tB, uB); }
-    else if (p.skiladagur && tr(() => daysTo(p.skiladagur), 99) <= 7) { const n = tr(() => daysTo(p.skiladagur), 0); t = n < 0 ? "Komið fram yfir skiladag" : n === 0 ? "Skil í dag" : `Skil eftir ${n} ${n === 1 ? "dag" : "daga"}`; B.push(klB(), tB); }
+    else if (p.skiladagur && !tr(() => isSkilad(p), false) && tr(() => daysTo(p.skiladagur), 99) <= 7) { const n = tr(() => daysTo(p.skiladagur), 0); t = n < 0 ? "Komið fram yfir skiladag" : n === 0 ? "Skil í dag" : `Skil eftir ${n} ${n === 1 ? "dag" : "daga"}`; B.push(klB(), tB); }
     else { t = "Halda áfram með verkið"; d = `${H1(hours)} klst. skráðar.`; B.push(klB(), tB, uB); }
     if (!ED()) B.length = 0;
     if (tbAct && idx > 0 && !tbs.length && !p.naest && !tr(() => isDone(p), false)) link = `<a href="#" class="vs3lk" data-act="${E(tbAct)}">Búa samt til tilboð</a>`;
@@ -158,7 +158,7 @@
     const tiles = `<div class="vs3tiles">`
       + tile(IC.clock, "Tímar", `${H1(hours)} klst.${live ? ' <span class="vs3live">● í gangi</span>' : ""}`, aklst ? `${pc} % af ${H1(aklst)} klst.` : ED() ? '<span class="vs3a">+ Setja áætlun</span>' : "Engin áætlun", 'data-act="dtab:timar" title="Sjá tímafærslur verkefnisins"', aklst ? `<span class="vs3bar${pc > 100 ? " over" : pc >= 80 ? " near" : ""}"><i style="width:${Math.min(100, pc)}%"></i></span>` : "")
       + (tr(() => ON("undirverk"), true) ? tile(IC.list, "Undirverk", `${ou.length}${(p.undirverk || []).length > ou.length ? ` <span class="vs3sm">af ${(p.undirverk || []).length}</span>` : ""}`, ED() ? '<span class="vs3a">+ Undirverk</span>' : "", 'data-act="dtab:undir"') : "")
-      + (af ? tile(IC.bars, "Framlegð", E(KR(af.fr)), (af.pct == null ? "" : Math.round(af.pct * 100) + " % · ") + '<span class="vs3a vs3afkb">Sundurliðun</span>', `data-vs3afk="1" aria-expanded="${afkOpen}" title="Sýna eða fela sundurliðun afkomu"`, af.tbVid ? `<span class="vs3tvid" title="Samþykkt tilboð ${E(KR(af.tbVid))} án VSK – viðmið (tímavinna)">Tilboð ${E(af.tbVid >= 1e6 ? (Math.round(af.tbVid / 1e5) / 10).toString().replace(".", ",") + " m.kr." : KR(af.tbVid))}</span>` : "")
+      + (af ? tile(IC.bars, "Framlegð", af.kvVant ? "–" : E(KR(af.fr)), (af.kvVant ? "Kostnaðarverð vantar · " : af.pct == null ? "" : Math.round(af.pct * 100) + " % · ") + '<span class="vs3a vs3afkb">Sundurliðun</span>', `data-vs3afk="1" aria-expanded="${afkOpen}" title="Sýna eða fela sundurliðun afkomu"`, af.tbVid ? `<span class="vs3tvid" title="Samþykkt tilboð ${E(KR(af.tbVid))} án VSK – viðmið (tímavinna)">Tilboð ${E(af.tbVid >= 1e6 ? (Math.round(af.tbVid / 1e5) / 10).toString().replace(".", ",") + " m.kr." : KR(af.tbVid))}</span>` : "")
         : FIN() && ih === "timar" ? tile(IC.bars, "Óreikningsfært", E(KR(unb)), unb ? '<span class="vs3a">Búa til reikning</span>' : (hours && window.rateInfo && !tr(() => rateInfo(p).verd, 1)) ? '<span class="t-red">Ekkert tímagjald</span>' : "Ekkert óreikningsfært", unb ? `data-act="rknew:${E(p.id)}"` : 'data-act="tab:trk"') : "")
       + `</div>`;
     /* 2.166.0: Hvernig er rukkað? – innheimta, tímagjald og uppruni þess, óreikningsfært og aukavinna (aðeins fjármál) */
@@ -260,7 +260,7 @@
     const rkOn = tr(() => ON("reikningar"), false), ri = FIN() && window.rateInfo ? tr(() => rateInfo(p), null) : null;
     const ihH = rkOn ? `<span>${E(window.INNH_STUTT?.[c.ih] || c.ih)}${ri && c.ih !== "ekki" ? (ri.verd ? `<span class="vs4m">, ${E(KR(ri.verd))}/klst.</span>` : ` <span class="t-red">án tímagjalds</span>`) : ""}</span>` : "";
     const ubH = FIN() && rkOn && c.ih !== "ekki" ? (c.unb ? `<a href="#" class="vs4a1" data-act="rknew:${E(p.id)}">${E(KR(c.unb))}</a>` : `<span class="vs4m">Ekkert</span>`) : "";
-    const afH = c.af ? `${E(KR(c.af.fr))}${c.af.pct == null ? "" : ` <span class="vs4m">${Math.round(c.af.pct * 100)} %</span>`} <a href="#" class="vs4l" data-vs3afk="1" aria-expanded="false">Sundurliðun</a>` : "";
+    const afH = c.af ? `${c.af.kvVant ? `– <span class="vs4m">kostnaðarverð vantar</span>` : E(KR(c.af.fr))}${c.af.kvVant || c.af.pct == null ? "" : ` <span class="vs4m">${Math.round(c.af.pct * 100)} %</span>`} <a href="#" class="vs4l" data-vs3afk="1" aria-expanded="false">Sundurliðun</a>` : "";
     // Svið og verkflokkur
     const sv = window.svidOf && (tr(() => ON("leiga"), false) || tr(() => ON("sala"), false)) ? tr(() => svidOf(p), []) : [];
     const svH = sv.map(x => E(window.svidHeiti ? tr(() => svidHeiti(x), x) : x)).join(", ");

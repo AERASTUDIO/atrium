@@ -670,6 +670,15 @@ table.utl{border-collapse:collapse;width:100%;font-size:13px}
   body.pv .tbar .tab .tl{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 }
 .utl-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+/* 5.12.2026 (Skjáyfirferð C2): Útleiga í síma – ‹ Í dag › og tímabilið í einni línu, síurnar tvær undir (eldri reglur yfirskrifuðu grindina) */
+@media (max-width:1023px){
+  html:not(#uta):not(#utb):not(#utc):not(#utd):not(#ute) body.kerfi .fsels:has(> .utl-nav){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;flex-wrap:initial!important}
+  html:not(#uta):not(#utb):not(#utc):not(#utd):not(#ute) body.kerfi .fsels > .utl-nav{grid-column:1/-1!important;display:flex!important;flex-wrap:nowrap!important;width:auto!important}
+  html:not(#uta):not(#utb):not(#utc):not(#utd):not(#ute) body.kerfi .fsels > .utl-nav > .btn{flex:none!important;width:auto!important}
+  html:not(#uta):not(#utb):not(#utc):not(#utd):not(#ute) body.kerfi .fsels > .utl-nav > .utl-per{white-space:nowrap;margin:0 0 0 4px}
+  html:not(#uta):not(#utb):not(#utc):not(#utd):not(#ute) body.kerfi .fsels:has(> .utl-nav) > :not(.utl-nav){min-width:0!important;width:auto!important;margin:0!important}
+  html:not(#uta):not(#utb):not(#utc):not(#utd):not(#ute) body.kerfi .fsels:has(> .utl-nav) select{width:100%!important;min-width:0!important}
+}
 /* Smáatriði (2.21.1) */
 label.chk{flex-direction:row;justify-content:flex-start;align-items:center}
 label.chk input[type=checkbox]{width:20px;height:20px;flex:0 0 auto;min-height:0;margin:0}
@@ -1078,9 +1087,9 @@ body.pv.ui1 .ucb i{position:absolute;inset:0;border:1.5px solid #9AA5B0;border-r
 body.pv.ui1 .ucb input:checked+i{background:var(--ink);border-color:var(--ink)}
 body.pv.ui1 .ucb input:checked+i::after{content:"✓";color:#fff;font-size:12px;position:absolute;left:3px;top:-1px}
 body.pv.ui1 .usdet{margin-top:14px}
-body.pv.ui1 .utl{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:flex-start;padding:12px 8px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);font-size:14px}
-body.pv.ui1 .utl .ic{font-style:normal;width:28px;height:28px;border-radius:50%;background:var(--ui1soft);display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--muted)}
-body.pv.ui1 .utl b{font-weight:500;display:block}body.pv.ui1 .utl small{color:var(--muted);font-size:12.5px}
+body.pv.ui1 a.utl{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:flex-start;padding:12px 8px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);font-size:14px}
+body.pv.ui1 a.utl .ic{font-style:normal;width:28px;height:28px;border-radius:50%;background:var(--ui1soft);display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--muted)}
+body.pv.ui1 a.utl b{font-weight:500;display:block}body.pv.ui1 a.utl small{color:var(--muted);font-size:12.5px}
 body.pv.ui1 .utlr{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
 /* 2.31.0: Heim eftir borðinu */
 body.pv.ui1 .uhh{margin:-24px -32px 16px;padding:18px 32px 16px;background:var(--ui1head)}
