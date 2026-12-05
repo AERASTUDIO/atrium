@@ -158,6 +158,9 @@ const isDone=p=>!!STODUR().find(x=>x.n===p?.stada)?.lokid;
 // 5.12.2026: verki sem er skilað („Afhent“, eða staða merkt skilad:true) er skiladagurinn ekki lengur frestur – aldrei „seint“ né í „Skil framundan“.
 // Í Sonik/dev er Afhent ekki lokið (lokid) – verkið er enn í gangi (skil, reikningur) en ekki of seint.
 const isSkilad=p=>isDone(p)||!!STODUR().find(x=>x.n===p?.stada&&(x.skilad||x.n==="Afhent"));
+// 5.12.2026 (ákvörðun Dags): „Í gangi“ = verk sem unnið er að (Í vinnslu, Í bið …) – ekki forstig (Fyrirspurn/Beiðni/Tilboð, eða staða merkt forstig:true), ekki skilað, ekki lokið
+const isForstig=p=>!isDone(p)&&!!STODUR().find(x=>x.n===p?.stada&&(x.forstig||["Fyrirspurn","Beiðni","Tilboð"].includes(x.n)));
+const iGangi=p=>!isSkilad(p)&&!isForstig(p);
 const stColor=n=>STODUR().find(x=>x.n===n)?.c||"slate";
 const MON=["jan","feb","mar","apr","maí","jún","júl","ágú","sep","okt","nóv","des"], DAY=["sun","mán","þri","mið","fim","fös","lau"];
 document.getElementById("appver").textContent="v"+APP_VERSION; // APP_VERSION er skilgreint í index.html
