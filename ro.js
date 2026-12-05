@@ -160,6 +160,7 @@
       window.roTikk?.(); return; }
     // Eldra CSS setur bakgrunn #view með !important – Ró-skjár er á gráum grunni með hvítum hópum
     v.innerHTML = f(); v.classList.add("ro-v"); v.style.setProperty("background", "var(--ro-bg)", "important");
+    window.roListaleit?.(v, t);   // leit inni í lista í síma (ro-listaleit.js)
     window.roTikk?.();
   }
   // Efnið byrjar hægra megin við stikuna. Eldra CSS gefur body 60 px (tákn-stika) á 1024–1279 px og 236 px yfir því, með !important –
