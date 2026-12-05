@@ -50,7 +50,7 @@
     const sia = `<div class="ro-chips" role="group" aria-label="Sía">${D.sia.map(([k, l, n]) => `<button type="button" class="ro-chip" data-act="u1vf:trk:${k}" aria-pressed="${k === D.f && !D.sq}">${E(l)} <span>${E(n)}</span></button>`).join("")}</div>`;
     const W = !!D.wide, allt = D.f === "allt" && !D.sq;
     const G = [["Óreikningsfært", D.ub.map(fra)], ["Pantanir án reiknings", D.pn.map(pon)], [allt ? "Ógreiddir reikningar" : "Reikningar", D.rk.map(rei)]].filter(([, L]) => L.length);
-    const haus = W && G.length ? `<div class="ro-pnh" style="--pn:${DALKAR}" aria-hidden="true"><span></span><span>Nr.</span><span>Kaupandi</span><span>Dags.</span><span>Gjalddagi</span><span>Staða</span><span class="ro-r">Upphæð</span></div>` : "";
+    const haus = W && G.length ? `<div class="ro-pnh" style="--pn:${DALKAR}" aria-hidden="true"><span></span><span>Nr.</span><span>Kaupandi</span><span>Dags.</span><span>Gjalddagi</span><span>Staða</span><span class="ro-r">Upphæð án VSK</span></div>` : "";
     const listi = G.map(([h, L]) => `<div class="ro-gh"><span><b>${E(h)}</b> · ${L.length}</span></div>
       <div class="ro-grp${W ? " ro-tafla" : ""}" style="${W ? "--pn:" + DALKAR : ""}">${L.map(W ? toflurod : simaRod).join("")}</div>`).join("");
     const tomt = `<div class="ro-grp" style="margin-top:var(--ro-s4)"><div class="ro-empty"><b>Ekkert hér</b>Veldu aðra síu eða búðu til reikning.</div></div>`;
