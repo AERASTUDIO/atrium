@@ -49,7 +49,7 @@
     else if (wait) { t = `Bíður svars við tilboði ${wait.nr || ""}`; d = `Sent ${tr(() => fmtDate(wait.sent || wait.dags), "")}. Ýttu á eftir ef ekkert hefur heyrst.`; B.push(`<button type="button" class="vs3b w" data-open="tb:${E(wait.id)}">Opna tilboð</button>`, klB()); }
     else if (unb > 0 && FIN() && ih === "timar" && hours >= 1) { t = `${KR(unb)} óreikningsfært`; d = "Tímar og kostnaður sem eiga eftir að fara á reikning."; B.push(`<button type="button" class="vs3b w" data-act="rknew:${id}">Búa til reikning</button>`, klB(), tB); }
     else if (!hours) { t = "Skrá fyrsta tímann á verkið"; d = ih === "timar" ? `Tímar sem eru skráðir hér verða að reikningi${p.vidskiptavinur ? " til " + p.vidskiptavinur : ""}.` : "Tímarnir eru bornir saman við tilboðið."; B.push(klB(), tB, uB); }
-    else if (p.skiladagur && tr(() => daysTo(p.skiladagur), 99) <= 7) { const n = tr(() => daysTo(p.skiladagur), 0); t = n < 0 ? "Komið fram yfir skiladag" : n === 0 ? "Skil í dag" : `Skil eftir ${n} ${n === 1 ? "dag" : "daga"}`; B.push(klB(), tB); }
+    else if (p.skiladagur && !tr(() => isSkilad(p), false) && tr(() => daysTo(p.skiladagur), 99) <= 7) { const n = tr(() => daysTo(p.skiladagur), 0); t = n < 0 ? "Komið fram yfir skiladag" : n === 0 ? "Skil í dag" : `Skil eftir ${n} ${n === 1 ? "dag" : "daga"}`; B.push(klB(), tB); }
     else { t = "Halda áfram með verkið"; d = `${H1(hours)} klst. skráðar.`; B.push(klB(), tB, uB); }
     if (!ED()) B.length = 0;
     if (tbAct && idx > 0 && !tbs.length && !p.naest && !tr(() => isDone(p), false)) link = `<a href="#" class="vs3lk" data-act="${E(tbAct)}">Búa samt til tilboð</a>`;

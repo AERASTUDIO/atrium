@@ -429,7 +429,7 @@
     }).filter(r => r.fra <= b && (r.open ? true : r.til >= a)).sort((x, y) => (x.til || "9999").localeCompare(y.til || "9999") || String(x.p.nr).localeCompare(String(y.p.nr)));
     if (!xs.length) return `<div class="uempty">Engin verkefni á þessu tímabili.</div>`;
     const col = iso => Math.max(0, Math.min(n - 1, Math.round((d(iso) - d(a)) / 864e5)));
-    const rows = xs.map((r, ri) => { const R = ri + 2, p = r.p, end = r.open ? (t > b ? b : t < a ? a : t) : r.til, late = !isDone(p) && r.til && r.til < t;
+    const rows = xs.map((r, ri) => { const R = ri + 2, p = r.p, end = r.open ? (t > b ? b : t < a ? a : t) : r.til, late = !tr(() => isSkilad(p), isDone(p)) && r.til && r.til < t;
       const bud = +p.aklst > 0 ? (+p.timar || 0) / p.aklst : 0, done = isDone(p);
       // 2.73.0: litur eftir stöðu verkefnisins (litur stöðunnar í Stillingum); viðvörun sem rauð/gul umgjörð
       const sc = tr(() => (STODUR().find(x => x.n === p.stada) || {}).c, "") || (done ? "green" : "blue"), cls = "sc-" + sc + (late || bud > 1 ? " x-bad" : bud >= 0.9 ? " x-late" : "");
