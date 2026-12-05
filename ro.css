@@ -1187,3 +1187,7 @@ html.ro { --ro-max: 1480px; }
 /* ---------- Einn „+“ í haus símans (Skjáyfirferð 5.12, G1) ----------
    Eldri skjáir í símaramma: aðalhnappur skjásins (u4.css faldi fabnew-hnappa því + var í neðri stikunni, sem Ró felur) (.ro-plusctx) eða almenni „+ Nýtt“ (.ro-plushd) lengst til hægri, sama ferningur og „+ Pöntun“ á Ró-listum. */
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .smhr > :is(.ro-plusctx, .ro-plushd) { display: flex !important; border-radius: var(--ro-r-ctl, 10px) !important; background: var(--ro-pri) !important; color: var(--ro-on-pri) !important; box-shadow: none !important; }
+
+/* ---------- Engir punktar í merkjum (Skjáyfirferð 5.12, F1) ----------
+   u4.css setur lit-punkt (::before) framan við stöðumerki í listum (Erindi, Útleiga …). Ró/U3: engir punktar í merkjum – liturinn er í merkinu sjálfu. Níu auðkenni: u4-reglan hefur sjö (#view meðtalið). */
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg):not(#rh):not(#ri) body.kerfi :is(.pill, .upill, .dbadge)::before { content: none !important; display: none !important; }
