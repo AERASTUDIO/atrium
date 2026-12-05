@@ -158,7 +158,7 @@
     const tiles = `<div class="vs3tiles">`
       + tile(IC.clock, "Tímar", `${H1(hours)} klst.${live ? ' <span class="vs3live">● í gangi</span>' : ""}`, aklst ? `${pc} % af ${H1(aklst)} klst.` : ED() ? '<span class="vs3a">+ Setja áætlun</span>' : "Engin áætlun", 'data-act="dtab:timar" title="Sjá tímafærslur verkefnisins"', aklst ? `<span class="vs3bar${pc > 100 ? " over" : pc >= 80 ? " near" : ""}"><i style="width:${Math.min(100, pc)}%"></i></span>` : "")
       + (tr(() => ON("undirverk"), true) ? tile(IC.list, "Undirverk", `${ou.length}${(p.undirverk || []).length > ou.length ? ` <span class="vs3sm">af ${(p.undirverk || []).length}</span>` : ""}`, ED() ? '<span class="vs3a">+ Undirverk</span>' : "", 'data-act="dtab:undir"') : "")
-      + (af ? tile(IC.bars, "Framlegð", E(KR(af.fr)), (af.pct == null ? "" : Math.round(af.pct * 100) + " % · ") + '<span class="vs3a vs3afkb">Sundurliðun</span>', `data-vs3afk="1" aria-expanded="${afkOpen}" title="Sýna eða fela sundurliðun afkomu"`, af.tbVid ? `<span class="vs3tvid" title="Samþykkt tilboð ${E(KR(af.tbVid))} án VSK – viðmið (tímavinna)">Tilboð ${E(af.tbVid >= 1e6 ? (Math.round(af.tbVid / 1e5) / 10).toString().replace(".", ",") + " m.kr." : KR(af.tbVid))}</span>` : "")
+      + (af ? tile(IC.bars, "Framlegð", af.kvVant ? "–" : E(KR(af.fr)), (af.kvVant ? "Kostnaðarverð vantar · " : af.pct == null ? "" : Math.round(af.pct * 100) + " % · ") + '<span class="vs3a vs3afkb">Sundurliðun</span>', `data-vs3afk="1" aria-expanded="${afkOpen}" title="Sýna eða fela sundurliðun afkomu"`, af.tbVid ? `<span class="vs3tvid" title="Samþykkt tilboð ${E(KR(af.tbVid))} án VSK – viðmið (tímavinna)">Tilboð ${E(af.tbVid >= 1e6 ? (Math.round(af.tbVid / 1e5) / 10).toString().replace(".", ",") + " m.kr." : KR(af.tbVid))}</span>` : "")
         : FIN() && ih === "timar" ? tile(IC.bars, "Óreikningsfært", E(KR(unb)), unb ? '<span class="vs3a">Búa til reikning</span>' : (hours && window.rateInfo && !tr(() => rateInfo(p).verd, 1)) ? '<span class="t-red">Ekkert tímagjald</span>' : "Ekkert óreikningsfært", unb ? `data-act="rknew:${E(p.id)}"` : 'data-act="tab:trk"') : "")
       + `</div>`;
     /* 2.166.0: Hvernig er rukkað? – innheimta, tímagjald og uppruni þess, óreikningsfært og aukavinna (aðeins fjármál) */
@@ -260,7 +260,7 @@
     const rkOn = tr(() => ON("reikningar"), false), ri = FIN() && window.rateInfo ? tr(() => rateInfo(p), null) : null;
     const ihH = rkOn ? `<span>${E(window.INNH_STUTT?.[c.ih] || c.ih)}${ri && c.ih !== "ekki" ? (ri.verd ? `<span class="vs4m">, ${E(KR(ri.verd))}/klst.</span>` : ` <span class="t-red">án tímagjalds</span>`) : ""}</span>` : "";
     const ubH = FIN() && rkOn && c.ih !== "ekki" ? (c.unb ? `<a href="#" class="vs4a1" data-act="rknew:${E(p.id)}">${E(KR(c.unb))}</a>` : `<span class="vs4m">Ekkert</span>`) : "";
-    const afH = c.af ? `${E(KR(c.af.fr))}${c.af.pct == null ? "" : ` <span class="vs4m">${Math.round(c.af.pct * 100)} %</span>`} <a href="#" class="vs4l" data-vs3afk="1" aria-expanded="false">Sundurliðun</a>` : "";
+    const afH = c.af ? `${c.af.kvVant ? `– <span class="vs4m">kostnaðarverð vantar</span>` : E(KR(c.af.fr))}${c.af.kvVant || c.af.pct == null ? "" : ` <span class="vs4m">${Math.round(c.af.pct * 100)} %</span>`} <a href="#" class="vs4l" data-vs3afk="1" aria-expanded="false">Sundurliðun</a>` : "";
     // Svið og verkflokkur
     const sv = window.svidOf && (tr(() => ON("leiga"), false) || tr(() => ON("sala"), false)) ? tr(() => svidOf(p), []) : [];
     const svH = sv.map(x => E(window.svidHeiti ? tr(() => svidHeiti(x), x) : x)).join(", ");
