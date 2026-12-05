@@ -12,7 +12,7 @@ html.ro {
   --ro-sel: #D9DCE3;         /* virkur liður í stiku */
   --ro-ink: #111418;
   --ro-ink2: #50555E;        /* grár texti (7,5:1 á hvítu) */
-  --ro-ink3: #6E6E73;        /* daufur texti, talnamerki (5,1:1 á hvítu; verkstjóri 4.12.2026). ink2 dekkri svo stigveldið haldist */
+  --ro-ink3: #606066;        /* daufur texti, talnamerki: ≥ 4,5:1 á öllum flötum (6,3 hvítt · 4,9 fill · 4,6 sel; Dagur 5.12.2026). ink2 dekkri svo stigveldið haldist */
   --ro-line: #E5E5EA;        /* línur milli raða */
   --ro-ring: #C7C7CC;        /* tómur stöðuhringur */
   /* Palletta A · Fjörður (ákvörðun Dags 4.12.2026): dempaðir kaldir tónar, sami ljósstyrkur og mettun (OKLCH L .56, C .055) */
