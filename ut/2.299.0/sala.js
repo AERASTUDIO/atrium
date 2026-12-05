@@ -74,6 +74,8 @@
   const UPL = k => (UPPRUNI.find(x => x[0] === k) || [null, ""])[1];
   // 2.69.2: aðeins leigubúnaði er skilað – pöntun með söluvörum/þjónustu eingöngu fer Afhent → Lokið (ekkert „Taka á móti“)
   const pnSkil = P => (P?.linur || []).some(l => l.teg === "leiga") || (!(P?.linur || []).length && (P?.svid || []).includes("Leiga")); window.pnSkil = pnSkil;
+  // 5.12.2026 (ákvörðun Dags): opin pöntun = Ný + Staðfest + afhent leiga sem á eftir að skila. Afhent sala er ekki opin (sést í „Án reiknings“). Sama regla alls staðar.
+  const pnOpin = P => ["Ný", "Staðfest"].includes(P?.stada) || (P?.stada === "Afhent" && pnSkil(P)); window.pnOpin = pnOpin;
   const STOD = T => isP(T) ? (pnSkil(T) || T.stada === "Skilað" ? PSTADA : PSTADA.filter(s => s !== "Skilað")) : STADA, STCOL = T => (isP(T) ? PSTC : STC)[T.stada] || "";
   const PNON = () => PV() && !!window.ON && ON("pantanir");
   const blokkar = T => isP(T) ? ["Ný", "Staðfest", "Afhent"].includes(T.stada) : T.stada === "Samþykkt" && !PN().some(P => P.tilbodId === T.id);
@@ -147,7 +149,7 @@
     return T;
   }
   window.salaAPI = { tbAfTillogu, stofnaTilbod, arekstrar0: T => arekstrar(T), pdf: T => tbPdf(T), fileBase: T => fileBase(T), stTxt: T => stTxt(T), TB, VR, PN, lSum, totals, seld, vinnaEin, vantarPontun, netLine, netOf: T => totals(T).net, bokanir, upptekid, vDeild, studull: d => studull(d), lineFrom: (v, T) => lineFrom(v, T), saveT: (id, fn) => saveT(id, fn), tbForm: (D, pre) => tbForm(D, pre), pnForm: pre => pnForm(pre), tbLina: f => { TL.f = f || ""; }, arekstrar: T => arekstrar(T), findV: id => findV(id), varaForm: (D, id, pre) => varaForm(D, id, pre), CF: () => (S?.stillingar?.tilbod || {}) };
-  window.pnOpnar = () => PNON() ? PN().filter(P => !["Skilað", "Lokið"].includes(P.stada)) : [];
+  window.pnOpnar = () => PNON() ? PN().filter(pnOpin) : [];
   // Laust á tímabili skjals (fyrir valglugga): pakki = hve margir heilir pakkar
   const lausFyrir = (v, T) => { if (!T?.fra || vDeild(v) !== "leiga" || v.tegund === "vinna") return null; const til = tilOf(T), mine = tharfir(T);
     const one = (id, per) => { const x = findV(id); if (!x) return 0; return Math.floor((Math.max(0, (+x.fjoldi || 0) - upptekid(id, T.fra, til, T.id).max - (mine[id] || 0))) / (per || 1)); };
@@ -453,7 +455,7 @@
       sub: esc([dRange(P), UPL(P.uppruni), P.ytriNr ? "#" + P.ytriNr : "", tbStofnandi(P) ? "stofnaði: " + tbStofnandi(P) : ""].filter(Boolean).join(" · ")) + (ar ? ' · <span class="arek-t">⚠ búnaður ekki laus</span>' : ""), right: `${flokkad ? "" : `<span class="pill ${STCOL(P)}">${esc(P.stada)}</span>`}<span class="lc">${esc(krs(t.net))}</span>` }); }
   function vPantanir() {
     const all = PN(), idag = isoDay(new Date());
-    const xs = all.filter(P => (PF.s === "opnar" ? !["Skilað", "Lokið"].includes(P.stada) : !PF.s || P.stada === PF.s) && (!PF.u || P.uppruni === PF.u))
+    const xs = all.filter(P => (PF.s === "opnar" ? pnOpin(P) : !PF.s || P.stada === PF.s) && (!PF.u || P.uppruni === PF.u))
       .sort((a, b) => String(a.fra || "9").localeCompare(String(b.fra || "9")) || String(a.nr).localeCompare(String(b.nr)));
     const afh = all.filter(P => P.fra === idag && ["Ný", "Staðfest"].includes(P.stada)), skil = all.filter(P => P.stada === "Afhent" && tilOf(P) <= idag), uti = all.filter(P => P.stada === "Afhent");
     let h = `<div class="fsels" style="margin:16px 0 12px">${fsel([["pnf:s:opnar", "Opnar pantanir", PF.s === "opnar"], ["pnf:s:", "Allar pantanir", !PF.s], ...PSTADA.map(x => ["pnf:s:" + x, x, PF.s === x])], "Staða")}${fsel([["pnf:u:", "Allur uppruni", !PF.u], ...UPPRUNI.map(([k, l]) => ["pnf:u:" + k, l, PF.u === k])], "Uppruni")}</div>`;
