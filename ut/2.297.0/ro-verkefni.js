@@ -1,7 +1,7 @@
 /* Ró – Verkefni (4.12.2026). Aðeins þegar Ró er virkt. Verkefni er undir „Meira“ í stikunni, eða í hópnum Vinna þar sem
    Pantanir eru ekki (t.d. AERA). Sömu gögn, síur, röð og áfangastaðir og eldri listinn: UI1V.verk/lverk/sverk/tverk
    (ui1-skjair.js › vlist) skilar window.__roVK. Hér er aðeins teiknað, í sama formi og Pantanir (ro-pn*-klasar):
-   - Í gangi / Mín: flokkað eftir skilum – Komið fram yfir · Skil næstu 7 daga · Síðar · Án skiladags (sama röð innan hóps: nýjast fyrst);
+   - Í gangi / Mín: flokkað eftir skilum – Komið fram yfir · Skil næstu 7 daga · Síðar · Án skiladags · Afhent (sama röð innan hóps: nýjast fyrst);
    - tímar á móti áætlun: gulbrúnt yfir 80 %, rautt yfir 100 % (U3-stöðulitir);
    - sími: listi; breiður listi (WIDE()): tafla – Nr., Heiti, (Svið/Verkflokkur), Starfsfólk, Tímar, Skil, Staða;
    - svið (Leiga · Sala · Þjónusta) og verkflokkar eru fellilistar; flipar skjásins: Listi · Yfirlit. Engin ný gögn. */
@@ -18,8 +18,10 @@
   const H = n => tr(() => num(Math.round((+n || 0) * 10) / 10), String(Math.round((+n || 0) * 10) / 10));
   const no = `<span class="ro-pnno">–</span>`;
 
-  const seint = it => !it.lokid && it.skil && dagar(it.skil) < 0;
-  const bratt = it => !it.lokid && it.skil && dagar(it.skil) >= 0 && dagar(it.skil) <= 7;
+  // Skilað (Afhent) er ekki seint og ekki „á næstunni“ – skiladagurinn er liðinn frestur, ekki opinn (5.12.2026)
+  const skilad = it => it.lokid || it.skilad;
+  const seint = it => !skilad(it) && it.skil && dagar(it.skil) < 0;
+  const bratt = it => !skilad(it) && it.skil && dagar(it.skil) >= 0 && dagar(it.skil) <= 7;
   const hlutf = it => it.a ? it.h / it.a : 0;
   const ttonn = it => hlutf(it) >= 1 ? " ro-late" : hlutf(it) >= .8 ? " ro-wtxt" : "";
   const hringur = it => it.lokid ? "ro-done" : seint(it) ? "ro-bad" : it.h > 0 ? "ro-half" : "";
@@ -27,7 +29,8 @@
 
   function flokka(xs, f) {
     if (f !== "gangi" && f !== "min") return [[f === "lokid" ? "Lokið" : f === "seint" ? "Komið fram yfir" : f === "skil7" ? "Skil næstu 7 daga" : "Verkefni", xs]];
-    const G = [["Komið fram yfir", xs.filter(seint)], ["Skil næstu 7 daga", xs.filter(bratt)], ["Síðar", xs.filter(it => it.skil && !seint(it) && !bratt(it))], ["Án skiladags", xs.filter(it => !it.skil)]];
+    const opin = xs.filter(it => !skilad(it)), sk = xs.filter(skilad);
+    const G = [["Komið fram yfir", opin.filter(seint)], ["Skil næstu 7 daga", opin.filter(bratt)], ["Síðar", opin.filter(it => it.skil && !seint(it) && !bratt(it))], ["Án skiladags", opin.filter(it => !it.skil)], [sk[0]?.stada || "Afhent", sk]];
     return G.filter(([, L]) => L.length);
   }
 
