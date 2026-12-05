@@ -33,16 +33,16 @@
   window.S2 = st;
 
   /* ---------- 1. Listar ---------- */
-  const isVerkDone = p => tr(() => isDone(p), false);
+  const isVerkDone = p => tr(() => isDone(p), false), isVerkSkilad = p => tr(() => isSkilad(p), isVerkDone(p));
   const mySk = () => { const U = window.VIEWAS || window.USER || {}; return String(U.sk || me() || "").toUpperCase(); };
   const mineP = p => (p.starfsmenn || []).map(x => String(x).toUpperCase()).includes(mySk());
   const LISTS = {
     verk: {
       title: "Verkefni", items: () => tr(() => verkefni(), []),
-      filters: [["gangi", "Í gangi", p => !isVerkDone(p)], ["seint", "Seint", p => !isVerkDone(p) && p.skiladagur && dTo(p.skiladagur) < 0, "bad"], ["min", "Mín", p => !isVerkDone(p) && mineP(p)], ["bid", "Í bið", p => p.stada === "Í bið"], ["lokid", "Lokið", p => isVerkDone(p), "", 1]],
+      filters: [["gangi", "Í gangi", p => !isVerkDone(p)], ["seint", "Seint", p => !isVerkSkilad(p) && p.skiladagur && dTo(p.skiladagur) < 0, "bad"], ["min", "Mín", p => !isVerkDone(p) && mineP(p)], ["bid", "Í bið", p => p.stada === "Í bið"], ["lokid", "Lokið", p => isVerkDone(p), "", 1]],
       text: p => [p.nr, p.stutt, p.nafn, p.vidskiptavinur],
       sort: (a, b) => String(a.skiladagur || "9").localeCompare(String(b.skiladagur || "9")),
-      row: p => { const late = !isVerkDone(p) && p.skiladagur && dTo(p.skiladagur) < 0, c = late ? "bad" : p.stada === "Í bið" ? "warn" : isVerkDone(p) ? "mut" : "";
+      row: p => { const late = !isVerkSkilad(p) && p.skiladagur && dTo(p.skiladagur) < 0, c = late ? "bad" : p.stada === "Í bið" ? "warn" : isVerkDone(p) ? "mut" : "";
         return { open: "verk:" + p.id, stripe: c || "acc", t: p.stutt || p.nafn || "", s: [p.nr, p.vidskiptavinur].filter(Boolean).join(" · "), r1: late ? -dTo(p.skiladagur) + " d. seint" : sd(p.skiladagur), r1c: late ? "bad" : "", r2: p.stada || "", r2c: c === "warn" ? "warn" : "" }; }
     },
     ltilbod: {
@@ -80,7 +80,7 @@
   const SECT = [["undir", "Undirverk", "undirverk"], ["fundir", "Fundir", "fundir"], ["skrar", "Skjöl og myndir", ""], ["timar", "Tímar", "timar"], ["tilbod", "Tilboð", ""], ["pantanir", "Pantanir", "pantanir"], ["stillingar", "Upplýsingar og stillingar", ""]];
   function verkView(p) {
     const stod = tr(() => STODUR().filter(s => !s.falin), []), si = stod.findIndex(s => s.n === p.stada), done = isVerkDone(p);
-    const late = !done && p.skiladagur && dTo(p.skiladagur) < 0, dl = p.skiladagur ? dTo(p.skiladagur) : null;
+    const late = !isVerkSkilad(p) && p.skiladagur && dTo(p.skiladagur) < 0, dl = p.skiladagur ? dTo(p.skiladagur) : null;
     const hrs = tr(() => faerslur().filter(e => e.verkefniId === p.id).reduce((a, e) => a + (+e.timar || 0), 0), 0), ak = +p.aklst || 0;
     const subs = p.undirverk || [], open = subs.filter(u => u.stada !== "Done");
     const fin = tr(() => can("fjarmal"), false), unb = fin ? tr(() => rkUnbilledKr(p.id), 0) : 0;
