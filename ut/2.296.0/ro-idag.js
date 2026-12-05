@@ -16,7 +16,11 @@
 
   /* ---------- Bíður mín ---------- */
   function bidur() {
-    const L = window.__roBM || [];
+    // Sama atriði getur komið tvisvar (t.d. tilboð sem er bæði ósvarað og útrunnið): ein lína á hvern áfangastað, stöðurnar sameinaðar
+    const L = []; const sj = new Map();
+    (window.__roBM || []).forEach(it => { const k = it.at, f = k && sj.get(k);
+      if (!f) { const c = Object.assign({}, it); L.push(c); if (k) sj.set(k, c); return; }
+      f.sub = [f.sub, it.sub].filter(Boolean).join(" · "); f.late = f.late || it.late; f.warn = f.warn || it.warn; f.dark = f.dark || it.dark; });
     const hringur = it => it.late ? "ro-bad" : it.dark ? "ro-half" : it.warn ? "ro-wait" : "";
     const rows = L.slice(0, BM_MAX).map(it => `<div class="ro-row ro-bm" ${it.at} role="button" tabindex="0"><span class="ro-st ${hringur(it)}"></span><span><b>${E(it.title)}</b><small>${E([it.tag, it.sub].filter(Boolean).join(" · "))}</small></span>
       <span class="ro-end ro-akt">${it.fela ? `<button type="button" class="ro-btn ro-t" data-act="bmfela:${E(it.fela)}">Ekki núna</button>` : ""}<button type="button" class="ro-btn" ${it.at}>${E(it.verb)}</button></span></div>`).join("");

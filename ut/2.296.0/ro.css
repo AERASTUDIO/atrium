@@ -12,7 +12,7 @@ html.ro {
   --ro-sel: #D9DCE3;         /* virkur liður í stiku */
   --ro-ink: #111418;
   --ro-ink2: #50555E;        /* grár texti (7,5:1 á hvítu) */
-  --ro-ink3: #6E6E73;        /* daufur texti, talnamerki (5,1:1 á hvítu; verkstjóri 4.12.2026). ink2 dekkri svo stigveldið haldist */
+  --ro-ink3: #606066;        /* daufur texti, talnamerki: ≥ 4,5:1 á öllum flötum (6,3 hvítt · 4,9 fill · 4,6 sel; Dagur 5.12.2026). ink2 dekkri svo stigveldið haldist */
   --ro-line: #E5E5EA;        /* línur milli raða */
   --ro-ring: #C7C7CC;        /* tómur stöðuhringur */
   /* Palletta A · Fjörður (ákvörðun Dags 4.12.2026): dempaðir kaldir tónar, sami ljósstyrkur og mettun (OKLCH L .56, C .055) */
@@ -1049,3 +1049,49 @@ html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body :is(
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body :is(input, select, textarea):focus-visible { outline-offset: 0 !important; }
 /* Minni hreyfing: tilkynningaspjaldið (u2d.css: u2drw/u2fd) og blaðið í síma (smsheet) runnu inn þó notandinn bæði um minni hreyfingu – birtist nú strax */
 @media (prefers-reduced-motion: reduce) { html.ro:not(#ra):not(#rb):not(#rc) body :is(.adrw, .adscrim, #sheetwrap .sheet) { animation: none !important; } }
+
+/* ---------- Í dag › Fleiri einingar (eldri einingar í .ro-eldra) sem Ró-spjöld; Mánuðurinn í Atrium (manadar.js) með Ró-lykiltölum ---------- */
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-idag-s .ro-eldri { display: flex !important; flex-direction: column !important; gap: var(--ro-s3) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-idag-s .ro-eldra > .card { margin: 0 !important; padding: var(--ro-s4) !important; border: 0 !important; border-radius: var(--ro-r-grp) !important; background: var(--ro-card) !important; box-shadow: none !important; color: var(--ro-ink) !important; font-family: var(--ro-font) !important; }
+html.ro[data-theme="dark"]:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-idag-s .ro-eldra > .card { box-shadow: inset 0 0 0 .5px var(--ro-line) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-idag-s .ro-eldra > .card .uhch { display: flex; align-items: baseline; gap: var(--ro-s3); margin: 0 0 var(--ro-s3) !important; padding: 0 !important; border: 0 !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-idag-s .ro-eldra > .card .uhch h3 { margin: 0 !important; font: var(--ro-t-h) !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--ro-ink) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-idag-s .ro-eldra > .card .uhch .m { margin-left: auto; font: var(--ro-t-sub) !important; color: var(--ro-ink2) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-idag-s .mncard .mngrid { gap: var(--ro-s2) !important; margin: 0 !important; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-idag-s .mncard .mnk { padding: var(--ro-s3) 14px; border-radius: var(--ro-r-ctl); background: var(--ro-bg); }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-idag-s .mncard .mnk b { order: 2; font: var(--ro-t-num) !important; font-variant-numeric: tabular-nums; color: var(--ro-ink) !important; white-space: nowrap; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-idag-s .mncard .mnk span { order: 1; font: var(--ro-t-cap) !important; color: var(--ro-ink2) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-idag-s .mncard .mnk small { order: 3; margin-top: 2px; font: 500 12px/1.3 var(--ro-font) !important; color: var(--ro-ink3) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-idag-s .mncard .mnk small.up { color: var(--ro-good) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-idag-s .mncard .mnk small.dn { color: var(--ro-late) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-idag-s .mncard .mnspar { margin: var(--ro-s3) 0 0 !important; padding: 0 !important; border: 0 !important; font: var(--ro-t-sub) !important; color: var(--ro-ink2) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-idag-s .mncard .mnspar b { color: var(--ro-ink) !important; font-weight: 600 !important; }
+/* Dagurinn í dag (samantekt.js, frá kl. 15): tvær línur og listi morgundagsins sem Ró-línur með klukku eins og Dagurinn */
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-idag-s .smtk .smtl { margin: 0 0 var(--ro-s2) !important; font: var(--ro-t-body) !important; color: var(--ro-ink2) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-idag-s .smtk .smtl b { color: var(--ro-ink) !important; font-weight: 600 !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-idag-s .smtk .smtw { color: var(--ro-warn) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-idag-s .smtk .smtm { margin-top: var(--ro-s2); border-radius: var(--ro-r-ctl); background: var(--ro-bg); overflow: hidden; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-idag-s .smtk .smtm > div { display: flex; gap: var(--ro-s3); align-items: baseline; padding: 10px 14px; border-bottom: .5px solid var(--ro-line); font: 500 14px/1.3 var(--ro-font); color: var(--ro-ink); }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-idag-s .smtk .smtm > div:last-child { border-bottom: 0; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-idag-s .smtk .smtm > div > span { flex: none; min-width: 44px; font: 400 13px/1.3 var(--ro-font); font-variant-numeric: tabular-nums; color: var(--ro-ink2); }
+/* Breiður skjár: Í dag nýtir breiddina (Dagur 5.12.2026 – hægri þriðjungur var tómur á 2000+ px) */
+@media (min-width: 1700px) { html.ro .ro-idag-s { max-width: 1480px; } }
+
+/* ---------- Flipar undir fyrirsögn (Dagur 5.12.2026) ----------
+   Yfirlit (tilboða, verkefna, tíma, reikninga), Færslur og Skýrslur höfðu flipana í miðjum haus, en listarnir (.ro-seg) undir fyrirsögn.
+   Nú alls staðar undir fyrirsögn, 12 px bil, og aðalaðgerð efst til hægri í línu við fyrirsögnina. */
+@media (min-width: 1024px) {
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:is(.ro-tsv, .ro-yfv) > .uhead { align-items: flex-start !important; padding-bottom: 8px !important; }
+  /* 24 px frá flipum að efni, eins og í listunum */
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-tfv > .split > .splist > .phead { padding-bottom: 24px !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:is(.ro-tsv, .ro-yfv) > .uhead > .uhr { align-self: flex-start !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:is(.ro-tsv, .ro-yfv) > .uhead .phrow { flex-direction: column !important; align-items: flex-start !important; gap: var(--ro-s3) !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:is(.ro-tsv, .ro-yfv) > .uhead .phrow > .hdtabs { margin: 0 !important; align-self: flex-start !important; height: auto !important; min-height: 0 !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-tfv > .split > .splist > .phead .phrow { display: grid !important; grid-template-columns: 1fr auto !important; align-items: start !important; row-gap: var(--ro-s3) !important; }
+  /* .hdrow/.hashd hafa fasta hæð (46 px) – flipalínan bætist við, svo hæðin verður að fylgja innihaldinu */
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:is(.ro-tsv, .ro-yfv) > .uhead .phrow, html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-tfv > .split > .splist > .phead .phrow { height: auto !important; min-height: 0 !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:is(.ro-tsv, .ro-yfv) > .uhead .phrow > .hdtabs > button { height: 28px !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-tfv > .split > .splist > .phead .phrow > .ptitle { grid-area: 1 / 1 !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-tfv > .split > .splist > .phead .phrow > .btn { grid-area: 1 / 2 !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-tfv > .split > .splist > .phead .phrow > .hdtabs { grid-area: 2 / 1 / 3 / 3 !important; justify-self: start !important; margin: 0 !important; }
+}
