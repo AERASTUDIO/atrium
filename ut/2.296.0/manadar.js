@@ -33,7 +33,8 @@
   }
   window.manadarTolur = k => tolur(rng(k || 1));
   const svTxt = m => m == null ? "–" : m < 60 ? Math.round(m) + " mín." : m < 1440 ? kom(Math.round(m / 6) / 10) + " klst." : kom(Math.round(m / 144) / 10) + " dagar";
-  function br(nu, adur, minna) { if (nu == null || adur == null || !adur) return ""; const p = Math.round((nu - adur) / adur * 100); if (!p) return `<small>sama og áður</small>`;
+  // Samanburður aðeins þegar hann segir eitthvað: bæði tímabil með minnst 3 (annars verður t.d. 0 á móti 2 „−100 %“ í rauðu)
+  function br(nu, adur, minna, lagm) { if (nu == null || adur == null || !adur) return ""; if (lagm && (nu < lagm || adur < lagm)) return ""; const p = Math.round((nu - adur) / adur * 100); if (!p) return `<small>sama og áður</small>`;
     const gott = minna ? p < 0 : p > 0; return `<small class="${gott ? "up" : "dn"}">${p > 0 ? "+" : "−"}${Math.abs(p)} %</small>`; }
   function spjald(allt) {
     if (!tr(() => !window.can || can("fjarmal"), false) || !window.salaAPI) return "";
@@ -42,10 +43,10 @@
     if (!A.er && !A.sent && !A.nRk) return "";
     const k = (v, l, s) => `<div class="mnk"><b style="font-size:var(--mnb,26px);font-weight:500;line-height:1.15">${v}</b><span>${E(l)}</span>${s || ""}</div>`;
     return `<section class="card ucard mncard"><div class="uhch"><h3>${E(MN[r.m].replace(/^./, c => c.toUpperCase()))} í Atrium</h3><span class="m">borið saman við ${E(MN[rng(2).m])}</span></div>
-      <div class="mngrid">${k(String(A.er), A.er === 1 ? "erindi" : "erindi", br(A.er, B.er))}${k(svTxt(A.svar), "svartími (miðgildi)", A.nSvar >= 3 ? br(A.svar, B.svar, 1) : "")}
-      ${k(String(A.sent), A.sent === 1 ? "tilboð sent" : "tilboð send", br(A.sent, B.sent))}${k(A.hlut == null ? "–" : A.hlut + " %", "tilboða samþykkt", "")}
+      <div class="mngrid">${A.er || B.er ? k(String(A.er), "erindi", br(A.er, B.er, 0, 3)) : ""}${A.svar != null ? k(svTxt(A.svar), "svartími (miðgildi)", A.nSvar >= 3 ? br(A.svar, B.svar, 1) : "") : ""}
+      ${k(String(A.sent), A.sent === 1 ? "tilboð sent" : "tilboð send", br(A.sent, B.sent, 0, 3))}${A.hlut != null ? k(A.hlut + " %", "tilboða samþykkt", "") : ""}
       ${k(E(mkr(A.samKr)), "samþykkt án VSK", br(A.samKr, B.samKr))}${k(E(mkr(A.rk)), "rukkað", br(A.rk, B.rk))}</div>
-      <p class="mnspar"><b>Um ${A.spar} klst.</b> sparaðar í ${E(MN[r.m])} – áætlun út frá sjálfvirkri flokkun erinda, tillögum Hugins, pöntunum úr tilboðum, samþykki á netinu og reikningsdrögum.</p></section>`;
+      ${A.spar > 0 ? `<p class="mnspar"><b>Um ${A.spar} klst.</b> sparaðar í ${E(MN[r.m])} – áætlun út frá sjálfvirkri flokkun erinda, tillögum Hugins, pöntunum úr tilboðum, samþykki á netinu og reikningsdrögum.</p>` : ""}</section>`;
   }
   window.manadarSkyrsla = () => spjald(1);
   Object.assign(window.IDAG_EXT = window.IDAG_EXT || {}, { manudur: ["Mánuðurinn í Atrium", "Fyrstu 10 daga mánaðar: erindi, svartími, tilboð og rukkað í síðasta mánuði (aðeins admin)", 3, () => spjald(0), 1] });
