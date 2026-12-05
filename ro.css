@@ -1130,3 +1130,14 @@ html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerf
   html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-uvv .splist > .llist:last-child, html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-uvv .splist > .links:last-child { margin-bottom: 32px !important; }
 }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-uvv .splist > label:has(> #undirfilter) { white-space: nowrap; }
+
+/* ---------- Leit inni í lista í síma (ro-listaleit.js, 5.12.2026) ----------
+   Leitarhnappur í haus listans (sama stærð og bjallan), reiturinn undir hausnum og staðan („Leitað í öllum stöðum · N fundust“) undir honum. */
+.ro-skjar > .ro-head .ro-lsq { width: 36px; min-width: 36px; height: 36px; padding: 0; display: inline-flex; align-items: center; justify-content: center; color: var(--ro-ink2); }
+.ro-skjar > .ro-head .ro-lsq[aria-expanded="true"] { background: var(--ro-fill); color: var(--ro-ink); }
+.ro-lsf { margin: 0 0 var(--ro-s3); }
+.ro-lsf .ro-search { height: 40px; padding: 0 12px; gap: 8px; }
+.ro-lsf .ro-search svg { width: 16px; height: 16px; }
+.ro-lsn { font: var(--ro-t-sub); color: var(--ro-ink2); margin: calc(-1 * var(--ro-s2)) 0 var(--ro-s3); }
+.ro-lsn:empty { display: none; }
+.ro-lsf input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }   /* hnappurinn í hausnum lokar og hreinsar */
