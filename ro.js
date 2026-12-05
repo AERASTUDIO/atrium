@@ -182,6 +182,10 @@
     if (on && !tolvuMq.matches) document.querySelectorAll("#view:not(.ro-v) .smhr").forEach(h => {
       h.querySelectorAll(":scope > .smib.gr:not(.smbell):not(.ro-plusctx)").forEach(b => {
         if (/u1MarkSeen/.test(b.getAttribute("onclick") || "")) { b.classList.remove("gr"); b.innerHTML = IC_HAK_S; return; }
+        // Póstur: „+“ skrifar nýjan póst (openFab › poCompose) – án Microsoft-tengingar getur hann það ekki og víkur fyrir almenna „+ Nýtt“
+        if (b.getAttribute("data-act") === "fabnew" && (() => { try { return tab === "postur"; } catch (e) { return false; } })()) {
+          let ms = false; try { ms = !!window.MS?.on?.(); } catch (e) {}
+          if (!ms) { b.remove(); return; } b.setAttribute("aria-label", "Nýr póstur"); b.title = "Nýr póstur"; }
         b.classList.add("ro-plusctx"); });
       const ctx = h.querySelector(":scope > .ro-plusctx");
       if (ctx) { h.querySelector(":scope > .ro-plushd")?.remove(); if (ctx !== h.lastElementChild) h.append(ctx); }
