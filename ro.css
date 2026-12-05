@@ -1157,3 +1157,18 @@ html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerf
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-ltv #leitres > .llist > .lrow .chev { color: var(--ro-ink3) !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-ltv #leitres > .btn { min-height: 32px !important; height: auto !important; margin-top: var(--ro-s2) !important; border: 0 !important; border-radius: var(--ro-r-btn) !important; background: var(--ro-fill) !important; box-shadow: none !important; color: var(--ro-ink) !important; font: var(--ro-t-ctl) !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-ltv :is(#leitres > .empty, .hint) { padding: var(--ro-s4) !important; border: 0 !important; border-radius: var(--ro-r-grp) !important; background: var(--ro-card) !important; box-shadow: none !important; font: var(--ro-t-body) !important; color: var(--ro-ink2) !important; }
+
+/* ---------- Ein breiddarregla (Skjáyfirferð 5.12, D1) ----------
+   Áður þrjár reglur á breiðum skjá: Ró-listar 1180 px, Í dag 1180/1480 px, eldri yfirlit og Stillingar alla breiddina, og bjallan ein lengst til hægri.
+   Nú: allt efni í einum ramma – efni #view nær mest --ro-max (auk 2 × 32 px bólstrunar), vinstrijafnað við stikuna – og bjallan situr innan rammans.
+   Listar og Í dag fylla rammann (ekkert sér hámark). Undir ~1800 px glugga breytist ekkert (ramminn er breiðari en skjárinn). */
+html.ro { --ro-max: 1480px; }
+@media (min-width: 1024px) {
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view { max-width: var(--ro-max) !important; }   /* #view er content-box með 32 px bólstrun */
+  html.ro { --ro-frame-r: calc(100vw - var(--ro-side-w) - 8px - var(--ro-max) - 64px); }   /* bil frá hægri brún rammans að brún gluggans (neikvætt undir ~1800 px) */
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #u2bell { right: max(24px, calc(var(--ro-frame-r) + 14px)) !important; }
+  /* Opið hliðarspjald: bjallan í hnapparöð spjaldsins eins og áður (u4.css: right 56 px), færð inn með rammanum á breiðum skjá */
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi:not(.smdet):has(#view .split:not(.nodet) > .spdet) #u2bell { right: max(56px, calc(var(--ro-frame-r) + 46px)) !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi:not(.smdet):has(#view .split:not(.nodet) > .spdet .u2emp) #u2bell { right: max(24px, calc(var(--ro-frame-r) + 14px)) !important; }
+  html.ro .ro-pantanir, html.ro .ro-idag-s { max-width: none; }
+}
