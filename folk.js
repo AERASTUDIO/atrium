@@ -35,9 +35,11 @@
       if (f && f >= ti && f <= til) D.push({ d: f, k: "Afhending", t: (P.nr || "") + " " + (P.heiti || ""), s: P.vidskiptavinur || "", o: "tb:" + P.id });
       if (t && t !== f && t >= ti && t <= til) D.push({ d: t, k: "Skil", t: (P.nr || "") + " " + (P.heiti || ""), s: P.vidskiptavinur || "", o: "tb:" + P.id }); });
     const verk = tr(() => verkefni(), []).filter(p => !tr(() => isDone(p), false) && (p.starfsmenn || []).some(x => (x.sk || x) === sk));
-    verk.forEach(p => { const f = day(p.timabilFra || p.vidburdur), t = day(p.timabilTil || p.skil);
-      if (f && f >= ti && f <= til) D.push({ d: f, k: "Verkefni", t: (p.nr || "") + " " + (p.stutt || p.nafn || ""), s: "Hefst", o: "verk:" + p.id });
-      if (t && t !== f && t >= ti && t <= til) D.push({ d: t, k: "Verkefni", t: (p.nr || "") + " " + (p.stutt || p.nafn || ""), s: "Skil", o: "verk:" + p.id }); });
+    // Skjáyfirferð 5.12 A21: reiturinn heitir skiladagur (ekki skil) – áður birtist viðburðardagurinn sem „Hefst“ og skilin aldrei.
+    // Hver dagur fær það sem gerist þann dag (Hefst, Viðburður, Lýkur, Skil); sami dagur sameinaður („Viðburður · Skil“).
+    verk.forEach(p => { const M = new Map(), add = (x, l) => { const d0 = day(x); if (d0 && d0 >= ti && d0 <= til) M.set(d0, [...(M.get(d0) || []), l].filter((v, i, a) => a.indexOf(v) === i)); };
+      add(p.timabilFra, "Hefst"); add(p.vidburdur, "Viðburður"); if (day(p.timabilTil) !== day(p.timabilFra)) add(p.timabilTil, "Lýkur"); add(p.skiladagur, "Skil");
+      M.forEach((L, d0) => D.push({ d: d0, k: "Verkefni", t: (p.nr || "") + " " + (p.stutt || p.nafn || ""), s: L.join(" · "), o: "verk:" + p.id })); });
     tr(() => S.fundir || [], []).forEach(f => { const d0 = day(f.date); if (!d0 || d0 < ti || d0 > til) return;
       const att = tr(() => window.fbAtt ? fbAtt(f) : (f.attendees || []), []); if (!att.some(a => lc(a.netfang || a.email) === em) && lc(f.stofnad_af) !== em) return;
       D.push({ d: d0, k: "Fundur", t: f.name || "Fundur", s: tr(() => hhmm(f.date), "") ? "kl. " + hhmm(f.date) : "", o: "fund:" + f.id }); });
