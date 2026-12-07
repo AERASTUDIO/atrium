@@ -1,0 +1,161 @@
+/* N3 – útlitsprófun á dev (Dagur 7.12.2026). Gildir aðeins þegar html hefur bæði .ro og .n3 (?utlit=n3 á tækinu, ?utlit=0 slekkur).
+   Ákvarðanir (yfirferð skjá fyrir skjá, 7.12.2026):
+   - Litir N3 · Grafít + blátt: aðallitur #3A4A7A (dökkt #A6B4E8), borði #17191F með glóð (GL1: glóðin ræður í borðanum, dauf í stiku og bakgrunni).
+   - Stika: fljótandi (12 px frá brúnum, 20 px horn), eins í ljósu og dökku, liturinn rís upp neðst (G1). Neðri stika í síma eins.
+   - Hlutalitir: flís = hluti (tegund), staða aðeins í texta. Mitt indigó, Pantanir grænt, Tilboð rafgult, Reikningar blátt, Erindi rós, Skrár grátt.
+   - Flokkar verkefna: mjó rönd + grár texti, aldrei á sömu línu og flís (regla A). Svið (Leiga, Sala, Þjónusta) eru grá.
+   - Bakgrunnur B4: litbrigði ofan frá (ljóst #E4E7F1 → #F2F2F5; dökkt dauft #1A1D2A → #14161D), á föstu lagi (iOS virðir ekki background-attachment: fixed).
+   - Dökkt: kaldur grár #14161D, spjöld #1C1F28.
+   Letur er óbreytt (í bið). */
+
+/* ---------- Tákn ---------- */
+html.ro.n3 {
+  --ro-bg: #F2F2F5;
+  --ro-card: #FFFFFF;
+  --ro-fill: #E9EAF0;
+  --ro-sel: #E1E4EF;
+  --ro-line: #E6E8EF;
+  --ro-acc: #4A5C9A;
+  --ro-pri: #3A4A7A;
+  --ro-on-pri: #FFFFFF;
+  --ro-vbg: transparent;              /* #view (ro.js) – bakgrunnslagið sést í gegn */
+  --ro-r-grp: 18px;
+  --ro-side-w: 252px;                 /* 12 px bil + 228 px stika + 12 px bil */
+  --n3-sh: 0 1px 3px rgba(15, 27, 45, .06);
+  --n3-bord: #17191F;
+  /* hlutalitir: litur og ljós grunnur flísar */
+  --n3-mitt: #4A5C9A;  --n3-mitt-t: #E7EAF6;
+  --n3-pant: #2E7A6B;  --n3-pant-t: #E3F1EE;
+  --n3-tilb: #B4692A;  --n3-tilb-t: #FBEFE3;
+  --n3-reik: #3F6FA8;  --n3-reik-t: #E4EDF8;
+  --n3-erin: #B0487A;  --n3-erin-t: #F8E6EF;
+  --n3-skra: #5E6976;  --n3-skra-t: #E9ECF0;
+}
+html.ro.n3[data-theme="dark"] {
+  --ro-bg: #14161D;
+  --ro-card: #1C1F28;
+  --ro-fill: #262A35;
+  --ro-sel: #2C3140;
+  --ro-line: #2A2E3A;
+  --ro-ring: #3A3F4D;
+  --ro-acc: #B3BEEC;
+  --ro-pri: #A6B4E8;
+  --ro-on-pri: #101116;
+  --ro-on-acc: #101116;
+  --n3-sh: 0 0 0 1px #262A35;
+  --n3-bord: #1A1C26;
+  --n3-mitt: #A6B4E8;  --n3-mitt-t: #1F2440;
+  --n3-pant: #7FD1BF;  --n3-pant-t: #173430;
+  --n3-tilb: #F0B27A;  --n3-tilb-t: #3A2A18;
+  --n3-reik: #8DB4E6;  --n3-reik-t: #1A2A40;
+  --n3-erin: #F08FBD;  --n3-erin-t: #3A1C2B;
+  --n3-skra: #AEB8C6;  --n3-skra-t: #232A33;
+}
+
+/* ---------- Bakgrunnur: fast lag undir öllu ---------- */
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) body { background: transparent !important; }
+html.ro.n3 body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(to bottom, #E4E7F1 0, #EDEFF5 360px, #F2F2F5 900px);
+}
+html.ro.n3[data-theme="dark"] body::before { background: linear-gradient(to bottom, #1A1D2A 0, #171A23 360px, #14161D 900px); }
+
+/* ---------- Hlutalitur eftir lykli hlutans (data-ro-k: stika, neðri stika, flísar í listum) ---------- */
+html.ro.n3 [data-ro-k] { --n3c: var(--n3-skra); --n3t: var(--n3-skra-t); }
+html.ro.n3 [data-ro-k="heim"], html.ro.n3 [data-ro-k="timar"], html.ro.n3 [data-ro-k="dagatal"] { --n3c: var(--n3-mitt); --n3t: var(--n3-mitt-t); }
+html.ro.n3 [data-ro-k="pantanir"] { --n3c: var(--n3-pant); --n3t: var(--n3-pant-t); }
+/* Verkefni: indigó þar sem Pantanir eru líka (Sonik, demo); í sæti Pantana og í lit þeirra þar sem Pantanir eru ekki (AERA) */
+html.ro.n3 [data-ro-k="verkefni"] { --n3c: var(--n3-mitt); --n3t: var(--n3-mitt-t); }
+html.ro.n3:not(:has(.ro-side [data-ro-k="pantanir"], .ro-tabbar [data-ro-k="pantanir"])) [data-ro-k="verkefni"] { --n3c: var(--n3-pant); --n3t: var(--n3-pant-t); }
+html.ro.n3 [data-ro-k="tilbod"] { --n3c: var(--n3-tilb); --n3t: var(--n3-tilb-t); }
+html.ro.n3 [data-ro-k="fjarmal"] { --n3c: var(--n3-reik); --n3t: var(--n3-reik-t); }
+html.ro.n3 [data-ro-k="postur"], html.ro.n3 [data-ro-k="spjall"] { --n3c: var(--n3-erin); --n3t: var(--n3-erin-t); }
+
+/* ---------- Vinstri stika: fljótandi, dökk, eins í ljósu og dökku ---------- */
+html.ro.n3 .ro-side {
+  inset: 12px auto 12px 12px; width: calc(var(--ro-side-w) - 24px);
+  padding-top: calc(var(--ro-s4) + env(safe-area-inset-top, 0px));
+  border: 0; border-radius: 20px;
+  background: linear-gradient(to top, rgba(122, 100, 200, .26) 0%, rgba(80, 100, 180, .12) 30%, transparent 60%), #16171E;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .07), 0 10px 30px rgba(15, 17, 30, .18);
+  /* tákn innan stikunnar: ljós texti á dökku, óháð þema */
+  --ro-ink: #E6EAF2; --ro-ink2: #A3AEC2; --ro-ink3: #8D99AE;
+  --ro-fill: #23252E; --ro-sel: rgba(255, 255, 255, .08); --ro-line: rgba(255, 255, 255, .08);
+  --ro-acc: #B3BEEC; --ro-pri: #A6B4E8; --ro-on-pri: #101116;
+  /* dökku hlutalitirnir í stikunni (í báðum þemum) */
+  --n3-mitt: #A6B4E8; --n3-pant: #7FD1BF; --n3-tilb: #F0B27A; --n3-reik: #8DB4E6; --n3-erin: #F08FBD; --n3-skra: #AEB8C6;
+  color: var(--ro-ink);
+}
+html.ro.n3 .ro-side .ro-item { color: #C9D3E3; }
+html.ro.n3 .ro-side .ro-item[aria-current="page"] { background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1px rgba(166, 180, 232, .25); color: #FFFFFF; }
+html.ro.n3 .ro-side .ro-item:hover:not([aria-current="page"]) { background: rgba(255, 255, 255, .05); }
+html.ro.n3 .ro-side .ro-dot { width: 24px; height: 24px; border-radius: 7px; background: color-mix(in srgb, var(--n3c, var(--n3-skra)) 22%, transparent); color: var(--n3c, var(--n3-skra)); }
+html.ro.n3 .ro-side .ro-dot svg { width: 14px; height: 14px; }
+html.ro.n3 .ro-side .ro-brand b { color: #FFFFFF; }
+
+/* ---------- Neðri stika í síma: sama fljótandi dökka stikan ---------- */
+@media (max-width: 1023px) {
+  html.ro.n3 .ro-tabbar {
+    left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    padding: 6px var(--ro-s2) 6px; border: 0; border-radius: 22px;
+    background: linear-gradient(to top, rgba(122, 100, 200, .26), rgba(80, 100, 180, .1) 60%, transparent), #16171E;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, .07), 0 10px 30px rgba(15, 17, 30, .25);
+  }
+  html.ro.n3 .ro-tab { color: #9AA6BA; }
+  html.ro.n3 .ro-tab[aria-current="page"] { color: #FFFFFF; }
+  html.ro.n3 .ro-tab[aria-current="page"] svg { color: #A6B4E8; }
+  html.ro.n3 .ro-tab .ro-badge { background: #A6B4E8; color: #101116; }
+  html.ro.n3 .ro-sheet { bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* ---------- Spjöld ---------- */
+html.ro.n3 .ro-grp, html.ro.n3 .ro-stat { border-radius: var(--ro-r-grp); box-shadow: var(--n3-sh); }
+html.ro.n3[data-theme="dark"] .ro-grp, html.ro.n3[data-theme="dark"] .ro-stat { box-shadow: var(--n3-sh); }
+html.ro.n3 .ro-btn.ro-p { background: var(--ro-pri); color: var(--ro-on-pri); }
+
+/* ---------- Í dag: lágur borði (C2) ---------- */
+html.ro.n3 .ro-head.n3-hd { justify-content: flex-end; margin-bottom: var(--ro-s3); }
+.n3-hero {
+  position: relative; overflow: hidden; display: flex; align-items: center; gap: var(--ro-s5);
+  margin: 0 0 var(--ro-s5); padding: 22px 26px; border-radius: 22px; color: #FFFFFF; font-family: var(--ro-font);
+  background:
+    radial-gradient(45% 130% at 86% 0%, rgba(80, 110, 190, .75), transparent 70%),
+    radial-gradient(40% 130% at 100% 100%, rgba(140, 110, 200, .7), transparent 70%),
+    var(--n3-bord, #17191F);
+}
+.n3-hx { flex: 1; min-width: 0; }
+.n3-dt { font: var(--ro-t-sub); color: rgba(255, 255, 255, .75); }
+.n3-kv { margin: 4px 0; font: 500 28px/1.15 var(--ro-font); letter-spacing: -.01em; }
+.n3-ln { font: var(--ro-t-body); font-size: 15px; color: rgba(255, 255, 255, .88); }
+.n3-tolur { display: flex; gap: var(--ro-s3); flex: none; }
+.n3-tala { display: block; min-width: 0; padding: 10px 14px; border: 0; border-radius: 14px; background: rgba(255, 255, 255, .14); color: #FFFFFF; text-align: left; font-family: var(--ro-font); cursor: pointer; }
+.n3-tala:hover { background: rgba(255, 255, 255, .2); }
+.n3-tala:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 1px; }
+.n3-tala small { display: block; font: var(--ro-t-cap); color: rgba(255, 255, 255, .8); white-space: nowrap; }
+.n3-tala b { display: block; margin-top: 2px; font: var(--ro-t-num); font-size: 20px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 760px) {
+  .n3-hero { display: block; padding: 20px; }
+  .n3-kv { font-size: 26px; }
+  .n3-tolur { margin-top: var(--ro-s4); gap: var(--ro-s2); }
+  .n3-tala { flex: 1; padding: 10px 12px; }
+  .n3-tala small { font-size: 11px; }
+  .n3-tala b { font-size: 16px; }
+}
+
+/* ---------- Flís: tegund línu (hluti), staða aðeins í texta ---------- */
+.n3-ic { width: 38px; height: 38px; border-radius: 12px; flex: none; display: grid; place-items: center; background: var(--n3t, var(--n3-skra-t)); color: var(--n3c, var(--n3-skra)); font: 700 14px/1 var(--ro-font); }
+.n3-ic svg { width: 18px; height: 18px; }
+html.ro.n3 .ro-row.ro-bm { column-gap: 14px; padding-top: 10px; padding-bottom: 10px; }
+
+/* ---------- Flokkar verkefna (regla A): mjó rönd, aldrei með flís ---------- */
+html.ro.n3 .ro-row[data-ro-rl] { box-shadow: inset 3px 0 0 var(--ro-rl); }
+html.ro.n3[data-theme="dark"] .ro-row[data-ro-rl] { box-shadow: inset 3px 0 0 color-mix(in srgb, var(--ro-rl) 70%, #FFFFFF); }   /* rendur lýstar í dökku */
+
+/* ---------- Rammi skjásins hverfur: spjöldin standa beint á bakgrunninum (C2) ---------- */
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) body.kerfi #view.ro-v { box-shadow: none !important; border: 0 !important; }
+
+/* Aðgerðastika opins atriðis í síma (ro.css › .simact) situr ofan við fljótandi neðri stikuna */
+@media (max-width: 1023px) {
+  html.ro.n3:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg):not(#rh) body.kerfi #view.smdetv:not(.ro-pov) > .simact { bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important; }
+}
