@@ -9,7 +9,9 @@
    - Letur: Geist alls staðar (S4), hýst í appinu (fonts/web/Geist-*.woff2, breytilegt letur 100–900, OFL).
    - Form: mjúkt (H1) – spjöld 18 px, hnappar 10 px, flísar 12 px, borði 22 px, stika 20 px.
    - Áferð: fínt korn (A2) á borða og stiku.
-   - Tákn: litað línutákn án flísar í stiku (T4); línutákn í flís aðeins þar sem hlutar blandast (T1: Bíður mín, leit, bjalla). */
+   - Tákn: litað línutákn án flísar í stiku (T4); línutákn í flís aðeins þar sem hlutar blandast (T1: Bíður mín, leit, bjalla).
+   - Textar: þétt (X4) – síðufyrirsögn og kveðja 26 px, fyrirsagnir hópa 15 px, línur 13,5 px, undirtexti 12 px, flísar 32 px.
+     Línur halda 44 px lágmarkshæð í síma (snertiflötur); 40 px í tölvu. */
 @font-face { font-family: "Geist"; font-style: normal; font-weight: 100 900; font-display: swap; src: url(fonts/web/Geist-latin.woff2) format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Geist"; font-style: normal; font-weight: 100 900; font-display: swap; src: url(fonts/web/Geist-latin-ext.woff2) format("woff2");
@@ -26,6 +28,10 @@ html.ro.n3 {
   --ro-pri: #3A4A7A;
   --ro-on-pri: #FFFFFF;
   --ro-vbg: transparent;
+  --ro-t-title: 600 26px/1.15 var(--ro-font);
+  --ro-t-h: 600 15px/1.3 var(--ro-font);
+  --ro-t-row: 500 13.5px/1.3 var(--ro-font);
+  --ro-t-sub: 400 12px/1.35 var(--ro-font);
   --ro-font: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   --n3-korn: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");              /* #view (ro.js) – bakgrunnslagið sést í gegn */
   --ro-r-grp: 18px;
@@ -128,7 +134,7 @@ html.ro.n3 .ro-btn.ro-p { background: var(--ro-pri); color: var(--ro-on-pri); }
 html.ro.n3 .ro-head.n3-hd { justify-content: flex-end; margin-bottom: var(--ro-s3); }
 .n3-hero {
   position: relative; overflow: hidden; display: flex; align-items: center; gap: var(--ro-s5);
-  margin: 0 0 var(--ro-s5); padding: 22px 26px; border-radius: 22px; color: #FFFFFF; font-family: var(--ro-font);
+  margin: 0 0 var(--ro-s5); padding: 16px 22px; border-radius: 22px; color: #FFFFFF; font-family: var(--ro-font);
   background:
     radial-gradient(45% 130% at 86% 0%, rgba(80, 110, 190, .75), transparent 70%),
     radial-gradient(40% 130% at 100% 100%, rgba(140, 110, 200, .7), transparent 70%),
@@ -136,8 +142,8 @@ html.ro.n3 .ro-head.n3-hd { justify-content: flex-end; margin-bottom: var(--ro-s
 }
 .n3-hx { flex: 1; min-width: 0; }
 .n3-dt { font: var(--ro-t-sub); color: rgba(255, 255, 255, .75); }
-.n3-kv { margin: 4px 0; font: 500 28px/1.15 var(--ro-font); letter-spacing: -.01em; }
-.n3-ln { font: var(--ro-t-body); font-size: 15px; color: rgba(255, 255, 255, .88); }
+.n3-kv { margin: 2px 0; font: 600 26px/1.15 var(--ro-font); letter-spacing: -.015em; }
+.n3-ln { font: var(--ro-t-body); font-size: 14px; color: rgba(255, 255, 255, .88); }
 .n3-tolur { display: flex; gap: var(--ro-s3); flex: none; }
 .n3-tala { display: block; min-width: 0; padding: 10px 14px; border: 0; border-radius: 14px; background: rgba(255, 255, 255, .14); color: #FFFFFF; text-align: left; font-family: var(--ro-font); cursor: pointer; }
 .n3-tala:hover { background: rgba(255, 255, 255, .2); }
@@ -145,8 +151,8 @@ html.ro.n3 .ro-head.n3-hd { justify-content: flex-end; margin-bottom: var(--ro-s
 .n3-tala small { display: block; font: var(--ro-t-cap); color: rgba(255, 255, 255, .8); white-space: nowrap; }
 .n3-tala b { display: block; margin-top: 2px; font: var(--ro-t-num); font-size: 20px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 @media (max-width: 760px) {
-  .n3-hero { display: block; padding: 20px; }
-  .n3-kv { font-size: 26px; }
+  .n3-hero { display: block; padding: 16px 18px; }
+  .n3-kv { font-size: 24px; }
   .n3-tolur { margin-top: var(--ro-s4); gap: var(--ro-s2); }
   .n3-tala { flex: 1; padding: 10px 12px; }
   .n3-tala small { font-size: 11px; }
@@ -154,9 +160,10 @@ html.ro.n3 .ro-head.n3-hd { justify-content: flex-end; margin-bottom: var(--ro-s
 }
 
 /* ---------- Flís: tegund línu (hluti), staða aðeins í texta ---------- */
-.n3-ic { width: 38px; height: 38px; border-radius: 12px; flex: none; display: grid; place-items: center; background: var(--n3t, var(--n3-skra-t)); color: var(--n3c, var(--n3-skra)); font: 700 14px/1 var(--ro-font); }
-.n3-ic svg { width: 18px; height: 18px; }
-html.ro.n3 .ro-row.ro-bm { column-gap: 14px; padding-top: 10px; padding-bottom: 10px; }
+.n3-ic { width: 32px; height: 32px; border-radius: 10px; flex: none; display: grid; place-items: center; background: var(--n3t, var(--n3-skra-t)); color: var(--n3c, var(--n3-skra)); font: 700 14px/1 var(--ro-font); }
+.n3-ic svg { width: 16px; height: 16px; }
+html.ro.n3 .ro-row.ro-bm { column-gap: 12px; }
+@media (min-width: 1024px) { html.ro.n3 { --ro-row-h: 40px; } }
 
 /* ---------- Flokkar verkefna (regla A): mjó rönd, aldrei með flís ---------- */
 html.ro.n3 .ro-row[data-ro-rl] { box-shadow: inset 3px 0 0 var(--ro-rl); }
