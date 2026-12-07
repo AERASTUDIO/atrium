@@ -211,16 +211,22 @@ html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body #login .lval
 /* Merkið lárétt (Dagur 7.12.2026): orðmerkið hægra megin við táknið, bæði á opnunarskjá og innskráningu (sama lögun, svo ekkert stökk).
    Með merki fyrirtækisins (.lpair / .hasco2) er merkið þegar lárétt. */
 html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body #login .login-in > .llogo,
-html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) #splash:not(.hasco2) .spl-in { flex-direction: row !important; gap: 16px !important; }
+html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) #splash:not(.hasco2) .spl-in { flex-direction: row !important; gap: 24px !important; }
 html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body #login .login-in > .llogo .lmark,
-html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) #splash:not(.hasco2) .spl-in .lmark { width: 64px !important; height: 64px !important; }
+html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) #splash:not(.hasco2) .spl-in .lmark { width: 96px !important; height: 96px !important; }
 html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body #login .login-in > .llogo .lword,
-html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) #splash:not(.hasco2) .spl-in .lword { height: 44px !important; width: auto !important; }
+html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) #splash:not(.hasco2) .spl-in .lword { height: 66px !important; width: auto !important; }
 @media (max-width: 520px) {
   html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body #login .login-in > .llogo,
-  html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) #splash:not(.hasco2) .spl-in { gap: 12px !important; }
+  html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) #splash:not(.hasco2) .spl-in { gap: 14px !important; }
   html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body #login .login-in > .llogo .lmark,
-  html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) #splash:not(.hasco2) .spl-in .lmark { width: 52px !important; height: 52px !important; }
+  html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) #splash:not(.hasco2) .spl-in .lmark { width: 68px !important; height: 68px !important; }
   html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body #login .login-in > .llogo .lword,
-  html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) #splash:not(.hasco2) .spl-in .lword { height: 36px !important; }
+  html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) #splash:not(.hasco2) .spl-in .lword { height: 47px !important; }
 }
+/* Innskráning án „Velkomin“ og undirtexta (Dagur 7.12.2026): merkið stærra í staðinn. Textinn er falinn sjónrænt en ekki fjarlægður,
+   svo skjálesari fær enn fyrirsögnina (h1) og nafn fyrirtækisins. */
+html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body #login .login-in > .u4lh,
+html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body #login .login-in > p { position: absolute !important; width: 1px !important; height: 1px !important; margin: -1px !important; padding: 0 !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; clip-path: inset(50%) !important; white-space: nowrap !important; border: 0 !important; }
+html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body #login .login-in > .llogo,
+html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body #login .login-in > .lpair { margin-bottom: 36px !important; }
