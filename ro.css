@@ -1191,3 +1191,47 @@ html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerf
 /* ---------- Engir punktar í merkjum (Skjáyfirferð 5.12, F1) ----------
    u4.css setur lit-punkt (::before) framan við stöðumerki í listum (Erindi, Útleiga …). Ró/U3: engir punktar í merkjum – liturinn er í merkinu sjálfu. Sama svið og u4-reglan (aðeins .pill) – tákn í .upill (t.d. Nýlegt) haldast. */
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view :is(.lrow, .urow, .ubm) .pill:not(button)::before { content: none !important; display: none !important; }
+
+/* ---------- Vörulisti › Útleiga í Ró-formi (ro-utleiga.js, 7.12.2026) ----------
+   Haus, flokkasíur, „Afhendingar og skil“ og flipar fylgja eldri listum í Ró (#view.ro-elv hér að ofan). Hér: tímabilsstýring,
+   tímalínan sem Ró-spjald (fínar línur, helgar á fleti, Í dag með Ró-áherslu) og frátekið í Ró-litum. Innihald og virkni óbreytt. */
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-utv > .fsels .utl-nav { display: inline-flex !important; align-items: center !important; flex-wrap: nowrap !important; gap: var(--ro-s1) !important; margin: 0 var(--ro-s2) 0 0 !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-utv > .fsels .utl-nav > .btn { min-height: 30px !important; height: 30px !important; min-width: 30px !important; padding: 0 10px !important; border: 0 !important; border-radius: var(--ro-r-ctl) !important; background: var(--ro-fill) !important; box-shadow: none !important; color: var(--ro-ink) !important; font: var(--ro-t-ctl) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-utv > .fsels .utl-nav > .btn:active { transform: scale(.97) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-utv > .fsels .utl-per { margin: 0 0 0 var(--ro-s2) !important; font: var(--ro-t-ctl) !important; font-weight: 600 !important; color: var(--ro-ink) !important; white-space: nowrap; font-variant-numeric: tabular-nums; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-utv > .utl-wrap { margin: var(--ro-s2) 0 0 !important; border: 0 !important; border-radius: var(--ro-r-grp) !important; background: var(--ro-card) !important; box-shadow: none !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-utv table.utl { font: var(--ro-t-sub) !important; color: var(--ro-ink) !important; font-variant-numeric: tabular-nums; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-utv .utl :is(th, td) { border: 0 !important; border-bottom: .5px solid var(--ro-line) !important; color: var(--ro-ink); }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-utv .utl tbody tr:last-child > :is(th, td) { border-bottom: 0 !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-utv .utl thead th { padding-top: 10px !important; padding-bottom: 8px !important; font-weight: 600 !important; color: var(--ro-ink2) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-utv .utl thead th small, html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-utv .utl th.utl-h small { font: var(--ro-t-cap) !important; color: var(--ro-ink3) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-utv .utl th.utl-h { padding-left: 14px !important; background: var(--ro-card) !important; font-weight: 400 !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-utv .utl th.utl-h .plink { font: var(--ro-t-row) !important; color: var(--ro-ink) !important; text-decoration: none !important; cursor: pointer; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-utv .utl .helg { background: color-mix(in srgb, var(--ro-fill) 55%, var(--ro-card)) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-utv .utl thead th.idag { color: var(--ro-acc) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-utv .utl thead th.idag small { color: var(--ro-acc) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-utv .utl td.idag { box-shadow: inset 1.5px 0 0 var(--ro-acc), inset -1.5px 0 0 var(--ro-acc) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-utv .utl td:is(.hluti, .full, .yfir) { font-weight: 600 !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-utv :is(.utl td.hluti, .utl-k.hluti) { background: color-mix(in srgb, var(--ro-acc) 22%, var(--ro-card)) !important; color: var(--ro-ink) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-utv :is(.utl td.full, .utl-k.full) { background: var(--ro-acc) !important; color: var(--ro-on-acc) !important; }
+/* Meira frátekið en til er: árekstur sem þarf að leysa – rautt (ekki skraut), án strikamynsturs og útlínu */
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-utv :is(.utl td.yfir, .utl-k.yfir) { background: var(--ro-late) !important; color: var(--ro-on-late) !important; outline: 0 !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-utv .utl td[data-open]:hover { filter: brightness(.95); }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-utv > .utl-hint { margin: var(--ro-s2) var(--ro-s1) 0 !important; font: var(--ro-t-sub) !important; color: var(--ro-ink2) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-utv > .utl-hint .utl-k { width: 10px !important; height: 10px !important; border: 0 !important; border-radius: 3px !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-utv > .empty { padding: var(--ro-s4) !important; border: 0 !important; border-radius: var(--ro-r-grp) !important; background: var(--ro-card) !important; box-shadow: none !important; font: var(--ro-t-body) !important; color: var(--ro-ink2) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-utv > .llist > .lrow .ll b { font: 600 15px/1.1 var(--ro-font) !important; color: var(--ro-ink) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-utv > .llist > .lrow .ll small { font: var(--ro-t-cap) !important; color: var(--ro-ink3) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-utv > .llist > .lrow .lt .nr { font-weight: 500 !important; color: var(--ro-ink3) !important; letter-spacing: 0 !important; }
+/* Flipar undir fyrirsögn og aðalaðgerð í línu við hana, eins og í öðrum listum (Dagur 5.12.2026) */
+@media (min-width: 1024px) {
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-utv > .phead .phrow { display: grid !important; grid-template-columns: 1fr auto !important; align-items: start !important; row-gap: var(--ro-s3) !important; height: auto !important; min-height: 0 !important; padding-bottom: var(--ro-s2) !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-utv > .phead .phrow > .ptitle { grid-area: 1 / 1 !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-utv > .phead .phrow > .btn { grid-area: 1 / 2 !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-utv > .phead .phrow > .hdtabs { grid-area: 2 / 1 / 3 / 3 !important; justify-self: start !important; margin: 0 !important; }
+}
+@media (max-width: 1023px) {
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-utv > :is(.fsels, .utl-wrap, .utl-hint, .viewtitle, .llist, .empty) { margin-left: 0 !important; margin-right: 0 !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-utv > .fsels { flex-wrap: wrap !important; gap: var(--ro-s2) !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-utv > .fsels > :is(.utl-nav, .ro-chips) { flex: 1 1 100% !important; }
+}

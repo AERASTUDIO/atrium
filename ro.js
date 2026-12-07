@@ -115,8 +115,9 @@
     // Eldra CSS sýnir flipana með !important, svo þeir eru faldir með innfelldum stíl (gengur framar öllu í stílsíðum)
     // Aðeins þar sem listi með öllu er til (t.d. „Allar“); Vörulisti hefur engan slíkan og heldur flipunum sínum
     // Tölva: .hdtabs (data-act="tab:x"); sími: .smtrack (data-tab="x")
+    // Flipar Vörulistans á Útleigu og Yfirliti (ro-utleiga.js, data-ro-vl) eru Listi · Útleiga · Yfirlit, ekki sviðaflipar
     const K = b => b.dataset.tab || String(b.dataset.act || "").slice(4);
-    document.querySelectorAll(".hdtabs, .smtrack").forEach(h => { const bs = [...h.querySelectorAll("button[data-act^='tab:'], button[data-tab]")], ok = bs.some(b => !SV.has(K(b)));
+    document.querySelectorAll(".hdtabs:not([data-ro-vl]), .smtrack:not([data-ro-vl])").forEach(h => { const bs = [...h.querySelectorAll("button[data-act^='tab:'], button[data-tab]")], ok = bs.some(b => !SV.has(K(b)));
       bs.forEach(b => { const sv = ok && SV.has(K(b)); b.classList.toggle("ro-svid", sv); sv ? b.style.setProperty("display", "none", "important") : b.style.removeProperty("display"); });
       // Einn flipi eftir (t.d. „Allar“) segir ekkert – þá hverfur röðin
       bs.filter(b => !(ok && SV.has(K(b)))).length < 2 && ok ? h.style.setProperty("display", "none", "important") : h.style.removeProperty("display"); });
