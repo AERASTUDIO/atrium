@@ -115,8 +115,9 @@
     // Eldra CSS sýnir flipana með !important, svo þeir eru faldir með innfelldum stíl (gengur framar öllu í stílsíðum)
     // Aðeins þar sem listi með öllu er til (t.d. „Allar“); Vörulisti hefur engan slíkan og heldur flipunum sínum
     // Tölva: .hdtabs (data-act="tab:x"); sími: .smtrack (data-tab="x")
+    // Flipar Vörulistans á Útleigu og Yfirliti (ro-utleiga.js, data-ro-vl) eru Listi · Útleiga · Yfirlit, ekki sviðaflipar
     const K = b => b.dataset.tab || String(b.dataset.act || "").slice(4);
-    document.querySelectorAll(".hdtabs, .smtrack").forEach(h => { const bs = [...h.querySelectorAll("button[data-act^='tab:'], button[data-tab]")], ok = bs.some(b => !SV.has(K(b)));
+    document.querySelectorAll(".hdtabs:not([data-ro-vl]), .smtrack:not([data-ro-vl])").forEach(h => { const bs = [...h.querySelectorAll("button[data-act^='tab:'], button[data-tab]")], ok = bs.some(b => !SV.has(K(b)));
       bs.forEach(b => { const sv = ok && SV.has(K(b)); b.classList.toggle("ro-svid", sv); sv ? b.style.setProperty("display", "none", "important") : b.style.removeProperty("display"); });
       // Einn flipi eftir (t.d. „Allar“) segir ekkert – þá hverfur röðin
       bs.filter(b => !(ok && SV.has(K(b)))).length < 2 && ok ? h.style.setProperty("display", "none", "important") : h.style.removeProperty("display"); });
@@ -146,7 +147,7 @@
     const f = gogn ? window.roSkjair?.[t] : null, v = document.getElementById("view");
     if (!v) return;
     // Klasar eldri skjáa (ro-eldri) eru fjarlægðir fyrir hverja teikningu svo CSS þeirra fylgi ekki yfir á næsta skjá; krókurinn setur sinn aftur.
-    v.classList.remove("ro-elv", "ro-dgv", "ro-pov", "ro-spv", "ro-tmv", "ro-tfv", "ro-tsv", "ro-yfv", "ro-uvv", "ro-ltv");
+    v.classList.remove("ro-elv", "ro-dgv", "ro-pov", "ro-spv", "ro-tmv", "ro-tfv", "ro-tsv", "ro-yfv", "ro-uvv", "ro-ltv", "ro-utv");
     // Opið atriði í tölvu (tvískiptur skjár): Ró-listinn heldur sér vinstra megin í stað eldri listans; valin lína sem flötur.
     // Sömu data-open og áður, svo smellur opnar sama atriði. Spjaldið hægra megin (.spdet) er óbreytt.
     if (f && det && tolvuMq.matches) { const sl = v.querySelector(":scope > .split > .splist");
