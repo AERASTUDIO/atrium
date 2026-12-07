@@ -14,6 +14,38 @@
   const RO = new Set(["bidur", "dagurinn", "vikan"]);
   const BM_MAX = 6;
 
+  /* ---------- N3 (útlitsprófun 7.12.2026, aðeins með ?utlit=n3) ---------- */
+  const N3 = () => document.documentElement.classList.contains("n3");
+  // Hluti sem lína í Bíður mín leiðir á, lesinn úr áfangastaðnum (data-act="u1go:<flipi>:…") – sama lykill og stikan notar (data-ro-k)
+  const HLUTI = { pantanir: "pantanir", ltilbod: "tilbod", trk: "fjarmal", verk: "verkefni", dagatal: "dagatal", lvorur: "bunadur", postur: "postur", hfrag: "heim" };
+  const OPNA = { verk: "verkefni", er: "postur", reikn: "fjarmal", rkamin: "fjarmal", tbaftur: "pantanir", verkst: "verkefni", vara: "bunadur", fund: "dagatal" };   // data-open="<forskeyti>:…" og beinar aðgerðir
+  function flis(it) {
+    const at = String(it.at || ""), m = at.match(/u1(?:go|kpf):([a-z]+)/) || at.match(/tab:([a-z]+)/), o = (at.match(/data-(?:open|act)="([a-z]+)/) || [])[1];
+    const k = HLUTI[m && m[1]] || OPNA[o] || "";
+    const sec = tr(() => SECTIONS.find(x => x.k === k), null);
+    return `<span class="n3-ic" data-ro-k="${E(k)}" aria-hidden="true">${sec && sec.ic ? sec.ic : E((it.title || "?").trim().charAt(0).toUpperCase())}</span>`;
+  }
+  // Borðinn efst: kveðja, dagsetning, hvað bíður og hvað er næst, og þrjár lykiltölur (sömu útreikningar og Vikan þín)
+  function bordi(kv, nafn, nBm) {
+    const nu = (() => { const n = new Date(); return String(n.getHours()).padStart(2, "0") + ":" + String(n.getMinutes()).padStart(2, "0"); })();
+    const naest = (window.__roDag || []).find(a => !a.past && (!a.time || a.time >= nu));
+    const lina = [nBm ? `${nBm} ${nBm === 1 ? "atriði bíður" : "atriði bíða"} þín` : "Ekkert bíður þín", naest ? `næst ${naest.title}${naest.time ? " kl. " + naest.time : ""}` : ""].filter(Boolean).join(" · ");
+    const tolur = [];
+    if (tr(() => ON("timar"), false)) {
+      const me = ME(), a = mondayOf(today), b = new Date(a); b.setDate(b.getDate() + 7);
+      const k = tr(() => klukka(), null), g = +tr(() => CFG().vikumark, 0) || 40;
+      const mine = faerslur().filter(e => (e.starfsmadur || me) === me && !e.live), dagur = isoDay(today);
+      const wk = mine.filter(e => { const x = d(e.date); return x && x >= a && x < b; }).reduce((s, e) => s + (+e.timar || 0), 0) + (k && window.liveWeekH ? tr(() => liveWeekH(k.start), 0) : 0);
+      const idag = mine.filter(e => e.date === dagur).reduce((s, e) => s + (+e.timar || 0), 0);
+      tolur.push(["Vikan þín", `${H(wk)} / ${H(g)} klst.`, "timar"], ["Skráð í dag", `${H(idag)} klst.`, "timar"]);
+    }
+    const pn = tr(() => window.salaAPI?.PN?.() || null, null);
+    if (pn) tolur.push(["Nýjar pantanir", String(pn.filter(P => P.stada === "Ný").length), "pantanir"]);
+    return `<div class="n3-hero"><div class="n3-hx"><div class="n3-dt">${E(DL[today.getDay()])} ${today.getDate()}. ${E(MNL[today.getMonth()])}</div>
+      <div class="n3-kv" role="heading" aria-level="1">${E(kv)}${nafn ? ", " + E(nafn) : ""}</div><div class="n3-ln">${E(lina)}</div></div>
+      ${tolur.length ? `<div class="n3-tolur">${tolur.slice(0, 3).map(([l, v, t]) => `<button type="button" class="n3-tala" data-ro-tab="${t}"><small>${E(l)}</small><b>${E(v)}</b></button>`).join("")}</div>` : ""}</div>`;
+  }
+
   /* ---------- Bíður mín ---------- */
   function bidur() {
     // Sama atriði getur komið tvisvar (t.d. tilboð sem er bæði ósvarað og útrunnið): ein lína á hvern áfangastað, stöðurnar sameinaðar
@@ -22,9 +54,11 @@
       if (!f) { const c = Object.assign({}, it); L.push(c); if (k) sj.set(k, c); return; }
       f.sub = [f.sub, it.sub].filter(Boolean).join(" · "); f.late = f.late || it.late; f.warn = f.warn || it.warn; f.dark = f.dark || it.dark; });
     const hringur = it => it.late ? "ro-bad" : it.dark ? "ro-half" : it.warn ? "ro-wait" : "";
-    const rows = L.slice(0, BM_MAX).map(it => `<div class="ro-row ro-bm" ${it.at} role="button" tabindex="0"><span class="ro-st ${hringur(it)}"></span><span><b>${E(it.title)}</b><small>${E([it.tag, it.sub].filter(Boolean).join(" · "))}</small></span>
+    // N3 (?utlit=n3): flís í lit hlutans sem línan leiðir á (tegund); staðan er aðeins í texta (seint = rauður texti)
+    const n3 = N3(), fremst = it => n3 ? flis(it) : `<span class="ro-st ${hringur(it)}"></span>`;
+    const rows = L.slice(0, BM_MAX).map(it => `<div class="ro-row ro-bm" ${it.at} role="button" tabindex="0">${fremst(it)}<span><b>${E(it.title)}</b><small${n3 && it.late ? ' class="ro-late"' : ""}>${E([it.tag, it.sub].filter(Boolean).join(" · "))}</small></span>
       <span class="ro-end ro-akt">${it.fela ? `<button type="button" class="ro-btn ro-t" data-act="bmfela:${E(it.fela)}">Ekki núna</button>` : ""}<button type="button" class="ro-btn" ${it.at}>${E(it.verb)}</button></span></div>`).join("");
-    return `<div class="ro-gh"><span><b>Bíður mín</b>${L.length ? " · " + L.length : ""}</span>${L.length > BM_MAX ? `<button type="button" class="ro-btn ro-t ro-ghl" data-act="tab:hfrag">Sjá öll ${L.length}</button>` : ""}</div>
+    return `<div class="ro-gh"><span><b>Bíður mín</b>${L.length ? (N3() ? `<span class="n3-n">${L.length}</span>` : " · " + L.length) : ""}</span>${L.length > BM_MAX ? `<button type="button" class="ro-btn ro-t ro-ghl" data-act="tab:hfrag">Sjá öll ${L.length}</button>` : ""}</div>
       <div class="ro-grp">${rows || `<div class="ro-empty"><b>Ekkert bíður þín</b>Það sem þarf að bregðast við birtist hér.</div>`}</div>`;
   }
 
@@ -37,7 +71,7 @@
       rows.push(`<div class="ro-row${a.past ? " ro-lidid" : ""}" ${a.open ? `data-open="${E(a.open)}" role="button" tabindex="0"` : ""}><span class="ro-kl${a.late ? " ro-late" : ""}">${E(a.time || "")}</span><span><b>${E(a.title)}</b><small class="${a.late ? "ro-late" : ""}">${E([a.kind, a.sub].filter(Boolean).join(" · "))}</small></span><span></span></div>`);
     });
     if (!sett && ag.length) rows.push(`<div class="ro-nuna" aria-label="Núna kl. ${E(nu)}"><span>${E(nu)}</span></div>`);
-    return `<div class="ro-gh"><span><b>Dagurinn</b>${ag.length ? " · " + ag.length : ""}</span><button type="button" class="ro-btn ro-t ro-ghl" data-act="tab:dagatal">Dagatal</button></div>
+    return `<div class="ro-gh"><span><b>Dagurinn</b>${ag.length ? (N3() ? `<span class="n3-n">${ag.length}</span>` : " · " + ag.length) : ""}</span><button type="button" class="ro-btn ro-t ro-ghl" data-act="tab:dagatal">Dagatal</button></div>
       <div class="ro-grp">${rows.join("") || `<div class="ro-empty"><b>Ekkert á dagskrá</b>Fundir, afhendingar og skil dagsins birtast hér.</div>`}</div>`;
   }
 
@@ -75,15 +109,17 @@
     const kv = hr < 5 ? "Góða nótt" : hr < 11 ? "Góðan daginn" : hr < 18 ? "Góðan dag" : "Gott kvöld";
     const bell = document.querySelector("#view .smbell")?.outerHTML || "";
     // Röð notandans (Sérsníða) gildir: fyrsta Ró-einingin fer í breiða dálkinn, hinar í þann mjóa í sömu röð
-    const TEIKNA = { bidur, dagurinn, vikan }, rod = mods.map(m => m[0]).filter(k => RO.has(k));
+    const n3 = N3(), TEIKNA = { bidur, dagurinn, vikan: n3 ? () => "" : vikan }, rod = mods.map(m => m[0]).filter(k => RO.has(k));   // N3: tölur Vikunnar eru í borðanum
+    const nBm = () => new Set((window.__roBM || []).map(it => it.at || it.title)).size;   // sama talning og Bíður mín (ein lína á áfangastað)
     const vinstri = rod.slice(0, 1).map(k => TEIKNA[k]()).join(""), haegri = rod.slice(1).map(k => TEIKNA[k]()).join("");
     const adrar = mods.filter(([k]) => !RO.has(k)).map(([, h]) => `<div class="ro-eldra">${h}</div>`).join("");
     return `<div class="ro-skjar ro-idag-s">
-      <div class="ro-head"><div><div class="ro-title" role="heading" aria-level="1">${E(kv)}${nafn ? ", " + E(nafn) : ""}</div><div class="ro-sub2">${E(DL[today.getDay()])} ${today.getDate()}. ${E(MNL[today.getMonth()])}</div></div>
-        <span style="flex:1"></span>${bell}<button type="button" class="ro-btn" onclick="idagSersnida()">Sérsníða</button><button type="button" class="ro-btn ro-p" data-ro-t="nytt" aria-label="Nýtt">+ Nýtt</button></div>
-      ${tr(() => window.roNuna ? roNuna() : "", "")}
+      ${n3 ? `<div class="ro-head n3-hd"><span style="flex:1"></span>${bell}<button type="button" class="ro-btn" onclick="idagSersnida()">Sérsníða</button><button type="button" class="ro-btn ro-p" data-ro-t="nytt" aria-label="Nýtt">+ Nýtt</button></div>${bordi(kv, nafn, nBm())}`
+      : `<div class="ro-head"><div><div class="ro-title" role="heading" aria-level="1">${E(kv)}${nafn ? ", " + E(nafn) : ""}</div><div class="ro-sub2">${E(DL[today.getDay()])} ${today.getDate()}. ${E(MNL[today.getMonth()])}</div></div>
+        <span style="flex:1"></span>${bell}<button type="button" class="ro-btn" onclick="idagSersnida()">Sérsníða</button><button type="button" class="ro-btn ro-p" data-ro-t="nytt" aria-label="Nýtt">+ Nýtt</button></div>`}
+      ${n3 ? "" : tr(() => window.roNuna ? roNuna() : "", "")}
       <div class="ro-fsk"></div>
-      <div class="ro-cols2"><div>${vinstri}</div><div>${haegri}</div></div>
+      <div class="ro-cols2"><div>${vinstri}</div><div>${n3 ? tr(() => window.roNuna ? roNuna() : "", "") : ""}${haegri}</div></div>
       ${adrar ? `<div class="ro-gh"><span>Fleiri einingar</span></div><div class="ro-eldri">${adrar}</div>` : ""}
       ${!mods.length ? `<div class="ro-grp" style="margin-top:var(--ro-s4)"><div class="ro-empty"><b>Allar einingar eru faldar</b><button type="button" class="ro-btn ro-t" onclick="idagSersnida()">Sérsníða Í dag</button></div></div>` : ""}
     </div>`;
