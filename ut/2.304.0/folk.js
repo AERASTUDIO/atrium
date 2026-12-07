@@ -35,9 +35,11 @@
       if (f && f >= ti && f <= til) D.push({ d: f, k: "Afhending", t: (P.nr || "") + " " + (P.heiti || ""), s: P.vidskiptavinur || "", o: "tb:" + P.id });
       if (t && t !== f && t >= ti && t <= til) D.push({ d: t, k: "Skil", t: (P.nr || "") + " " + (P.heiti || ""), s: P.vidskiptavinur || "", o: "tb:" + P.id }); });
     const verk = tr(() => verkefni(), []).filter(p => !tr(() => isDone(p), false) && (p.starfsmenn || []).some(x => (x.sk || x) === sk));
-    verk.forEach(p => { const f = day(p.timabilFra || p.vidburdur), t = day(p.timabilTil || p.skil);
-      if (f && f >= ti && f <= til) D.push({ d: f, k: "Verkefni", t: (p.nr || "") + " " + (p.stutt || p.nafn || ""), s: "Hefst", o: "verk:" + p.id });
-      if (t && t !== f && t >= ti && t <= til) D.push({ d: t, k: "Verkefni", t: (p.nr || "") + " " + (p.stutt || p.nafn || ""), s: "Skil", o: "verk:" + p.id }); });
+    // Skjáyfirferð 5.12 A21: reiturinn heitir skiladagur (ekki skil) – áður birtist viðburðardagurinn sem „Hefst“ og skilin aldrei.
+    // Hver dagur fær það sem gerist þann dag (Hefst, Viðburður, Lýkur, Skil); sami dagur sameinaður („Viðburður · Skil“).
+    verk.forEach(p => { const M = new Map(), add = (x, l) => { const d0 = day(x); if (d0 && d0 >= ti && d0 <= til) M.set(d0, [...(M.get(d0) || []), l].filter((v, i, a) => a.indexOf(v) === i)); };
+      add(p.timabilFra, "Hefst"); add(p.vidburdur, "Viðburður"); if (day(p.timabilTil) !== day(p.timabilFra)) add(p.timabilTil, "Lýkur"); add(p.skiladagur, "Skil");
+      M.forEach((L, d0) => D.push({ d: d0, k: "Verkefni", t: (p.nr || "") + " " + (p.stutt || p.nafn || ""), s: L.join(" · "), o: "verk:" + p.id })); });
     tr(() => S.fundir || [], []).forEach(f => { const d0 = day(f.date); if (!d0 || d0 < ti || d0 > til) return;
       const att = tr(() => window.fbAtt ? fbAtt(f) : (f.attendees || []), []); if (!att.some(a => lc(a.netfang || a.email) === em) && lc(f.stofnad_af) !== em) return;
       D.push({ d: d0, k: "Fundur", t: f.name || "Fundur", s: tr(() => hhmm(f.date), "") ? "kl. " + hhmm(f.date) : "", o: "fund:" + f.id }); });
@@ -48,7 +50,7 @@
     const bida = window.vtPending ? vtPending(e => lc(e.eigandi) === em || (!e.eigandi && e.starfsmadur === sk)) : [];
     if (bida.length) h += `<div class="fk-sec">${window.vtKort(bida, null, { nafn: false })}</div>`;
     h += `<div class="fk-sec"><h4><span>Dagskrá næstu 14 daga</span></h4><div class="fk-l">${D.length ? D.map(x => row(dlab(x.d), x.t, x.s, x.k, x.o)).join("") : `<div class="fk-e">Ekkert á dagskrá næstu tvær vikur.</div>`}</div></div>`;
-    h += `<div class="fk-sec"><h4><span>Opnar pantanir</span><span>${opnar.length || ""}</span></h4><div class="fk-l">${opnar.length ? opnar.map(P => row(P.fra ? dlab(P.fra) : "", (P.nr || "") + " " + (P.heiti || ""), P.vidskiptavinur || "", P.stada || "", "tb:" + P.id)).join("") : `<div class="fk-e">Ekki skráð(ur) á opnar pantanir.</div>`}</div></div>`;
+    h += `<div class="fk-sec"><h4><span>Opnar pantanir</span><span>${opnar.length || ""}</span></h4><div class="fk-l">${opnar.length ? opnar.map(P => row(P.fra ? dlab(P.fra) : "", (P.nr || "") + " " + (P.heiti || ""), P.vidskiptavinur || "", P.stada || "", "tb:" + P.id)).join("") : `<div class="fk-e">Engar opnar pantanir.</div>`}</div></div>`;
     // Síðustu tímaskráningar – aðeins ef þær eru í gögnum þessa notanda (fjármál sjá alla; aðrir sjá vettvangstíma og sína eigin)
     const ts = tr(() => faerslur(), []).filter(e => lc(e.eigandi) === em || (!e.eigandi && e.starfsmadur === sk)).sort((a, b) => String(b.date + (b.fra || "")).localeCompare(String(a.date + (a.fra || "")))).slice(0, 6);
     if (ts.length) h += `<div class="fk-sec"><h4><span>Síðustu tímaskráningar</span></h4><div class="fk-l">${ts.map(e => { const p = findProj(e.verkefniId); return `<a class="fk-r" ${tapAttr("time", e.id)}><span class="fk-d">${E(dlab(e.date))}</span><span class="fk-t"><b>${E(p ? (p.nr || "") + " " + (p.stutt || p.nafn || "") : e.nr || "Án verkefnis")}</b><small>${E([e.fra && e.fra + "–" + (e.til || ""), tr(() => cleanLys(e.lysing), "")].filter(Boolean).join(" · "))}</small></span><span class="fk-h">${E(tr(() => hrs(e.timar), e.timar))}</span>${e.stadfest ? `<span class="fk-k">Staðfest</span>` : e.hafnad ? `<span class="fk-k">Hafnað</span>` : e.vett ? `<span class="fk-k">Bíður</span>` : ""}</a>`; }).join("")}</div></div>`;
