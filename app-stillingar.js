@@ -35,7 +35,7 @@ function vStillingarAll(){
   return `<h2 class="big">Stillingar</h2>
   ${window.nuAccountHTML?nuAccountHTML():""}
   <div class="viewtitle">Útlit</div><div class="stat-row" role="group" aria-label="Þema">${[["light","Ljóst"],["dark","Dökkt"]].map(([k,l])=>`<button type="button" class="chipbtn" data-act="theme:${k}" aria-pressed="${THEME===k}">${l}</button>`).join("")}</div>
-  <p class="hint">Norðurljósaútlit Atrium – veldu ljóst eða dökkt. Valið gildir á þessu tæki.</p>
+  <p class="hint">Veldu ljóst eða dökkt útlit. Valið gildir á þessu tæki.</p>
   ${window.roStillingHTML?roStillingHTML():""}
   ${window.msStillingarHTML?msStillingarHTML():""}
   ${window.poSigSettingsHTML?poSigSettingsHTML():""}
