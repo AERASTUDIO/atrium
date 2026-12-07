@@ -492,8 +492,15 @@
     const docs = [...new Map(bk.map(b => [b.T.id, b.T])).values()], ev = [];
     docs.forEach(T => { if (T.fra >= UT.fra && T.fra <= lok) ev.push([T.fra, "Afhending", T]); const t = tilOf(T); if (t >= UT.fra && t <= lok) ev.push([t, "Skil", T]); });
     ev.sort((a, b) => a[0].localeCompare(b[0]) || (a[1] === "Skil" ? -1 : 1));
+    // Skjáyfirferð 5.12 (A20): merkið segir hvar atburðurinn stendur, ekki bara stöðu pöntunarinnar – „Skil · P-0902 · Afhent“ las eins og
+    // búnaðinum hefði verið skilað. Skil: Úti (ekki komið) / Seint (dagurinn liðinn) / Skilað. Afhending: Afhent / Ekki afhent (liðin) / staðan.
+    const evPill = (d, k, T) => { if (!isP(T)) return `<span class="pill ${STCOL(T)}">${esc(T.stada)}</span>`;
+      const ut = T.stada === "Afhent", inn = ["Skilað", "Lokið"].includes(T.stada), fyrir = ["Ný", "Staðfest"].includes(T.stada);
+      const [l, c] = k === "Skil" ? (inn ? ["Skilað", PSTC["Skilað"]] : ut ? (d < idag ? ["Seint", "t-red"] : ["Úti", PSTC["Afhent"]]) : [T.stada, STCOL(T)])
+        : (ut || inn ? ["Afhent", PSTC["Skilað"]] : fyrir && d < idag ? ["Ekki afhent", "t-red"] : [T.stada, STCOL(T)]);
+      return `<span class="pill ${c}">${esc(l)}</span>`; };
     if (ev.length) h += `<div class="viewtitle">Afhendingar og skil · ${ev.length}</div>` + llist(ev.map(([d, k, T]) => { const x = dOf(d);
-      return lrow("tb:" + T.id, { lead: `<b>${x.getDate()}.</b><small>${WD[x.getDay()]}</small>`, title: `${esc(k)} · <span class="nr">${esc(T.nr)}</span>&nbsp; ${esc(T.heiti || T.vidskiptavinur || "")}`, sub: esc([T.vidskiptavinur, dRange(T), T.stadsetning].filter(Boolean).join(" · ")), right: `<span class="pill ${STCOL(T)}">${esc(T.stada)}</span>` }); }));
+      return lrow("tb:" + T.id, { lead: `<b>${x.getDate()}.</b><small>${WD[x.getDay()]}</small>`, title: `${esc(k)} · <span class="nr">${esc(T.nr)}</span>&nbsp; ${esc(T.heiti || T.vidskiptavinur || "")}`, sub: esc([T.vidskiptavinur, dRange(T), T.stadsetning].filter(Boolean).join(" · ")), right: evPill(d, k, T) }); }));
     return h;
   }
 
