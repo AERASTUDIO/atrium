@@ -189,3 +189,15 @@ html.ro.n3 .n3-hero::after, html.ro.n3 .ro-side::after, html.ro.n3 .ro-tabbar::a
 }
 html.ro.n3 .ro-side::after, html.ro.n3 .ro-tabbar::after { opacity: .55; z-index: 0; }
 html.ro.n3 .ro-side > *, html.ro.n3 .ro-tabbar > * { position: relative; z-index: 1; }
+
+/* ---------- Í dag: fyrirsögn hóps inni í spjaldinu með talnamerki (C2) ---------- */
+html.ro.n3 .ro-idag-s .ro-gh:has(+ .ro-grp) {
+  margin: var(--ro-s4) 0 0; padding: 14px 18px 6px; border-radius: var(--ro-r-grp) var(--ro-r-grp) 0 0;
+  background: var(--ro-card); box-shadow: var(--n3-sh); clip-path: inset(-4px -4px 0 -4px);
+  font: var(--ro-t-sub); color: var(--ro-ink2);
+}
+html.ro.n3 .ro-idag-s .ro-gh:has(+ .ro-grp) b { font: var(--ro-t-h); color: var(--ro-ink); }
+html.ro.n3 .ro-idag-s .ro-gh:has(+ .ro-grp) + .ro-grp { border-top-left-radius: 0; border-top-right-radius: 0; clip-path: inset(0 -4px -4px -4px); }
+html.ro.n3 .ro-idag-s .ro-cols2 > div > .ro-gh:first-child { margin-top: 0; }
+.n3-n { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: var(--n3-mitt-t); color: var(--n3-mitt); font: 600 12px/1.5 var(--ro-font); vertical-align: 1px; }
+html.ro.n3 .ro-idag-s .ro-gh:has(+ .ro-grp) > span:first-child:not(:has(b)) { font: var(--ro-t-h); color: var(--ro-ink); }

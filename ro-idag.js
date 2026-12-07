@@ -58,7 +58,7 @@
     const n3 = N3(), fremst = it => n3 ? flis(it) : `<span class="ro-st ${hringur(it)}"></span>`;
     const rows = L.slice(0, BM_MAX).map(it => `<div class="ro-row ro-bm" ${it.at} role="button" tabindex="0">${fremst(it)}<span><b>${E(it.title)}</b><small${n3 && it.late ? ' class="ro-late"' : ""}>${E([it.tag, it.sub].filter(Boolean).join(" · "))}</small></span>
       <span class="ro-end ro-akt">${it.fela ? `<button type="button" class="ro-btn ro-t" data-act="bmfela:${E(it.fela)}">Ekki núna</button>` : ""}<button type="button" class="ro-btn" ${it.at}>${E(it.verb)}</button></span></div>`).join("");
-    return `<div class="ro-gh"><span><b>Bíður mín</b>${L.length ? " · " + L.length : ""}</span>${L.length > BM_MAX ? `<button type="button" class="ro-btn ro-t ro-ghl" data-act="tab:hfrag">Sjá öll ${L.length}</button>` : ""}</div>
+    return `<div class="ro-gh"><span><b>Bíður mín</b>${L.length ? (N3() ? `<span class="n3-n">${L.length}</span>` : " · " + L.length) : ""}</span>${L.length > BM_MAX ? `<button type="button" class="ro-btn ro-t ro-ghl" data-act="tab:hfrag">Sjá öll ${L.length}</button>` : ""}</div>
       <div class="ro-grp">${rows || `<div class="ro-empty"><b>Ekkert bíður þín</b>Það sem þarf að bregðast við birtist hér.</div>`}</div>`;
   }
 
@@ -71,7 +71,7 @@
       rows.push(`<div class="ro-row${a.past ? " ro-lidid" : ""}" ${a.open ? `data-open="${E(a.open)}" role="button" tabindex="0"` : ""}><span class="ro-kl${a.late ? " ro-late" : ""}">${E(a.time || "")}</span><span><b>${E(a.title)}</b><small class="${a.late ? "ro-late" : ""}">${E([a.kind, a.sub].filter(Boolean).join(" · "))}</small></span><span></span></div>`);
     });
     if (!sett && ag.length) rows.push(`<div class="ro-nuna" aria-label="Núna kl. ${E(nu)}"><span>${E(nu)}</span></div>`);
-    return `<div class="ro-gh"><span><b>Dagurinn</b>${ag.length ? " · " + ag.length : ""}</span><button type="button" class="ro-btn ro-t ro-ghl" data-act="tab:dagatal">Dagatal</button></div>
+    return `<div class="ro-gh"><span><b>Dagurinn</b>${ag.length ? (N3() ? `<span class="n3-n">${ag.length}</span>` : " · " + ag.length) : ""}</span><button type="button" class="ro-btn ro-t ro-ghl" data-act="tab:dagatal">Dagatal</button></div>
       <div class="ro-grp">${rows.join("") || `<div class="ro-empty"><b>Ekkert á dagskrá</b>Fundir, afhendingar og skil dagsins birtast hér.</div>`}</div>`;
   }
 
@@ -117,9 +117,9 @@
       ${n3 ? `<div class="ro-head n3-hd"><span style="flex:1"></span>${bell}<button type="button" class="ro-btn" onclick="idagSersnida()">Sérsníða</button><button type="button" class="ro-btn ro-p" data-ro-t="nytt" aria-label="Nýtt">+ Nýtt</button></div>${bordi(kv, nafn, nBm())}`
       : `<div class="ro-head"><div><div class="ro-title" role="heading" aria-level="1">${E(kv)}${nafn ? ", " + E(nafn) : ""}</div><div class="ro-sub2">${E(DL[today.getDay()])} ${today.getDate()}. ${E(MNL[today.getMonth()])}</div></div>
         <span style="flex:1"></span>${bell}<button type="button" class="ro-btn" onclick="idagSersnida()">Sérsníða</button><button type="button" class="ro-btn ro-p" data-ro-t="nytt" aria-label="Nýtt">+ Nýtt</button></div>`}
-      ${tr(() => window.roNuna ? roNuna() : "", "")}
+      ${n3 ? "" : tr(() => window.roNuna ? roNuna() : "", "")}
       <div class="ro-fsk"></div>
-      <div class="ro-cols2"><div>${vinstri}</div><div>${haegri}</div></div>
+      <div class="ro-cols2"><div>${vinstri}</div><div>${n3 ? tr(() => window.roNuna ? roNuna() : "", "") : ""}${haegri}</div></div>
       ${adrar ? `<div class="ro-gh"><span>Fleiri einingar</span></div><div class="ro-eldri">${adrar}</div>` : ""}
       ${!mods.length ? `<div class="ro-grp" style="margin-top:var(--ro-s4)"><div class="ro-empty"><b>Allar einingar eru faldar</b><button type="button" class="ro-btn ro-t" onclick="idagSersnida()">Sérsníða Í dag</button></div></div>` : ""}
     </div>`;
