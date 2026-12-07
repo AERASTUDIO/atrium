@@ -949,6 +949,13 @@ html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerf
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-yfv .yfun .ystep.on { background: var(--ro-pri) !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-yfv .yfun .ystep.on > :is(small, b, span) { color: var(--ro-on-pri) !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-yfv .vyk6 > .vyk { border: 0 !important; border-radius: var(--ro-r-grp) !important; background: var(--ro-card) !important; box-shadow: none !important; }
+/* Yfirlit vörulista í síma (7.12.2026): lykiltölurnar sex í tveimur dálkum (eldra símaCSS setti eina á línu, sex há spjöld) */
+@media (max-width: 1023px) {
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-yfv .vyk6 { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; grid-auto-rows: 1fr !important; gap: var(--ro-s2) !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-yfv .vyk6 > .vyk { min-width: 0 !important; }
+  /* Tekjur á mánuði: 8 px bil milli tólf súlna skar mánaðaheitin („á…“, „n…“) – minna bil í síma */
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-yfv .vybars { gap: 2px !important; }
+}
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-yfv > :is(.yfk, .card, .ikstrip, .usvc, .udash, .ydash, .vyk6, .vy3) { margin: 0 0 var(--ro-s4) !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-yfv :is(.udash, .ydash, .usvc, .vy3) { gap: var(--ro-s4) !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-yfv > .ikstrip { border: 0 !important; border-radius: var(--ro-r-grp) !important; background: var(--ro-card) !important; box-shadow: none !important; font: var(--ro-t-body) !important; }
