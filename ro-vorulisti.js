@@ -29,7 +29,7 @@
   };
 
   function simaRod(it, k) {
-    const und = k === "vvinna" ? [it.nr, it.ein].filter(Boolean).join(" · ") : [it.fl].filter(Boolean).join(" · ");
+    const und = k === "vvinna" ? it.lysing || "" : [it.fl].filter(Boolean).join(" · ");   // G10: vnr. er í vinstri dálki og eining undir verðinu – ekki aftur hér
     const haegri = k === "vvinna" ? `<b>${E(it.verd)}</b>${it.ein ? `<small>${E(it.ein)}</small>` : ""}`
       : `<b>${E(it.verd)}</b>${it.pk ? "<small>Pakki</small>" : `<small class="${lTonn(it).trim()}">${E(it.laust)} af ${E(it.tot)} laus</small>`}`;
     return `<div class="ro-row ro-pnr ro-vlr" ${it.at}>${c(E(it.nr) || "–", "ro-pnnr")}
