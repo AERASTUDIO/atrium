@@ -282,6 +282,8 @@ html.ro[data-theme="dark"] .ro-grp, html.ro[data-theme="dark"] .ro-stat { box-sh
 /* Núna-lína í dagskrá: blá lína með tímanum */
 .ro-nuna { display: flex; align-items: center; gap: var(--ro-s2); height: 0; margin: 0 14px; border-top: 1.5px solid var(--ro-acc); }
 .ro-nuna span { margin-top: -1px; transform: translateY(-50%); padding: 0 6px; border-radius: 6px; background: var(--ro-acc); color: var(--ro-on-acc); font: 600 11px/16px var(--ro-font); font-variant-numeric: tabular-nums; }
+/* Núna-línan efst í hópnum (allt í dag er síðar): merkið með tímanum skarst af við brún hópsins og eftir stóð dökk lína (Skjáyfirferð 5.12 F7) */
+.ro-grp > .ro-nuna:first-child { margin-top: 18px; }
 .ro-row.ro-lidid { opacity: .55; }
 .ro-kl.ro-late, small.ro-late { color: var(--ro-late); }
 /* Einingar sem hafa ekki enn fengið Ró-útlit (eldra spjald óbreytt, aðeins bil) */
@@ -1028,6 +1030,8 @@ html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerf
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:not(.ro-pov) > .split > .spdet .u2tbc { border: 0 !important; background: transparent !important; box-shadow: none !important; }
 /* Í síma er spjaldið sjálft á grunnlit, svo hlutarnir verða hvít Ró-spjöld (eins og lykiltölurnar). */
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.smdetv:not(.ro-pov) > .split > .spdet :is(.pfsec, .pfferill, .qrbox, .vs3nx, .cmbox, .uvy, .ikcard, .vpcard) { background: var(--ro-card) !important; }
+/* Starfsfólk: .uvy.fkdet er allt efni spjaldsins, ekki einn hluti – opinn flötur, svo efnið nái ekki út í brún dökka flatarins (Skjáyfirferð 5.12 F6) */
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:not(.ro-pov) > .split > .spdet .uvy.fkdet { border-radius: 0 !important; background: transparent !important; }
 /* ---------- Spurningagluggar (.qmiss: askMiss, Skrá greiðslu, reikn) – sama form og .qrcard-gluggarnir ---------- */
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re) .qmiss { background: rgba(10, 13, 16, .35) !important; font-family: var(--ro-font) !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re) .qmiss .qmb { background: var(--ro-card) !important; color: var(--ro-ink) !important; border-radius: 16px !important; box-shadow: var(--ro-float) !important; }
