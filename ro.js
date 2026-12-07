@@ -147,7 +147,7 @@
     const f = gogn ? window.roSkjair?.[t] : null, v = document.getElementById("view");
     if (!v) return;
     // Klasar eldri skjáa (ro-eldri) eru fjarlægðir fyrir hverja teikningu svo CSS þeirra fylgi ekki yfir á næsta skjá; krókurinn setur sinn aftur.
-    v.classList.remove("ro-elv", "ro-dgv", "ro-pov", "ro-spv", "ro-tmv", "ro-tfv", "ro-tsv", "ro-yfv", "ro-uvv", "ro-ltv");
+    v.classList.remove("ro-elv", "ro-dgv", "ro-pov", "ro-spv", "ro-tmv", "ro-tfv", "ro-tsv", "ro-yfv", "ro-uvv", "ro-ltv", "ro-utv");
     // Opið atriði í tölvu (tvískiptur skjár): Ró-listinn heldur sér vinstra megin í stað eldri listans; valin lína sem flötur.
     // Sömu data-open og áður, svo smellur opnar sama atriði. Spjaldið hægra megin (.spdet) er óbreytt.
     if (f && det && tolvuMq.matches) { const sl = v.querySelector(":scope > .split > .splist");
