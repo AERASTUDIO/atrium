@@ -37,7 +37,7 @@
           <span class="ro-end ro-akt">${gleymt ? `<button type="button" class="ro-btn" data-act="vidv:brt:${E(o.id)}">Leiðrétta</button>` : ""}<button type="button" class="ro-btn" data-act="vidv:ut">Stimpla út</button></span></div>`);
       } else {
         const sid = dag.filter(x => x.ut).sort((a, b) => String(a.inn).localeCompare(String(b.inn)));
-        R.push(`<div class="ro-row ro-nu"><span class="ro-st"></span><span><b>${sid.length ? "Stimplaður út" : "Ekki stimplaður inn"}</b><small>Stimpilklukka · ${sid.length ? "í dag " + E(sid.map(x => HM(x.inn) + "–" + HM(x.ut)).join(", ")) + " · " + E(HMs(alls)) : "viðvera, grunnur launa"}</small></span>
+        R.push(`<div class="ro-row ro-nu"><span class="ro-st"></span><span><b>${sid.length ? "Stimplaður út" : "Ekki stimplaður inn"}</b><small>Stimpilklukka · ${sid.length ? "í dag " + E(sid.map(x => HM(x.inn) + "–" + HM(x.ut)).join(", ")) + " · " + E(HMs(alls)) : "grunnur launa"}</small></span>
           <span class="ro-end ro-akt"><button type="button" class="ro-btn ro-p" data-act="vidv:inn">Stimpla inn</button></span></div>`);
       }
     }
@@ -48,7 +48,7 @@
         R.push(`<div class="ro-row ro-nu"><span class="ro-st ${h > 12 ? "ro-bad" : "ro-half"}"></span><span><b>${E(p?.stutt || p?.nafn || "Verkefni")}${u ? " · " + E(tr(() => subName(u), "")) : ""}</b><small>Klukka á verkefni · frá kl. ${E(HM(k.start))}${k.desc ? " · " + E(k.desc) : ""}</small></span>
           <span class="ro-end ro-akt"><span class="ro-kt" data-start="${E(k.start)}">${E(HMs(h))}</span>${h > 12 ? `<button type="button" class="ro-btn" data-act="kedit">Leiðrétta</button>` : ""}<button type="button" class="ro-btn ro-p" data-act="kstop">Stoppa og skrá</button><button type="button" class="ro-btn ro-t" data-act="kcancel" aria-label="Hætta við klukku">Hætta við</button></span></div>`);
       } else {
-        R.push(`<div class="ro-row ro-nu"><span class="ro-st"></span><span><b>Klukka á verkefni</b><small>Tekur tímann meðan þú vinnur og skráir hann á verkefnið</small></span>
+        R.push(`<div class="ro-row ro-nu"><span class="ro-st"></span><span><b>Klukka á verkefni</b><small>Tímataka sem skráist á verkefni</small></span>
           <span class="ro-end ro-akt"><button type="button" class="ro-btn" data-ro-t="klukka">Byrja</button></span></div>`);
       }
     }

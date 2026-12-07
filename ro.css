@@ -255,6 +255,10 @@ html.ro[data-theme="dark"] .ro-grp, html.ro[data-theme="dark"] .ro-stat { box-sh
   .ro-stats.ro-3 .ro-stat b .ro-af { display: block; }
   .ro-row.ro-nu { grid-template-columns: auto minmax(0, 1fr); }
   .ro-row.ro-nu > .ro-end { grid-column: 2; justify-content: flex-start; padding-bottom: 4px; }
+  /* Einn hnappur (Stimpla inn, Stimpla út, Byrja) helst hægra megin eins og í tölvu; aðeins fleiri hnappar falla undir textann (7.12.2026, G4) */
+  .ro-row.ro-nu:not(:has(> .ro-end > :nth-child(2))) { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .ro-row.ro-nu:not(:has(> .ro-end > :nth-child(2))) > .ro-end { grid-column: auto; justify-content: flex-end; padding-bottom: 0; }
+  .ro-row.ro-nu small { white-space: normal; }
   .ro-wkhead .ro-btn.ro-t { order: 3; }
 }
 
