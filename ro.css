@@ -255,6 +255,10 @@ html.ro[data-theme="dark"] .ro-grp, html.ro[data-theme="dark"] .ro-stat { box-sh
   .ro-stats.ro-3 .ro-stat b .ro-af { display: block; }
   .ro-row.ro-nu { grid-template-columns: auto minmax(0, 1fr); }
   .ro-row.ro-nu > .ro-end { grid-column: 2; justify-content: flex-start; padding-bottom: 4px; }
+  /* Einn hnappur (Stimpla inn, Stimpla út, Byrja) helst hægra megin eins og í tölvu; aðeins fleiri hnappar falla undir textann (7.12.2026, G4) */
+  .ro-row.ro-nu:not(:has(> .ro-end > :nth-child(2))) { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .ro-row.ro-nu:not(:has(> .ro-end > :nth-child(2))) > .ro-end { grid-column: auto; justify-content: flex-end; padding-bottom: 0; }
+  .ro-row.ro-nu small { white-space: normal; }
   .ro-wkhead .ro-btn.ro-t { order: 3; }
 }
 
@@ -1191,6 +1195,17 @@ html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerf
 /* ---------- Engir punktar í merkjum (Skjáyfirferð 5.12, F1) ----------
    u4.css setur lit-punkt (::before) framan við stöðumerki í listum (Erindi, Útleiga …). Ró/U3: engir punktar í merkjum – liturinn er í merkinu sjálfu. Sama svið og u4-reglan (aðeins .pill) – tákn í .upill (t.d. Nýlegt) haldast. */
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view :is(.lrow, .urow, .ubm) .pill:not(button)::before { content: none !important; display: none !important; }
+
+/* ---------- Opið atriði í síma: einn bakleiðarhaus (Skjáyfirferð 5.12, G3) ----------
+   „‹ Pantanir“ (simi/rammi.js › .smdnav) og brauðmolinn „Pantanir › P-0901“ (braudmolar.js) sögðu sama hlutinn tvisvar.
+   Í síma fer hlutinn úr brauðmolanum; auðkennið („P-0901“) stendur eftir sem yfirmerki. Tölvan er óbreytt. */
+@media (max-width: 1023px) {
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:has(> .smdnav) .bmol :is(.bmsec, .bmsep) { display: none !important; }
+  /* Opið verkefni: „⋯“ stóð einn í línu – u2d.css gerir .uact flæðandi þegar stöðuvalið er í honum, en u4.css felur stöðuvalið (.vs4).
+     Hann fer efst til hægri eins og á öðrum opnum atriðum. */
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:has(> .smdnav) .spdet:has(.vs4) .udh2 > .uact { position: absolute !important; top: 8px !important; right: 0 !important; width: auto !important; margin: 0 !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:has(> .smdnav) .spdet:has(.vs4) .udh2 > .udl { padding-right: 48px !important; }
+}
 
 /* ---------- Vörulisti › Útleiga í Ró-formi (ro-utleiga.js, 7.12.2026) ----------
    Haus, flokkasíur, „Afhendingar og skil“ og flipar fylgja eldri listum í Ró (#view.ro-elv hér að ofan). Hér: tímabilsstýring,
