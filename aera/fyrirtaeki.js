@@ -29,6 +29,7 @@ window.ORG = {
   admin: { email: "dagur@aerastudio.is", nafn: "Dagur Fannar Möller", sk: "DFM", titillIS: "Eigandi", titillEN: "Owner" },
   // Google-varaleið var lögð niður 18.10.2026 (1.6.1). Tómt = engin varaleið.
   legacyEmails: [],
+  ro: "alltaf",                      // 7.12.2026 (Dagur): nýja útlitið (Ró) alltaf á í AERA eins og í dev, enginn rofi í Stillingar › Útlit; ?ro=0 slekkur í þeirri heimsókn
 
   // Möppur í OneDrive/SharePoint (slóð frá rót drifsins)
   od: {
