@@ -153,6 +153,7 @@
     if (f && det && tolvuMq.matches) { const sl = v.querySelector(":scope > .split > .splist");
       if (sl && !sl.classList.contains("smscr")) { try { const top = sl.scrollTop; sl.innerHTML = f(); sl.classList.add("ro-spl"); sl.scrollTop = top;
         const val = [...sl.querySelectorAll("[data-open]")].find(r => r.dataset.open === det); if (val) { val.classList.add("ro-valid"); val.setAttribute("aria-current", "true"); val.scrollIntoView?.({ block: "nearest" }); } } catch (e) { console.warn("ro listi", e); } } }
+    v.classList.remove("ro-hlv");   // Óklárað, Framundan, Tilkynningar (ro-heimlistar.js)
     if (!f || det) { if (v.classList.contains("ro-v")) { v.classList.remove("ro-v"); v.style.removeProperty("background"); }
       // Eldri skjár sem heldur uppbyggingu sinni en fær Ró-haus (ro-<skjár>.js skráir sig í window.roEldri[tab])
       // Með opnu atriði er krókurinn aðeins kallaður ef hann segist eiga við (k.opid, t.d. listinn í tvískiptum Pósti í tölvu).

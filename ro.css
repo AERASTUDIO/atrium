@@ -909,6 +909,28 @@ html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerf
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-tfv .uwl .urow .upill { padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; color: var(--ro-ink2) !important; font: var(--ro-t-sub) !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-tfv .uwl .urow .ubox { width: 18px !important; height: 18px !important; border: 1.5px solid var(--ro-ring) !important; border-radius: 5px !important; background: var(--ro-card) !important; box-shadow: none !important; color: var(--ro-on-pri) !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-tfv .uwl .urow .ubox.on { background: var(--ro-pri) !important; border-color: var(--ro-pri) !important; }
+/* ---------- Óklárað, Framundan og Tilkynningar í Ró-formi (ro-heimlistar.js, 7.12.2026) ----------
+   Haus, leit og síur eins og Færslur (ro-tfv hér að ofan). Hér: taflan (.u2wrap) sem Ró-hópur með fínum línum.
+   Stöðumerkin (Seint, Ný, Svar …) halda stöðulitum sínum; þau eru staða, ekki skraut. */
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-hlv .splist > .phead > .spsup + .phrow { margin-top: 0 !important; }
+/* Engir flipar undir fyrirsögninni: 24 px bilið (ætlað flipunum) fer niður í 8 px */
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-hlv > .split > .splist > .phead:not(:has(.hdtabs)) { padding-bottom: var(--ro-s2) !important; }
+/* Allt að tólf síur (Óklárað): þær fara í aðra línu frekar en að skerast og birtast líka í fellilista (u2fall.js › .u2fold) */
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-hlv .ultool .ultg { min-width: 0 !important; flex: 1 1 auto !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-hlv .ultool .uchips { flex-wrap: wrap !important; overflow: visible !important; max-width: none !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-hlv .ultool .u2fold { display: none !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-hlv .splist > .u2wrap { padding: 0 !important; border: 0 !important; border-radius: var(--ro-r-grp) !important; background: var(--ro-card) !important; box-shadow: none !important; overflow: hidden; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-hlv .splist .ucols { padding: 10px 14px !important; border: 0 !important; border-bottom: .5px solid var(--ro-line) !important; background: none !important; font: var(--ro-t-sub) !important; color: var(--ro-ink3) !important; letter-spacing: 0 !important; text-transform: none !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-hlv .splist .urow { min-height: var(--ro-row-h) !important; padding: 6px 14px !important; margin: 0 !important; border: 0 !important; border-bottom: .5px solid var(--ro-line) !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-hlv .splist .urow:last-child { border-bottom: 0 !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-hlv .splist .urow:hover { background: color-mix(in srgb, var(--ro-fill) 45%, transparent) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-hlv .splist .urow.sel { background: color-mix(in srgb, var(--ro-pri) 10%, var(--ro-card)) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-hlv .splist .urow > .t { font: var(--ro-t-row) !important; color: var(--ro-ink) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-hlv .splist .urow > .t :is(small, .m, span:not(.upill)) { font: var(--ro-t-sub) !important; color: var(--ro-ink2) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-hlv .splist .urow > .m { font: var(--ro-t-sub) !important; color: var(--ro-ink2) !important; font-variant-numeric: tabular-nums; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-hlv .splist .urow .upill { padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; font: var(--ro-t-sub) !important; font-weight: 500 !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-hlv .splist > .empty { padding: var(--ro-s4) !important; border: 0 !important; border-radius: var(--ro-r-grp) !important; background: var(--ro-card) !important; box-shadow: none !important; font: var(--ro-t-body) !important; color: var(--ro-ink2) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-hlv .splist > .spfoot { background: var(--ro-bg) !important; border: 0 !important; box-shadow: none !important; }
 /* ---------- Tímar › Skýrslur (ro-skyrslur.js) ----------
    Eldri skjárinn (U.tskyr) í Ró-formi: haus á Ró-grunni, skýrsluval sem Ró-spjöld (valið í aðallit),
    skýrslurnar sem Ró-hópar, súlur og töflur með fínum línum. Í síma án lýsinga á skýrsluvalinu. */
