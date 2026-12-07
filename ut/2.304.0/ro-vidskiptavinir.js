@@ -50,8 +50,9 @@
     // Eftir nafni: eitt spjald með stafalínum (eins og Tengiliðir) – mörg eins línu spjöld yrðu sundurlaus
     const W = !!D.wide, G = D.xs.length ? [[D.sq ? "Leitarniðurstöður" : D.so === "nafn" ? "Eftir nafni" : "Eftir viðskiptum 12 mán.", D.xs]] : [], st = D.so === "nafn" && !D.sq;
     const rodir = L => st ? stafir(L).map(([l, R]) => `<div class="ro-vsl" role="heading" aria-level="2">${E(l)}</div>` + R.map(it => W ? toflurod(it, D.mx, D.fj) : simaRod(it)).join("")).join("") : L.map(it => W ? toflurod(it, D.mx, D.fj) : simaRod(it)).join("");
-    const haus = W && G.length ? `<div class="ro-pnh" style="--pn:${dalkar(D.fj)}" aria-hidden="true"><span></span><span>Heiti</span><span>Samskipti</span><span>Verkefni</span>${D.fj ? "<span>Viðskipti 12 mán.</span>" : ""}<span class="ro-r">Staða</span></div>` : "";
-    const listi = G.map(([h, L]) => `<div class="ro-gh"><span><b>${E(h)}</b> · ${L.length}</span></div>
+    const haus = W && G.length ? `<div class="ro-pnh" style="--pn:${dalkar(D.fj)}" aria-hidden="true"><span></span><span>Heiti</span><span>Samskipti</span><span>Verkefni</span>${D.fj ? "<span>Selt 12 mán. án VSK</span>" : ""}<span class="ro-r">Staða</span></div>` : "";
+    // F11: í stafrófsröð eru stafalínurnar flokkunin – hópfyrirsögnin „Eftir nafni · N“ ofan á þær væri tvöföld (fjöldinn er í síunni)
+    const listi = G.map(([h, L]) => `${st ? "" : `<div class="ro-gh"><span><b>${E(h)}</b> · ${L.length}</span></div>`}
       <div class="ro-grp${W ? " ro-tafla" : ""}" style="${W ? "--pn:" + dalkar(D.fj) : ""}">${rodir(L)}</div>`).join("");
     const tomt = `<div class="ro-grp" style="margin-top:var(--ro-s4)"><div class="ro-empty"><b>${D.sq ? "Enginn viðskiptavinur passar við leitina" : D.f ? "Enginn viðskiptavinur í þessari síu" : "Engir viðskiptavinir ennþá"}</b>${D.sq || D.f ? "" : "Skráðu þann fyrsta – eða fluttu inn lista úr Excel í Stillingum."}</div></div>`;
     const bell = document.querySelector("#view .smbell")?.outerHTML || "";
