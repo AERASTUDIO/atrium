@@ -677,20 +677,22 @@
     const iso = d => d.toISOString().slice(0, 10), f0 = iso(now), f1 = iso(new Date(now.getTime() + 30 * 864e5));
     const nyt = lei.map(v => { const u = api.upptekid(v.id, f0, f1); return { v, max: u.max, n: u.bs.length, cap: +v.fjoldi || 0 }; });
     const full = nyt.filter(x => x.cap && x.max >= x.cap).sort((a, b) => b.n - a.n), most = nyt.filter(x => x.n).sort((a, b) => b.n - a.n || b.max / (b.cap || 1) - a.max / (a.cap || 1));
-    const lag = sol.filter(v => (+v.fjoldi || 0) <= 2).sort((a, b) => (+a.fjoldi || 0) - (+b.fjoldi || 0));
+    // Skjáyfirferð 5.12 (A19): sama regla og sían „Undir lágmarki“ í Vörulista (ui1-skjair.js › low0) – lágmark vörunnar, 2 ef ekkert er skráð
+    const lmk = v => +v.lagmark || 2, lag = sol.filter(v => (+v.fjoldi || 0) <= lmk(v)).sort((a, b) => (+a.fjoldi || 0) / lmk(a) - (+b.fjoldi || 0) / lmk(b));
     const mx = Math.max(1, ...mon.map(m => m.L + m.S + m.V)), H = 110;
     const bars = mon.map((m, i) => { const t = m.L + m.S + m.V, h = v => Math.max(v ? 2 : 0, Math.round(v / mx * H));
       return `<div class="vyb"><span class="vyv${i === 11 ? " on" : ""}">${t ? (t / 1e6).toFixed(1).replace(".", ",") : ""}</span><div class="vys"><i style="height:${h(m.V)}px;background:#9DB7D3"></i><i style="height:${h(m.S)}px;background:#5E86B3"></i><i style="height:${h(m.L)}px;background:#1F5A96"></i></div><span class="vyl">${m.l}</span></div>`; }).join("");
     const kpi = (l, v) => `<div class="vyk"><small>${l}</small><b>${v}</b></div>`;
-    const card = (t, hint, rows, empty) => `<section class="card vyc"><h3>${t}</h3><div class="vyh">${hint}</div>${rows.length ? rows.map(([a, b]) => `<div class="vyr"><span>${a}</span><span>${b}</span></div>`).join("") : `<div class="vyh">${empty}</div>`}</section>`;
+    // „Sjá öll N“ þegar fleiri en sýndar línur eru til (A19: Opin tilboð sýndi 4 af 5 án þess að segja það) – opnar listann með sömu síu
+    const card = (t, hint, rows, empty, more) => `<section class="card vyc"><h3>${t}</h3><div class="vyh">${hint}</div>${rows.length ? rows.map(([a, b]) => `<div class="vyr"><span>${a}</span><span>${b}</span></div>`).join("") : `<div class="vyh">${empty}</div>`}${more && more[0] > rows.length ? `<button type="button" class="vymore" onclick="${more[1]}">Sjá öll ${more[0]}</button>` : ""}</section>`;
     const sw = (c, t) => `<span class="vysw"><i style="background:${c}"></i>${t}</span>`;
     // Tekjur (12 mán. og á mánuði) eru fjármál: aðeins admin – aðrir sjá opin tilboð, bókanir og lager
     return `<div class="vyk6">${fj ? kpi("Samþykkt sala 12 mán.", krM(tot.L + tot.S + tot.V)) + kpi("Leiga", krM(tot.L)) + kpi("Sala", krM(tot.S)) + kpi("Þjónusta", krM(tot.V)) : ""}${kpi("Opin tilboð", krM(opinV))}${fj ? kpi("Lagervirði sölu", krM(lagV)) : ""}</div>
       ${fj ? `<section class="card vyc"><div class="vyt"><h3>Tekjur á mánuði <span class="vyh">· m.kr. · samþykkt tilboð og pantanir</span></h3><span>${sw("#1F5A96", "Leiga")}${sw("#5E86B3", "Sala")}${sw("#9DB7D3", "Þjónusta")}</span></div><div class="vybars">${bars}</div></section>` : ""}
       <div class="vy3">${card("Mest bókað", "Næstu 30 dagar", most.slice(0, 4).map(x => [esc(x.v.heiti), `${x.n} bókanir · ${x.max} af ${x.cap}`]), "Engar bókanir framundan.")}
       ${card("Uppbókað", "Íhuga að kaupa fleiri", full.slice(0, 4).map(x => [esc(x.v.heiti), `<span class="vyred">${x.max} af ${x.cap}</span>`]), "Ekkert uppbókað næstu 30 daga.")}
-      ${card("Lítið á lager", "Söluvörur með 2 eða færri", lag.slice(0, 4).map(v => [esc(v.heiti), `<span class="${(+v.fjoldi || 0) === 0 ? "vyred" : ""}">${+v.fjoldi || 0} stk.</span>`]), "Allt í lagi.")}
-      ${card("Opin tilboð", "Send eða í drögum", opin.slice(0, 4).map(T => [`<span class="nr">${esc(T.nr || "")}</span> ${esc(T.heiti || "")}`, krs((T.linur || []).reduce((b, l) => b + (api.lSum(l, T) || 0), 0))]), "Engin opin tilboð.")}
+      ${card("Undir lágmarki", "Söluvörur á eða undir lágmarki (2 ef ekkert lágmark)", lag.slice(0, 4).map(v => [esc(v.heiti), `<span class="${(+v.fjoldi || 0) === 0 ? "vyred" : ""}">${+v.fjoldi || 0} stk.${+v.lagmark ? " · lágmark " + (+v.lagmark) : ""}</span>`]), "Allt í lagi.", [lag.length, "doAct('u1vf:svorur:low');doAct('tab:svorur')"])}
+      ${card("Opin tilboð", "Send eða í drögum", opin.slice(0, 4).map(T => [`<span class="nr">${esc(T.nr || "")}</span> ${esc(T.heiti || "")}`, krs((T.linur || []).reduce((b, l) => b + (api.lSum(l, T) || 0), 0))]), "Engin opin tilboð.", [opin.length, "doAct('u1vf:ltilbod:opin');doAct('tab:ltilbod')"])}
       ${card("Leigubúnaður", "Í vörulista", [["Tæki", lei.length], ["Stykki alls", lei.reduce((a, v) => a + (+v.fjoldi || 0), 0)], ["Pakkar", VR.filter(v => v.tegund === "pakki").length]], "")}
       ${card("Söluvörur", "Í vörulista", [["Vörur", sol.length], ["Á lager alls", sol.reduce((a, v) => a + (+v.fjoldi || 0), 0) + " stk."], ...(fj ? [["Lagervirði", krs(lagV)]] : [])], "")}</div>`;
   }

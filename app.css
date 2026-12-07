@@ -1367,3 +1367,4 @@ body.pv.ui1 .splist .rlbar{padding:0 16px}
 .rlc{width:22px;height:22px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}
 .rlc.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--surface) inset}
 .smnext{margin:12px 0 0;padding:10px 14px;font-size:13.5px;background:color-mix(in srgb,var(--hi,#2B63A6) 7%,var(--surface,#fff));border-color:color-mix(in srgb,var(--hi,#2B63A6) 25%,var(--line))}.smnext b{font-weight:600}
+.vymore{display:block;margin:8px 0 0;padding:0;border:0;background:none;color:var(--kacc,#2B63A6);font:inherit;font-size:13px;cursor:pointer}.vymore:hover{text-decoration:underline}
