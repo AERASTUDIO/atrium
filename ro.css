@@ -547,6 +547,12 @@ html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerf
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-dg-ny { background: var(--ro-pri) !important; color: var(--ro-on-pri) !important; border: 0 !important; border-radius: var(--ro-r-btn) !important; box-shadow: none !important; white-space: nowrap; }
 /* Verk: „+ Verk“ er komið í hausinn (afrit) – upprunalegi í síustikunni falinn */
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-dgv .vpbar .vpnew { display: none !important; }
+/* Mánuður (Skjáyfirferð 5.12 F10): „+ Fundur“ er aðalhnappur í haus (kerfi.css faldi hann) – sami hnappur undir dagatalinu falinn; litaskýring undir grindinni */
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi[data-tab="dagatal"] #view.ro-dgv .ro-hd .ro-dg-ny { display: inline-flex !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi[data-tab="dagatal"] #view.ro-dgv > .links [data-act="caladd:fund"] { display: none !important; }
+html.ro #view .ro-dgleg { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 2px 0; font: var(--ro-t-cap); color: var(--ro-ink2); }
+html.ro #view .ro-dgleg span { display: inline-flex; align-items: center; gap: 6px; }
+html.ro #view .ro-dgleg i { width: 10px; height: 10px; border-radius: 3px; flex: none; }
 /* Grindin: kort-litur, Ró-horn, fín lína í stað skugga */
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-dgv :is(.card.dwk, .card.vpwk, .cal, .split) { background: var(--ro-card) !important; border-radius: var(--ro-r-grp) !important; box-shadow: 0 0 0 .5px var(--ro-line) !important; border: 0 !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-hd.uhead { padding-left: 0 !important; padding-right: 0 !important; }
