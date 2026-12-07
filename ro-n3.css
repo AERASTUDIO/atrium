@@ -202,28 +202,9 @@ html.ro.n3 .ro-idag-s .ro-cols2 > div > .ro-gh:first-child { margin-top: 0; }
 .n3-n { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: var(--n3-mitt-t); color: var(--n3-mitt); font: 600 12px/1.5 var(--ro-font); vertical-align: 1px; }
 html.ro.n3 .ro-idag-s .ro-gh:has(+ .ro-grp) > span:first-child:not(:has(b)) { font: var(--ro-t-h); color: var(--ro-ink); }
 
-/* ---------- Innskráning í N3: spjald á B4-bakgrunni með dökkum borða (glóð + korn) efst, eins og Í dag ---------- */
+/* ---------- Innskráning í N3: sama uppbygging og áður (Dagur 7.12.2026), aðeins N3-litir, B4-bakgrunnur og Geist ---------- */
 html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body #login { background: linear-gradient(to bottom, #E4E7F1 0, #EDEFF5 360px, #F2F2F5 900px) !important; }
 html.ro.n3[data-utlit][data-theme="dark"]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body #login { background: linear-gradient(to bottom, #1A1D2A 0, #171A23 360px, #14161D 900px) !important; }
-html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body #login .login-in {
-  width: min(420px, calc(100% - 32px)) !important; padding: 0 28px 26px !important; overflow: hidden;
-  border-radius: 22px !important; background: var(--ro-card) !important; box-shadow: 0 1px 3px rgba(15, 27, 45, .06), 0 24px 60px -28px rgba(15, 17, 30, .35) !important;
-}
-html.ro.n3[data-utlit][data-theme="dark"]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body #login .login-in { box-shadow: 0 0 0 1px #262A35, 0 24px 60px -28px rgba(0, 0, 0, .6) !important; }
-html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body #login .login-in > :is(.lpair, .llogo) {
-  position: relative !important; box-sizing: border-box; align-self: stretch; width: auto !important;
-  margin: 0 -28px 4px !important; padding: 34px 24px 30px !important; justify-content: center;
-  background: radial-gradient(60% 130% at 86% 0%, rgba(80, 110, 190, .75), transparent 70%), radial-gradient(55% 130% at 100% 100%, rgba(140, 110, 200, .7), transparent 70%), var(--n3-bord, #17191F) !important;
-}
-html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body #login .login-in > :is(.lpair, .llogo)::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--n3-korn); background-size: 160px; mix-blend-mode: overlay; opacity: .9;
-}
-html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body #login .login-in > :is(.lpair, .llogo) > * { position: relative; z-index: 1; }
-html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body #login .lpair .lsep { background: rgba(255, 255, 255, .18) !important; }
-html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body #login .login-in > .llogo .lmark { width: 72px !important; height: 72px !important; }
-html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body #login .login-in > .llogo .lword { height: 22px !important; }
-html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body #login .u4lh { margin: 18px 0 4px !important; font: 600 26px/1.15 var(--ro-font) !important; letter-spacing: -.015em; color: var(--ro-ink) !important; }
-html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body #login .lval { margin-top: 22px !important; }
-html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body #login .lval .lopt { min-height: 44px !important; border-radius: 10px !important; font: 600 14px/1 var(--ro-font) !important; }
+html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body #login .u4lh { font-family: var(--ro-font) !important; font-weight: 600 !important; letter-spacing: -.015em; color: var(--ro-ink) !important; }
 html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body #login .lval .lopt.pri { background: var(--ro-pri) !important; color: var(--ro-on-pri) !important; }
 html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body #login .lval .lopt:not(.pri) { background: var(--ro-fill) !important; color: var(--ro-ink) !important; }
