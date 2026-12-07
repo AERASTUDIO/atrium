@@ -568,6 +568,10 @@ body.kerfi #view .tbbadv{padding:0 14px 8px!important}
   :root body.kerfi .pdbar{gap:8px}
   :root body.kerfi .pdchips{flex-wrap:nowrap;overflow-x:auto;max-width:100%}
 }
+/* Sími (< 600 px): Næstu 7 dagar í tveimur röðum (4 + 3) í stað láréttrar skrunrandar sem skar dagana af (7.12.2026) */
+@media (max-width:599px){
+  :root body.kerfi #view .pds{grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible}
+}
 
 /* ---------- Líf (2.63.0): hreyfing, tómir skjáir, tákn í síum, bjarmi, litaðar súlur ---------- */
 /* 5 Smáhreyfing */
