@@ -4,6 +4,9 @@
   if (window.ORG?.utlit !== "I") return;
   const E = esc, U = window.UI1V = window.UI1V || {};
   const tr0 = f => { try { return f(); } catch (e) { return false; } };   // 2.104.1: lykiltölur listans eru á Yfirliti (hausflipar)
+  // Hvaða skjal (tilboð, pöntun) tilheyrir viðskiptavini: vskId ef skráð, annars nafn viðskiptavinar eða kaupanda.
+  // Ein regla fyrir lista, Yfirlit og opinn viðskiptavin, svo „Selt 12 mán.“ sé sama talan alls staðar.
+  const vskPar = (c, o) => String(o.vskId || "") === String(c.id) || (!o.vskId && (o.vidskiptavinur || o.kaupandi?.name) === c.name);
   const st = { wk: 0, ff: "", sel: new Set(), rep: "hvert", rp: "m0", grp: "svid" };
 
   /* ---------- sameiginlegt ---------- */
@@ -207,7 +210,7 @@
     const fj = !!tr0(() => can("fjarmal")), api = fj ? window.salaAPI : null, L0 = (S?.vidskiptavinir || []), L = (x ? L0.filter(c => vskSvid(c).has(x)) : L0).slice();
     const cnt = v => verkefni().filter(p => p.vskId === v.id && iGangi(p)).length;
     const m12 = isoD(new Date(today.getFullYear() - 1, today.getMonth(), today.getDate())), seld = api ? api.seld().filter(T => String(T.fra || T.dags) >= m12 && String(T.fra || T.dags).slice(0, 10) <= isoD(today)) : [];
-    const rev = c => seld.filter(T => T.vskId ? String(T.vskId) === String(c.id) : T.vidskiptavinur === c.name).reduce((a, T) => a + tbSum(T), 0);
+    const rev = c => seld.filter(T => vskPar(c, T)).reduce((a, T) => a + tbSum(T), 0);
     const R = new Map(L.map(c => [c.id, rev(c)])), tot = [...R.values()].reduce((a, v) => a + v, 0);
     const f = st.vf.vsk || "", so = fj ? st.vf.vsksort || "nafn" : "nafn";
     const FV = { "": () => true, opin: v => cnt(v), an: v => !cnt(v), anv: v => !vskSvid(v).size };
@@ -925,7 +928,7 @@
   st.ct = "verk";
   window.u1VskTabs = function (id) {
     const c = (S?.vidskiptavinir || []).find(x => String(x.id) === String(id)); if (!c) return null;
-    const api = window.salaAPI, mine = o => String(o.vskId || "") === String(c.id) || (!o.vskId && (o.vidskiptavinur || o.kaupandi?.name) === c.name);
+    const api = window.salaAPI, mine = o => vskPar(c, o);
     const vs = verkefni().filter(p => String(p.vskId || "") === String(c.id) || String(p.vkId || "") === String(c.id) || p.vidskiptavinur === c.name).sort((a, b) => (isDone(a) - isDone(b)) || String(b.nr).localeCompare(String(a.nr), "is", { numeric: true }));
     const tb = api ? api.TB().filter(mine).sort((a, b) => String(b.dags).localeCompare(String(a.dags))) : [], pn = api ? api.PN().filter(mine) : [], rk = (S?.reikningar || []).filter(r => String(r.vskId || "") === String(c.id) || r.kaupandi?.name === c.name);
     const er = tr0(() => ON("erindi") && window.erindiAPI ? erindiAPI.ER().filter(x => String(x.vskId || "") === String(c.id) || (c.netfang && String(x.fra?.netfang || "").toLowerCase() === String(c.netfang).toLowerCase())).sort((a, b) => String(b.sidast || b.barst || "").localeCompare(String(a.sidast || a.barst || ""))) : []) || [];
@@ -994,7 +997,7 @@
         return { attr: go("verk", "verk:" + p.id), when: n?.[0] || "", what: n?.[1] || "", nr: p.nr, heiti: p.stutt || p.nafn, who: p.vidskiptavinur || "", sf: (p.starfsmenn || []).map(sk => (STARFS().find(x => x.sk === sk)?.nafn || sk).split(" ")[0]).join(", "), st: late ? "Seint" : p.stada, dark: !!late }; }), "verk");
   };
 
-  const vskSvid = c => { const api = window.salaAPI, out = new Set(), mine = o => String(o.vskId || "") === String(c.id) || (!o.vskId && o.vidskiptavinur === c.name);
+  const vskSvid = c => { const api = window.salaAPI, out = new Set(), mine = o => vskPar(c, o);
     verkefni().filter(p => String(p.vskId || "") === String(c.id) || p.vidskiptavinur === c.name).forEach(p => svidOf(p).forEach(x => out.add(x)));
     if (api) [...api.TB(), ...api.PN()].filter(mine).forEach(T => SV.forEach(x => { if (hasTeg(T, x)) out.add(x); }));
     return out; };
@@ -1011,7 +1014,7 @@
   U.vskyf_gamalt = function () {
     const fj = !!tr0(() => can("fjarmal")), api = fj ? window.salaAPI : null;   // velta aðeins fyrir admin
     const L = S?.vidskiptavinir || [], m12 = isoD(new Date(today.getFullYear() - 1, today.getMonth(), today.getDate()));
-    const rev = c => api ? api.seld().filter(T => String(T.fra || T.dags) >= m12 && String(T.fra || T.dags).slice(0, 10) <= isoD(today) && (T.vskId ? String(T.vskId) === String(c.id) : T.vidskiptavinur === c.name)).reduce((a, T) => a + tbSum(T), 0) : 0;
+    const rev = c => api ? api.seld().filter(T => String(T.fra || T.dags) >= m12 && String(T.fra || T.dags).slice(0, 10) <= isoD(today) && vskPar(c, T)).reduce((a, T) => a + tbSum(T), 0) : 0;
     const act = L.filter(c => verkefni().some(p => p.vskId === c.id && iGangi(p))), none = L.filter(c => !vskSvid(c).size);
     const top = L.map(c => ({ c, r: rev(c) })).filter(x => x.r).sort((a, b) => b.r - a.r), tot = top.reduce((a, x) => a + x.r, 0);
     const nyj = L.slice().sort((a, b) => String(b.stofnad || b.id).localeCompare(String(a.stofnad || a.id))).slice(0, 6);
