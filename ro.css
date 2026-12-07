@@ -439,6 +439,8 @@ html.ro #view .ro-hd .ro-hd-s { font: 500 15px/1.2 var(--ro-font); color: var(--
 /* ---------- Viðskiptavinir (ro-vidskiptavinir.js) ---------- */
 .ro-av.ro-vsav { width: 28px; height: 28px; background: var(--ro-fill); color: var(--ro-ink2); font-size: 11px; }
 .ro-vss { display: flex; flex-direction: column; min-width: 0; font: var(--ro-t-body); color: var(--ro-ink2); }
+.ro-vnh { padding-left: 16px; }
+.ro-vidsk .ro-pnh + .ro-grp { margin-top: var(--ro-s2); }   /* F11: án hópfyrirsagnar (stafrófsröð) stendur dálkahausinn beint ofan á spjaldinu */   /* „Næst í útleigu“ klessist ekki við „Í viðgerð“ (Skjáyfirferð 5.12 F11) */
 .ro-vss > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ro-vss small { font: var(--ro-t-sub); color: var(--ro-ink3); }
 .ro-pns.ro-vsoff { color: var(--ro-ink3); }
