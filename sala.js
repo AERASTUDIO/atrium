@@ -1125,7 +1125,7 @@
   window.f13Tillogur = f13;
   (window.BM_EXT = window.BM_EXT || []).push(() => { if (!MCP) return []; return f13().map(T => { const nf = dOf(T.fra); nf.setDate(nf.getDate() + 364);
     return { grp: "Sala", k: "Sama og í fyrra?", title: (T.vidskiptavinur || T.tengilidur || "") + (T.heiti && T.heiti !== "Pöntun" ? " – " + T.heiti : ""),
-      sub: "Fyrir ári: " + dIS(String(T.fra).slice(0, 10)) + " · " + krs(totals(T).net) + ". Bjóða sama fyrir " + dIS(isoDay(nf)) + "?", date: isoDay(nf), pill: "Útbúa tilboð", act: "tbaftur:" + T.id, fela: "f13x:" + T.id }; }); });
+      sub: "Fyrir ári: " + dIS(String(T.fra).slice(0, 10)) + " · " + krs(totals(T).net) + " · Bjóða sama fyrir " + dIS(isoDay(nf)) + "?", date: isoDay(nf), pill: "Útbúa tilboð", act: "tbaftur:" + T.id, fela: "f13x:" + T.id }; }); });
 
   // Tilboð sem bíða staðfestingar (viðskiptavinur samþykkti áður en stillingin kom, eða appið var lokað): reynt aftur þegar appið opnast
   setTimeout(function aftur() { if (!MCP || !TB().length) return void setTimeout(aftur, 5000); TB().filter(T => T.bidur && autoOK(T)).slice(0, 5).forEach(T => autoPontun(T.id).catch(() => {})); }, 4000);
