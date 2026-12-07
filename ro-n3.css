@@ -208,3 +208,19 @@ html.ro.n3[data-utlit][data-theme="dark"]:not(#n3a):not(#n3b):not(#n3c):not(#n3d
 html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body #login .u4lh { font-family: var(--ro-font) !important; font-weight: 600 !important; letter-spacing: -.015em; color: var(--ro-ink) !important; }
 html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body #login .lval .lopt.pri { background: var(--ro-pri) !important; color: var(--ro-on-pri) !important; }
 html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body #login .lval .lopt:not(.pri) { background: var(--ro-fill) !important; color: var(--ro-ink) !important; }
+/* Merkið lárétt (Dagur 7.12.2026): orðmerkið hægra megin við táknið, bæði á opnunarskjá og innskráningu (sama lögun, svo ekkert stökk).
+   Með merki fyrirtækisins (.lpair / .hasco2) er merkið þegar lárétt. */
+html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body #login .login-in > .llogo,
+html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) #splash:not(.hasco2) .spl-in { flex-direction: row !important; gap: 16px !important; }
+html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body #login .login-in > .llogo .lmark,
+html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) #splash:not(.hasco2) .spl-in .lmark { width: 64px !important; height: 64px !important; }
+html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body #login .login-in > .llogo .lword,
+html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) #splash:not(.hasco2) .spl-in .lword { height: 44px !important; width: auto !important; }
+@media (max-width: 520px) {
+  html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body #login .login-in > .llogo,
+  html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) #splash:not(.hasco2) .spl-in { gap: 12px !important; }
+  html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body #login .login-in > .llogo .lmark,
+  html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) #splash:not(.hasco2) .spl-in .lmark { width: 52px !important; height: 52px !important; }
+  html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body #login .login-in > .llogo .lword,
+  html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) #splash:not(.hasco2) .spl-in .lword { height: 36px !important; }
+}
