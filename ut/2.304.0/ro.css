@@ -255,6 +255,10 @@ html.ro[data-theme="dark"] .ro-grp, html.ro[data-theme="dark"] .ro-stat { box-sh
   .ro-stats.ro-3 .ro-stat b .ro-af { display: block; }
   .ro-row.ro-nu { grid-template-columns: auto minmax(0, 1fr); }
   .ro-row.ro-nu > .ro-end { grid-column: 2; justify-content: flex-start; padding-bottom: 4px; }
+  /* Einn hnappur (Stimpla inn, Stimpla út, Byrja) helst hægra megin eins og í tölvu; aðeins fleiri hnappar falla undir textann (7.12.2026, G4) */
+  .ro-row.ro-nu:not(:has(> .ro-end > :nth-child(2))) { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .ro-row.ro-nu:not(:has(> .ro-end > :nth-child(2))) > .ro-end { grid-column: auto; justify-content: flex-end; padding-bottom: 0; }
+  .ro-row.ro-nu small { white-space: normal; }
   .ro-wkhead .ro-btn.ro-t { order: 3; }
 }
 
@@ -278,6 +282,8 @@ html.ro[data-theme="dark"] .ro-grp, html.ro[data-theme="dark"] .ro-stat { box-sh
 /* Núna-lína í dagskrá: blá lína með tímanum */
 .ro-nuna { display: flex; align-items: center; gap: var(--ro-s2); height: 0; margin: 0 14px; border-top: 1.5px solid var(--ro-acc); }
 .ro-nuna span { margin-top: -1px; transform: translateY(-50%); padding: 0 6px; border-radius: 6px; background: var(--ro-acc); color: var(--ro-on-acc); font: 600 11px/16px var(--ro-font); font-variant-numeric: tabular-nums; }
+/* Núna-línan efst í hópnum (allt í dag er síðar): merkið með tímanum skarst af við brún hópsins og eftir stóð dökk lína (Skjáyfirferð 5.12 F7) */
+.ro-grp > .ro-nuna:first-child { margin-top: 18px; }
 .ro-row.ro-lidid { opacity: .55; }
 .ro-kl.ro-late, small.ro-late { color: var(--ro-late); }
 /* Einingar sem hafa ekki enn fengið Ró-útlit (eldra spjald óbreytt, aðeins bil) */
@@ -285,6 +291,8 @@ html.ro[data-theme="dark"] .ro-grp, html.ro[data-theme="dark"] .ro-stat { box-sh
 @media (min-width: 1024px) { html.ro .ro-skjar > .ro-head:first-child { padding-right: 56px; } }
 .ro-cols2 .ro-stat b .ro-af { display: block; }
 .ro-fsk:not(:empty) { margin-top: var(--ro-s4); }
+/* Fyrstu skref: titill sem spjaldfyrirsögn (600, eins og Nóvember í Atrium og Pakka) – var 500 (Skjáyfirferð 5.12 E, 7.12.2026) */
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-fsk .fsk-t { font: var(--ro-t-h) !important; letter-spacing: 0 !important; }
 /* Bíður mín í síma: öll línan opnar – hnappurinn víkur fyrir titlinum */
 @media (max-width: 600px) { .ro-row.ro-bm > .ro-end { display: none; } .ro-row.ro-bm { grid-template-columns: auto minmax(0, 1fr); } }
 .ro-eldri { display: grid; gap: var(--ro-s4); }
@@ -431,6 +439,8 @@ html.ro #view .ro-hd .ro-hd-s { font: 500 15px/1.2 var(--ro-font); color: var(--
 /* ---------- Viðskiptavinir (ro-vidskiptavinir.js) ---------- */
 .ro-av.ro-vsav { width: 28px; height: 28px; background: var(--ro-fill); color: var(--ro-ink2); font-size: 11px; }
 .ro-vss { display: flex; flex-direction: column; min-width: 0; font: var(--ro-t-body); color: var(--ro-ink2); }
+.ro-vnh { padding-left: 16px; }
+.ro-vidsk .ro-pnh + .ro-grp { margin-top: var(--ro-s2); }   /* F11: án hópfyrirsagnar (stafrófsröð) stendur dálkahausinn beint ofan á spjaldinu */   /* „Næst í útleigu“ klessist ekki við „Í viðgerð“ (Skjáyfirferð 5.12 F11) */
 .ro-vss > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ro-vss small { font: var(--ro-t-sub); color: var(--ro-ink3); }
 .ro-pns.ro-vsoff { color: var(--ro-ink3); }
@@ -547,9 +557,35 @@ html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerf
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-dg-ny { background: var(--ro-pri) !important; color: var(--ro-on-pri) !important; border: 0 !important; border-radius: var(--ro-r-btn) !important; box-shadow: none !important; white-space: nowrap; }
 /* Verk: „+ Verk“ er komið í hausinn (afrit) – upprunalegi í síustikunni falinn */
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-dgv .vpbar .vpnew { display: none !important; }
+/* Mánuður (Skjáyfirferð 5.12 F10): „+ Fundur“ er aðalhnappur í haus (kerfi.css faldi hann) – sami hnappur undir dagatalinu falinn; litaskýring undir grindinni */
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi[data-tab="dagatal"] #view.ro-dgv .ro-hd .ro-dg-ny { display: inline-flex !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi[data-tab="dagatal"] #view.ro-dgv > .links [data-act="caladd:fund"] { display: none !important; }
+html.ro #view .ro-dgleg { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 2px 0; font: var(--ro-t-cap); color: var(--ro-ink2); }
+html.ro #view .ro-dgleg span { display: inline-flex; align-items: center; gap: 6px; }
+html.ro #view .ro-dgleg i { width: 10px; height: 10px; border-radius: 3px; flex: none; }
 /* Grindin: kort-litur, Ró-horn, fín lína í stað skugga */
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-dgv :is(.card.dwk, .card.vpwk, .cal, .split) { background: var(--ro-card) !important; border-radius: var(--ro-r-grp) !important; box-shadow: 0 0 0 .5px var(--ro-line) !important; border: 0 !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-hd.uhead { padding-left: 0 !important; padding-right: 0 !important; }
+/* Dagatal › Fundir (listinn, 7.12.2026, Skjáyfirferð 5.12 E): Ró-grunnur, Ró-leit og síuflögur, taflan sem Ró-hópur – eins og Færslur.
+   Aðeins CSS (ekki nýr klasi): listinn er eini dagatalsskjárinn með .uwl í .splist. Stöðumerkin (Í dag, Á morgun) halda lit sínum. */
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-dgv:has(> .split > .splist > .uwl), html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-dgv > .split > .splist:has(> .uwl) { background: var(--ro-bg) !important; border: 0 !important; box-shadow: none !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-dgv > .split > .splist:has(> .uwl) > .ultool .spfilt { min-height: 32px !important; height: 32px !important; border: 0 !important; border-radius: var(--ro-r-ctl) !important; background: var(--ro-fill) !important; box-shadow: none !important; color: var(--ro-ink3) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-dgv > .split > .splist:has(> .uwl) > .ultool .spfilt input { font: var(--ro-t-body) !important; color: var(--ro-ink) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-dgv > .split > .splist:has(> .uwl) > .ultool .ultl { display: none !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-dgv > .split > .splist:has(> .uwl) > .ultool .uchips { display: flex !important; flex-wrap: wrap !important; gap: 6px !important; padding: 1px !important; border: 0 !important; background: none !important; box-shadow: none !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-dgv > .split > .splist:has(> .uwl) > .ultool .uchip { flex: none !important; min-height: 30px !important; height: auto !important; padding: 0 12px !important; border: 0 !important; border-radius: var(--ro-r-chip) !important; background: var(--ro-fill) !important; color: var(--ro-ink) !important; box-shadow: none !important; font: var(--ro-t-ctl) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-dgv > .split > .splist:has(> .uwl) > .ultool .uchip.on { background: var(--ro-pri) !important; color: var(--ro-on-pri) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-dgv > .split > .splist:has(> .uwl) > .ultool .uchip svg { display: none !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-dgv > .split > .splist:has(> .uwl) > .ultool .u2fold { display: none !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-dgv > .split > .splist:has(> .uwl) > .uwl { padding: 0 !important; border: 0 !important; border-radius: var(--ro-r-grp) !important; background: var(--ro-card) !important; box-shadow: none !important; overflow: hidden; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-dgv > .split > .splist:has(> .uwl) > .uwl .ucols { padding: 10px 14px !important; border: 0 !important; border-bottom: .5px solid var(--ro-line) !important; background: none !important; font: var(--ro-t-sub) !important; color: var(--ro-ink3) !important; letter-spacing: 0 !important; text-transform: none !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-dgv > .split > .splist:has(> .uwl) > .uwl .urow { min-height: var(--ro-row-h) !important; padding: 6px 14px !important; margin: 0 !important; border: 0 !important; border-bottom: .5px solid var(--ro-line) !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-dgv > .split > .splist:has(> .uwl) > .uwl .urow:last-child { border-bottom: 0 !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-dgv > .split > .splist:has(> .uwl) > .uwl .urow:hover { background: color-mix(in srgb, var(--ro-fill) 45%, transparent) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-dgv > .split > .splist:has(> .uwl) > .uwl .urow > :is(.t, b) { font: var(--ro-t-row) !important; color: var(--ro-ink) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-dgv > .split > .splist:has(> .uwl) > .uwl .urow :is(small, .m) { font: var(--ro-t-sub) !important; color: var(--ro-ink2) !important; font-variant-numeric: tabular-nums; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-dgv > .split > .splist:has(> .uwl) > .uwl .urow .upill { padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; font: var(--ro-t-sub) !important; font-weight: 500 !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-dgv > .split > .splist:has(> .uwl) > .spfoot { background: var(--ro-bg) !important; border: 0 !important; box-shadow: none !important; }
 /* ---------- Eldri listaskjáir í Ró-formi (ro-erindi.js › roEldriListi: Erindi …) ----------
    .phead · .fsels · .viewtitle · .llist · .lrow fá form listaskjánna: Ró-grunnur, haus án yfirmerkis og línu,
    hópfyrirsagnir eins og .ro-gh, listar sem .ro-grp, línur eins og .ro-row. Innihald og virkni óbreytt. */
@@ -607,6 +643,18 @@ html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerf
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-spv { background: var(--ro-bg) !important; box-shadow: none !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-spv .spwrap { background: transparent !important; border: 0 !important; box-shadow: none !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-spv .spchans { background: var(--ro-bg) !important; border: 0 !important; box-shadow: none !important; }
+/* Titill á sama stað og á öðrum skjám (x = stika + 40 px; Skjáyfirferð 5.12 F4, 7.12.2026). Póstur, Starfsfólk og Stillingar
+   (tvískiptir skjáir: listinn byrjar 32 px utar vegna neikvæðrar spássíu .split) voru 16 px utar, Spjall 16 px innar. Aðeins tölva. */
+@media (min-width: 1024px) {
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:is(.ro-pov, .ro-tmv) > .split > .splist, html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view > .split.ro-stv > .splist { padding-left: 16px !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-spv > .spwrap { margin-left: -16px !important; }
+  /* Spjall (F5): bjallan sat ofan á horni samtalsspjaldsins – hún fer inn í haus spjaldsins eins og á öðrum opnum atriðum (sjá #u2bell neðar) */
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi:not(.smdet):has(#view.ro-spv .spconv) #u2bell { right: max(56px, calc(var(--ro-frame-r) + 46px)) !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-spv .spconv > .udh2 { padding-right: 64px !important; }
+  /* „+ Póstur“ efst til hægri í dálkinum, ekki fast við titilinn */
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-pov > .split > .splist > .phead .phrow > .btn { margin-left: auto !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-pov > .split > .splist > .phead { padding-right: 16px !important; }
+}
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-spv .spchans > .phead { background: var(--ro-bg) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; border: 0 !important; box-shadow: none !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-spv .spchans > .phead .spsup { display: none !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-spv .spchans > .phead .ptitle { font: var(--ro-t-title) !important; letter-spacing: -.02em !important; color: var(--ro-ink) !important; }
@@ -736,6 +784,10 @@ html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerf
   html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-skjar.ro-fvl .ro-pnh { position: relative; padding-left: 40px !important; padding-right: 50px !important; }
   html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .splist.ro-spl .ro-skjar.ro-fvl .ro-row { padding-right: 14px !important; }
   html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .splist.ro-spl .ro-skjar.ro-fvl .ro-grp:not(:has(.fvck)) .ro-row { padding-left: 14px !important; }
+  /* Mjói listinn (atriði opið, Skjáyfirferð 5.12 F14): gátreiturinn kemur í stað stöðuhringsins við bendil – ekki hlið við hlið við hann */
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .splist.ro-spl .ro-skjar.ro-fvl .ro-row:has(> .fvck + .ro-st) { padding-left: 14px !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .splist.ro-spl .ro-row:has(> .fvck + .ro-st) > .fvck { left: 15px !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .splist.ro-spl .ro-row:hover > .fvck + .ro-st,   html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.fvon .splist.ro-spl .ro-row > .fvck + .ro-st,   html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .splist.ro-spl .ro-row > .fvck:focus-visible + .ro-st { visibility: hidden; }
   html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .splist.ro-spl .ro-row > .fvtr { display: none !important; }   /* mjói listinn: eytt með stikunni, ruslafatan lægi yfir upphæðinni */
   html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-pnh > .fvck { position: absolute !important; left: 13px !important; top: 50% !important; width: 18px !important; height: 18px !important; margin: -9px 0 0 !important; box-sizing: border-box; display: grid !important; place-items: center; border: 1.5px solid var(--ro-ring) !important; border-radius: 5px !important; background: var(--ro-card) !important; color: var(--ro-on-pri) !important; opacity: .6; cursor: pointer; }
   html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-pnh:hover > .fvck, html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.fvon .ro-pnh > .fvck, html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-pnh > .fvck:focus-visible { opacity: 1 !important; }
@@ -877,9 +929,9 @@ html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerf
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-tsv .utiles .utile.utile:active { transform: scale(.97) !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-tsv .utiles .utile.utile b { font: var(--ro-t-row) !important; font-weight: 600 !important; color: var(--ro-ink) !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-tsv .utiles .utile.utile small { font: var(--ro-t-sub) !important; color: var(--ro-ink3) !important; }
-html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-tsv .utiles .utile.utile.on { background: var(--ro-pri) !important; box-shadow: none !important; }
-html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-tsv .utiles .utile.utile.on b { color: var(--ro-on-pri) !important; }
-html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-tsv .utiles .utile.utile.on small { color: color-mix(in srgb, var(--ro-on-pri) 75%, transparent) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-tsv .utiles .utile.utile.on { background: color-mix(in srgb, var(--ro-acc) 14%, var(--ro-card)) !important; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ro-acc) 60%, transparent) !important; }   /* Valin flís: lituð, ekki fyllt (Skjáyfirferð 5.12 F8) */
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-tsv .utiles .utile.utile.on b { color: var(--ro-ink) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-tsv .utiles .utile.utile.on small { color: var(--ro-ink2) !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-tsv .u2 > section.ucard, html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-tsv > .card.ucard { padding: var(--ro-s2) var(--ro-s4) var(--ro-s3) !important; border: 0 !important; border-radius: var(--ro-r-grp) !important; background: var(--ro-card) !important; box-shadow: none !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-tsv .ucard .uct { min-height: 44px !important; align-items: center !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-tsv .ucard .uct h3 { font: var(--ro-t-h) !important; letter-spacing: 0 !important; color: var(--ro-ink) !important; }
@@ -894,6 +946,7 @@ html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerf
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-tsv .ucard :is(.uhb, .uvs) .b { font-weight: 600 !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-tsv .ucard .uvs.h { border-top: 0 !important; font: var(--ro-t-sub) !important; color: var(--ro-ink3) !important; text-transform: none !important; letter-spacing: 0 !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-tsv .ucard .uvs .red { color: var(--ro-late) !important; }
+@media (max-width: 600px) { html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-tsv .ucard .uvs:not(.sv) { grid-template-columns: minmax(0, 1fr) 40px 45px 69px !important; gap: 6px !important; } html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-tsv .ucard .uvs.h { font: var(--ro-t-cap) !important; } }   /* G7: „Tímabanki“ styttist ekki */
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-tsv .ucard .ubar { height: 6px !important; border-radius: 3px !important; background: var(--ro-fill) !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-tsv .ucard .ubar > i { border-radius: 3px !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-tsv .ucard .unote { font: var(--ro-t-sub) !important; color: var(--ro-ink3) !important; }
@@ -942,9 +995,16 @@ html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerf
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-yfv .yfun .ystep > small { font: var(--ro-t-sub) !important; font-weight: 500 !important; color: var(--ro-ink2) !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-yfv .yfun .ystep > b { font: var(--ro-t-num) !important; color: var(--ro-ink) !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-yfv .yfun .ystep > span { font: var(--ro-t-cap) !important; color: var(--ro-ink3) !important; }
-html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-yfv .yfun .ystep.on { background: var(--ro-pri) !important; }
-html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-yfv .yfun .ystep.on > :is(small, b, span) { color: var(--ro-on-pri) !important; }
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-yfv .yfun .ystep.on { background: color-mix(in srgb, var(--ro-acc) 16%, var(--ro-fill)) !important; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ro-acc) 60%, transparent) !important; }   /* F8: áhersla án þess að verða bjartasti flötur skjásins */
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-yfv .yfun .ystep.on > :is(small, b, span) { color: var(--ro-ink) !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-yfv .vyk6 > .vyk { border: 0 !important; border-radius: var(--ro-r-grp) !important; background: var(--ro-card) !important; box-shadow: none !important; }
+/* Yfirlit vörulista í síma (7.12.2026): lykiltölurnar sex í tveimur dálkum (eldra símaCSS setti eina á línu, sex há spjöld) */
+@media (max-width: 1023px) {
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-yfv .vyk6 { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; grid-auto-rows: 1fr !important; gap: var(--ro-s2) !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-yfv .vyk6 > .vyk { min-width: 0 !important; }
+  /* Tekjur á mánuði: 8 px bil milli tólf súlna skar mánaðaheitin („á…“, „n…“) – minna bil í síma */
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-yfv .vybars { gap: 2px !important; }
+}
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-yfv > :is(.yfk, .card, .ikstrip, .usvc, .udash, .ydash, .vyk6, .vy3) { margin: 0 0 var(--ro-s4) !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-yfv :is(.udash, .ydash, .usvc, .vy3) { gap: var(--ro-s4) !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-yfv > .ikstrip { border: 0 !important; border-radius: var(--ro-r-grp) !important; background: var(--ro-card) !important; box-shadow: none !important; font: var(--ro-t-body) !important; }
@@ -979,10 +1039,15 @@ html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerf
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:not(.ro-pov) > .split > .spdet > :not(.udh2) select { border: 0 !important; border-radius: var(--ro-r-ctl) !important; background-color: var(--ro-fill) !important; color: var(--ro-ink) !important; box-shadow: none !important; font-family: var(--ro-font) !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:not(.ro-pov) > .split > .spdet .uwarn { border: 0 !important; border-radius: var(--ro-r-grp) !important; background: color-mix(in srgb, var(--ro-late) 10%, transparent) !important; color: var(--ro-ink) !important; box-shadow: none !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:not(.ro-pov) > .split > .spdet :is(.upill, .vs3p).ok { background: color-mix(in srgb, var(--ro-good) 14%, transparent) !important; color: var(--ro-good) !important; }
+/* Framboðssúlur á línum opins tilboðs/pöntunar (sala.js › tbav): sýndar aðeins þegar eitthvað vantar eða er tæpt – þá með skýringu (.tbavl).
+   Þegar allt er laust segir merkið „Allur búnaður laus“ við Línur það sama; grænar súlur án skýringar voru óljósar (Skjáyfirferð 5.12 F14). */
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view > .split > .spdet .tbav:not(.bad):not(.tight) { display: none !important; }
 /* Hlutar opins atriðis (Upplýsingar, Línur) eru opnir fletir, ekki spjöld – annars lendir spjald í spjaldi. */
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:not(.ro-pov) > .split > .spdet .u2tbc { border: 0 !important; background: transparent !important; box-shadow: none !important; }
 /* Í síma er spjaldið sjálft á grunnlit, svo hlutarnir verða hvít Ró-spjöld (eins og lykiltölurnar). */
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.smdetv:not(.ro-pov) > .split > .spdet :is(.pfsec, .pfferill, .qrbox, .vs3nx, .cmbox, .uvy, .ikcard, .vpcard) { background: var(--ro-card) !important; }
+/* Starfsfólk: .uvy.fkdet er allt efni spjaldsins, ekki einn hluti – opinn flötur, svo efnið nái ekki út í brún dökka flatarins (Skjáyfirferð 5.12 F6) */
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:not(.ro-pov) > .split > .spdet .uvy.fkdet { border-radius: 0 !important; background: transparent !important; }
 /* ---------- Spurningagluggar (.qmiss: askMiss, Skrá greiðslu, reikn) – sama form og .qrcard-gluggarnir ---------- */
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re) .qmiss { background: rgba(10, 13, 16, .35) !important; font-family: var(--ro-font) !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re) .qmiss .qmb { background: var(--ro-card) !important; color: var(--ro-ink) !important; border-radius: 16px !important; box-shadow: var(--ro-float) !important; }
@@ -1062,6 +1127,12 @@ html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerf
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-idag-s .mncard .mnk b { order: 2; font: var(--ro-t-num) !important; font-variant-numeric: tabular-nums; color: var(--ro-ink) !important; white-space: nowrap; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-idag-s .mncard .mnk span { order: 1; font: var(--ro-t-cap) !important; color: var(--ro-ink2) !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-idag-s .mncard .mnk small { order: 3; margin-top: 2px; font: 500 12px/1.3 var(--ro-font) !important; color: var(--ro-ink3) !important; }
+/* Sími: lykiltölurnar þrjár í einni röð (var 2 + 1 með tómu bili) – sama regla og Vikan þín (.ro-stats.ro-3), 7.12.2026 */
+@media (max-width: 600px) {
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-idag-s .mncard .mngrid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-idag-s .mncard .mnk { padding: 10px !important; min-width: 0; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-idag-s .mncard .mnk b { font-size: 19px !important; }
+}
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-idag-s .mncard .mnk small.up { color: var(--ro-good) !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-idag-s .mncard .mnk small.dn { color: var(--ro-late) !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-idag-s .mncard .mnspar { margin: var(--ro-s3) 0 0 !important; padding: 0 !important; border: 0 !important; font: var(--ro-t-sub) !important; color: var(--ro-ink2) !important; }
@@ -1187,3 +1258,18 @@ html.ro { --ro-max: 1480px; }
 /* ---------- Einn „+“ í haus símans (Skjáyfirferð 5.12, G1) ----------
    Eldri skjáir í símaramma: aðalhnappur skjásins (u4.css faldi fabnew-hnappa því + var í neðri stikunni, sem Ró felur) (.ro-plusctx) eða almenni „+ Nýtt“ (.ro-plushd) lengst til hægri, sama ferningur og „+ Pöntun“ á Ró-listum. */
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .smhr > :is(.ro-plusctx, .ro-plushd) { display: flex !important; border-radius: var(--ro-r-ctl, 10px) !important; background: var(--ro-pri) !important; color: var(--ro-on-pri) !important; box-shadow: none !important; }
+
+/* ---------- Engir punktar í merkjum (Skjáyfirferð 5.12, F1) ----------
+   u4.css setur lit-punkt (::before) framan við stöðumerki í listum (Erindi, Útleiga …). Ró/U3: engir punktar í merkjum – liturinn er í merkinu sjálfu. Sama svið og u4-reglan (aðeins .pill) – tákn í .upill (t.d. Nýlegt) haldast. */
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view :is(.lrow, .urow, .ubm) .pill:not(button)::before { content: none !important; display: none !important; }
+
+/* ---------- Opið atriði í síma: einn bakleiðarhaus (Skjáyfirferð 5.12, G3) ----------
+   „‹ Pantanir“ (simi/rammi.js › .smdnav) og brauðmolinn „Pantanir › P-0901“ (braudmolar.js) sögðu sama hlutinn tvisvar.
+   Í síma fer hlutinn úr brauðmolanum; auðkennið („P-0901“) stendur eftir sem yfirmerki. Tölvan er óbreytt. */
+@media (max-width: 1023px) {
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:has(> .smdnav) .bmol :is(.bmsec, .bmsep) { display: none !important; }
+  /* Opið verkefni: „⋯“ stóð einn í línu – u2d.css gerir .uact flæðandi þegar stöðuvalið er í honum, en u4.css felur stöðuvalið (.vs4).
+     Hann fer efst til hægri eins og á öðrum opnum atriðum. */
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:has(> .smdnav) .spdet:has(.vs4) .udh2 > .uact { position: absolute !important; top: 8px !important; right: 0 !important; width: auto !important; margin: 0 !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:has(> .smdnav) .spdet:has(.vs4) .udh2 > .udl { padding-right: 48px !important; }
+}

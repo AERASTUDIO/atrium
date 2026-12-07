@@ -14,6 +14,7 @@
   const H = n => num(Math.round((+n || 0) * 10) / 10);
   const pad2 = n => String(n).padStart(2, "0");
   const HM = iso => { const x = new Date(iso); return isNaN(x) ? "" : pad2(x.getHours()) + ":" + pad2(x.getMinutes()); };
+  const rk = t => { const m = String(t || "").match(/^(\d{1,2}):(\d{2})/); return m ? pad2(m[1]) + ":" + m[2] : "99:99"; };   // röðunarlykill (HH:MM)
   const HMs = h => { const m = Math.max(0, Math.round(h * 60)); return Math.floor(m / 60) + ":" + pad2(m % 60); };
   const iso = x => isoDay(x);
   const dagur = x => x.getDate() + ". " + MN[x.getMonth()];
@@ -37,7 +38,7 @@
           <span class="ro-end ro-akt">${gleymt ? `<button type="button" class="ro-btn" data-act="vidv:brt:${E(o.id)}">Leiðrétta</button>` : ""}<button type="button" class="ro-btn" data-act="vidv:ut">Stimpla út</button></span></div>`);
       } else {
         const sid = dag.filter(x => x.ut).sort((a, b) => String(a.inn).localeCompare(String(b.inn)));
-        R.push(`<div class="ro-row ro-nu"><span class="ro-st"></span><span><b>${sid.length ? "Stimplaður út" : "Ekki stimplaður inn"}</b><small>Stimpilklukka · ${sid.length ? "í dag " + E(sid.map(x => HM(x.inn) + "–" + HM(x.ut)).join(", ")) + " · " + E(HMs(alls)) : "viðvera, grunnur launa"}</small></span>
+        R.push(`<div class="ro-row ro-nu"><span class="ro-st"></span><span><b>${sid.length ? "Stimplaður út" : "Ekki stimplaður inn"}</b><small>Stimpilklukka · ${sid.length ? "í dag " + E(sid.map(x => HM(x.inn) + "–" + HM(x.ut)).join(", ")) + " · " + E(HMs(alls)) : "grunnur launa"}</small></span>
           <span class="ro-end ro-akt"><button type="button" class="ro-btn ro-p" data-act="vidv:inn">Stimpla inn</button></span></div>`);
       }
     }
@@ -48,7 +49,7 @@
         R.push(`<div class="ro-row ro-nu"><span class="ro-st ${h > 12 ? "ro-bad" : "ro-half"}"></span><span><b>${E(p?.stutt || p?.nafn || "Verkefni")}${u ? " · " + E(tr(() => subName(u), "")) : ""}</b><small>Klukka á verkefni · frá kl. ${E(HM(k.start))}${k.desc ? " · " + E(k.desc) : ""}</small></span>
           <span class="ro-end ro-akt"><span class="ro-kt" data-start="${E(k.start)}">${E(HMs(h))}</span>${h > 12 ? `<button type="button" class="ro-btn" data-act="kedit">Leiðrétta</button>` : ""}<button type="button" class="ro-btn ro-p" data-act="kstop">Stoppa og skrá</button><button type="button" class="ro-btn ro-t" data-act="kcancel" aria-label="Hætta við klukku">Hætta við</button></span></div>`);
       } else {
-        R.push(`<div class="ro-row ro-nu"><span class="ro-st"></span><span><b>Klukka á verkefni</b><small>Tekur tímann meðan þú vinnur og skráir hann á verkefnið</small></span>
+        R.push(`<div class="ro-row ro-nu"><span class="ro-st"></span><span><b>Klukka á verkefni</b><small>Tímataka sem skráist á verkefni</small></span>
           <span class="ro-end ro-akt"><button type="button" class="ro-btn" data-ro-t="klukka">Byrja</button></span></div>`);
       }
     }
@@ -85,12 +86,14 @@
         .filter(it => !es.some(e => skrad(e, it)));
       if (helgi && !es.length && !sug.length) return "";
       if (framtid && !es.length && !sug.length) return "";
+      // Skjáyfirferð 5.12 A9: færslur og „Úr dagatali“-tillögur í einni tímaröð (tillagan kl. 09:00 raðaðist áður neðst, á eftir 15:30)
       const rows = es.map(e => { const p = tr(() => findProj(e.verkefniId), null), tmp = tr(() => isTmp(e.id), true);
-        return `<div class="ro-row" ${tmp ? "" : tapAttr("time", e.id)}><span class="ro-kl${e.live ? " ro-live" : ""}">${E(e.fra || "")}</span><span><b>${E(tr(() => cleanLys(e.lysing), e.lysing) || p?.stutt || p?.nafn || "Tími")}</b><small>${E(p ? p.nr + " " + (p.stutt || "") : "Án verkefnis")}${e.til && e.fra ? " · til " + E(e.til) : ""}${e.live ? " · klukka í gangi" : ""}</small></span><span class="ro-end">${H(e.timar)} klst.</span></div>`; });
+        return `<!--${rk(e.fra)}--><div class="ro-row" ${tmp ? "" : tapAttr("time", e.id)}><span class="ro-kl${e.live ? " ro-live" : ""}">${E(e.fra || "")}</span><span><b>${E(tr(() => cleanLys(e.lysing), e.lysing) || p?.stutt || p?.nafn || "Tími")}</b><small>${E(p ? p.nr + " " + (p.stutt || "") : "Án verkefnis")}${e.til && e.fra ? " · til " + E(e.til) : ""}${e.live ? " · klukka í gangi" : ""}</small></span><span class="ro-end">${H(e.timar)} klst.</span></div>`; });
       sug.forEach(it => { const pid = it.o?.projectId || "", h = it.o?.end && it.o?.date ? Math.max(.5, Math.round((new Date(it.o.end) - new Date(it.o.date)) / 18e5) / 2) : 1;
-        rows.push(`<div class="ro-row ro-sug"><span class="ro-kl">${it.o?.date ? E(HM(it.o.date)) : ""}</span><span><b>${E(it.title || "Fundur")}</b><small>Úr dagatali · ekki skráð</small></span><span class="ro-end ro-akt"><button type="button" class="ro-btn" data-ro-t="skra" data-d="${E(di)}" data-p="${E(pid)}" data-desc="${E(it.title || "")}"${it.o?.date && it.o?.end ? ` data-fra="${E(HM(it.o.date))}" data-til="${E(HM(it.o.end))}"` : ""} aria-label="Skrá ${H(h)} klst. – ${E(it.title || "Fundur")}">Skrá ${H(h)} klst.</button></span></div>`); });
+        rows.push(`<!--${rk(it.o?.date ? HM(it.o.date) : "")}--><div class="ro-row ro-sug"><span class="ro-kl">${it.o?.date ? E(HM(it.o.date)) : ""}</span><span><b>${E(it.title || "Fundur")}</b><small>Úr dagatali · ekki skráð</small></span><span class="ro-end ro-akt"><button type="button" class="ro-btn" data-ro-t="skra" data-d="${E(di)}" data-p="${E(pid)}" data-desc="${E(it.title || "")}"${it.o?.date && it.o?.end ? ` data-fra="${E(HM(it.o.date))}" data-til="${E(HM(it.o.end))}"` : ""} aria-label="Skrá ${H(h)} klst. – ${E(it.title || "Fundur")}">Skrá ${H(h)} klst.</button></span></div>`); });
       // Aðeins dagurinn í dag fær línuna „Skrá tíma“ í hópnum; aðrir dagar fá lítinn „+“ í fyrirsögn,
       // og liðinn dagur án færslna er ein létt lína (ekki tómur hópur)
+      rows.sort((p, q) => p.slice(4, 9).localeCompare(q.slice(4, 9)));
       const idag = di === tIso, heiti = idag ? "Í dag" : DL[x.getDay()];
       if (idag) rows.push(`<button type="button" class="ro-row ro-add" data-ro-t="skra" data-d="${E(di)}"><span class="ro-kl ro-plus" aria-hidden="true"></span><span><b>Skrá tíma</b></span><span></span></button>`);
       const plus = !framtid && !idag ? `<button type="button" class="ro-btn ro-t ro-ghl" data-ro-t="skra" data-d="${E(di)}" aria-label="Skrá tíma – ${E(heiti)} ${E(dagur(x))}">+ Skrá</button>` : "";

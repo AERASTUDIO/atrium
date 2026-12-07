@@ -5,6 +5,8 @@
 (function () {
   function skjol(v) {
     window.roEldriListi?.(v);
+    // Skjáyfirferð 5.12 B8: fyrirsögnin er hópurinn („Skjöl“), flipinn (Nýlegt · Mín skjöl · Fyrirtækið) segir hvar maður er – eins og Dagatal
+    const tt = v.querySelector(":scope > .phead .ptitle"); if (tt && tt.textContent.trim() !== "Skjöl") tt.textContent = "Skjöl";
     const seg = v.querySelector(":scope > .phead .seg");
     if (seg && !seg.classList.contains("ro-seg")) {
       seg.classList.remove("seg"); seg.classList.add("ro-seg", "ro-elseg");

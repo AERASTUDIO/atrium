@@ -90,6 +90,8 @@
   html:not(#s1):not(#s2) body.kerfi.sm .smtrack::-webkit-scrollbar{display:none}
   html:not(#s1):not(#s2):not(#s3) body.kerfi.sm #view .smtrack button{flex:none;min-height:40px!important;height:40px!important;padding:0 15px;border:0;border-radius:var(--r-innri);background:transparent;font:500 13.5px var(--font,inherit);color:var(--muted);white-space:nowrap;cursor:pointer}
   html:not(#s1):not(#s2):not(#s3) body.kerfi.sm #view .smtrack button.on{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 2px 6px rgba(15,23,32,.10)}
+  /* Skjáyfirferð 5.12 G7: fimm flipar (Tímar) komast fyrir á 390 px – annars skrunaðist röðin og „Yfirlit“ skarst („irlit“) */
+  html:not(#s1):not(#s2):not(#s3) body.kerfi.sm #view .smtrack:has(> button:nth-child(5)) button{padding:0 10px}
   html:not(#s1):not(#s2) body.kerfi.sm .smfr{display:flex;flex-direction:column;gap:12px}
   html:not(#s1):not(#s2) body.kerfi.sm #view .splist.smfr{padding:6px 0 8px!important;margin:0!important;background:none!important;border:0!important;box-shadow:none!important;max-height:none!important;overflow:visible!important;height:auto!important;width:auto!important;position:static!important}
   html:not(#s1):not(#s2) body.kerfi.sm #view .split{display:block!important;margin:0!important;padding:0!important;height:auto!important;background:none!important;box-shadow:none!important;border:0!important}
@@ -123,7 +125,7 @@
   /* Yfirlit (UI1V): sömu yfk-lykiltölur og spjöld og á tölvu, einn dálkur */
   html:not(#s1):not(#s2) body.kerfi.sm .smyfb{display:flex;flex-direction:column;gap:14px}
   html:not(#s1):not(#s2) body.kerfi.sm .smyfb > *{margin:0!important}
-  html:not(#s1):not(#s2) body.kerfi.sm .smyfb .udash,html:not(#s1):not(#s2) body.kerfi.sm .smyfb .ydash,html:not(#s1):not(#s2) body.kerfi.sm .smyfb .u2grid{display:flex!important;flex-direction:column!important;gap:14px!important;grid-template-columns:none!important;margin:0!important}
+  html:not(#s1):not(#s2) body.kerfi.sm #view .smyfb .udash,html:not(#s1):not(#s2) body.kerfi.sm #view .smyfb .ydash,html:not(#s1):not(#s2) body.kerfi.sm #view .smyfb .u2grid{display:flex!important;flex-direction:column!important;gap:14px!important;grid-template-columns:none!important;margin:0!important}
   html:not(#s1):not(#s2) body.kerfi.sm .smyfb .yfk{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;margin:0!important}
   html:not(#s1):not(#s2) body.kerfi.sm .smyfb .yfk > *{min-width:0;border-radius:var(--r-innri)!important;padding:13px 15px!important}
   html:not(#s1):not(#s2) body.kerfi.sm .smyfb .yfk b,html:not(#s1):not(#s2) body.kerfi.sm .smyfb .yfk strong{font-size:22px!important;white-space:nowrap;overflow:hidden;text-overflow:clip}

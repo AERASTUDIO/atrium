@@ -667,7 +667,7 @@
     const row = (cls, txt) => `<div class="pfln${cls ? " " + cls : ""}">${txt}</div>`;
     const lines = [
       v && v.handvirkt ? row("ok", `✓ Staðfest af ${E(v.nafn)} <span class="m">· með ${E(v.ur || "")} – skráð af ${E(v.handvirkt.nafn || v.handvirkt.af || "")}</span><small>${hm(v.dags)}</small>`)
-      : v ? row("ok", `✓ Staðfest af ${E(v.nafn)}${v.ur ? ` <span class="m">· undirskrift á ${E(v.ur)}</span>` : ""}<small>${hm(v.dags)}</small>`) : P.stada === "Ný" ? row("wait", "Bíður staðfestingar viðskiptavinar") : row("ok", `✓ ${E(P.stada)}${P.tilbodId ? ' <span class="m">· úr samþykktu tilboði</span>' : ""}`),
+      : v ? row("ok", `✓ Staðfest af ${E(v.nafn)}${v.ur ? ` <span class="m">· undirskrift á ${E(v.ur)}</span>` : ""}<small>${hm(v.dags)}</small>`) : P.stada === "Ný" ? row("wait", "Bíður staðfestingar viðskiptavinar") : P.tilbodId ? row("ok", `✓ ${E(P.stada)} <span class="m">· úr samþykktu tilboði</span>`) : P.stada === "Staðfest" ? row("wait", `Staðfest í Atrium <span class="m">· viðskiptavinur hefur ekki staðfest</span>`) : row("ok", `✓ ${E(P.stada)}`),
       v?.athugasemd ? row("note", `„${E(v.athugasemd)}“`) : "",
       !v && P.tengillSendur ? row("", `✉ Tengill sendur${P.tengillSendur.af === "sjálfvirkt" ? " sjálfkrafa" : ""}<small>${hm(P.tengillSendur.dags)}${P.tengillSendur.til ? " · " + E(P.tengillSendur.til) : ""}</small>`) : "",
       !v && !P.tengillSendur && P.opinber && TENG().on && P.stada === "Ný" ? row("m", `Tengillinn fer sjálfkrafa ${E(String(TENG().klst).replace(".", ","))} klst. eftir stofnun, í síðasta lagi ${E(String(TENG().fyrir))} klst. fyrir afhendingu`) : "",
@@ -675,7 +675,9 @@
       // 5.12.2026: ekkert netfang → reitur beint hér (vistast á pöntunina, P.netfang), svo staðfesting og tengill komist til skila
       !to && ed() ? `<label class="pfnet"><span>Netfang viðskiptavinar</span><input type="email" inputmode="email" autocomplete="email" placeholder="nafn@fyrirtaeki.is" data-pfs="netfang:${E(P.id)}"></label>` : "",
     ].filter(Boolean).join("");
-    const hv = ed() && !v ? `<button type="button" class="btn sm" data-pf="handv:${E(P.id)}">✓ Staðfesta handvirkt</button>` : "";
+    // Skjáyfirferð 5.12 (A14): „✓ Staðfest“ og „Staðfesta handvirkt“ sáust samtímis. Hnappurinn skráir staðfestingu viðskiptavinar – óþarfur þegar
+    // pöntunin kemur úr samþykktu tilboði (viðskiptavinurinn samþykkti þar) eða er komin lengra en Staðfest; annars heitir hann það sem hann gerir.
+    const hv = ed() && !v && !P.tilbodId && ["Ný", "Staðfest"].includes(P.stada) ? `<button type="button" class="btn sm" data-pf="handv:${E(P.id)}">${P.stada === "Ný" ? "✓ Staðfesta handvirkt" : "Skrá staðfestingu viðskiptavinar"}</button>` : "";
     const acts = !ed() ? "" : !P.opinber ? `${hv}<button type="button" class="btn sm" data-pf="pub:${E(P.id)}">Búa til pöntunarsíðu</button>`
       : `${hv}<button type="button" class="btn sm" data-pf="pubsend:${E(P.id)}">✉ Senda tengil</button><button type="button" class="btn sm" data-pf="pubcopy:${E(P.id)}">Afrita tengil</button><a class="btn sm" href="${E(pubUrl(P.opinber))}" target="_blank" rel="noopener">Opna síðu</a><button type="button" class="pflink pfx" data-pf="pubrev:${E(P.id)}">Loka síðu</button>`;
     return `<section class="pfsec pfpub pfcard"><div class="pfsh"><b>Viðskiptavinur</b><span class="m">${E(P.vidskiptavinur || P.tengilidur || "")}${to ? " · " + E(to) : ""}</span></div><div class="pfbd">${lines}</div>${acts ? `<div class="pfft">${acts}</div>` : ""}</section>`;
