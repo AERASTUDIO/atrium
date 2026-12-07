@@ -202,12 +202,8 @@ html.ro.n3 .ro-idag-s .ro-cols2 > div > .ro-gh:first-child { margin-top: 0; }
 .n3-n { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: var(--n3-mitt-t); color: var(--n3-mitt); font: 600 12px/1.5 var(--ro-font); vertical-align: 1px; }
 html.ro.n3 .ro-idag-s .ro-gh:has(+ .ro-grp) > span:first-child:not(:has(b)) { font: var(--ro-t-h); color: var(--ro-ink); }
 
-/* ---------- Innskráning í N3: sama uppbygging og áður (Dagur 7.12.2026), aðeins N3-litir, B4-bakgrunnur og Geist ---------- */
-html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body #login { background: linear-gradient(to bottom, #E4E7F1 0, #EDEFF5 360px, #F2F2F5 900px) !important; }
-html.ro.n3[data-utlit][data-theme="dark"]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body #login { background: linear-gradient(to bottom, #1A1D2A 0, #171A23 360px, #14161D 900px) !important; }
+/* ---------- Innskráning í N3: sama uppbygging og áður, Geist; litir og bakgrunnur neðst (L1 + M1) ---------- */
 html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body #login .u4lh { font-family: var(--ro-font) !important; font-weight: 600 !important; letter-spacing: -.015em; color: var(--ro-ink) !important; }
-html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body #login .lval .lopt.pri { background: var(--ro-pri) !important; color: var(--ro-on-pri) !important; }
-html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body #login .lval .lopt:not(.pri) { background: var(--ro-fill) !important; color: var(--ro-ink) !important; }
 /* Merkið lárétt (Dagur 7.12.2026): orðmerkið hægra megin við táknið, bæði á opnunarskjá og innskráningu (sama lögun, svo ekkert stökk).
    Með merki fyrirtækisins (.lpair / .hasco2) er merkið þegar lárétt. */
 html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body #login .login-in > .llogo,
@@ -230,3 +226,25 @@ html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body #login .logi
 html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body #login .login-in > p { position: absolute !important; width: 1px !important; height: 1px !important; margin: -1px !important; padding: 0 !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; clip-path: inset(50%) !important; white-space: nowrap !important; border: 0 !important; }
 html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body #login .login-in > .llogo,
 html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body #login .login-in > .lpair { margin-bottom: 36px !important; }
+/* Innskráning L1 + M1 (Dagur 7.12.2026): allur skjárinn eins og borðinn á Í dag – grafít, norðurljósabönd í indigó og lyng
+   sem bylgjast hægt (22 s), fínt korn. Eins í ljósu og dökku (opnunarskjárinn er líka dökkur, svo engin skipti í birtu).
+   Hreyfingin er aðeins transform á einu lagi (GPU) og stöðvast við prefers-reduced-motion. */
+html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e) body #login { background: #17191F !important; color: #FFFFFF !important; overflow: hidden !important; }
+html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e) body #login::before { content: "" !important; position: absolute !important; inset: -25% !important; z-index: 0 !important; pointer-events: none !important; filter: none !important;
+  background: radial-gradient(70% 16% at 60% 62%, rgba(80,110,190,.55), transparent 70%), radial-gradient(64% 14% at 70% 74%, rgba(150,112,210,.55), transparent 70%), radial-gradient(56% 12% at 52% 84%, rgba(176,72,122,.25), transparent 70%), radial-gradient(48% 52% at 92% 96%, rgba(150,112,210,.45), transparent 72%), radial-gradient(28% 26% at 12% 8%, rgba(80,110,190,.16), transparent 70%) !important; animation: n3band 22s ease-in-out infinite alternate !important; will-change: transform; }
+html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e) body #login::after { content: "" !important; position: absolute !important; inset: 0 !important; z-index: 0 !important; pointer-events: none !important; filter: none !important; animation: none !important;
+  background: var(--n3-korn) !important; background-size: 160px !important; mix-blend-mode: overlay !important; opacity: .7 !important; }
+html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e) body #login .login-in { position: relative; z-index: 1; }
+html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e) body #login .lval .lopt.pri { background: #A6B4E8 !important; color: #14161D !important; }
+html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e) body #login .lval .lopt.pri:hover { background: #B7C3EE !important; }
+html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e) body #login .lval .lopt:not(.pri) { background: rgba(255, 255, 255, .12) !important; color: #FFFFFF !important; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e) body #login .lval .lopt:not(.pri):hover { background: rgba(255, 255, 255, .18) !important; }
+html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e) body #login .lval .lopt:focus-visible { box-shadow: 0 0 0 3px rgba(166, 180, 232, .55) !important; }
+html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e) body #login .u4lf, html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e) body #login #login-msg { color: rgba(255, 255, 255, .7) !important; }
+@keyframes n3band {
+  0%   { transform: translate3d(-6%, 0, 0) skewY(-6deg) scaleY(1); }
+  33%  { transform: translate3d(2%, -3%, 0) skewY(-2deg) scaleY(1.25); }
+  66%  { transform: translate3d(7%, -1%, 0) skewY(-9deg) scaleY(.9); }
+  100% { transform: translate3d(-2%, -4%, 0) skewY(-4deg) scaleY(1.15); }
+}
+@media (prefers-reduced-motion: reduce) { html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e) body #login::before { animation: none !important; } }
