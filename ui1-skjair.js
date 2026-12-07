@@ -72,7 +72,7 @@
   U.tfaer = function () {
     const rows = allF().filter(r => SQ() || !st.ff || (st.ff === "Án verkefnis" ? !r.p : r.teg === st.ff)).slice(0, SQ() ? 2000 : 300);
     const selR = rows.filter(r => st.sel.has(r.k + ":" + r.id)), selH = selR.reduce((s, r) => s + r.h, 0);
-    const nb = `<button type="button" class="btn primary" onclick="kind='tima';openSheet()">+ Skrá</button>`;
+    const nb = `<button type="button" class="btn primary" onclick="kind='tima';openSheet()">+ Skrá tíma</button>`;   // B9: sama heiti og á Vikunni og Yfirliti
     const bar = selR.length ? `<div class="ubulk"><span>${selR.length} valdar${selH ? " · " + H(selH) + " klst." : ""}</span><select aria-label="Færa á verkefni" onchange="if(this.value)doAct('u1mv:'+this.value)"><option value="">Færa á verkefni ▾</option>${verkefni().filter(p => !isDone(p)).map(p => `<option value="${E(p.id)}">${E(p.nr + " " + (p.stutt || p.nafn || ""))}</option>`).join("")}</select><button type="button" data-act="u1sel:">Hætta við</button></div>` : "";
     const hd = `<div class="ucols uf"><span></span><span>Dags.</span><span>Lýsing · Verkefni</span><span>Magn</span><span class="r">Tegund</span></div>`;
     const fk = r => r.p ? ` data-k="${E(r.p.nr + " " + (r.p.stutt || r.p.nafn || ""))}"` : "";   // Leit að verknr. og heiti verkefnis (verkefnið er í eigin dálki í breiðu töflunni, utan .t)
@@ -1048,7 +1048,7 @@
       // 2.135.0: ferillinn í þremur dálkum – Drög · Sent · Samþykkt/Hafnað (90 dagar)
       + (() => { const pn = T => (api.PN() || []).find(P => P.tilbodId === T.id), pr = T => T.verkefniId && findProj(T.verkefniId);
         const card = (T, o = {}) => { const sd = daysTo(T.sent || T.dags), gamalt = T.stada === "Sent" && !T.bidur && sd <= -7, P = pn(T), V = pr(T);
-          const top = T.bidur ? `<span class="tfs ok">${E((T.bidur.nafn || "Viðskiptavinur") + " samþykkti")}</span>` : gamalt ? `<span class="tfs warn">Ósvarað ${-sd} daga</span>` : T.stada === "Hafnað" ? `<span class="tfs no">Hafnað</span>` : T.stada === "Samþykkt" ? `<span class="tfs ok">Samþykkt</span>` : "";
+          const top = T.bidur ? `<span class="tfs ok">${E((T.bidur.nafn || "Viðskiptavinur") + " samþykkti")}</span>` : gamalt ? `<span class="tfs warn">Ósvarað í ${-sd} daga</span>` : T.stada === "Hafnað" ? `<span class="tfs no">Hafnað</span>` : T.stada === "Samþykkt" ? `<span class="tfs ok">Samþykkt</span>` : "";
           const nedst = T.stada === "Samþykkt" ? (P ? "→ pöntun " + E(P.nr || "") : V ? "→ verkefni " + E(V.nr || "") : "") : T.stada === "Hafnað" ? E(T.vidskHafnad?.athugasemd ? "Ástæða: " + T.vidskHafnad.athugasemd : "") : T.stada === "Sent" ? "sent " + E(fmtD(T.sent || T.dags)) : V ? "verkefni " + E(V.nr || "") : "";
           return `<a class="tfc${gamalt ? " warn" : ""}${T.bidur ? " bid" : ""}" ${go("ltilbod", "tb:" + T.id)}>${top}<small>${E((T.nr || "") + " · " + (T.vidskiptavinur || T.tengilidur || ""))}</small><b>${E(T.heiti || "Tilboð")}</b><span class="tfm">${E(kr(tbSum(T)))}${nedst ? " · " + nedst : ""}</span>${T.bidur ? `<span class="btn primary tfa">Skoða og staðfesta</span>` : ""}</a>`; };
         const col = (t, xs, empty) => `<section class="tfcol"><div class="tfh"><b>${E(t)}</b><span>${xs.length}${xs.length ? " · " + E(mkr(xs.reduce((a, T) => a + tbSum(T), 0))) : ""}</span></div>${xs.length ? xs.map(T => card(T)).join("") : `<div class="tfe">${E(empty)}</div>`}</section>`;
