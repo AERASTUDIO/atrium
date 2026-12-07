@@ -607,6 +607,18 @@ html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerf
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-spv { background: var(--ro-bg) !important; box-shadow: none !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-spv .spwrap { background: transparent !important; border: 0 !important; box-shadow: none !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-spv .spchans { background: var(--ro-bg) !important; border: 0 !important; box-shadow: none !important; }
+/* Titill á sama stað og á öðrum skjám (x = stika + 40 px; Skjáyfirferð 5.12 F4, 7.12.2026). Póstur, Starfsfólk og Stillingar
+   (tvískiptir skjáir: listinn byrjar 32 px utar vegna neikvæðrar spássíu .split) voru 16 px utar, Spjall 16 px innar. Aðeins tölva. */
+@media (min-width: 1024px) {
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view:is(.ro-pov, .ro-tmv) > .split > .splist, html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view > .split.ro-stv > .splist { padding-left: 16px !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-spv > .spwrap { margin-left: -16px !important; }
+  /* Spjall (F5): bjallan sat ofan á horni samtalsspjaldsins – hún fer inn í haus spjaldsins eins og á öðrum opnum atriðum (sjá #u2bell neðar) */
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi:not(.smdet):has(#view.ro-spv .spconv) #u2bell { right: max(56px, calc(var(--ro-frame-r) + 46px)) !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-spv .spconv > .udh2 { padding-right: 64px !important; }
+  /* „+ Póstur“ efst til hægri í dálkinum, ekki fast við titilinn */
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-pov > .split > .splist > .phead .phrow > .btn { margin-left: auto !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-pov > .split > .splist > .phead { padding-right: 16px !important; }
+}
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-spv .spchans > .phead { background: var(--ro-bg) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; border: 0 !important; box-shadow: none !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-spv .spchans > .phead .spsup { display: none !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-spv .spchans > .phead .ptitle { font: var(--ro-t-title) !important; letter-spacing: -.02em !important; color: var(--ro-ink) !important; }
