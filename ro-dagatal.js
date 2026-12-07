@@ -17,8 +17,16 @@
       if (!document.documentElement.classList.contains("ro") || !FLIPAR.has(t)) { obs.disconnect(); obs = null; return; } haus(v); }); });
     obs.observe(v, { childList: true, subtree: true });
   }
+  // Mánuður (Skjáyfirferð 5.12 F10): utlit-i.js fjarlægir litaskýringuna í tölvu – hér kemur hún aftur í Ró-formi undir grindinni
+  function skyring(v) {
+    const cal = v.querySelector(":scope > .cal"); if (!cal || v.querySelector(":scope > .legend, :scope > .ro-dgleg")) return;
+    const C = tr(() => CALC, {}), L = [["fund", "Fundur"], ["skil", "Skil verkefnis"], ["undir", "Skil undirverks"], ["vidb", "Viðburður"]];
+    cal.insertAdjacentHTML("afterend", `<div class="ro-dgleg">${L.map(([k, l]) => `<span><i style="background:${E(C[k] || "var(--ro-ink3)")}"></i>${E(l)}</span>`).join("")}</div>`);
+  }
   function haus(v) {
     vakta(v);
+    let t0 = ""; try { t0 = tab; } catch (e) {}
+    if (t0 === "dagatal") skyring(v);
     const h = v.querySelector(".uhead.hdhead, .phead.hdhead"); if (!h) return; if (h.dataset.roHaus) { v.classList.add("ro-dgv"); return; }   // ro.js fjarlægir ro-dgv fyrir hverja teikningu
     const tt = h.querySelector(".ptitle"), tabs = h.querySelector(".hdtabs"); if (!tt) return;
     h.dataset.roHaus = "1"; h.classList.add("ro-hd");
@@ -41,6 +49,8 @@
     top.append(vinstri, Object.assign(document.createElement("span"), { style: "flex:1" }));
     // Aðalaðgerð: Fólk „+ Viðburður“/„+ Bóka …“ (í stikunni), Fundir „+ Fundur“ (í hausnum) – færð; Verk „+ Verk“ (í síustikunni) – afrit með sama data-act, upprunalegi falinn í CSS
     const adal = t === "pndag" ? v.querySelector(".vpbar .vpnew")?.cloneNode(true) : h.querySelector(".btn.primary:not([hidden])");
+    // Mánuður (F10): „+ Fundur“ í haus bókar á valinn dag (sama og hnappurinn undir dagatalinu, sem er falinn í ro.css)
+    if (adal && t === "dagatal" && v.querySelector('.links [data-act="caladd:fund"]')) adal.dataset.act = "caladd:fund";
     if (adal) { adal.classList.add("ro-dg-ny"); top.append(adal); }
     const bell = h.querySelector(".smbell"); if (bell) top.append(bell);
     // Fundir sem þriðji flipi (var aðeins tengill „Fundalisti →“), ef flipinn er virkur

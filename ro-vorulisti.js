@@ -29,7 +29,7 @@
   };
 
   function simaRod(it, k) {
-    const und = k === "vvinna" ? [it.nr, it.ein].filter(Boolean).join(" · ") : [it.fl].filter(Boolean).join(" · ");
+    const und = k === "vvinna" ? it.lysing || "" : [it.fl].filter(Boolean).join(" · ");   // G10: vnr. er í vinstri dálki og eining undir verðinu – ekki aftur hér
     const haegri = k === "vvinna" ? `<b>${E(it.verd)}</b>${it.ein ? `<small>${E(it.ein)}</small>` : ""}`
       : `<b>${E(it.verd)}</b>${it.pk ? "<small>Pakki</small>" : `<small class="${lTonn(it).trim()}">${E(it.laust)} af ${E(it.tot)} laus</small>`}`;
     return `<div class="ro-row ro-pnr ro-vlr" ${it.at}>${c(E(it.nr) || "–", "ro-pnnr")}
@@ -40,7 +40,7 @@
     const r = v => c(v, "ro-vlt");
     let cells;
     if (k === "lvorur") cells = [r(it.pk ? no : E(it.tot)), it.pk ? r(no) : c(E(it.laust), "ro-vlt ro-vll" + lTonn(it)), r(it.ov ? `<span class="ro-late">${E(it.ov)}</span>` : no),
-      it.naest ? `<span class="ro-vss"><span>${E(dags(it.naest.d))}</span>${it.naest.nr ? `<small>${E(it.naest.nr)}</small>` : ""}</span>` : no];
+      it.naest ? `<span class="ro-vss ro-vnh"><span>${E(dags(it.naest.d))}</span>${it.naest.nr ? `<small>${E(it.naest.nr)}</small>` : ""}</span>` : `<span class="ro-vss ro-vnh">${no}</span>`];
     else if (k === "svorur") cells = [r(E(it.tot)), c(E(it.laust), "ro-vlt ro-vll" + lTonn(it)), r(it.itb ? E(it.itb) : no), r(E(it.lag)), ...(fj ? [r(it.ink ? E(it.ink) : no)] : [])];
     else cells = [it.lysing ? c(E(it.lysing), "ro-pnm") : no, c(E(it.ein) || "–", "ro-pnm")];
     const heiti = `<span><b>${E(it.heiti)}</b>${it.fl || it.skemmd ? `<small>${E(it.fl)}${skodun(it)}</small>` : ""}</span>`;
@@ -65,7 +65,7 @@
     const W = !!D.wide, G = [];
     D.xs.forEach(it => { const g = G[G.length - 1]; if (g && g[0] === it.g) g[1].push(it); else G.push([it.g, [it]]); });
     const dk = DALKAR[k](fj);
-    const haus = W && G.length ? `<div class="ro-pnh ro-vlh" style="--pn:${dk}" aria-hidden="true">${HAUS[k](fj).map((h, i, A) => `<span${i > 1 && !(k === "vvinna" && i < A.length - 1) && !(k === "lvorur" && i === 5) ? ' class="ro-r"' : ""}>${h}</span>`).join("")}</div>` : "";
+    const haus = W && G.length ? `<div class="ro-pnh ro-vlh" style="--pn:${dk}" aria-hidden="true">${HAUS[k](fj).map((h, i, A) => `<span${k === "lvorur" && i === 5 ? ' class="ro-vnh"' : i > 1 && !(k === "vvinna" && i < A.length - 1) ? ' class="ro-r"' : ""}>${h}</span>`).join("")}</div>` : "";
     const listi = G.map(([h, L]) => `<div class="ro-gh"><span><b>${E(h)}</b> · ${L.length}</span></div>
       <div class="ro-grp${W ? " ro-tafla" : ""}" style="${W ? "--pn:" + dk : ""}">${L.map(it => W ? toflurod(it, k, fj) : simaRod(it, k)).join("")}</div>`).join("");
     const TOM = { lvorur: "Enginn leigubúnaður skráður", svorur: "Engar söluvörur skráðar", vvinna: "Engin þjónusta skráð" };

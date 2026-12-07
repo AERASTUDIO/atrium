@@ -73,7 +73,9 @@
       sum.forEach((h, k) => { const [d, pid] = k.split("|"), v = pid && tr(() => findProj(pid), null); put(d, { k: "t", t: "", txt: (Math.round(h * 10) / 10).toString().replace(".", ",") + " klst. · " + (v ? (v.nr || "") + " " + (v.stutt || "") : "án verkefnis"), open: v ? "verk:" + v.id : "" }); }); }
     // 2.151.2: verk á vikuplani sem viðkomandi er settur á (dagsverk) – í hans dagatali í Fólk
     (Array.isArray(S?.dagsverk) ? S.dagsverk : []).forEach(D => { if (!p.sk || !(D.menn || []).includes(p.sk) || !D.dagur) return; const f0 = String(D.dagur).slice(0, 10), t0 = D.til && D.til > f0 ? String(D.til).slice(0, 10) : f0;
-      days.forEach(d => { if (d >= f0 && d <= t0) put(d, { k: "v", t: "", txt: (D.kl ? D.kl + " " : "") + (D.heiti || "Verk") + (D.lokid ? " ✓" : ""), open: "", act: "dvopn:" + D.id }); }); });
+      // Skjáyfirferð 5.12 F10: eins dags verk með tíma fer í tímaröðina (klukkustund sjálfgefið), ekki í „Allan daginn“
+      const kl = /^\d{1,2}:\d{2}$/.test(String(D.kl || "")) && t0 === f0 ? String(D.kl).padStart(5, "0") : "";
+      days.forEach(d => { if (d >= f0 && d <= t0) put(d, { k: "v", t: kl, txt: (D.kl && !kl ? D.kl + " " : "") + (D.heiti || "Verk") + (D.lokid ? " ✓" : ""), open: "", act: "dvopn:" + D.id }); }); });
     // Pantanir: afhending og skil
     tr(() => window.salaAPI.PN(), []).forEach(P => { if (!p.sk || !(P.starfsmenn || []).includes(p.sk) || ["Skilað", "Lokið"].includes(P.stada)) return;
       const f0 = String(P.fra || "").slice(0, 10), t0 = String(P.til || "").slice(0, 10);
@@ -294,7 +296,7 @@
     const CK = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
     const whoH = it => { const M = it.menn || [], nm = M.map(nmOf);
       if (M.length) return `<div class="vpw"><span class="atavs">${M.slice(0, 4).map(sk => window.atrAv(sk)).join("")}</span><span class="vpn">${E(nm.slice(0, 2).join(", ") + (nm.length > 2 ? " +" + (nm.length - 2) : ""))}</span></div>`;
-      return it.need ? `<span class="vpwarn">${it.k === "dv" ? "Enginn á verkinu" : "Enginn skráður"}</span>` : ""; };
+      return it.need ? `<span class="vpwarn">Enginn skráður</span>` : ""; };
     const card = it => { const [lab, c] = VT[it.k], dv = it.k === "dv", col = dv ? it.rail : c;
       const topT = dv ? (it.t ? it.t + " · " + it.lab : it.lab) : lab + (it.t ? " · " + it.t : "");
       const chk = dv ? `<button type="button" class="vpchk${it.done ? " on" : ""}" data-act="dvlok:${E(it.id)}" aria-label="${it.done ? "Merkja ólokið" : "Merkja lokið"}" title="${it.done ? "Lokið – smelltu til að opna aftur" : "Merkja lokið"}">${CK}</button>` : "";
@@ -441,7 +443,7 @@
   .dwall{border-top:1px solid var(--line);min-height:30px}.dwlab{font-size:10.5px;color:var(--muted);padding:6px 4px;line-height:1.2}
   .dwa{border-left:1px solid var(--line);padding:4px;display:flex;flex-direction:column;gap:3px;min-width:0}
   .dwbody{position:relative;border-top:1px solid var(--line);overflow:hidden}
-  .dwhrs{position:relative}.dwhrs span{position:absolute;right:8px;font-size:11px;color:var(--muted);transform:translateY(-6px)}
+  .dwhrs{position:relative}.dwhrs span{position:absolute;right:8px;font-size:11px;color:var(--muted);transform:translateY(-6px)}.dwhrs span:first-child{transform:none}
   .dwc{position:relative;border-left:1px solid var(--line);background:repeating-linear-gradient(180deg,transparent 0,transparent ${PXH - 1}px,var(--line) ${PXH - 1}px,var(--line) ${PXH}px)}
   .dwslot{position:absolute;left:0;right:0;border:0;background:transparent;cursor:pointer;padding:0}.dwslot:hover{background:color-mix(in srgb,var(--kacc,#2B63A6) 6%,transparent)}
   .dwe{position:absolute;left:4px;right:4px;border-radius:7px;padding:4px 8px;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;gap:1px;cursor:default;z-index:1}
@@ -449,6 +451,7 @@
   .dwe-f{background:color-mix(in srgb,var(--kacc,#2B63A6) 14%,var(--surface));border-left:3px solid var(--kacc,#2B63A6)}
   .dwe-e{background:color-mix(in srgb,#7A5AB8 13%,var(--surface));border-left:3px solid #7A5AB8}
   .dwe-o{background:color-mix(in srgb,var(--muted) 16%,var(--surface));border-left:3px solid var(--muted)}
+  .dwe-v{background:color-mix(in srgb,var(--gra,#2A3441) 14%,var(--surface));border-left:3px solid var(--gra,#2A3441)}
   .dwe-t{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--muted) 10%,var(--surface)) 0 6px,color-mix(in srgb,var(--muted) 16%,var(--surface)) 6px 12px);color:var(--muted);z-index:0}
   .dtn,.dtfl{color:inherit;text-decoration:none}.dtn:hover,.dtfl:hover{text-decoration:underline}.dtfl{color:var(--kacc,#2B63A6)}
   .dtnav{flex-wrap:wrap;justify-content:flex-end}.dtwho select{max-width:180px}
