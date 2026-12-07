@@ -285,6 +285,8 @@ html.ro[data-theme="dark"] .ro-grp, html.ro[data-theme="dark"] .ro-stat { box-sh
 @media (min-width: 1024px) { html.ro .ro-skjar > .ro-head:first-child { padding-right: 56px; } }
 .ro-cols2 .ro-stat b .ro-af { display: block; }
 .ro-fsk:not(:empty) { margin-top: var(--ro-s4); }
+/* Fyrstu skref: titill sem spjaldfyrirsögn (600, eins og Nóvember í Atrium og Pakka) – var 500 (Skjáyfirferð 5.12 E, 7.12.2026) */
+html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-fsk .fsk-t { font: var(--ro-t-h) !important; letter-spacing: 0 !important; }
 /* Bíður mín í síma: öll línan opnar – hnappurinn víkur fyrir titlinum */
 @media (max-width: 600px) { .ro-row.ro-bm > .ro-end { display: none; } .ro-row.ro-bm { grid-template-columns: auto minmax(0, 1fr); } }
 .ro-eldri { display: grid; gap: var(--ro-s4); }
@@ -1062,6 +1064,12 @@ html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerf
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-idag-s .mncard .mnk b { order: 2; font: var(--ro-t-num) !important; font-variant-numeric: tabular-nums; color: var(--ro-ink) !important; white-space: nowrap; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-idag-s .mncard .mnk span { order: 1; font: var(--ro-t-cap) !important; color: var(--ro-ink2) !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-idag-s .mncard .mnk small { order: 3; margin-top: 2px; font: 500 12px/1.3 var(--ro-font) !important; color: var(--ro-ink3) !important; }
+/* Sími: lykiltölurnar þrjár í einni röð (var 2 + 1 með tómu bili) – sama regla og Vikan þín (.ro-stats.ro-3), 7.12.2026 */
+@media (max-width: 600px) {
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-idag-s .mncard .mngrid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-idag-s .mncard .mnk { padding: 10px !important; min-width: 0; }
+  html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-idag-s .mncard .mnk b { font-size: 19px !important; }
+}
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-idag-s .mncard .mnk small.up { color: var(--ro-good) !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-idag-s .mncard .mnk small.dn { color: var(--ro-late) !important; }
 html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view .ro-idag-s .mncard .mnspar { margin: var(--ro-s3) 0 0 !important; padding: 0 !important; border: 0 !important; font: var(--ro-t-sub) !important; color: var(--ro-ink2) !important; }
