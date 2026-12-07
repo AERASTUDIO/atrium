@@ -296,7 +296,7 @@
     const CK = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
     const whoH = it => { const M = it.menn || [], nm = M.map(nmOf);
       if (M.length) return `<div class="vpw"><span class="atavs">${M.slice(0, 4).map(sk => window.atrAv(sk)).join("")}</span><span class="vpn">${E(nm.slice(0, 2).join(", ") + (nm.length > 2 ? " +" + (nm.length - 2) : ""))}</span></div>`;
-      return it.need ? `<span class="vpwarn">${it.k === "dv" ? "Enginn á verkinu" : "Enginn skráður"}</span>` : ""; };
+      return it.need ? `<span class="vpwarn">Enginn skráður</span>` : ""; };
     const card = it => { const [lab, c] = VT[it.k], dv = it.k === "dv", col = dv ? it.rail : c;
       const topT = dv ? (it.t ? it.t + " · " + it.lab : it.lab) : lab + (it.t ? " · " + it.t : "");
       const chk = dv ? `<button type="button" class="vpchk${it.done ? " on" : ""}" data-act="dvlok:${E(it.id)}" aria-label="${it.done ? "Merkja ólokið" : "Merkja lokið"}" title="${it.done ? "Lokið – smelltu til að opna aftur" : "Merkja lokið"}">${CK}</button>` : "";
