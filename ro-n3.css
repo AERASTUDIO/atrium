@@ -248,3 +248,40 @@ html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e) body #l
   100% { transform: translate3d(-2%, -4%, 0) skewY(-4deg) scaleY(1.15); }
 }
 @media (prefers-reduced-motion: reduce) { html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e) body #login::before { animation: none !important; } }
+
+/* ---------- Aðalhnappar í lit stikunnar (Dagur 8.12.2026) ----------
+   „+ Nýtt“, „+“, „Stimpla inn“ og aðrir aðalhnappar (.ro-p) fá sama grafít og litbrigði og stikan: glóðin rís upp neðst (G1),
+   eins í ljósu og dökku. Fínn ljós kantur efst og mjúkur skuggi (Apple-áferð); í dökku ljós hringur svo hnappurinn sjáist á dökkum grunni. */
+html.ro.n3 {
+  --n3-hn: radial-gradient(120% 90% at 50% 120%, rgba(122, 100, 200, .62), rgba(80, 100, 180, .22) 55%, transparent 80%), #1B1D26;
+  --n3-hn-h: radial-gradient(120% 90% at 50% 120%, rgba(132, 112, 214, .78), rgba(90, 110, 196, .3) 55%, transparent 80%), #22242F;
+  --n3-hn-sh: inset 0 1px 0 rgba(255, 255, 255, .14), 0 1px 2px rgba(15, 17, 30, .18), 0 4px 12px -4px rgba(40, 40, 90, .35);
+}
+html.ro.n3[data-theme="dark"] { --n3-hn-sh: inset 0 1px 0 rgba(255, 255, 255, .12), 0 0 0 1px rgba(166, 180, 232, .22), 0 4px 12px -4px rgba(0, 0, 0, .5); }
+html.ro.n3:not(#n3a):not(#n3b) .ro-btn.ro-p,
+html.ro.n3:not(#n3a):not(#n3b) .smib.ro-plushd,
+html.ro.n3:not(#n3a):not(#n3b) .smib.ro-plusctx {
+  background: var(--n3-hn); color: #FFFFFF; box-shadow: var(--n3-hn-sh);
+  transition: background-color 160ms, box-shadow 160ms, transform 160ms;
+}
+html.ro.n3:not(#n3a):not(#n3b) .ro-btn.ro-p:hover,
+html.ro.n3:not(#n3a):not(#n3b) .smib.ro-plushd:hover,
+html.ro.n3:not(#n3a):not(#n3b) .smib.ro-plusctx:hover { background: var(--n3-hn-h); }
+html.ro.n3:not(#n3a):not(#n3b) .ro-btn.ro-p:focus-visible { outline: 2px solid var(--ro-acc); outline-offset: 2px; }
+
+/* ---------- Apple-fágun (Dagur 8.12.2026): mýkri aukahnappar og texti alltaf innan forms ---------- */
+html.ro.n3 .ro-btn:not(.ro-p):not(.ro-t) { transition: background-color 160ms, color 160ms, transform 160ms; }
+html.ro.n3 .ro-btn:not(.ro-p):not(.ro-t):hover { background: var(--ro-sel); }
+/* Texti fer aldrei út fyrir form: tölur og merki í borða og talnakortum styttast (…) í stað þess að snerta brúnina */
+.n3-tala { overflow: hidden; }
+.n3-tala small { overflow: hidden; text-overflow: ellipsis; }
+html.ro .ro-stat { min-width: 0; overflow: hidden; }
+html.ro .ro-stat small { overflow: hidden; text-overflow: ellipsis; }
+html.ro .ro-stat > b { overflow-wrap: anywhere; }   /* tölur styttast aldrei – þær brotna frekar í línu */
+html.ro .ro-stat small { white-space: nowrap; }
+@media (max-width: 760px) {
+  .n3-tala { padding: 10px 10px; }
+  .n3-tala small, .n3-tala b { white-space: normal; line-height: 1.2; }   /* í síma brotna merki og tölur í línu frekar en að styttast eða snerta brúnina */
+}
+/* Eldri skjáir í símaramma: „+“ í hausnum (ro.css setur --ro-pri með !important) */
+html.ro.n3:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg):not(#rh) body.kerfi #view .smhr > :is(.ro-plusctx, .ro-plushd) { background: var(--n3-hn) !important; color: #FFFFFF !important; box-shadow: var(--n3-hn-sh) !important; }
