@@ -8,7 +8,8 @@
   const E = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const d10 = x => String(x || "").slice(0, 10), kom = n => String(n).replace(".", ",");
   const MN = ["janúar", "febrúar", "mars", "apríl", "maí", "júní", "júlí", "ágúst", "september", "október", "nóvember", "desember"];
-  const mkr = n => n >= 1e6 ? kom((Math.round(n / 1e5) / 10).toFixed(1)) + " m.kr." : Math.round(n / 1e3).toLocaleString("de-DE") + " þ.kr.";
+  // Undir 1.000 kr. (t.d. 0) í krónum – „0 þ.kr.“ las sem villa (útgáfuþráður 8.12.2026)
+  const mkr = n => n >= 1e6 ? kom((Math.round(n / 1e5) / 10).toFixed(1)) + " m.kr." : n >= 1e3 ? Math.round(n / 1e3).toLocaleString("de-DE") + " þ.kr." : Math.round(n || 0).toLocaleString("de-DE") + " kr.";
   // Mínútur sem hver sjálfvirk aðgerð sparar (hófleg áætlun)
   const SPAR = { erindi: 3, tillaga: 20, pontunUrTilbodi: 10, samthykktUti: 5, reikningsdrog: 5 };
   const rng = k => { const n = new Date(); const a = new Date(n.getFullYear(), n.getMonth() - k, 1), b = new Date(n.getFullYear(), n.getMonth() - k + 1, 0);

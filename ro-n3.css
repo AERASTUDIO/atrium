@@ -272,6 +272,8 @@ html.ro.n3:not(#n3a):not(#n3b) .ro-btn.ro-p:focus-visible { outline: 2px solid v
 /* ---------- Apple-fágun (Dagur 8.12.2026): mýkri aukahnappar og texti alltaf innan forms ---------- */
 html.ro.n3 .ro-btn:not(.ro-p):not(.ro-t) { transition: background-color 160ms, color 160ms, transform 160ms; }
 html.ro.n3 .ro-btn:not(.ro-p):not(.ro-t):hover { background: var(--ro-sel); }
+/* Eining við tölu í borðanum: minni og daufari (Apple Health-stíll) */
+.n3-tala .n3-ein { font: 400 13px/1.2 var(--ro-font); color: rgba(255, 255, 255, .72); white-space: nowrap; }
 /* Texti fer aldrei út fyrir form: tölur og merki í borða og talnakortum styttast (…) í stað þess að snerta brúnina */
 .n3-tala { overflow: hidden; }
 .n3-tala small { overflow: hidden; text-overflow: ellipsis; }
@@ -281,7 +283,8 @@ html.ro .ro-stat > b { overflow-wrap: anywhere; }   /* tölur styttast aldrei �
 html.ro .ro-stat small { white-space: nowrap; }
 @media (max-width: 760px) {
   .n3-tala { padding: 10px 10px; }
-  .n3-tala small, .n3-tala b { white-space: normal; line-height: 1.2; }   /* í síma brotna merki og tölur í línu frekar en að styttast eða snerta brúnina */
+  .n3-tala small { white-space: normal; line-height: 1.2; }   /* í síma brotnar merkið í línu frekar en að styttast eða snerta brúnina */
+  .n3-tala .n3-ein { display: block; margin-top: 1px; }       /* einingin („af 40 klst.“) í eigin línu undir tölunni */
 }
 /* Eldri skjáir í símaramma: „+“ í hausnum (ro.css setur --ro-pri með !important) */
 html.ro.n3:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg):not(#rh) body.kerfi #view .smhr > :is(.ro-plusctx, .ro-plushd) { background: var(--n3-hn) !important; color: #FFFFFF !important; box-shadow: var(--n3-hn-sh) !important; }
