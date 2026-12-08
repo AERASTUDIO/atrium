@@ -1496,12 +1496,15 @@
      nýju sjálfgefnu uppsetninguna einu sinni; hver og einn getur svo breytt henni. */
   const IDEF4 = { order: ["bidur", "vikan", "dagurinn", "verkefni", "vika", "framundan", "lykil", "till"], on: { bidur: 1, vikan: 1, dagurinn: 1 }, span: { bidur: 2, vikan: 1, dagurinn: 3 } };
   const u4on = () => typeof UTLIT !== "undefined" && UTLIT === "u4";
-  const IDEFx = () => u4on() ? IDEF4 : IDEF0;
+  // Ró (8.12.2026): Dagurinn sjálfgefið ⅓ (í mjóa dálkinum við hlið Bíður mín), eins og Ró-skjárinn hefur alltaf sýnt hann
+  const IDEFro = { order: IDEF4.order, on: IDEF4.on, span: { bidur: 2, vikan: 1, dagurinn: 1 } };
+  const IDEFx = () => document.documentElement.classList.contains("ro") ? IDEFro : u4on() ? IDEF4 : IDEF0;
   function idagLayout() { let L = null; try { L = JSON.parse(localStorage.getItem(IDAGK()) || "null"); } catch (e) {}
     const D = IDEFx(); if (!L || !Array.isArray(L.order)) return JSON.parse(JSON.stringify(D));
     L.on = L.on || {}; L.span = L.span || {};
     D.order.forEach(k => { if (!L.order.includes(k)) L.order.push(k); }); return L; }
   window.idagSersnida = () => { const M = window.__idagMOD || {}; let L = idagLayout();
+    Object.keys(M).forEach(k => { if (!L.order.includes(k)) L.order.push(k); });   // 8.12.2026: einingar úr eigin skrám (IDAG_EXT) vantaði á listann
     const draw = () => `<div class="adh"><h2>Sérsníða Í dag</h2><button type="button" class="adx" aria-label="Loka" data-adclose>✕</button></div><p class="adp">Raðaðu, kveiktu og slökktu á einingum og veldu breidd. Breytingin gildir bara fyrir þig.</p><div class="adl">`
       + L.order.filter(k => M[k]).map((k, i) => `<div class="idr${(L.on[k] ?? M[k][3]) ? " on" : ""}" data-k="${k}"><span class="idmv"><button type="button" data-mv="-1" aria-label="Færa upp"${i ? "" : " disabled"}>▲</button><button type="button" data-mv="1" aria-label="Færa niður">▼</button></span><div class="idt"><b>${E(M[k][0])}</b><small>${E(M[k][1])}</small></div>`
         + `<select data-sp aria-label="Breidd">${[[3, "Full"], [2, "⅔"], [1, "⅓"]].map(([v, l]) => `<option value="${v}"${(L.span[k] || M[k][2]) == v ? " selected" : ""}>${l}</option>`).join("")}</select><label class="idsw"><input type="checkbox" data-on${(L.on[k] ?? M[k][3]) ? " checked" : ""} aria-label="Sýna ${E(M[k][0])}"><i></i></label></div>`).join("")

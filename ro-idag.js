@@ -103,23 +103,30 @@
     // Eldri skjárinn reiknar línurnar og velur einingarnar (sérsníðing notandans) – sömu reglur, ekkert tvítekið
     const old = tr(() => eldra(), "");
     const box = document.createElement("div"); box.innerHTML = old;
-    const mods = [...box.querySelectorAll("[data-idag]")].map(x => [x.dataset.idag, x.innerHTML]);
+    // [lykill, html, breidd] – breiddin úr Sérsníða (s1 ⅓, s2 ⅔, s3 full) á umbúðum eldri skjásins
+    const mods = [...box.querySelectorAll("[data-idag]")].map(x => [x.dataset.idag, x.innerHTML, +((x.className.match(/\bs([123])\b/) || [])[1] || 3)]);
     const valid = new Set(mods.map(m => m[0]));
     const hr = new Date().getHours(), nafn = (tr(() => STARFS().find(x => x.sk === ME())?.nafn, "") || window.USER?.nafn || "").split(" ")[0];
     const kv = hr < 5 ? "Góða nótt" : hr < 11 ? "Góðan daginn" : hr < 18 ? "Góðan dag" : "Gott kvöld";
     const bell = document.querySelector("#view .smbell")?.outerHTML || "";
-    // Röð notandans (Sérsníða) gildir: fyrsta Ró-einingin fer í breiða dálkinn, hinar í þann mjóa í sömu röð
-    const n3 = N3(), TEIKNA = { bidur, dagurinn, vikan: n3 ? () => "" : vikan }, rod = mods.map(m => m[0]).filter(k => RO.has(k));   // N3: tölur Vikunnar eru í borðanum
+    // Röð og breidd notandans (Sérsníða) gilda (8.12.2026 – áður var breiddin hunsuð): ⅔ fer í breiða dálkinn, ⅓ í þann mjóa,
+    // full breidd undir dálkunum – alltaf í röð notandans. Ró-einingar teiknast í Ró, aðrar í eldra útliti.
+    const n3 = N3(), TEIKNA = { bidur, dagurinn, vikan: n3 ? () => "" : vikan };   // N3: tölur Vikunnar eru í borðanum
     const nBm = () => new Set((window.__roBM || []).map(it => it.at || it.title)).size;   // sama talning og Bíður mín (ein lína á áfangastað)
-    const vinstri = rod.slice(0, 1).map(k => TEIKNA[k]()).join(""), haegri = rod.slice(1).map(k => TEIKNA[k]()).join("");
-    const adrar = mods.filter(([k]) => !RO.has(k)).map(([, h]) => `<div class="ro-eldra">${h}</div>`).join("");
+    const html = ([k, h]) => RO.has(k) ? TEIKNA[k]() : `<div class="ro-eldra">${h}</div>`;
+    const vinstri = mods.filter(m => m[2] === 2).map(html).join(""), haegri = mods.filter(m => m[2] === 1).map(html).join("");
+    const fullRo = mods.filter(m => m[2] === 3 && RO.has(m[0])).map(html).join("");
+    const adrar = mods.filter(m => m[2] === 3 && !RO.has(m[0])).map(html).join("");
+    const nuna = n3 ? tr(() => window.roNuna ? roNuna() : "", "") : "";
+    // Ef annar dálkurinn er tómur fær hinn alla breiddina
+    const dalkar = vinstri && (haegri || nuna) ? `<div class="ro-cols2"><div>${vinstri}</div><div>${nuna}${haegri}</div></div>` : (nuna + vinstri + haegri);
     return `<div class="ro-skjar ro-idag-s">
       ${n3 ? `<div class="ro-head n3-hd"><span style="flex:1"></span>${bell}<button type="button" class="ro-btn" onclick="idagSersnida()">Sérsníða</button><button type="button" class="ro-btn ro-p" data-ro-t="nytt" aria-label="Nýtt">+ Nýtt</button></div>${bordi(kv, nafn, nBm())}`
       : `<div class="ro-head"><div><div class="ro-title" role="heading" aria-level="1">${E(kv)}${nafn ? ", " + E(nafn) : ""}</div><div class="ro-sub2">${E(DL[today.getDay()])} ${today.getDate()}. ${E(MNL[today.getMonth()])}</div></div>
         <span style="flex:1"></span>${bell}<button type="button" class="ro-btn" onclick="idagSersnida()">Sérsníða</button><button type="button" class="ro-btn ro-p" data-ro-t="nytt" aria-label="Nýtt">+ Nýtt</button></div>`}
       ${n3 ? "" : tr(() => window.roNuna ? roNuna() : "", "")}
       <div class="ro-fsk"></div>
-      <div class="ro-cols2"><div>${vinstri}</div><div>${n3 ? tr(() => window.roNuna ? roNuna() : "", "") : ""}${haegri}</div></div>
+      ${dalkar}${fullRo}
       ${adrar ? `<div class="ro-gh"><span>Fleiri einingar</span></div><div class="ro-eldri">${adrar}</div>` : ""}
       ${!mods.length ? `<div class="ro-grp" style="margin-top:var(--ro-s4)"><div class="ro-empty"><b>Allar einingar eru faldar</b><button type="button" class="ro-btn ro-t" onclick="idagSersnida()">Sérsníða Í dag</button></div></div>` : ""}
     </div>`;
