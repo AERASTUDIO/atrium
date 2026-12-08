@@ -265,8 +265,9 @@ html.ro[data-theme="dark"] .ro-grp, html.ro[data-theme="dark"] .ro-stat { box-sh
 /* Tímar á breiðum skjá: Núna og lykiltölur vinstra megin (festast), dagarnir hægra megin */
 .ro-gh.ro-tomur { margin-top: var(--ro-s3); padding-bottom: var(--ro-s2); border-bottom: .5px solid var(--ro-line); }
 .ro-gh.ro-tomur b { font-weight: 500; color: var(--ro-ink2); }
-@media (min-width: 1500px) {
-  .ro-timar { max-width: 1320px; }
+/* 8.12.2026: Tímar fylla rammann eins og aðrir skjáir (áður 820 px undir 1500 px og „+ Skrá tíma“ stóð á miðjum skjá); tveir dálkar frá 1200 px */
+.ro-skjar.ro-timar { max-width: none; }
+@media (min-width: 1200px) {
   .ro-tvidd { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 0 var(--ro-s6); align-items: start; }
   .ro-tv1 { position: sticky; top: var(--ro-s4); }
   .ro-tv1 .ro-stats.ro-3 { grid-template-columns: minmax(0, 1fr); }
