@@ -25,6 +25,11 @@
   const goal = () => +CFG().vikumark || 40;
   const meSk = () => ME();
   const mine = sk => faerslur().filter(e => (e.starfsmadur || ME()) === sk);
+  /* 8.12.2026 (Dagur): starfsmaður sér aðeins eigin tíma í Færslum, Skýrslum og Yfirliti tíma – líka „Hver vann hvað“.
+     Admin (fjarmal: „sér tíma og kostnað allra“) sér áfram alla. Vettvangstímar til staðfestingar (vett-ui.js) eru óbreyttir. */
+  const ALLIR = () => { try { return !window.can || can("fjarmal"); } catch (e) { return true; } };
+  const fsS = () => ALLIR() ? faerslur() : faerslur().filter(e => (e.starfsmadur || ME()) === ME());
+  const stS = () => ALLIR() ? STARFS() : STARFS().filter(x => x.sk === ME());
 
   // Svið verkefnis (Leiga · Sala · Þjónusta) leitt af deild verkefnisins og línum tengdra tilboða; Innra = án verkefnis
   window.svidOf = function (p) {
@@ -68,7 +73,7 @@
 
   /* ---------- Tímar › Færslur ---------- */
   const allF = () => {
-    const t = faerslur().map(e => ({ k: "time", id: e.id, date: e.date, lys: e.lysing || "", p: findProj(e.verkefniId), mag: H(e.timar) + " klst.", h: +e.timar || 0, teg: "Tími", e }));   // 5.12.2026: tegund er alltaf Tími – „Án verkefnis“ er sía (r.p), ekki tegund
+    const t = fsS().map(e => ({ k: "time", id: e.id, date: e.date, lys: e.lysing || "", p: findProj(e.verkefniId), mag: H(e.timar) + " klst.", h: +e.timar || 0, teg: "Tími", e }));   // 5.12.2026: tegund er alltaf Tími – „Án verkefnis“ er sía (r.p), ekki tegund
     const c = (window.kostn ? kostn() : []).map(x => ({ k: "kostn", id: x.id, date: x.date, lys: x.lysing || "Kostnaður", p: findProj(x.verkefniId), mag: x.km ? x.km + " km" : kr(x.upphaed), h: 0, teg: x.km || /akstur/i.test(x.lysing || "") ? "Akstur" : "Kostnaður", e: x }));
     return [...t, ...c].sort((a, b) => String(b.date).localeCompare(String(a.date)));
   };
@@ -103,11 +108,11 @@
       const g = {}; es.forEach(e => { const p = findProj(e.verkefniId), key = st.grp === "verk" ? (p ? p.nr + " " + (p.stutt || p.nafn || "") : "Án verkefnis") : st.grp === "vfl" ? (!p ? "Án verkefnis" : !window.vflOn() ? ((window.rlName && rlName(p)) || "Án undirflokks") : svidOf(p).includes("Þjónusta") ? ((p.thjonusta || [])[0] || "Þjónusta – án verkflokks") : svidOf(p)[0]) : svidOf(p)[0]; g[key] = (g[key] || 0) + (+e.timar || 0); });
       const C = { "Þjónusta": "#1F5A96", "Leiga": "#5E86B3", "Sala": "#5E86B3", "Án verkefnis": "#9DB7D3" };
       st.hvRows = Object.entries(g).sort((a, b) => b[1] - a[1]).map(([n, h]) => [n, h, Math.round(h / tot * 100)]); st.hvLab = lab;
-      return `<div class="uct"><h3>Hvert fer tíminn · ${E(lab)} · allir</h3><span style="display:flex;gap:6px"><button type="button" class="btn sm" data-act="u1xl:">Excel</button><button type="button" class="btn sm primary" onclick="window.print()">PDF</button></span></div>${chips([["svid", "Eftir sviði"], ["vfl", window.vflOn() ? "Eftir verkflokki" : "Eftir undirflokki"], ["verk", "Eftir verkefni"]], st.grp, "u1grp")}` + (Object.entries(g).sort((a, b) => b[1] - a[1]).map(([n, h]) => hbar(E(n), h, h / tot * 100, C[n])).join("") || `<div class="uempty">Engir tímar á tímabilinu.</div>`);
+      return `<div class="uct"><h3>Hvert fer tíminn · ${E(lab)} · ${ALLIR() ? "allir" : "þú"}</h3><span style="display:flex;gap:6px"><button type="button" class="btn sm" data-act="u1xl:">Excel</button><button type="button" class="btn sm primary" onclick="window.print()">PDF</button></span></div>${chips([["svid", "Eftir sviði"], ["vfl", window.vflOn() ? "Eftir verkflokki" : "Eftir undirflokki"], ["verk", "Eftir verkefni"]], st.grp, "u1grp")}` + (Object.entries(g).sort((a, b) => b[1] - a[1]).map(([n, h]) => hbar(E(n), h, h / tot * 100, C[n])).join("") || `<div class="uempty">Engir tímar á tímabilinu.</div>`);
     }
     if (k === "skylda") {
       const [a, b] = range(), wd = workdays(a, b);
-      const rows = STARFS().map(s => { const u = es.filter(e => (e.starfsmadur || ME()) === s.sk).reduce((x, e) => x + (+e.timar || 0), 0), sk = goal() / 5 * wd, df = u - sk;
+      const rows = stS().map(s => { const u = es.filter(e => (e.starfsmadur || ME()) === s.sk).reduce((x, e) => x + (+e.timar || 0), 0), sk = goal() / 5 * wd, df = u - sk;
         return `<div class="uvs"><span>${E(s.nafn || s.sk)}</span><span class="m">${H(u)}</span><span class="m">${H(sk)}</span><span class="b${df <= -.05 ? " red" : ""}">${Math.abs(df) < .05 ? "0" : (df > 0 ? "+" : "−") + H(Math.abs(df))}</span></div>`; }).join("");
       return `<div class="uct"><h3>Vinnuskylda · ${E(lab)}</h3></div><div class="uvs h"><span>Starfsmaður</span><span>Unnið</span><span>Skylda</span><span>Tímabanki</span></div>${rows}<div class="unote">Skylda miðast við ${H(goal())} klst. á viku (Stillingar › Tímar) og virka daga á tímabilinu.</div>`;
     }
@@ -126,7 +131,7 @@
     return "";
   }
   U.tskyr = function () {
-    const [a, b, lab] = range(), es = faerslur().filter(e => { const x = d(e.date); return x && x >= a && x <= b && !e.live; });
+    const [a, b, lab] = range(), es = fsS().filter(e => { const x = d(e.date); return x && x >= a && x <= b && !e.live; });
     const right = `<select aria-label="Tímabil" onchange="doAct('u1rp:'+this.value)">${[["m0", "Þessi mánuður"], ["m1", "Síðasti mánuður"], ["y", "Síðustu 12 mánuðir"]].map(([k, l]) => `<option value="${k}"${k === st.rp ? " selected" : ""}>${l}</option>`).join("")}</select>`;
     const tiles = `<div class="utiles">${REP.map(([k, t, dsc]) => `<button type="button" class="utile${k === st.rep ? " on" : ""}" data-act="u1rep:${k}"><b>${E(t)}</b><small>${E(dsc)}</small></button>`).join("")}</div>`;
     if (st.rep === "vidsk") return head("Tímaskráning", "Skýrslur", right) + tiles + `<div class="card ucard">${vTimar("skyr")}</div>`;
@@ -1101,7 +1106,7 @@
     return dcard("Reikningsfært " + y + " eftir sviði" + (RLn.length ? " og undirflokki" : ""), keys.flatMap(k => [bar(window.svidHeiti ? svidHeiti(k) : k, by[k].t), ...Object.entries(by[k].s).sort((a, b) => b[1] - a[1]).map(([s, v]) => bar(s, v, 1))]), "trk", "Enginn reikningur á árinu.");
   }
   U.timyf = function () {
-    const a = mondayOf(today), fs = faerslur(), wk = fs.filter(e => d(e.date) >= a), g = goal();
+    const a = mondayOf(today), fs = fsS(), wk = fs.filter(e => d(e.date) >= a), g = goal();
     const staff = STARFS().filter(x => fs.some(e => e.starfsmadur === x.sk));
     const me = wk.filter(e => (e.starfsmadur || ME()) === ME()).reduce((s, e) => s + (+e.timar || 0), 0), team = wk.reduce((s, e) => s + (+e.timar || 0), 0);
     const m0 = new Date(today.getFullYear(), today.getMonth(), 1), mo = fs.filter(e => d(e.date) >= m0);
@@ -1213,7 +1218,7 @@
 
   /* Yfirlit tíma */
   U.timyf = function () {
-    const a = mondayOf(today), fs = faerslur(), wk = fs.filter(e => d(e.date) >= a), g = goal(), fin = window.can ? can("fjarmal") : true;
+    const a = mondayOf(today), fs = fsS(), wk = fs.filter(e => d(e.date) >= a), g = goal(), fin = window.can ? can("fjarmal") : true;
     const staff = STARFS().filter(x => fs.some(e => e.starfsmadur === x.sk)), hs = xs => xs.reduce((s, e) => s + (+e.timar || 0), 0);
     const mine = e => (e.starfsmadur || ME()) === ME(), me = hs(wk.filter(mine)), team = hs(wk), bill = hs(wk.filter(e => e.verkefniId || e.rukka));
     const m0 = new Date(today.getFullYear(), today.getMonth(), 1), mo = fs.filter(e => d(e.date) >= m0), moT = hs(mo);
@@ -1229,14 +1234,15 @@
     const MN = ["janúar", "febrúar", "mars", "apríl", "maí", "júní", "júlí", "ágúst", "september", "október", "nóvember", "desember"], cap = s => s.charAt(0).toUpperCase() + s.slice(1);
     const kps = yfk([
       ["Þín vika", H(me), "af " + H(g) + " klst.", `<span class="ymeter"><i style="width:${Math.min(100, me / g * 100)}%"></i></span>`, "", "dk"],
-      ["Teymið í vikunni", H(team), "klst.", E(staff.length + (staff.length === 1 ? " starfsmaður" : " starfsmenn")) + (team ? " · " + Math.round(bill / team * 100) + " % á verkefni" : "")],
+      ALLIR() ? ["Teymið í vikunni", H(team), "klst.", E(staff.length + (staff.length === 1 ? " starfsmaður" : " starfsmenn")) + (team ? " · " + Math.round(bill / team * 100) + " % á verkefni" : "")]
+        : ["Á verkefni í vikunni", H(bill), "klst.", team ? Math.round(bill / team * 100) + " % af þinni viku" : ""],   // 8.12.2026: starfsmaður sér aðeins sína tíma – ekkert „teymi“
       [cap(MN[today.getMonth()]), H(moT), "klst.", prT ? (moT >= prT ? `<i class="bl">+${H(moT - prT)} klst.</i>` : `${H(moT - prT)} klst.`) + " miðað við sama tíma í " + E(MN[p0.getMonth()]) : "ekkert skráð á sama tíma í " + E(MN[p0.getMonth()])],
       ["Óreikningsfært", H(unbE), "klst.", fin ? E(OI.pn.length ? kr(Math.max(0, unbK - (OI.pnKr || 0))) + " fyrir tíma og kostnað · auk " + kr(OI.pnKr || 0) + " í " + OI.pn.length + (OI.pn.length === 1 ? " pöntun" : " pöntunum") : kr(unbK)) : "bíður reiknings", fin ? "trk:oreikn" : ""]]);
     const dayCols = `<div class="ydays">${days.map(x => `<div title="${E(x.l + ": " + H(x.h) + " klst.")}"><i class="${!x.h && x.past && !x.we ? "miss" : x.k === isoD(today) ? "cur" : ""}" style="height:${x.h ? Math.max(4, x.h / dmx * 100) : 0}%"></i><b>${x.h ? H(x.h) : ""}</b><span>${x.l}</span></div>`).join("")}</div>`
       + `<div class="yleg"><span><i></i>skráð</span>${gap.length ? `<span class="warn"><i class="miss"></i>${gap.length === 1 ? "einn virkur dagur" : gap.length + " virkir dagar"} án skráningar</span>` : ""}</div>`;
     const lbl = k => { if (k === "x") return ["", "Án verkefnis", ""]; if (k.startsWith("v:")) { const c = (S?.vidskiptavinir || []).find(c => String(c.id) === k.slice(2)); return ["", "Án verkefnis · Rukka", c?.name || ""]; } const p = findProj(k.slice(2)); return [p?.nr || "", p ? (p.stutt || p.nafn || "") : "Verkefni", p?.vidskiptavinur || ""]; };
     return head("Tímaskráning", "Yfirlit tíma", btn("+ Skrá tíma", "tab:timar", "primary")) + kps
-      + `<div class="udash ydash y21">` + ycard("Vikan hjá teyminu", (staff.length ? ybars(staff.map(x => { const h = hs(wk.filter(e => e.starfsmadur === x.sk)); return [(x.nafn || x.sk).split(" ")[0], h, g, H(h) + " klst.", { c: x.sk === ME() ? "g" : "", goal: 100 }]; })) : yempty("Engir tímar skráðir í vikunni."))
+      + `<div class="udash ydash y21">` + ycard(ALLIR() ? "Vikan hjá teyminu" : "Vikan þín", (staff.length ? ybars(staff.map(x => { const h = hs(wk.filter(e => e.starfsmadur === x.sk)); return [(x.nafn || x.sk).split(" ")[0], h, g, H(h) + " klst.", { c: x.sk === ME() ? "g" : "", goal: 100 }]; })) : yempty("Engir tímar skráðir í vikunni."))
           + `<div class="uhch ysub"><h3>Þín vika eftir dögum</h3></div>` + dayCols, "tskyr", "strik = vikumarkmið")
       + ycard("Hvert fer tíminn · " + MN[today.getMonth()], (moT ? ybars([...SV, "Án verkefnis"].filter(k => by[k]).map(k => [k === "Án verkefnis" ? k : svH(k), by[k], moT, Math.round(by[k] / moT * 100) + " %", { c: k === "Án verkefnis" ? "" : "g" }])) : yempty("Engir tímar í mánuðinum."))
           + (top.length ? `<div class="uhch ysub"><h3>Mest unnið í</h3></div>` + top.map(([k, h]) => { const [nr, t, s] = lbl(k); return yrow(k.startsWith("p:") ? go("verk", "verk:" + k.slice(2)) : `data-act="tab:tfaer" role="button" tabindex="0"`, nr, t, E(s), `<span class="yam">${H(h)} klst.</span>`); }).join("") : ""), "tskyr") + `</div>`;
