@@ -249,6 +249,45 @@ html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e) body #l
 }
 @media (prefers-reduced-motion: reduce) { html.ro.n3[data-utlit]:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e) body #login::before { animation: none !important; } }
 
+/* ---------- Pantanir í N3 (Yfirferð 8.12, atriði 7, 8, 11, 12) ---------- */
+/* Stöðumerki í stað hrings */
+.ro-pnbg { display: inline-flex; align-items: center; max-width: 100%; padding: 3px 9px; border-radius: 999px; background: var(--ro-fill); color: var(--ro-ink2); font: 500 12px/1.2 var(--ro-font); white-space: nowrap; }
+.ro-pnbg-n { background: #F6E7D6; color: #8A4E14; }
+.ro-pnbg-u { background: var(--n3-mitt-t); color: var(--n3-mitt); }
+.ro-pnbg-r { background: #F8E1DF; color: #9E2F28; }
+html.ro.n3[data-theme="dark"] .ro-pnbg-n { background: rgba(240, 178, 122, .16); color: #F0B27A; }
+html.ro.n3[data-theme="dark"] .ro-pnbg-u { background: rgba(166, 180, 232, .16); color: #B3BEEC; }
+html.ro.n3[data-theme="dark"] .ro-pnbg-r { background: rgba(240, 112, 106, .16); color: #F4938E; }
+html.ro.n3 .ro-pnt .ro-pns { display: flex; justify-content: flex-end; }
+html.ro.n3 .ro-pnr3 { grid-template-columns: minmax(0, 1fr) auto; }
+html.ro.n3 .ro-pnr3 .ro-pnv { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+/* Borðinn: fjórar tölur; í síma 2 × 2 svo merki og tölur passi */
+.ro-pnhero { margin-top: 0; }
+.ro-pnln-r { color: #FFD3CF; }
+@media (max-width: 760px) {
+  .ro-pntolur { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ro-pntolur .n3-tala { min-width: 0; }
+  .ro-pntolur .n3-tala .n3-ein { display: inline; }   /* „án VSK“ við upphæðina – nóg pláss í hálfri breidd */
+}
+/* Síur í einni láréttri skrunröð, Svið síðast (sími) */
+html.ro.n3 .ro-pnbar1 { flex-wrap: nowrap; }
+html.ro.n3 .ro-pnbar1 .ro-chips { flex: 1 1 auto; flex-basis: auto; align-items: center; }
+html.ro.n3 .ro-pnbar1 .ro-chips > :is(.ro-chip, label, select) { flex: none; }
+/* Dálkar eftir stöðu (tölva) */
+.ro-pndlk { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ro-s4); margin-top: var(--ro-s4); align-items: start; }
+.ro-pndc { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: var(--ro-r-grp); background: color-mix(in srgb, var(--ro-fill) 70%, transparent); }
+.ro-pndc-h { display: flex; align-items: baseline; gap: 6px; padding: 2px 4px 4px; font: var(--ro-t-h); color: var(--ro-ink); }
+.ro-pndc-h span { font: 500 13px/1 var(--ro-font); color: var(--ro-ink2); font-variant-numeric: tabular-nums; }
+.ro-pndc-h small { margin-left: auto; font: var(--ro-t-cap); color: var(--ro-ink3); }
+.ro-pndk { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 10px 12px; border-radius: 12px; background: var(--ro-card); box-shadow: var(--n3-sh); cursor: pointer; }
+.ro-pndk:hover { box-shadow: var(--n3-sh), 0 0 0 1px var(--ro-line); }
+.ro-pndk[data-ro-rl] { box-shadow: var(--n3-sh), inset 3px 0 0 var(--ro-rl); }
+.ro-pndk-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; font: 500 12px/1.3 var(--ro-font); color: var(--ro-ink2); }
+.ro-pndk-h b { font-weight: 600; color: var(--ro-ink2); }
+.ro-pndk-d { white-space: nowrap; }
+.ro-pndk-t { font: var(--ro-t-row); color: var(--ro-ink); overflow-wrap: break-word; }
+.ro-pndk small { font: var(--ro-t-sub); color: var(--ro-ink2); overflow-wrap: break-word; }
+.ro-pndc-0 { padding: 8px 4px; font: var(--ro-t-sub); color: var(--ro-ink3); }
 /* ---------- Aðalhnappar í lit stikunnar (Dagur 8.12.2026) ----------
    „+ Nýtt“, „+“, „Stimpla inn“ og aðrir aðalhnappar (.ro-p) fá sama grafít og litbrigði og stikan: glóðin rís upp neðst (G1),
    eins í ljósu og dökku. Fínn ljós kantur efst og mjúkur skuggi (Apple-áferð); í dökku ljós hringur svo hnappurinn sjáist á dökkum grunni. */
