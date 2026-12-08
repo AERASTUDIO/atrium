@@ -1343,3 +1343,13 @@ html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerf
   html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-utv > .fsels { flex-wrap: wrap !important; gap: var(--ro-s2) !important; }
   html.ro:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg) body.kerfi #view.ro-utv > .fsels > :is(.utl-nav, .ro-chips) { flex: 1 1 100% !important; }
 }
+
+/* Í dag: Sérsníða sem táknhnappur við hlið „+ Nýtt“ í tölvu; í síma textahnappur neðst á skjánum (Yfirferð 8.12, atriði 3) */
+.ro-btn.ro-sersn { width: 32px; padding: 0; color: var(--ro-ink2); }
+.ro-btn.ro-sersn:hover { color: var(--ro-ink); }
+.ro-sersn-n { display: none; justify-content: center; margin-top: var(--ro-s5); }
+@media (max-width: 1023px) { .ro-btn.ro-sersn { display: none; } .ro-sersn-n { display: flex; } }
+@media (pointer: coarse) { .ro-btn.ro-sersn { width: 44px; } }
+/* Reikningar: Mánuðurinn í Atrium efst fyrstu 10 daga mánaðar (manadar.js › manadarReikn, Yfirferð 8.12 atriði 2) */
+.ro-rkman { margin: 0 0 var(--ro-s4); }
+.ro-rkman .ro-stats { grid-template-columns: repeat(auto-fit, minmax(12em, 1fr)); }

@@ -13,6 +13,8 @@
   const H = n => num(Math.round((+n || 0) * 10) / 10);
   const RO = new Set(["bidur", "dagurinn", "vikan"]);
   const BM_MAX = 6;
+  // Sleðar (sama tákn og Sérsníða í eldri skjánum)
+  const IC_SERSN = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>';
 
   /* ---------- N3 (útlitsprófun 7.12.2026, aðeins með ?utlit=n3) ---------- */
   const N3 = () => document.documentElement.classList.contains("n3");
@@ -84,9 +86,8 @@
     const wk = mine.filter(e => { const x = d(e.date); return x && x >= a && x < b; }).reduce((s, e) => s + (+e.timar || 0), 0) + (k && window.liveWeekH ? tr(() => liveWeekH(k.start), 0) : 0);
     const idag = mine.filter(e => e.date === dagur).reduce((s, e) => s + (+e.timar || 0), 0);
     return `<div class="ro-gh"><span><b>Vikan þín</b></span><button type="button" class="ro-btn ro-t ro-ghl" data-ro-tab="timar">Tímar</button></div>
-      <div class="ro-stats ro-3"><div class="ro-stat"><small>Vikan</small><b>${H(wk)} <span class="ro-af">af ${H(g)} klst.</span></b><span class="ro-bar" aria-hidden="true"><i style="width:${Math.min(100, wk / g * 100)}%"></i></span></div>
-      <div class="ro-stat"><small>Í dag</small><b>${H(idag)} <span class="ro-af">klst.</span></b></div>
-      <div class="ro-stat"><small>Eftir</small><b>${H(Math.max(0, g - wk))} <span class="ro-af">klst.</span></b></div></div>`;
+      <div class="ro-stats"><div class="ro-stat"><small>Vikan</small><b>${H(wk)} <span class="ro-af">af ${H(g)} klst.</span></b><span class="ro-bar" aria-hidden="true"><i style="width:${Math.min(100, wk / g * 100)}%"></i></span></div>
+      <div class="ro-stat"><small>Í dag</small><b>${H(idag)} <span class="ro-af">klst.</span></b></div></div>`;   // „Eftir“ fór (Yfirferð 8.12, atriði 5): endurtók Vikuna
   }
 
   /* Eldri skjárinn er þegar teiknaður í #view í sömu teikningu (utlit-i.js / simi.js kalla á UI1V.yfirlit() á undan ro.js),
@@ -109,6 +110,9 @@
     const hr = new Date().getHours(), nafn = (tr(() => STARFS().find(x => x.sk === ME())?.nafn, "") || window.USER?.nafn || "").split(" ")[0];
     const kv = hr < 5 ? "Góða nótt" : hr < 11 ? "Góðan daginn" : hr < 18 ? "Góðan dag" : "Gott kvöld";
     const bell = document.querySelector("#view .smbell")?.outerHTML || "";
+    // Sérsníða sem táknhnappur við bjölluna (Yfirferð 8.12, atriði 3) – notaður sjaldan, á ekki að standa jafnfætis „+ Nýtt“.
+    // Í síma er hann falinn í hausnum og textahnappur neðst á skjánum í staðinn (.ro-sersn-n, ro.css).
+    const sersn = `<button type="button" class="ro-btn ro-sersn" onclick="idagSersnida()" aria-label="Sérsníða Í dag" title="Sérsníða Í dag">${IC_SERSN}</button>`;
     // Röð og breidd notandans (Sérsníða) gilda (8.12.2026 – áður var breiddin hunsuð): ⅔ fer í breiða dálkinn, ⅓ í þann mjóa,
     // full breidd undir dálkunum – alltaf í röð notandans. Ró-einingar teiknast í Ró, aðrar í eldra útliti.
     const n3 = N3(), TEIKNA = { bidur, dagurinn, vikan: n3 ? () => "" : vikan };   // N3: tölur Vikunnar eru í borðanum
@@ -117,18 +121,18 @@
     const vinstri = mods.filter(m => m[2] === 2).map(html).join(""), haegri = mods.filter(m => m[2] === 1).map(html).join("");
     const fullRo = mods.filter(m => m[2] === 3 && RO.has(m[0])).map(html).join("");
     const adrar = mods.filter(m => m[2] === 3 && !RO.has(m[0])).map(html).join("");
-    const nuna = n3 ? tr(() => window.roNuna ? roNuna() : "", "") : "";
+    const nuna = n3 ? tr(() => window.roNuna ? roNuna({ idag: 1 }) : "", "") : "";
     // Ef annar dálkurinn er tómur fær hinn alla breiddina
     const dalkar = vinstri && (haegri || nuna) ? `<div class="ro-cols2"><div>${vinstri}</div><div>${nuna}${haegri}</div></div>` : (nuna + vinstri + haegri);
     return `<div class="ro-skjar ro-idag-s">
-      ${n3 ? `<div class="ro-head n3-hd"><span style="flex:1"></span>${bell}<button type="button" class="ro-btn" onclick="idagSersnida()">Sérsníða</button><button type="button" class="ro-btn ro-p" data-ro-t="nytt" aria-label="Nýtt">+ Nýtt</button></div>${bordi(kv, nafn, nBm())}`
+      ${n3 ? `<div class="ro-head n3-hd"><span style="flex:1"></span>${bell}${sersn}<button type="button" class="ro-btn ro-p" data-ro-t="nytt" aria-label="Nýtt">+ Nýtt</button></div>${bordi(kv, nafn, nBm())}`
       : `<div class="ro-head"><div><div class="ro-title" role="heading" aria-level="1">${E(kv)}${nafn ? ", " + E(nafn) : ""}</div><div class="ro-sub2">${E(DL[today.getDay()])} ${today.getDate()}. ${E(MNL[today.getMonth()])}</div></div>
-        <span style="flex:1"></span>${bell}<button type="button" class="ro-btn" onclick="idagSersnida()">Sérsníða</button><button type="button" class="ro-btn ro-p" data-ro-t="nytt" aria-label="Nýtt">+ Nýtt</button></div>`}
-      ${n3 ? "" : tr(() => window.roNuna ? roNuna() : "", "")}
-      <div class="ro-fsk"></div>
+        <span style="flex:1"></span>${bell}${sersn}<button type="button" class="ro-btn ro-p" data-ro-t="nytt" aria-label="Nýtt">+ Nýtt</button></div>`}
+      ${n3 ? "" : tr(() => window.roNuna ? roNuna({ idag: 1 }) : "", "")}
       ${dalkar}${fullRo}
-      ${adrar ? `<div class="ro-gh"><span>Fleiri einingar</span></div><div class="ro-eldri">${adrar}</div>` : ""}
-      ${!mods.length ? `<div class="ro-grp" style="margin-top:var(--ro-s4)"><div class="ro-empty"><b>Allar einingar eru faldar</b><button type="button" class="ro-btn ro-t" onclick="idagSersnida()">Sérsníða Í dag</button></div></div>` : ""}
+      ${adrar ? `<div class="ro-eldri">${adrar}</div>` : ""}
+      <div class="ro-fsk"></div>
+      ${!mods.length ? `<div class="ro-grp" style="margin-top:var(--ro-s4)"><div class="ro-empty"><b>Allar einingar eru faldar</b><button type="button" class="ro-btn ro-t" onclick="idagSersnida()">Sérsníða Í dag</button></div></div>` : `<div class="ro-sersn-n"><button type="button" class="ro-btn ro-t" onclick="idagSersnida()">Sérsníða Í dag</button></div>`}
     </div>`;
   }
   // Upphafsskjár tölvunnar (tab „upphaf“, utlit-i.js) er líka Í dag í Ró – einn heimaskjár
