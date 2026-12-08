@@ -1391,3 +1391,9 @@ html.ro body.ro-hugon :is(.u2claude, .smib.smclaude) { display: none !important;
 /* Reikningar: Mánuðurinn í Atrium efst fyrstu 10 daga mánaðar (manadar.js › manadarReikn, Yfirferð 8.12 atriði 2) */
 .ro-rkman { margin: 0 0 var(--ro-s4); }
 .ro-rkman .ro-stats { grid-template-columns: repeat(auto-fit, minmax(12em, 1fr)); }
+
+/* Tímar: „Eftir“ fór – tvö talnakort (Yfirferð 8.12, atriði 5) */
+.ro-stats.ro-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 1200px) { .ro-tv1 .ro-stats.ro-2 { grid-template-columns: minmax(0, 1fr); } }
+/* Tímar: Færslur og Yfirlit tíma sem undirsýn í Skýrslum (ro-timar.js › lagaFlipa, Yfirferð 8.12 atriði 14) */
+.ro-seg.ro-tundir { display: inline-flex; margin: 0 0 var(--ro-s4); }
