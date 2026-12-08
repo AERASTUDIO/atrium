@@ -17,7 +17,7 @@
   function smida() {
     const f = document.createElement("form"); f.id = "rohug"; f.className = "ro-hug"; f.setAttribute("role", "search"); f.setAttribute("aria-label", "Huginn");
     f.innerHTML = `<span class="ro-hug-ic">${IC}</span>
-      <input type="text" enterkeyhint="send" autocomplete="off" placeholder="Spurðu Hugin eða skráðu – t.d. „skráðu 2 tíma á verkefni í dag“" aria-label="Spurning til Hugins">
+      <input type="text" enterkeyhint="send" autocomplete="off" placeholder="Spurðu Hugin eða skráðu tíma" aria-label="Spurning til Hugins">
       <span class="ro-hug-till">${TILL.map(([l, q]) => `<button type="button" data-q="${q.replace(/"/g, "&quot;")}">${l}</button>`).join("")}</span>
       <button type="submit" class="ro-hug-s" aria-label="Senda">${IC_UPP}</button>`;
     const inp = f.querySelector("input");
