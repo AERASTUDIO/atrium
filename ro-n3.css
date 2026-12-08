@@ -325,3 +325,7 @@ html.ro.n3 .ro-stat small, html.ro.n3 .ro-stat > b { overflow-wrap: break-word; 
 }
 /* Eldri skjáir í símaramma: „+“ í hausnum (ro.css setur --ro-pri með !important) */
 html.ro.n3:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg):not(#rh) body.kerfi #view .smhr > :is(.ro-plusctx, .ro-plushd) { background: var(--n3-hn) !important; color: #FFFFFF !important; box-shadow: var(--n3-hn-sh) !important; }
+/* ---------- Tímar í N3: borði í stað talnakorta (Yfirferð 8.12, atriði 13) ---------- */
+.ro-thero .n3-tala { cursor: default; }
+.ro-thero .n3-tala:hover { background: rgba(255, 255, 255, .14); }
+html.ro.n3 .ro-wkhead3 { margin-top: var(--ro-s4); }
