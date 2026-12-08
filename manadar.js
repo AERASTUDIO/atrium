@@ -29,7 +29,7 @@
       + PN.filter(P => P.tilbodId && inn(P.dags || P.stofnad_t, r)).length * SPAR.pontunUrTilbodi + sam.filter(T => T.samthykkt?.vidsk || T.samthykkt?.nafn).length * SPAR.samthykktUti
       + rk.length * SPAR.reikningsdrog;
     return { er: er.length, svar: median(sv), nSvar: sv.length, sent: sent.length, sam: sam.length, samKr: sam.reduce((a, T) => a + net(T), 0),
-      hlut: sent.length ? Math.round(sam.filter(T => sent.includes(T)).length / sent.length * 100) : null, rk: rk.reduce((a, R) => a + (+R.tot || +R.samtals || 0), 0), nRk: rk.length, spar: Math.round(spar / 60) };
+      hlut: sent.length ? Math.round(sam.filter(T => sent.includes(T)).length / sent.length * 100) : null, rk: rk.reduce((a, R) => a + (+R.tot || +R.samtals || 0), 0), rkNet: rk.every(R => R.net != null) ? rk.reduce((a, R) => a + (+R.net || 0), 0) : null, nRk: rk.length, spar: Math.round(spar / 60) };
   }
   window.manadarTolur = k => tolur(rng(k || 1));
   const svTxt = m => m == null ? "–" : m < 60 ? Math.round(m) + " mín." : m < 1440 ? kom(Math.round(m / 6) / 10) + " klst." : kom(Math.round(m / 144) / 10) + " dagar";
@@ -49,5 +49,21 @@
       ${A.spar > 0 ? `<p class="mnspar"><b>Um ${A.spar} klst.</b> sparaðar í ${E(MN[r.m])} – áætlun út frá sjálfvirkri flokkun erinda, tillögum Hugins, pöntunum úr tilboðum, samþykki á netinu og reikningsdrögum.</p>` : ""}</section>`;
   }
   window.manadarSkyrsla = () => spjald(1);
-  Object.assign(window.IDAG_EXT = window.IDAG_EXT || {}, { manudur: ["Mánuðurinn í Atrium", "Fyrstu 10 daga mánaðar: erindi, svartími, tilboð og rukkað í síðasta mánuði (aðeins admin)", 3, () => spjald(0), 1] });
+  // Yfirferð 8.12 (atriði 2): fjármál eiga ekki heima á Í dag – spjaldið er efst á Reikningum hjá admin fyrstu 10 daga mánaðar
+  // (ro-reikningar.js) og á Í dag aðeins ef notandinn kveikir á því í Sérsníða (sjálfgefið slökkt).
+  // Á Reikningum í Ró-útliti: einn hópur með fjórum tölum. Breyting í % aðeins þar sem bæði tímabil eru marktæk (sama regla og br()).
+  window.manadarReikn = () => {
+    if (new Date().getDate() > 10 || !tr(() => can("fjarmal"), false) || !window.salaAPI) return "";
+    const r = rng(1), A = tolur(r), B = tolur(rng(2)); if (!A.er && !A.sent && !A.nRk) return "";
+    const kr = A.rkNet != null ? [A.rkNet, B.rkNet, "Reikningsfært án VSK"] : [A.rk, B.rk, "Reikningsfært með VSK"];
+    const st = (l, v, s) => `<div class="ro-stat"><small>${E(l)}</small><b>${v}</b>${s ? `<span class="ro-af">${s}</span>` : ""}</div>`;
+    const pr = (a, b, lagm) => { if (a == null || !b || (lagm && (a < lagm || b < lagm))) return ""; const p = Math.round((a - b) / b * 100); return p ? (p > 0 ? "+" : "−") + Math.abs(p) + " % frá " + E(MN[rng(2).m]) : "sama og í " + E(MN[rng(2).m]); };
+    return `<div class="ro-gh"><span><b>${E(MN[r.m].replace(/^./, c => c.toUpperCase()))}</b> · síðasti mánuður</span></div><div class="ro-stats ro-mnst">`
+      + st(kr[2], E(mkr(kr[0])), pr(kr[0], kr[1], 1e5))   // ekki „+512 %“ af litlum grunni
+      + st("Samþykkt tilboð án VSK", E(mkr(A.samKr)), A.hlut != null ? A.hlut + " % send tilboða samþykkt" : "")
+      + st(A.sent === 1 ? "Tilboð sent" : "Tilboð send", String(A.sent), pr(A.sent, B.sent, 3))
+      + (A.er || B.er ? st("Erindi", String(A.er), A.svar != null ? "svartími " + E(svTxt(A.svar)) : "") : "")
+      + `</div>`;
+  };
+  Object.assign(window.IDAG_EXT = window.IDAG_EXT || {}, { manudur: ["Mánuðurinn í Atrium", "Erindi, svartími, tilboð og rukkað í síðasta mánuði (aðeins admin). Er líka efst á Reikningum fyrstu 10 daga mánaðar", 3, () => spjald(0), 0] });
 })();
