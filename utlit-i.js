@@ -192,7 +192,9 @@
        án notkunar: Tími, Verkefni, Tilboð, Pöntun. Ekkert hverfur – „Fleira“ sýnir allt. */
     let NOT = {}; try { NOT = JSON.parse(localStorage.getItem("atrium-nytt") || "{}") || {}; } catch (e) {}
     const GRUNN = ["Tími", "Verkefni", "Tilboð", "Pöntun", "Fundur", "Viðskiptavinur"], rank = t => { const i = GRUNN.indexOf(t); return i < 0 ? 99 : i; };
-    const R = X.slice().sort((a, b) => ((NOT[b[0]] || 0) - (NOT[a[0]] || 0)) || (rank(a[0]) - rank(b[0])));
+    /* Á Dagatali eru Fundur og Verkefni alltaf efst (bókast á valinn dag) – óháð notkunarröð */
+    const EFST = (() => { try { return tab === "dagatal" ? ["Fundur", "Verkefni"] : []; } catch (e) { return []; } })(), ef = t => { const i = EFST.indexOf(t); return i < 0 ? 9 : i; };
+    const R = X.slice().sort((a, b) => (ef(a[0]) - ef(b[0])) || ((NOT[b[0]] || 0) - (NOT[a[0]] || 0)) || (rank(a[0]) - rank(b[0])));
     const SYNA = R.length <= 5 ? R.length : 4, btn = ([t, d, ic, js], fl) => `<button type="button" class="nyit${fl ? " nyfl" : ""}" data-js="${esc(js)}" data-t="${esc(t)}"${fl ? " hidden" : ""}>${ic}<span><b>${esc(t)}</b><small>${esc(d)}</small></span></button>`;
     sheet.innerHTML = `<h3 id="sheet-h">Búa til</h3><div class="nymenu">${R.slice(0, SYNA).map(x => btn(x)).join("")}${R.slice(SYNA).map(x => btn(x, 1)).join("")}</div>${R.length > SYNA ? `<button type="button" class="btn nyfleira" aria-expanded="false">Fleira (${R.length - SYNA})</button>` : ""}<div class="actions"><button type="button" class="btn" onclick="closeSheet()">Hætta við</button></div>`;
     sheetwrap.hidden = false; sheet.querySelector(".nyit")?.focus();
