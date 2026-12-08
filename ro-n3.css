@@ -276,11 +276,9 @@ html.ro.n3 .ro-btn:not(.ro-p):not(.ro-t):hover { background: var(--ro-sel); }
 .n3-tala .n3-ein { font: 400 13px/1.2 var(--ro-font); color: rgba(255, 255, 255, .72); white-space: nowrap; }
 /* Texti fer aldrei út fyrir form: tölur og merki í borða og talnakortum styttast (…) í stað þess að snerta brúnina */
 .n3-tala { overflow: hidden; }
-.n3-tala small { overflow: hidden; text-overflow: ellipsis; }
-html.ro .ro-stat { min-width: 0; overflow: hidden; }
-html.ro .ro-stat small { overflow: hidden; text-overflow: ellipsis; }
-html.ro .ro-stat > b { overflow-wrap: anywhere; }   /* tölur styttast aldrei – þær brotna frekar í línu */
-html.ro .ro-stat small { white-space: nowrap; }
+/* (aðeins N3; merki brotna í línu, aldrei „…“) */
+html.ro.n3 .ro-stat { min-width: 0; }
+html.ro.n3 .ro-stat small, html.ro.n3 .ro-stat > b { overflow-wrap: break-word; }   /* tölur styttast aldrei – þær brotna frekar í línu */
 @media (max-width: 760px) {
   .n3-tala { padding: 10px 10px; }
   .n3-tala small { white-space: normal; line-height: 1.2; }   /* í síma brotnar merkið í línu frekar en að styttast eða snerta brúnina */
