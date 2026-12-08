@@ -169,19 +169,21 @@
       const w = document.createElement("div"); w.className = "u2wrap"; kids[0].before(w); kids.forEach(k => w.append(k)); }); } catch (e) {} });
   }
   // 2.135.3: „+ Nýtt“ opnar val um hvað á að búa til (Skrá tíma opnar tímaskráningu beint)
+  // Á Dagatali byrja Fundur, Verkefni, Undirverk og Tími úr „+ Nýtt“ á völdum degi – eins og hnapparnir undir dagatalinu (caladd)
+  window.nyttDags = () => { try { return tab === "dagatal" && calSel ? { date: calSel } : null; } catch (e) { return null; } };
   window.nyttMenu = () => { const on = k => { try { return ON(k); } catch (e) { return false; } }, mcp = (() => { try { return !!MCP; } catch (e) { return true; } })(), fj = window.can && can("fjarmal"), vett = window.isVett && isVett();
     const I = p => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
     const X = [
-      ["Verkefni", "Nýtt verkefni fyrir viðskiptavin", I('<path d="M3.5 7h17v12.5h-17zM8 7V4.5h8V7"/>'), "kind='verk';PREFILL=null;openSheet()", !vett],
+      ["Verkefni", "Nýtt verkefni fyrir viðskiptavin", I('<path d="M3.5 7h17v12.5h-17zM8 7V4.5h8V7"/>'), "kind='verk';PREFILL=window.nyttDags?nyttDags():null;openSheet()", !vett],
       ["Tilboð", "Leiga, sala eða þjónusta", I('<path d="M6 3.5h9l3.5 3.5v13.5H6z"/><path d="M9 11h6M9 14.5h6"/>'), "FAB_EXT.ltilbod()", !vett && window.tbOK && tbOK() && window.FAB_EXT?.ltilbod],
       ["Pöntun", "Afhending og skil", I('<path d="M5 7.5h14l-1.3 11a1.5 1.5 0 0 1-1.5 1.3H7.8a1.5 1.5 0 0 1-1.5-1.3z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/>'), "FAB_EXT.pantanir()", on("pantanir") && window.FAB_EXT?.pantanir],
       ["Erindi", "Símtal, heimsókn eða skilaboð", I('<path d="M4 6.5h16v9.5H9.5L5 19.5V16H4z"/><path d="M8.5 10h7M8.5 12.8h4.5"/>'), "FAB_EXT.erindi()", on("erindi") && !vett && window.FAB_EXT?.erindi],   // 2.201.0
-      ["Undirverk", "Hluti af verkefni", I('<path d="M5 5h14v4H5zM8 13h11v4H8z"/><path d="M5 9v6h3"/>'), "kind='undir';PREFILL=null;openSheet()", on("undirverk") && !vett],
-      ["Tími", "Skrá tíma á verkefni", I('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'), "kind='tima';PREFILL=null;openSheet()", on("timar")],
-      ["Fundur", "Með þátttakendum og fundarboði", I('<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'), "kind='fund';PREFILL=null;openSheet()", on("fundir") && !vett],
+      ["Undirverk", "Hluti af verkefni", I('<path d="M5 5h14v4H5zM8 13h11v4H8z"/><path d="M5 9v6h3"/>'), "kind='undir';PREFILL=window.nyttDags?nyttDags():null;openSheet()", on("undirverk") && !vett],
+      ["Tími", "Skrá tíma á verkefni", I('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'), "kind='tima';PREFILL=window.nyttDags?nyttDags():null;openSheet()", on("timar")],
+      ["Fundur", "Með þátttakendum og fundarboði", I('<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'), "kind='fund';PREFILL=window.nyttDags?nyttDags():null;openSheet()", on("fundir") && !vett],
       ["Á dagatal", "Bóka starfsmann eða verk sem er til", I('<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M12 13v4M10 15h4"/>'), "window.bokForm&&bokForm(isoDay(new Date()),'09:00','')", !!window.bokForm && !vett],
       ["Viðburður", "Eigið – t.d. tannlæknir, frí", I('<circle cx="12" cy="12" r="8.5"/><path d="M9 12l2 2 4-4"/>'), "window.vidbForm&&vidbForm(isoDay(new Date()),'09:00')", !!window.vidbForm],
-      ["Viðskiptavinur", "Fyrirtæki eða einstaklingur", I('<path d="M4 20.5V5.5h9v15M13 10h7v10.5H2.5"/>'), "kind='vsk';PREFILL=null;openSheet()", !vett],
+      ["Viðskiptavinur", "Fyrirtæki eða einstaklingur", I('<path d="M4 20.5V5.5h9v15M13 10h7v10.5H2.5"/>'), "kind='vsk';PREFILL=window.nyttDags?nyttDags():null;openSheet()", !vett],
       ["Reikningur", "Úr óreikningsfærðum tímum", I('<rect x="3.5" y="6" width="17" height="12" rx="2"/><path d="M3.5 10h17"/>'), "doAct('rknew:')", on("reikningar") && fj],
       ["Skjal", "Word, Excel eða tengill", I('<path d="M6 3.5h9l3.5 3.5v13.5H6z"/>'), "window.skOpenNew&&skOpenNew(null)", on("skjol") && window.skOpenNew],
       ["Póstur", "Nýr tölvupóstur", I('<path d="M3.5 6h17v12h-17zM3.5 6l8.5 7 8.5-7"/>'), "window.poCompose&&poCompose({})", on("postur") && window.poCompose]

@@ -325,6 +325,30 @@ html.ro.n3 .ro-stat small, html.ro.n3 .ro-stat > b { overflow-wrap: break-word; 
 }
 /* Eldri skjáir í símaramma: „+“ í hausnum (ro.css setur --ro-pri með !important) */
 html.ro.n3:not(#ra):not(#rb):not(#rc):not(#rd):not(#re):not(#rf):not(#rg):not(#rh) body.kerfi #view .smhr > :is(.ro-plusctx, .ro-plushd) { background: var(--n3-hn) !important; color: #FFFFFF !important; box-shadow: var(--n3-hn-sh) !important; }
+
+/* ---------- Dagatal í N3 (Yfirferð 8.12, atriði 17–21) ---------- */
+/* 17 enginn rammi og ein stýriröð */
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) body.kerfi #view.ro-dgv { background: transparent !important; border: 0 !important; box-shadow: none !important; }
+html.ro.n3 #view.ro-dgv .ro-dg-rod { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ro-s2) var(--ro-s3); width: 100%; }
+html.ro.n3 #view.ro-dgv .ro-dg-rod .ro-dg-mn { margin-left: var(--ro-s2); font: var(--ro-t-h); font-size: 17px; color: var(--ro-ink); white-space: nowrap; }
+html.ro.n3 #view.ro-dgv .ro-dg-rod .calwho { margin: 0; }
+html.ro.n3 #view.ro-dgv > .phead .phrow.hashd { width: 100%; }
+/* 19 regla A: atburðir hvítir, rönd = flokkur verkefnis, fundir án randar, skil merkt með orðinu „Skil“ */
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body.kerfi #view .cal .cday .clab em:not(.more),
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body.kerfi #view .wki,
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body.kerfi #view .ev {
+  background: var(--ro-card) !important; color: var(--ro-ink) !important; border: 0 !important;
+  box-shadow: 0 0 0 1px var(--ro-line), inset 3px 0 0 var(--rl, transparent) !important;
+}
+html.ro.n3[data-theme="dark"]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body.kerfi #view :is(.cal .cday .clab em:not(.more), .wki, .ev) { background: var(--ro-fill) !important; box-shadow: 0 0 0 1px var(--ro-line), inset 3px 0 0 var(--rl, transparent) !important; }
+/* Mánuður: „Skil · “ á undan (vika og dagur sýna þegar tegundina í texta) */
+html.ro.n3 #view .cal .cday .clab em:is([data-t="skil"], [data-t="undir"])::before { content: "Skil · "; color: var(--ro-ink2); font-weight: 500; }
+html.ro.n3 #view .cal .cday .dots { display: none; }
+/* 18 Fólk · Verk · Fundir eru í valinu „Mitt dagatal“ (ro-dagatal.js › n3Rod) – fliparöðin falin */
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body.kerfi #view .hdtabs[hidden] { display: none !important; }
+/* Atburðir mánaðarins fóru 4 px út fyrir reitinn (clab: width 100% + padding) */
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body.kerfi #view .cal .cday .clab { box-sizing: border-box !important; max-width: 100% !important; }
+
 /* ---------- Tímar í N3: borði í stað talnakorta (Yfirferð 8.12, atriði 13) ---------- */
 .ro-thero .n3-tala { cursor: default; }
 .ro-thero .n3-tala:hover { background: rgba(255, 255, 255, .14); }

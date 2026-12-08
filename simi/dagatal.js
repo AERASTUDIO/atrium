@@ -24,7 +24,7 @@
       return `<a class="smev" ${a.open ? `data-open="${E(a.open)}"` : `data-act="${E(a.act)}"`} role="button" tabindex="0" style="--evc:${COL[a.c] || COL.mut}"><small>${E(top)}</small><b${a.done ? ' class="done"' : ""}>${E(a.t)}</b>${sub ? `<span>${E(sub)}</span>` : ""}</a>`; }).join("");
     const canAll = tr(() => STARFS().length > 1, false), mcp = tr(() => !!MCP, false);
     const right = `<div class="smhr">${canAll ? `<button type="button" class="smpillb" data-s2="who" aria-label="Sýna: ${S2.who === "all" ? "allir" : "ég"}">${S2.who === "all" ? "Allir" : "Ég"}${ic("down", 14, 2)}</button>` : ""}${mcp ? `<button type="button" class="smib gr" data-s2="calnew:${k}" aria-label="Nýtt á dagatal">${ic("plus", 20, 2)}</button>` : ""}</div>`;
-    return `<div class="smscr smfr smcal">${SM.head(`${MNL[x.getMonth()]} ${x.getFullYear()} · vika ${wk}`, "Dagskrá", right)}${SM.track(t)}`
+    return `<div class="smscr smfr smcal">${SM.head(`${MNL[x.getMonth()]} ${x.getFullYear()} · vika ${wk}`, "Dagatal", right)}${SM.track(t)}`
       + `<div class="smc smstrip"><button type="button" class="smwk" data-s2="day:${iso(pv)}" aria-label="Fyrri vika">${ic("back", 18)}</button><div class="smdays">${strip}</div><button type="button" class="smwk" data-s2="day:${iso(nx)}" aria-label="Næsta vika">${ic("chev", 18)}</button></div>`
       + `<div class="smdh"><b>${E(DNL[x.getDay()] + " " + x.getDate() + ". " + MNS[x.getMonth()])}</b><span>${items.length} atriði${hrs ? " · " + E(N(Math.round(hrs * 10) / 10)) + " klst. skráðar" : ""}</span>${k !== today ? `<button type="button" class="smlnk" data-s2="day:${today}">Í dag</button>` : ""}</div>`
       + (ev ? `<div class="smevs">${ev}</div>` : SM.empty(`Ekkert á dagskrá${S2.who === "all" ? "" : " hjá þér"} þennan dag.`))
