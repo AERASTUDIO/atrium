@@ -80,12 +80,14 @@
     // Engar „Úr dagatali“-tillögur um helgar nema notandinn hafi sjálfur skráð helgartíma síðustu 4 vikur (eins og eldri skjárinn)
     const c28 = new Date(today); c28.setDate(c28.getDate() - 28);
     const helg = ents.some(e => { const x = d(e.date); return x && x >= c28 && [0, 6].includes(x.getDay()); });
-    let wTot = 0;
+    let wTot = 0, nSug = 0, idagH = 0;
     const dagar = days.map((x, i) => {
       const di = iso(x), es = ents.filter(e => e.date === di).sort((p, q) => String(p.fra || "").localeCompare(String(q.fra || ""))), tot = es.reduce((s, e) => s + (+e.timar || 0), 0); wTot += tot;
       const helgi = i > 4, framtid = di > tIso;
       const sug = (helgi && !helg ? [] : cal.get(di) || []).filter(it => it.t === "fund")
         .filter(it => !es.some(e => skrad(e, it)));
+      if (di <= tIso) nSug += sug.length;   // fundir úr dagatali sem bíða skráningar (ekki framtíðin) – lína borðans í N3
+      if (di === tIso) idagH = tot;
       if (helgi && !es.length && !sug.length) return "";
       if (framtid && !es.length && !sug.length) return "";
       // Skjáyfirferð 5.12 A9: færslur og „Úr dagatali“-tillögur í einni tímaröð (tillagan kl. 09:00 raðaðist áður neðst, á eftir 15:30)
@@ -106,27 +108,65 @@
     const m0 = new Date(today.getFullYear(), today.getMonth(), 1);
     const gert = ents.filter(e => { const x = d(e.date); return x && x >= m0 && x <= today; }).reduce((s, e) => s + (+e.timar || 0), 0);
     let vd = 0; for (let x = new Date(m0); x <= today; x.setDate(x.getDate() + 1)) if (x.getDay() % 6) vd++;
-    const skylda = markmid() / 5 * vd, bank = gert - skylda, eftir = Math.max(0, markmid() - wTot);
-    const vdEftir = st.wk === 0 ? days.filter((x, i) => i < 5 && iso(x) >= tIso).length : st.wk > 0 ? 5 : 0;   // dagurinn í dag telst með
-    const stats = `<div class="ro-stats ro-3"><div class="ro-stat"><small>Vikan</small><b>${H(wTot)} <span class="ro-af">af ${H(markmid())} klst.</span></b><span class="ro-bar" aria-hidden="true"><i style="width:${Math.min(100, wTot / markmid() * 100)}%"></i></span></div>
-      <div class="ro-stat"><small>Eftir</small><b>${H(eftir)} <span class="ro-af">klst.</span></b>${st.wk === 0 ? `<span class="ro-af">${vdEftir} ${vdEftir === 1 ? "virkur dagur" : "virkir dagar"} eftir</span>` : ""}</div>
+    const skylda = markmid() / 5 * vd, bank = gert - skylda;   // „Eftir“ fór (Yfirferð 8.12, atriði 5): endurtók Vikuna
+    const stats = `<div class="ro-stats ro-2"><div class="ro-stat"><small>Vikan</small><b>${H(wTot)} <span class="ro-af">af ${H(markmid())} klst.</span></b><span class="ro-bar" aria-hidden="true"><i style="width:${Math.min(100, wTot / markmid() * 100)}%"></i></span></div>
       <div class="ro-stat"><small>${E(MNL[today.getMonth()][0].toUpperCase() + MNL[today.getMonth()].slice(1))} til dagsins</small><b>${H(gert)} <span class="ro-af">af ${H(skylda)} klst.</span></b><span class="ro-af">${Math.abs(bank) < .05 ? "á áætlun" : H(Math.abs(bank)) + " klst. " + (bank > 0 ? "umfram" : "undir")} miðað við ${H(markmid())} klst. viku</span></div></div>`;
-    return { a, days, stats, dagar: dagar || `<div class="ro-grp" style="margin-top:var(--ro-s4)"><div class="ro-empty"><b>Ekkert skráð</b>Tímar sem þú skráir birtast hér, flokkaðir eftir dögum.</div></div>` };
+    return { a, days, stats, wTot, gert, skylda, bank, nSug, idagH, dagar: dagar || `<div class="ro-grp" style="margin-top:var(--ro-s4)"><div class="ro-empty"><b>Ekkert skráð</b>Tímar sem þú skráir birtast hér, flokkaðir eftir dögum.</div></div>` };
+  }
+
+  /* ---------- Flipar Tíma: fimm í þrjá (Yfirferð 8.12, atriði 14) ----------
+     Efst: Vikan mín · Viðvera (þar sem hún er á) · Skýrslur. Færslur og Yfirlit tíma eru undirsýn í Skýrslum (Skýrslur · Færslur · Yfirlit),
+     svo ekkert hverfur. Á við flipa Vikunnar (hér) og hausflipa eldri skjáanna (hausflipar.js › .hdtabs), aðeins í Ró. */
+  const SKYR = ["tskyr", "tfaer", "timyf"];
+  const flipar3 = () => { const sec = tr(() => secOf("timar"), null), vis = sec ? sec.tabs.filter(t => !t[2]) : [], has = k => vis.some(t => t[0] === k);
+    return [["timar", "Vikan mín"], ["vidvera", "Viðvera"], [SKYR.find(has) || "tskyr", "Skýrslur"]].filter(([k]) => has(k)); };
+  const undir3 = () => { const sec = tr(() => secOf("timar"), null), vis = sec ? sec.tabs.filter(t => !t[2]) : [];
+    return [["tskyr", "Skýrslur"], ["tfaer", "Færslur"], ["timyf", "Yfirlit tíma"]].filter(([k]) => vis.some(t => t[0] === k)); };
+  const virkur = (k, t) => k === t || (SKYR.includes(k) && SKYR.includes(t));
+  function lagaFlipa() {
+    if (!document.documentElement.classList.contains("ro")) return;
+    let t = ""; try { t = tab; } catch (e) { return; }
+    if (t !== "timar" && t !== "vidvera" && !SKYR.includes(t)) return;
+    const v = document.getElementById("view"); if (!v) return;
+    const hd = v.querySelector(".hdtabs:not([data-ro-t3])");
+    if (hd) { hd.dataset.roT3 = "1"; hd.innerHTML = flipar3().map(([k, l]) => `<button type="button" role="tab" data-act="tab:${E(k === "tskyr" || !SKYR.includes(k) ? k : "tskyr")}" aria-selected="${virkur(k, t)}">${E(l)}</button>`).join(""); }
+    if (SKYR.includes(t) && !v.querySelector(".ro-tundir")) {
+      const U = undir3(); if (U.length < 2) return;
+      const at = v.querySelector(".hdtabs")?.closest(".phrow, .hdrow, .uhead, .phead") || v.querySelector(".uhead, .phead");
+      const html = `<div class="ro-seg ro-tundir" role="tablist" aria-label="Skýrslur">${U.map(([k, l]) => `<button type="button" role="tab" data-act="tab:${E(k)}" aria-pressed="${k === t}" aria-selected="${k === t}">${E(l)}</button>`).join("")}</div>`;
+      at ? at.insertAdjacentHTML("afterend", html) : v.insertAdjacentHTML("afterbegin", html);
+    }
+  }
+  { let q = 0; new MutationObserver(() => { if (q) return; q = requestAnimationFrame(() => { q = 0; try { lagaFlipa(); } catch (e) {} }); }).observe(document.documentElement, { childList: true, subtree: true }); }
+
+  /* ---------- N3: borði í stað talnakortanna (Yfirferð 8.12, atriði 13) ----------
+     Vika og dagsetningar, ein lína (stimpilklukka og fundir úr dagatali sem bíða skráningar) og tölurnar Vikan, Í dag og mánuðurinn til dagsins. */
+  function bordi(v) {
+    const mn = MNL[today.getMonth()], Mn = mn[0].toUpperCase() + mn.slice(1), wk0 = st.wk === 0;
+    let stp = "";
+    if (vidveraOn()) { const mine = (tr(() => S.vidvera, null) || []).filter(x => x.eigandi === meEm()), o = mine.find(x => !x.ut); stp = o ? "Inni síðan kl. " + HM(o.inn) : "Ekki stimplaður inn"; }
+    const lina = [wk0 ? stp : "", v.nSug ? `${v.nSug} ${v.nSug === 1 ? "fundur" : "fundir"} úr dagatali ${v.nSug === 1 ? "bíður" : "bíða"} skráningar` : ""].filter(Boolean).join(" · ") || (wk0 ? "Allt skráð" : "");
+    const T = [["Vikan", H(v.wTot), `af ${H(markmid())} klst.`], ...(wk0 ? [["Í dag", H(v.idagH), "klst."]] : []), [`${Mn} til dagsins`, H(v.gert), `af ${H(v.skylda)} klst.`]];
+    return `<div class="n3-hero ro-thero"><div class="n3-hx"><div class="n3-dt">Tímar · ${E(dagur(v.days[0]))} – ${E(dagur(v.days[6]))}</div><div class="n3-kv" role="heading" aria-level="1">Vika ${vikuNr(v.a)}</div>${lina ? `<div class="n3-ln">${E(lina)}</div>` : ""}</div>
+      <div class="n3-tolur">${T.map(([l, n, u]) => `<div class="n3-tala"><small>${E(l)}</small><b>${E(n)} <span class="n3-ein">${E(u)}</span></b></div>`).join("")}</div></div>`;
   }
 
   /* ---------- Skjárinn ---------- */
   function timar() {
     const v = vikan(), sec = tr(() => secOf("timar"), null), vis = sec ? sec.tabs.filter(t => !t[2]) : [];
+    const n3 = document.documentElement.classList.contains("n3"), F = flipar3();
     const bell = document.querySelector("#view .smbell")?.outerHTML || "";
-    const seg = vis.length > 1 ? `<div class="ro-seg ro-flipar" role="tablist" aria-label="Tímar">${vis.map(([k, l]) => `<button type="button" role="tab" data-act="tab:${E(k)}" aria-pressed="${k === "timar"}" aria-selected="${k === "timar"}">${E(k === "timar" ? "Vikan mín" : l)}</button>`).join("")}</div>` : "";
+    const seg = F.length > 1 ? `<div class="ro-seg ro-flipar" role="tablist" aria-label="Tímar">${F.map(([k, l]) => `<button type="button" role="tab" data-act="tab:${E(k)}" aria-pressed="${k === "timar"}" aria-selected="${k === "timar"}">${E(l)}</button>`).join("")}</div>` : "";
     const nav = `<span class="ro-nav-wk"><button type="button" class="ro-btn" data-ro-t="wk:-1" aria-label="Fyrri vika">${IC_V}</button>${st.wk ? `<button type="button" class="ro-btn" data-ro-t="wk:0">Þessi vika</button>` : ""}<button type="button" class="ro-btn" data-ro-t="wk:1" aria-label="Næsta vika">${IC_H}</button></span>`;
     const afrita = tr(() => MCP, null) && window.UI1V ? `<button type="button" class="ro-btn ro-t" data-act="u1cpw:${E(iso(v.a))}">Afrita síðustu viku</button>` : "";
     return `<div class="ro-skjar ro-timar">
-      <div class="ro-head"><div class="ro-title" role="heading" aria-level="1">Tímar</div>${bell}<button type="button" class="ro-btn ro-p" data-ro-t="skra">+ Skrá tíma</button></div>
+      <div class="ro-head${n3 ? " n3-hd" : ""}">${n3 ? '<span style="flex:1"></span>' : '<div class="ro-title" role="heading" aria-level="1">Tímar</div>'}${bell}<button type="button" class="ro-btn ro-p" data-ro-t="skra">+ Skrá tíma</button></div>
+      ${n3 ? bordi(v) : ""}
       ${seg}
       <div class="ro-tvidd"><div class="ro-tv1">${nuna()}
-      <div class="ro-head ro-wkhead"><div><div class="ro-h2" role="heading" aria-level="2">Vika ${vikuNr(v.a)}</div><div class="ro-sub2">${E(dagur(v.days[0]))} – ${E(dagur(v.days[6]))}</div></div>${afrita}${nav}</div>
-      ${v.stats}</div>
+      ${n3 ? `<div class="ro-head ro-wkhead ro-wkhead3">${afrita}<span style="flex:1"></span>${nav}</div>`
+        : `<div class="ro-head ro-wkhead"><div><div class="ro-h2" role="heading" aria-level="2">Vika ${vikuNr(v.a)}</div><div class="ro-sub2">${E(dagur(v.days[0]))} – ${E(dagur(v.days[6]))}</div></div>${afrita}${nav}</div>
+      ${v.stats}`}</div>
       <div class="ro-tv2">${v.dagar}</div></div>
     </div>`;
   }

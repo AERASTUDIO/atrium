@@ -348,3 +348,8 @@ html.ro.n3 #view .cal .cday .dots { display: none; }
 html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body.kerfi #view .hdtabs[hidden] { display: none !important; }
 /* Atburðir mánaðarins fóru 4 px út fyrir reitinn (clab: width 100% + padding) */
 html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body.kerfi #view .cal .cday .clab { box-sizing: border-box !important; max-width: 100% !important; }
+
+/* ---------- Tímar í N3: borði í stað talnakorta (Yfirferð 8.12, atriði 13) ---------- */
+.ro-thero .n3-tala { cursor: default; }
+.ro-thero .n3-tala:hover { background: rgba(255, 255, 255, .14); }
+html.ro.n3 .ro-wkhead3 { margin-top: var(--ro-s4); }
