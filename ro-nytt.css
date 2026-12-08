@@ -20,7 +20,8 @@ html.ro.n3 {
   --ro-side-w: 98px;                     /* 18 bil + 62 braut + 18 bil */
   --ro-r-grp: 22px; --ro-r-btn: 999px;
   --ro-bg: #ECECF1;
-  --ro-card: rgba(255, 255, 255, .8);
+  --ro-card: #FFFFFF;                   /* ógegnsætt: notað í blöðum, valmyndum og sem textalitur (t.d. .toast) */
+  --ny-card: rgba(255, 255, 255, .8);   /* hálfgagnsæ spjöld á bakgrunninum */
   --ro-fill: rgba(20, 20, 40, .05);
   --ro-sel: #FFFFFF;
   --ro-line: rgba(20, 20, 40, .06);
@@ -31,7 +32,8 @@ html.ro.n3 {
 }
 html.ro.n3[data-theme="dark"] {
   --ro-bg: #0A0A0F;
-  --ro-card: rgba(255, 255, 255, .035);
+  --ro-card: #16161D;
+  --ny-card: rgba(255, 255, 255, .035);
   --ro-fill: rgba(255, 255, 255, .06);
   --ro-sel: rgba(255, 255, 255, .08);
   --ro-line: rgba(255, 255, 255, .06);
@@ -120,11 +122,11 @@ html.ro.n3 body::after {
 }
 
 /* ---------- Spjöld: hálfgagnsæ, engar línur ---------- */
-html.ro.n3:not(#n3a):not(#n3b) .ro-grp, html.ro.n3:not(#n3a):not(#n3b) .ro-stat { border: 0; border-radius: var(--ro-r-grp); background: var(--ro-card); box-shadow: var(--n3-sh); }
+html.ro.n3:not(#n3a):not(#n3b) .ro-grp, html.ro.n3:not(#n3a):not(#n3b) .ro-stat { border: 0; border-radius: var(--ro-r-grp); background: var(--ny-card); box-shadow: var(--n3-sh); }
 
 /* ---------- Hnappar: pillur, aðalhnappur í litbrigðinu (ein ljóslind) ---------- */
 html.ro.n3:not(#n3a):not(#n3b) .ro-btn:not(.ro-t) { min-height: 36px; border-radius: 999px; font-weight: 500;
-  background: var(--ro-card); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 0 0 1px rgba(20, 20, 40, .06), 0 4px 10px -6px rgba(0, 0, 0, .2); }
+  background: var(--ny-card); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 0 0 1px rgba(20, 20, 40, .06), 0 4px 10px -6px rgba(0, 0, 0, .2); }
 html.ro.n3[data-theme="dark"]:not(#n3a):not(#n3b) .ro-btn:not(.ro-t) { background: rgba(255, 255, 255, .05); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 0 0 1px rgba(255, 255, 255, .06); }
 html.ro.n3:not(#n3a):not(#n3b):not(#n3c) .ro-btn.ro-p,
 html.ro.n3:not(#n3a):not(#n3b):not(#n3c) .smib.ro-plushd,
