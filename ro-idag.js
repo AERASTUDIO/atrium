@@ -39,13 +39,14 @@
       const mine = faerslur().filter(e => (e.starfsmadur || me) === me && !e.live), dagur = isoDay(today);
       const wk = mine.filter(e => { const x = d(e.date); return x && x >= a && x < b; }).reduce((s, e) => s + (+e.timar || 0), 0) + (k && window.liveWeekH ? tr(() => liveWeekH(k.start), 0) : 0);
       const idag = mine.filter(e => e.date === dagur).reduce((s, e) => s + (+e.timar || 0), 0);
-      tolur.push(["Vikan þín", `${H(wk)} / ${H(g)} klst.`, "timar"], ["Skráð í dag", `${H(idag)} klst.`, "timar"]);
+      // [merki, tala, eining, flipi] – einingin er minni og fer í eigin línu í síma, svo talan sjálf brotnar aldrei
+      tolur.push(["Vikan þín", H(wk), `af ${H(g)} klst.`, "timar"], ["Skráð í dag", H(idag), "klst.", "timar"]);
     }
     const pn = tr(() => window.salaAPI?.PN?.() || null, null);
-    if (pn) tolur.push(["Nýjar pantanir", String(pn.filter(P => P.stada === "Ný").length), "pantanir"]);
+    if (pn) tolur.push(["Nýjar pantanir", String(pn.filter(P => P.stada === "Ný").length), "", "pantanir"]);
     return `<div class="n3-hero"><div class="n3-hx"><div class="n3-dt">${E(DL[today.getDay()])} ${today.getDate()}. ${E(MNL[today.getMonth()])}</div>
       <div class="n3-kv" role="heading" aria-level="1">${E(kv)}${nafn ? ", " + E(nafn) : ""}</div><div class="n3-ln">${E(lina)}</div></div>
-      ${tolur.length ? `<div class="n3-tolur">${tolur.slice(0, 3).map(([l, v, t]) => `<button type="button" class="n3-tala" data-ro-tab="${t}"><small>${E(l)}</small><b>${E(v)}</b></button>`).join("")}</div>` : ""}</div>`;
+      ${tolur.length ? `<div class="n3-tolur">${tolur.slice(0, 3).map(([l, v, u, t]) => `<button type="button" class="n3-tala" data-ro-tab="${t}"><small>${E(l)}</small><b>${E(v)}${u ? ` <span class="n3-ein">${E(u)}</span>` : ""}</b></button>`).join("")}</div>` : ""}</div>`;
   }
 
   /* ---------- Bíður mín ---------- */
