@@ -93,7 +93,7 @@
     const fj = tr(() => can("fjarmal"), false);
     const anR = fj ? tr(() => (window.rkOrders ? rkOrders() : []).length, null) : null;
     const virdi = fj ? op.reduce((a, P) => a + (tr(() => api.totals(P).net, 0) || 0), 0) : null;
-    const kr = n => n >= 1e6 ? String(Math.round(n / 1e4) / 100).replace(".", ",") + " m.kr." : n >= 1e3 ? Math.round(n / 1e3).toLocaleString("de-DE") + " þ.kr." : Math.round(n).toLocaleString("de-DE") + " kr.";
+    const kr = n => n >= 1e6 ? (Math.round(n / 1e5) / 10).toFixed(1).replace(".", ",") + " m.kr." : n >= 1e3 ? Math.round(n / 1e3).toLocaleString("de-DE") + " þ.kr." : Math.round(n).toLocaleString("de-DE") + " kr.";
     const lina = [sein ? `${sein} ${sein === 1 ? "skil komin" : "skil komin"} fram yfir` : "", ny ? `${ny} ${ny === 1 ? "ný bíður" : "nýjar bíða"} staðfestingar` : "",
       ut ? `${ut} ${ut === 1 ? "afhending" : "afhendingar"} í dag` : "", inn ? `${inn} skil í dag` : ""].filter(Boolean).join(" · ") || "Ekkert sem bíður í dag";
     const T = [["Opnar", String(op.length), "", 'data-act="u1vf:pn:opnar"'], ["Út / inn í dag", `${ut} / ${inn}`, "", 'data-act="u1vf:pn:idag"'],
