@@ -23,10 +23,37 @@
     const C = tr(() => CALC, {}), L = [["fund", "Fundur"], ["skil", "Skil verkefnis"], ["undir", "Skil undirverks"], ["vidb", "Viðburður"]];
     cal.insertAdjacentHTML("afterend", `<div class="ro-dgleg">${L.map(([k, l]) => `<span><i style="background:${E(C[k] || "var(--ro-ink3)")}"></i>${E(l)}</span>`).join("")}</div>`);
   }
+  const N3 = () => document.documentElement.classList.contains("n3");
+  /* ---------- N3 (Yfirferð 8.12, atriði 17, 18, 20) ----------
+     17 ein stýriröð: Mánuður · Vika · Dagur, ‹ Í dag ›, mánuðurinn – og valið hægra megin; enginn rammi (ro-n3.css).
+     18 Fólk · Verk · Fundir verða hluti af valinu („Mitt dagatal“): sömu flipar (tab:…), valdir úr listanum.
+     20 „+ Verkefni / + Undirverk“ neðst fara; „+ Nýtt“ í haus (Fundur · Verkefni · Undirverk o.fl., sama valmynd og annars staðar). */
+  const ADRAR = [["dteymi", "Fólk"], ["pndag", "Verk"], ["fundir", "Fundalisti"]];
+  function n3Rod(v, h, t, tabs) {
+    const adrar = ADRAR.filter(([k]) => tr(() => secOf(t).tabs.some(x => x[0] === k) && (!window.tabOn || tabOn(k)), false));
+    if (t !== "dagatal") {   // Fólk, Verk, Fundalisti: flipinn „Dagatal“ fremst svo leiðin til baka sé skýr
+      if (tabs && !tabs.querySelector('[data-act="tab:dagatal"]')) tabs.insertAdjacentHTML("afterbegin", `<button type="button" role="tab" data-act="tab:dagatal" aria-selected="false" aria-pressed="false">Dagatal</button>`);
+      return;
+    }
+    if (tabs) tabs.hidden = true;   // ro-n3.css: .hdtabs[hidden] { display: none }
+    const ctl = v.querySelector(".ucalctl"), who = v.querySelector(":scope > .calwho"), sel = who?.querySelector("select");
+    if (sel && adrar.length && !sel.querySelector("optgroup")) {
+      sel.insertAdjacentHTML("beforeend", `<optgroup label="Aðrar sýnir">${adrar.map(([k, l]) => `<option value="tab:${k}">${E(l)}</option>`).join("")}</optgroup>`);
+      sel.removeAttribute("onchange");   // var fbSetWho(this.value) – sama kall hér, nema „Aðrar sýnir“ opna sinn flipa
+      sel.addEventListener("change", () => { const x = sel.value; tr(() => x.startsWith("tab:") ? doAct(x) : window.fbSetWho?.(x), 0); });
+    }
+    if (ctl) {
+      const sub = h.querySelector(".ro-hd-s"); if (sub) { sub.classList.add("ro-dg-mn"); ctl.append(sub); }
+      if (who) { ctl.append(Object.assign(document.createElement("span"), { style: "flex:1" }), who); }
+      ctl.classList.add("ro-dg-rod");
+    }
+    const ny = h.querySelector(".ro-dg-ny"); if (ny) { ny.removeAttribute("data-act"); ny.setAttribute("data-ro-t", "nytt"); ny.setAttribute("aria-label", "Nýtt"); ny.textContent = "+ Nýtt"; }
+    v.querySelector(":scope > .links")?.setAttribute("hidden", "");
+  }
   function haus(v) {
     vakta(v);
     let t0 = ""; try { t0 = tab; } catch (e) {}
-    if (t0 === "dagatal") skyring(v);
+    if (t0 === "dagatal" && !N3()) skyring(v);   // N3: litaskýringin fer (regla A – rönd = flokkur, „Skil“ í texta)
     const h = v.querySelector(".uhead.hdhead, .phead.hdhead"); if (!h) return; if (h.dataset.roHaus) { v.classList.add("ro-dgv"); return; }   // ro.js fjarlægir ro-dgv fyrir hverja teikningu
     const tt = h.querySelector(".ptitle"), tabs = h.querySelector(".hdtabs"); if (!tt) return;
     h.dataset.roHaus = "1"; h.classList.add("ro-hd");
@@ -57,6 +84,7 @@
     if (tabs && !tabs.querySelector('[data-act="tab:fundir"]') && tr(() => secOf(t).tabs.some(x => x[0] === "fundir") && (!window.tabOn || tabOn("fundir")), false))
       tabs.insertAdjacentHTML("beforeend", `<button type="button" role="tab" data-act="tab:fundir" aria-selected="${t === "fundir"}" aria-pressed="${t === "fundir"}">Fundir</button>`);
     h.prepend(top); if (tabs) top.after(tabs);
+    if (N3()) tr(() => n3Rod(v, h, t, tabs), 0);
   }
   window.roEldri = Object.assign(window.roEldri || {}, { dteymi: haus, pndag: haus, dagatal: haus, fundir: haus });
 })();
