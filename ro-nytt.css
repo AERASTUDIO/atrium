@@ -160,3 +160,48 @@ html.ro.n3:not(#n3a):not(#n3b):not(#n3c) .ro-btn.ro-sersn { width: 36px; min-wid
   html.ro.n3[data-theme="dark"] { --ny-glass: rgba(22, 22, 30, .84); }
   html.ro.n3:not(#n3a):not(#n3b) .ro-tabbar { -webkit-backdrop-filter: blur(40px) saturate(1.4); backdrop-filter: blur(40px) saturate(1.4); }
 }
+
+/* =================== Í dag (umferð 2: kveðja, búnaður, listar án lína) =================== */
+/* Borðinn verður kveðja beint á bakgrunninum; lykiltölurnar verða búnaður (stór þunn tala) í röð undir henni */
+html.ro.n3 .ro-idag-s { position: relative; }
+html.ro.n3:not(#n3a) .ro-idag-s > .n3-hd { position: absolute; top: 6px; right: 0; margin: 0; z-index: 2; }
+html.ro.n3:not(#n3a):not(#n3b) .ro-idag-s .n3-hero { display: block; padding: 4px 0 0; margin: 0 0 22px; border-radius: 0; background: none; color: var(--ro-ink); overflow: visible; }
+html.ro.n3 .ro-idag-s .n3-hero::after { display: none; }
+html.ro.n3 .ro-idag-s .n3-hx { padding-right: 240px; }
+html.ro.n3 .ro-idag-s .n3-dt { color: var(--ro-ink2); font-size: 13px; }
+html.ro.n3:not(#n3a) .ro-idag-s .n3-kv { margin: 2px 0 4px; font: 500 30px/1.12 var(--ro-font); letter-spacing: -.035em; }
+html.ro.n3 .ro-idag-s .n3-ln { color: var(--ro-ink2); font-size: 13.5px; }
+html.ro.n3:not(#n3a) .ro-idag-s .n3-tolur { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 16px; margin-top: 22px; }
+html.ro.n3:not(#n3a):not(#n3b) .ro-idag-s .n3-tala { padding: 18px 20px 20px; border-radius: var(--ro-r-grp); background: var(--ro-card); color: var(--ro-ink); box-shadow: var(--n3-sh);
+  -webkit-backdrop-filter: none; backdrop-filter: none; transition: background-color 160ms; }
+html.ro.n3:not(#n3a):not(#n3b) .ro-idag-s .n3-tala:hover { background: color-mix(in srgb, var(--ro-card) 80%, var(--ro-ink) 4%); }
+html.ro.n3 .ro-idag-s .n3-tala small { font: 500 13px/1.3 var(--ro-font); color: var(--ro-ink); white-space: normal; }
+html.ro.n3:not(#n3a) .ro-idag-s .n3-tala b { margin-top: 14px; font: 300 46px/1 var(--ro-font); letter-spacing: -.05em; white-space: normal; }
+html.ro.n3:not(#n3a) .ro-idag-s .n3-tala .n3-ein { font: 400 15px/1 var(--ro-font); letter-spacing: -.01em; color: var(--ro-ink3); margin-left: 4px; }
+/* Hópar: fyrirsögn og listi í einu spjaldi, engar línur milli raða */
+html.ro.n3:not(#n3a) .ro-idag-s .ro-gh:has(+ .ro-grp) { padding: 18px 22px 8px; box-shadow: none; background: var(--ro-card); }
+html.ro.n3:not(#n3a) .ro-idag-s .ro-gh:has(+ .ro-grp) b { font: 500 14px/1.3 var(--ro-font); }
+html.ro.n3:not(#n3a) .ro-idag-s .ro-gh:has(+ .ro-grp) + .ro-grp { box-shadow: none; padding: 0 8px 8px; }
+html.ro.n3:not(#n3a) .ro-idag-s .ro-row { border-bottom: 0; border-radius: 14px; min-height: 52px; padding: 8px 14px; }
+html.ro.n3:not(#n3a) .ro-idag-s .ro-row b, html.ro.n3:not(#n3a) .ro-idag-s .ro-row small { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+html.ro.n3:not(#n3a) .ro-idag-s .ro-row b { font: 500 13.5px/1.35 var(--ro-font); }
+html.ro.n3:not(#n3a) .ro-idag-s .ro-row:hover { background: var(--ro-fill); }
+html.ro.n3 .ro-idag-s .n3-ic { border-radius: 50%; }
+/* Talnamerki við fyrirsögn: hlutlaus útlína (ein ljóslind) */
+html.ro.n3:not(#n3a) .n3-n { background: none; color: var(--ro-ink2); box-shadow: inset 0 0 0 1px var(--ro-line); font-weight: 500; }
+@media (max-width: 760px) {
+  html.ro.n3:not(#n3a) .ro-idag-s > .n3-hd { position: static; margin-bottom: 4px; }
+  html.ro.n3 .ro-idag-s .n3-hx { padding-right: 0; }
+  html.ro.n3:not(#n3a) .ro-idag-s .n3-kv { font-size: 26px; }
+  html.ro.n3:not(#n3a) .ro-idag-s .n3-tolur { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+  html.ro.n3:not(#n3a):not(#n3b) .ro-idag-s .n3-tala { padding: 14px 14px 16px; border-radius: 18px; }
+  html.ro.n3:not(#n3a) .ro-idag-s .n3-tala b { margin-top: 10px; font-size: 30px; }
+  html.ro.n3:not(#n3a) .ro-idag-s .n3-tala .n3-ein { display: block; margin: 4px 0 0; font-size: 12px; }
+}
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c) .ro-idag-s .ro-gh:has(+ .ro-grp) + .ro-grp { box-shadow: none; border-top-left-radius: 0; border-top-right-radius: 0; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c) .ro-idag-s .n3-tala { display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start; }
+/* Núna-lína: hlutlaus (ein ljóslind) */
+html.ro.n3 .ro-nuna { border-top-color: color-mix(in srgb, var(--ro-ink) 55%, transparent); }
+html.ro.n3 .ro-nuna span { background: var(--ro-ink); color: var(--ro-bg); border-radius: 999px; padding: 0 7px; }
+/* bil milli dálka og eininga fyrir neðan */
+html.ro.n3 .ro-idag-s .ro-cols2 + .ro-eldri, html.ro.n3 .ro-idag-s .ro-cols2 + * { margin-top: 16px; }
