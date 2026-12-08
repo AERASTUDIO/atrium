@@ -53,7 +53,8 @@ window.aeraSignOut = async () => {
   try { await terminate(fs); await clearIndexedDbPersistence(fs); } catch (e) { console.warn("clearIndexedDbPersistence", e); }
   try { if (window.ORG?.lsForskeyti) localStorage.clear(); else { const L = window.localStorage, ADRAR = /^(demo|dev|party|sonik|[a-z0-9]+):/; for (let i = L.length - 1; i >= 0; i--) { const k = L.key(i); if (k && (!ADRAR.test(k) || k.startsWith("u1seen:"))) L.removeItem(k); } } } catch (e) {}
   try { sessionStorage.clear(); } catch (e) {}
-  location.reload();
+  // Slóðin án #t=… (staða gluggans): annars opnaðist næsta innskráning á skjánum sem skráð var út af, t.d. Ég og stillingar (Dagur 8.12.2026)
+  location.replace(location.pathname + location.search);
 };
 
 // Les notendaskrána (app/notendur). Skilar null ef aðgangur fæst ekki.
