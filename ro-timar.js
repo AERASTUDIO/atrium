@@ -26,7 +26,9 @@
   const IC_V = IC('<path d="M15 6l-6 6 6 6"/>'), IC_H = IC('<path d="M9 6l6 6-6 6"/>');
 
   /* ---------- Núna: stimpilklukka og klukka á verkefni ---------- */
-  function nuna() {
+  // o.idag (Í dag, Yfirferð 8.12 atriði 4): þar sem Viðvera er á (Sonik) er aðeins stimpilklukkan sýnd – klukka á verkefni
+  // aðeins ef hún er í gangi. Tímar eru skráðir handvirkt („+ Nýtt › Tími“, verkefnaspjald) eða með Hugin; Tímar sýna áfram hvort tveggja.
+  function nuna(o0) {
     const R = [], nu = new Date(), idag = iso(nu);
     if (vidveraOn()) {
       const mine = (tr(() => S.vidvera, null) || []).filter(x => x.eigandi === meEm()), o = mine.find(x => !x.ut);
@@ -48,7 +50,7 @@
         const p = tr(() => findProj(k.pid), null), u = k.sid ? tr(() => findSub(k.sid)?.u, null) : null, h = (Date.now() - new Date(k.start)) / 36e5;
         R.push(`<div class="ro-row ro-nu"><span class="ro-st ${h > 12 ? "ro-bad" : "ro-half"}"></span><span><b>${E(p?.stutt || p?.nafn || "Verkefni")}${u ? " · " + E(tr(() => subName(u), "")) : ""}</b><small>Klukka á verkefni · frá kl. ${E(HM(k.start))}${k.desc ? " · " + E(k.desc) : ""}</small></span>
           <span class="ro-end ro-akt"><span class="ro-kt" data-start="${E(k.start)}">${E(HMs(h))}</span>${h > 12 ? `<button type="button" class="ro-btn" data-act="kedit">Leiðrétta</button>` : ""}<button type="button" class="ro-btn ro-p" data-act="kstop">Stoppa og skrá</button><button type="button" class="ro-btn ro-t" data-act="kcancel" aria-label="Hætta við klukku">Hætta við</button></span></div>`);
-      } else {
+      } else if (!(o0?.idag && vidveraOn())) {
         R.push(`<div class="ro-row ro-nu"><span class="ro-st"></span><span><b>Klukka á verkefni</b><small>Tímataka sem skráist á verkefni</small></span>
           <span class="ro-end ro-akt"><button type="button" class="ro-btn" data-ro-t="klukka">Byrja</button></span></div>`);
       }
