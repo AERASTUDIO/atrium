@@ -145,7 +145,8 @@
   function skjar() {
     let t, det; try { t = tab; det = DETAIL; } catch (e) { return; }
     let gogn = false; try { gogn = !!S; } catch (e) {}   // ekkert teiknað fyrr en gögnin eru komin (innskráning, opnunarskjár)
-    const f = gogn ? window.roSkjair?.[t] : null, v = document.getElementById("view");
+    const f0 = gogn ? window.roSkjair?.[t] : null, v = document.getElementById("view");
+    const f = f0 && (!f0.nota || f0.nota()) ? f0 : null;   // skjár getur sagt að hann eigi ekki við (t.d. Mitt dagatal aðeins í Viku/Degi í nýja útlitinu)
     if (!v) return;
     // Klasar eldri skjáa (ro-eldri) eru fjarlægðir fyrir hverja teikningu svo CSS þeirra fylgi ekki yfir á næsta skjá; krókurinn setur sinn aftur.
     v.classList.remove("ro-elv", "ro-dgv", "ro-pov", "ro-spv", "ro-tmv", "ro-tfv", "ro-tsv", "ro-yfv", "ro-uvv", "ro-ltv", "ro-utv");
