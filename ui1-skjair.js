@@ -1587,9 +1587,10 @@
     if (g) g.hidden = true;
     In.querySelector(".lpair")?.remove();   // tómur eftir að merkin voru færð
     In.prepend(art); In.append(f);
-    /* iPhone-heimaskjásapp: glugginn (innerHeight) getur verið styttri en skjárinn um svæði heimastikunnar, svo neðst sást rönd.
-       Munurinn fer í --nyl-gap (ro-nytt.css) og innskráningin nær yfir hann. Aðeins í uppréttu heimaskjásappi. */
-    const gap = () => { let g = 0; try { if ((navigator.standalone || matchMedia("(display-mode: standalone)").matches) && innerHeight > innerWidth) g = Math.max(0, Math.min(60, Math.max(screen.height, screen.width) - innerHeight)); } catch (e) {} L.style.setProperty("--nyl-gap", g + "px"); };
+    /* iPhone-heimaskjásapp (iOS 26): fasta lagið (position: fixed; inset: 0) nær ekki niður fyrir svæði heimastikunnar,
+       þó glugginn sjálfur sé jafnhár skjánum – neðst sást 34 pt rönd (upptaka Dags 9.12, 2.326.0). Í uppréttu heimaskjásappi
+       fyllir appið alltaf allan skjáinn, svo hæð skjásins fer í --nyl-h og innskráningin er a.m.k. svo há (ro-nytt.css). */
+    const gap = () => { let h = 0; try { if ((navigator.standalone || matchMedia("(display-mode: standalone)").matches) && innerHeight > innerWidth) h = Math.max(screen.height, screen.width); } catch (e) {} L.style.setProperty("--nyl-h", h + "px"); };
     gap(); addEventListener("resize", gap); };
   n3Login(); document.addEventListener("DOMContentLoaded", n3Login);
 
