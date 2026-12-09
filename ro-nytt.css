@@ -216,7 +216,7 @@ html.ro.n3[data-theme="dark"][data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld
    Því liggja norðurljósin sjálf á html meðan innskráningin eða opnunarskjárinn sést (100% × 100lvh = allur skjárinn), og
    #login er gegnsætt ofan á. Myndin nær þá alltaf alla leið niður, óháð því hvar fasta lagið endar. */
 html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):has(body > #login:not([hidden])), html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):has(body > #splash) {
-  background: var(--nyl-bands), var(--nyl-base) !important; background-size: 100% 100lvh !important; background-repeat: no-repeat !important;
+  background: var(--nyl-bands), var(--nyl-base) !important; background-size: 100% max(100lvh, var(--nyl-sh, 0px)) !important; /* --nyl-sh: hæð skjásins í heimaskjásappi (n3Login) – þar er 100lvh aðeins hæð klippta lagsins, svo myndin endaði í beinni línu og grunnliturinn sást fyrir neðan */ background-repeat: no-repeat !important;
   background-position: top left !important; background-color: #DFE0E8 !important; }
 html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e)[data-theme="dark"]:has(body > #login:not([hidden])), html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e)[data-theme="dark"]:has(body > #splash) { background-color: #08070D !important; }
 html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login { background: transparent !important; }
@@ -228,6 +228,12 @@ html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):has(body > #login:n
   html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):has(body > #login:not([hidden])), html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):has(body > #splash) { --nyl-edge: #DFE0E8;
     background-image: linear-gradient(180deg, var(--nyl-edge) 0, transparent 64px, transparent calc(100% - 64px), var(--nyl-edge) 100%), var(--nyl-bands), var(--nyl-base) !important; }
   html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f)[data-theme="dark"]:has(body > #login:not([hidden])), html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f)[data-theme="dark"]:has(body > #splash) { --nyl-edge: #08070D; }
+  /* Safari 26 (iPhone, ekki heimaskjásapp) litar stöðustikuna og vafrastikuna eftir body og föstu lagi við brúnina, ekki theme-color.
+     body var gegnsætt → Safari notaði sjálfgefinn lit kerfisútlitsins (ljósgrár í ljósu kerfisútliti, skjámynd Dags 9.12 kl. 17:48).
+     (ro-n3.css gerir body gegnsætt með 8 :not – hér 9 + :has svo þetta vinni.) Því fá body og #login (fasta lagið) sama lit og brún myndarinnar; #login ber myndina sjálft. */
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):has(body > #login:not([hidden])) body, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):has(body > #splash) body { background-color: var(--nyl-edge) !important; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):has(body > #login:not([hidden])) body > #login:not(#nlg) { background: linear-gradient(180deg, var(--nyl-edge) 0, transparent 64px, transparent calc(100% - 64px), var(--nyl-edge) 100%), var(--nyl-bands), var(--nyl-base) !important;
+    background-color: var(--nyl-edge) !important; }
 }
 html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):has(body > #login:not([hidden])) body > :not(#login):not(#splash) { visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; } /* appið undir gegnsærri innskráningunni sést ekki */
 /* Merkið hoppaði í lok opnunar (upptaka Dags 9.12): (1) u4.css lét allan vinstri dálkinn (.nyl-art, með merkinu) renna 6 px upp

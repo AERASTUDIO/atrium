@@ -1603,7 +1603,8 @@
     /* iPhone-heimaskjásapp (iOS 26): föst lög ná ekki niður fyrir svæði heimastikunnar. Norðurljósin liggja því á html (ro-nytt.css).
        Hér er aðeins mælt hve mikið vantar upp á (skjárinn − innerHeight → --nyl-d), svo neðra bil formsins tvöfaldist ekki:
        heimastikan er þá þegar fyrir neðan innskráninguna. Aðeins í uppréttu heimaskjásappi. */
-    const gap = () => { let d = 0; try { if ((navigator.standalone || matchMedia("(display-mode: standalone)").matches) && innerHeight > innerWidth) d = Math.max(0, Math.min(80, Math.max(screen.height, screen.width) - innerHeight)); } catch (e) {} L.style.setProperty("--nyl-d", d + "px"); };
+    const gap = () => { let d = 0; try { if ((navigator.standalone || matchMedia("(display-mode: standalone)").matches) && innerHeight > innerWidth) d = Math.max(0, Math.min(80, Math.max(screen.height, screen.width) - innerHeight)); } catch (e) {} L.style.setProperty("--nyl-d", d + "px"); let sh = 0; try { if (navigator.standalone || matchMedia("(display-mode: standalone)").matches) sh = innerHeight > innerWidth ? Math.max(screen.height, screen.width) : Math.min(screen.height, screen.width); } catch (e) {}
+      H.style.setProperty("--nyl-sh", sh + "px"); };   // heimaskjásapp: norðurljósin á html ná yfir allan skjáinn (100lvh nær þar ekki niður – skjámynd Dags 9.12 kl. 17:49)
     gap(); addEventListener("resize", gap);
     /* Sími og spjaldtölva upprétt: hæð formsins → --nyl-fh (staflinn/spjöldin miðjast í auða svæðinu ofan við það); staflinn falinn ef hann kemst ekki fyrir með 24 px bili. */
     const fit = () => { if (L.hidden) return; L.style.setProperty("--nyl-fh", (innerWidth < 900 ? f.offsetHeight : 0) + "px");
