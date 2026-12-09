@@ -1575,6 +1575,14 @@
     const art = document.createElement("div"); art.className = "nyl-art";
     if (lg) art.append(lg);
     art.insertAdjacentHTML("beforeend", `<p class="nyl-tag">Allt sem skiptir máli <b>á&nbsp;einum&nbsp;stað.</b></p>`);
+    /* Tölva: sýnispjöld úr Í dag (+ Huginn þar sem hann er í boði, ORG.claude) í auða svæðinu (Dagur 9.12.2026, kostur A – almenn sýnigögn, snyrtileg grind).
+       Aðeins skraut (aria-hidden); ro-nytt.css sýnir þau aðeins á breiðum og nógu háum skjá. */
+    art.querySelector(".nyl-tag").insertAdjacentHTML("beforebegin", `<div class="nyl-sp" aria-hidden="true">
+      <div class="nyl-k"><small>Næst</small><b><i style="--c:#5682BB"></i>Verkefni A – Harpa</b><span>10:00 – 12:00</span></div>
+      <div class="nyl-k"><small>Vikan þín</small><em>31,5<u>klst.</u></em><p class="nyl-bar"><i style="height:70%"></i><i style="height:92%"></i><i style="height:56%"></i><i class="nyl-of" style="height:36%"></i><i class="nyl-of" style="height:18%"></i></p></div>
+      <div class="nyl-k"><small>Pantanir í dag</small><p class="nyl-ev" style="--c:#519160"><b>Búnaður</b><span>afhent 14:00</span></p><p class="nyl-ev" style="--c:#AB723C"><b>Svið</b><span>sótt 16:30</span></p></div>
+      <div class="nyl-k"><small>Bíður mín</small><em>4</em><span>2 tilboð · 2 erindi</span></div>${window.ORG && ORG.claude ? `
+      <div class="nyl-k nyl-hg"><small><i></i>Huginn</small><p class="nyl-q">Hvað fer út á morgun?</p><p class="nyl-a">Þrjár pantanir: Búnaður, Svið og Ljós. Allar staðfestar.</p></div>` : ""}</div>`);
     if (lco && lco.getAttribute("src") && co && co !== "Atrium") { const c = document.createElement("div"); c.className = "nyl-co"; c.append(lco); c.insertAdjacentHTML("beforeend", `<span>Vinnusvæði ${E(co)}</span>`); art.append(c); }
     else if (lco) lco.hidden = true;
     const f = document.createElement("div"); f.className = "nyl-form";

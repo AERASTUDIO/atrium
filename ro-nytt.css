@@ -127,9 +127,40 @@ html.ro.n3[data-theme="light"] #login .lmark polygon:nth-child(3n+1), html.ro.n3
 html.ro.n3[data-theme="light"] #login .lmark polygon:nth-child(3n+2), html.ro.n3[data-theme="light"] #splash .lmark polygon:nth-child(3n+2) { fill: #7C8896; }
 html.ro.n3[data-theme="light"] #login .lmark polygon:nth-child(3n), html.ro.n3[data-theme="light"] #splash .lmark polygon:nth-child(3n) { fill: #2F3742; }
 /* Setning, merki fyrirtækisins og innskráning dofna inn eftir að merkið hefur runnið af opnunarskjánum á sinn stað (einu sinni á dag – leyfð hreyfing) */
+@keyframes nylInnSp { from { opacity: 0; transform: translateY(calc(-50% + 6px)); } to { opacity: 1; transform: translateY(-50%); } }
 @keyframes nylInn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login:not([hidden]) .nyl-tag, html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login:not([hidden]) .nyl-co, html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login:not([hidden]) .nyl-form { animation: nylInn .4s cubic-bezier(.23, 1, .32, 1) .25s both; }
 @media (prefers-reduced-motion: reduce) { html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-tag, html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-co, html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form { animation: none !important; } }
+/* Sýnispjöld í tölvu (Dagur 9.12.2026, kostur A): fjögur glerspjöld úr Í dag í snyrtilegri 2×2 grind milli merkis og setningar.
+   Almenn sýnigögn, aðeins skraut. Falin í síma, á mjóum skjá og á lágum skjá. */
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-sp { display: none; }
+@media (min-width: 1100px) and (min-height: 740px) {
+  html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-sp { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: min(560px, calc(60% - 64px)); position: absolute; left: 64px; top: 50%; transform: translateY(-50%); /* miðja á móti innskráningunni */ font: 400 13px/1.35 var(--ro-font); color: var(--nyl-ink); }
+  html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login:not([hidden]) .nyl-sp { animation: nylInnSp .5s cubic-bezier(.23, 1, .32, 1) .2s both !important; }
+}
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-k { display: flex; flex-direction: column; gap: 6px; min-height: 112px; box-sizing: border-box; padding: 18px 20px; border-radius: 22px;
+  background: rgba(255, 255, 255, .55); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 0 0 1px rgba(255, 255, 255, .5), 0 30px 60px -30px rgba(40, 30, 90, .35); }
+html.ro.n3[data-theme="dark"][data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-k { background: rgba(255, 255, 255, .06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 0 0 1px rgba(255, 255, 255, .06), 0 30px 60px -30px rgba(0, 0, 0, .6); }
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-k small { font-size: 12px; color: var(--nyl-ink3); }
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-k > b { display: flex; align-items: center; gap: 9px; font-weight: 500; }
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-k > b i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-k > span { color: var(--nyl-ink2); }
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-k em { font: 200 38px/1 var(--ro-font); font-style: normal; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-k em u { text-decoration: none; font-size: 14px; letter-spacing: 0; color: var(--nyl-ink3); margin-left: 6px; }
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-bar { display: flex; align-items: flex-end; gap: 6px; height: 40px; margin: 4px 0 0; }
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-bar i { flex: 1; border-radius: 5px; background: linear-gradient(180deg, #6A6BFF, #4FA3FF); }
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-bar i.nyl-of { background: rgba(127, 127, 140, .22); }
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-ev { display: flex; justify-content: space-between; gap: 10px; margin: 0; padding: 8px 12px; border-radius: 12px; background: rgba(255, 255, 255, .7); box-shadow: inset 3px 0 0 var(--c); }
+html.ro.n3[data-theme="dark"][data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-ev { background: rgba(255, 255, 255, .06); }
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-hg { grid-column: 1 / -1; min-height: 0; }
+@media (max-height: 859px) { html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-hg { display: none; } } /* lágur skjár: Huginn víkur svo grindin rekist ekki á setninguna */
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-hg small { display: flex; align-items: center; gap: 8px; }
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-hg small i { width: 14px; height: 14px; border-radius: 50%; background: linear-gradient(100deg, #4FA3FF, #6A6BFF 50%, #9B5CFF); box-shadow: 0 0 12px rgba(106, 107, 255, .55); }
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-q { align-self: flex-end; margin: 0; padding: 7px 12px; border-radius: 14px 14px 4px 14px; background: rgba(127, 127, 140, .16); }
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-a { margin: 0; color: var(--nyl-ink2); }
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-ev b { font-weight: 500; } html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-ev span { color: var(--nyl-ink2); }
 /* Sími og mjór skjár: einn dálkur – merki efst, setning, innskráning neðst innan seilingar þumals; nær upp undir stöðustiku */
 @media (max-width: 899px) {
   html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-art { padding: calc(env(safe-area-inset-top, 0px) + 22px) 28px 0; }
