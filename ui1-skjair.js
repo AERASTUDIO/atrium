@@ -1574,7 +1574,7 @@
     if (!In || !lval) return;
     const art = document.createElement("div"); art.className = "nyl-art";
     if (lg) art.append(lg);
-    art.insertAdjacentHTML("beforeend", `<p class="nyl-tag">Verkefni, tímar og pantanir <b>á&nbsp;einum&nbsp;stað.</b></p>`);
+    art.insertAdjacentHTML("beforeend", `<p class="nyl-tag">Allt sem skiptir máli <b>á&nbsp;einum&nbsp;stað.</b></p>`);
     if (lco && lco.getAttribute("src") && co && co !== "Atrium") { const c = document.createElement("div"); c.className = "nyl-co"; c.append(lco); c.insertAdjacentHTML("beforeend", `<span>Vinnusvæði ${E(co)}</span>`); art.append(c); }
     else if (lco) lco.hidden = true;
     const f = document.createElement("div"); f.className = "nyl-form";
@@ -1589,8 +1589,9 @@
     In.prepend(art); In.append(f);
     /* iPhone-heimaskjásapp (iOS 26): fasta lagið (position: fixed; inset: 0) nær ekki niður fyrir svæði heimastikunnar,
        þó glugginn sjálfur sé jafnhár skjánum – neðst sást 34 pt rönd (upptaka Dags 9.12, 2.326.0). Í uppréttu heimaskjásappi
-       fyllir appið alltaf allan skjáinn, svo hæð skjásins fer í --nyl-h og innskráningin er a.m.k. svo há (ro-nytt.css). */
-    const gap = () => { let h = 0; try { if ((navigator.standalone || matchMedia("(display-mode: standalone)").matches) && innerHeight > innerWidth) h = Math.max(screen.height, screen.width); } catch (e) {} L.style.setProperty("--nyl-h", h + "px"); };
+       er innskráningin a.m.k. jafnhá glugganum (innerHeight → --nyl-h, ro-nytt.css). Gluggahæð en ekki skjáhæð, svo hnappurinn
+       lendi aldrei utan gluggans ef glugginn sjálfur er styttri (ábending útgáfuþráðar 9.12). */
+    const gap = () => { let h = 0; try { if ((navigator.standalone || matchMedia("(display-mode: standalone)").matches) && innerHeight > innerWidth) h = innerHeight; } catch (e) {} L.style.setProperty("--nyl-h", h + "px"); };
     gap(); addEventListener("resize", gap); };
   n3Login(); document.addEventListener("DOMContentLoaded", n3Login);
 

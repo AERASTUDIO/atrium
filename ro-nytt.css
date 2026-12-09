@@ -119,7 +119,7 @@ html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nl
 html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form .lval .lopt.pri .nyl-ms { flex: none; width: 22px; height: 22px; border-radius: 6px; background: rgba(255, 255, 255, .95); display: grid; place-items: center; }
 html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form .lval .lopt.pri .nyl-ms svg { width: 13px; height: 13px; }
 html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form .lval .lopt:not(.pri) { display: none !important; }
-html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form .u4lf { display: block; margin: 22px 0 0 !important; font: 400 12.5px/1.5 var(--ro-font) !important; color: var(--nyl-ink3) !important; text-align: left !important; }
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form .u4lf { display: block; margin: 22px 0 0 !important; font: 400 12.5px/1.5 var(--ro-font) !important; color: var(--nyl-ink3) !important; text-align: center !important; }
 html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form #login-msg { margin-top: 12px; font: 500 13.5px/1.4 var(--ro-font); color: #F4938E !important; text-align: left; }
 html.ro.n3[data-theme="light"][data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form #login-msg { color: #B13E36 !important; }
 /* Ljóst: dekkri útgáfa Atrium-táknsins (sömu litir og icons/atrium-merki-ljos.svg), annars hverfa ljósu fletirnir */
@@ -146,7 +146,7 @@ html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nl
   html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-tag { margin-top: 28px !important; font-size: 26px !important; }
 }
 /* iPhone (heimaskjásapp, 9.12.2026): innskráningin náði ekki niður að neðstu brún – 34 pt rönd í lit html sást undir henni.
-   Fasta lagið er styttra en skjárinn (iOS 26), þó innerHeight sé rétt. n3Login() setur hæð skjásins í --nyl-h í uppréttu
+   Fasta lagið er styttra en skjárinn (iOS 26), þó innerHeight sé rétt. n3Login() setur hæð gluggans (innerHeight) í --nyl-h í uppréttu
    heimaskjásappi og innskráningin er a.m.k. svo há. html fær auk þess grunnlit innskráningarinnar (sértækara en þokureglan
    aftar í skránni, sem annars vann – útgáfuþráðurinn benti á það), svo engin skil sjáist þó eitthvað vanti upp á. */
 html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login { bottom: auto !important; height: max(100%, var(--nyl-h, 0px)) !important; }
