@@ -1586,7 +1586,11 @@
     if (ms) ms.innerHTML = `<span class="nyl-ms" aria-hidden="true"><svg viewBox="0 0 21 21"><rect width="10" height="10" fill="#F25022"/><rect x="11" width="10" height="10" fill="#7FBA00"/><rect y="11" width="10" height="10" fill="#00A4EF"/><rect x="11" y="11" width="10" height="10" fill="#FFB900"/></svg></span>Skrá inn með Microsoft`;
     if (g) g.hidden = true;
     In.querySelector(".lpair")?.remove();   // tómur eftir að merkin voru færð
-    In.prepend(art); In.append(f); };
+    In.prepend(art); In.append(f);
+    /* iPhone-heimaskjásapp: glugginn (innerHeight) getur verið styttri en skjárinn um svæði heimastikunnar, svo neðst sást rönd.
+       Munurinn fer í --nyl-gap (ro-nytt.css) og innskráningin nær yfir hann. Aðeins í uppréttu heimaskjásappi. */
+    const gap = () => { let g = 0; try { if ((navigator.standalone || matchMedia("(display-mode: standalone)").matches) && innerHeight > innerWidth) g = Math.max(0, Math.min(60, Math.max(screen.height, screen.width) - innerHeight)); } catch (e) {} L.style.setProperty("--nyl-gap", g + "px"); };
+    gap(); addEventListener("resize", gap); };
   n3Login(); document.addEventListener("DOMContentLoaded", n3Login);
 
   /* ---------- 2.192.0 (U4, áfangi 3): strjúkaðgerðir í síma ----------
