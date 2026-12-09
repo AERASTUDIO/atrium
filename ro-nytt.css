@@ -119,7 +119,7 @@ html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nl
 html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form .lval .lopt.pri .nyl-ms { flex: none; width: 22px; height: 22px; border-radius: 6px; background: rgba(255, 255, 255, .95); display: grid; place-items: center; }
 html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form .lval .lopt.pri .nyl-ms svg { width: 13px; height: 13px; }
 html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form .lval .lopt:not(.pri) { display: none !important; }
-html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form .u4lf { display: block; margin: 22px 0 0 !important; font: 400 12.5px/1.5 var(--ro-font) !important; color: var(--nyl-ink3) !important; text-align: center !important; }
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form .u4lf { display: none !important; } /* Dagur 9.12: smáletrið „Notaðu vinnunetfangið þitt“ tekið út */
 html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form #login-msg { margin-top: 12px; font: 500 13.5px/1.4 var(--ro-font); color: #F4938E !important; text-align: left; }
 html.ro.n3[data-theme="light"][data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form #login-msg { color: #B13E36 !important; }
 /* Ljóst: dekkri útgáfa Atrium-táknsins (sömu litir og icons/atrium-merki-ljos.svg), annars hverfa ljósu fletirnir */
