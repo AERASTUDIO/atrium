@@ -564,6 +564,8 @@ html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d) {
   background-color: #E2E0EE !important;
   background-image: radial-gradient(60% 55% at 18% 0%, rgba(185, 165, 255, .55), transparent 70%), radial-gradient(45% 50% at 92% 8%, rgba(150, 200, 255, .5), transparent 70%) !important;
   background-repeat: no-repeat !important;
+  /* 9.12.2026: þokan á html í sömu stærð og fasta lagið (body::before) – annars teygðist hún yfir allt skjalið og efsti hlutinn (undir stöðustikunni) passaði ekki við appið */
+  background-size: 100% 100vh !important; background-position: top left !important;
 }
 html.ro.n3[data-theme="dark"]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) {
   background-color: #110F1B !important;

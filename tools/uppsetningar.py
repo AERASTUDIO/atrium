@@ -45,6 +45,11 @@ def smida(m, src, ver=None):
     if os.path.exists(os.path.join(ROT, m, "apple-touch-icon.png")):
         rep('<link rel="icon" type="image/png" href="icons/atrium-icon-192.png">', f'<link rel="icon" type="image/png" href="{m}/icon-192.png?v=2">')
         rep('<link rel="apple-touch-icon" href="icons/atrium-apple-touch-icon.png">', f'<link rel="apple-touch-icon" href="{m}/apple-touch-icon.png?v=2">')
+    # 9.12.2026: nýja útlitið (ORG.n3 = "alltaf") nær undir stöðustikuna í heimaskjásappi. iOS les apple-mobile-web-app-status-bar-style úr
+    # HTML-inu sjálfu (ekki eftir breytingu í JS), svo gildið er sett hér fyrir þær uppsetningar.
+    fy = os.path.join(ROT, m, "fyrirtaeki.js")
+    if os.path.exists(fy) and re.search(r'\bn3:\s*"alltaf"', open(fy, encoding="utf-8").read()):
+        rep('<meta name="apple-mobile-web-app-status-bar-style" content="black">', '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">')
     if ver:  # fest útgáfa: kóðaskrár sóttar úr ut/<útgáfa>/ (fyrirtaeki.js, manifest, tákn og utlit.css áfram úr <m>/)
         for f in kodaskrar(src):
             h = h.replace(f'<script src="{f}"', f'<script src="ut/{ver}/{f}"').replace(f'<link rel="stylesheet" href="{f}"', f'<link rel="stylesheet" href="ut/{ver}/{f}"').replace(f'ROT("{f}")', f'ROT("ut/{ver}/{f}")')
