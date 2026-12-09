@@ -174,9 +174,11 @@ if ("serviceWorker" in navigator) {
     // 9.12.2026: fyrsta opnun eftir útgáfu – síðan (index.html) kemur ný af netinu en skrárnar úr eldra skyndiminni, svo appið birtist
     // blandað (t.d. gamla neðri stikan og Í dag í nýja útlitinu). Ef nýja útgáfan tekur við fyrstu 20 s eftir opnun er endurhlaðið einu sinni,
     // áður en notandinn er byrjaður að vinna; síðar kemur áfram tilkynningin „Endurhlaða“ (2.145.16 – engin tvöföld endurhleðsla).
-    if (performance.now() < 20000 && !document.querySelector("input:focus, textarea:focus")) { reloading = true; location.reload(); return; }
     // 2.168.0: aðeins ef útgáfa ÞESSARAR uppsetningar breyttist (sw.js fylgir nýjasta kóðanum – festar uppsetningar fá annars falska tilkynningu)
-    Promise.resolve(window.atrNyUtgafa ? window.atrNyUtgafa() : "?").then(nv => { if (!nv) return; try { (window.toast || (() => {}))("Ný útgáfa af appinu er komin", () => { reloading = true; location.reload(); }, "Endurhlaða"); } catch (e) {} });
+    Promise.resolve(window.atrNyUtgafa ? window.atrNyUtgafa() : "?").then(nv => { if (!nv) return;
+      // Fyrstu 20 s eftir opnun: endurhlaða strax (aðeins ef útgáfa þessarar uppsetningar breyttist – festar uppsetningar endurhlaðast ekki við dev-útgáfu)
+      if (performance.now() < 20000 && !document.querySelector("input:focus, textarea:focus")) { reloading = true; location.reload(); return; }
+      try { (window.toast || (() => {}))("Ný útgáfa af appinu er komin", () => { reloading = true; location.reload(); }, "Endurhlaða"); } catch (e) {} });
   });
   navigator.serviceWorker.register(new URL("sw.js", document.baseURI).href, { updateViaCache: "none" }).then(reg => {
     const check = () => reg.update().catch(() => {});
