@@ -182,16 +182,47 @@
       </section>
     </div>`;
   }
-  dagatal.nota = () => { try { return N3() && calMode !== "m" && matchMedia("(min-width:1024px)").matches; } catch (e) { return false; } };
-  window.roSkjair = Object.assign(window.roSkjair || {}, { dagatal });
+  /* ---------- Sími (tillaga 9.12.2026): dagaræma sem pillur, tímalína dagsins með fljótandi spjöldum og núna-línu ---------- */
+  function simi() {
+    const sel = tr(() => d(calSel), null) || new Date(today), a = tr(() => mondayOf(sel), sel), tdk = iso(today), sk = iso(sel);
+    const vika = [...Array(7)].map((_, k) => { const x = new Date(a); x.setDate(a.getDate() + k); return x; });
+    const gv = atridi(vika), fj = k => { const b = gv.D.get(k); return b ? b.heill.length + b.timi.length : 0; };
+    // Helgin aðeins ef eitthvað er á henni eða hún er valin (eins og í tölvu)
+    const syn = vika.filter((x, k) => k < 5 || fj(iso(x)) || iso(x) === sk);
+    const pillur = syn.map(x => { const k = iso(x), n = fj(k);
+      return `<button type="button" class="ny-pil${k === sk ? " ny-val" : ""}${k === tdk ? " ny-td" : ""}" data-ny-dag="${k}" aria-pressed="${k === sk}" aria-label="${DS[(x.getDay() + 6) % 7]} ${x.getDate()}.${n ? " " + n + " atriði" : ""}"><span>${DS[(x.getDay() + 6) % 7]}</span><b>${x.getDate()}</b><i class="${n ? "ny-hef" : ""}"></i></button>`; }).join("");
+    const g = atridi([sel]), b = g.D.get(sk), n = b.heill.length + b.timi.length;
+    const klst = b.skrad.reduce((t, x) => t + (+x.timar || (x.en - x.st) / 60), 0);
+    const us = tr(() => (nuUsers() || []).filter(u => u.email && u.virkur !== false), []), me = tr(() => fbMe(), ""), w = hver();
+    const hver_ = us.length > 1 ? `<label class="ny-veljari"><span class="ny-sr">Dagatal hvers</span><select data-ny-whos aria-label="Dagatal hvers">${[["", "Ég"], ...us.filter(u => String(u.email).toLowerCase() !== me).map(u => [String(u.email).toLowerCase(), String(u.nafn || u.email).split(" ")[0]]), ["*", "Allir"]].map(([v, l]) => `<option value="${E(v)}"${w === v || (!w && !v) ? " selected" : ""}>${E(l)}</option>`).join("")}</select></label>` : "";
+    const vk = tr(() => secOf("dagatal").tabs.some(x => x[0] === "pndag") && (!window.tabOn || tabOn("pndag")), false) ? `<button type="button" class="ro-btn ny-ic" data-act="tab:pndag" aria-label="Verkdagatal" title="Verkdagatal">${IC_VK}</button>` : "";
+    const dl = ["Sunnudagur", "Mánudagur", "Þriðjudagur", "Miðvikudagur", "Fimmtudagur", "Föstudagur", "Laugardagur"][sel.getDay()];
+    return `<div class="ro-skjar ny-dg ny-dgs">
+      <div class="ny-hd ny-dg-hd"><div><p>${E(MNL[a.getMonth()][0].toUpperCase() + MNL[a.getMonth()].slice(1))} ${a.getFullYear()} · vika ${vikuNr(a)}</p><h1 class="ny-h1">Dagatal</h1></div>${hver_}${vk}</div>
+      <div class="ny-pillur"><button type="button" class="ny-pil-n" data-ny-vika="-1" aria-label="Fyrri vika">${CHL}</button><div class="ny-pil-r">${pillur}</div><button type="button" class="ny-pil-n" data-ny-vika="1" aria-label="Næsta vika">${CHR}</button></div>
+      <div class="ny-dgs-t"><b>${E(dl)} ${sel.getDate()}. ${MNS[sel.getMonth()]}</b><span>${[n ? n + (n === 1 ? " atriði" : " atriði") : "Ekkert á dagskrá", klst ? H(klst) + " klst. skráðar" : ""].filter(Boolean).join(" · ")}</span>${sk !== tdk ? `<button type="button" class="ro-btn" data-ny-dag="${tdk}">Í dag</button>` : ""}</div>
+      ${grind([sel], g, true)}
+    </div>`;
+  }
+  const simiNu = () => { try { return !matchMedia("(min-width:1024px)").matches; } catch (e) { return false; } };
+  const tolva = dagatal;
+  const dagatalS = () => simiNu() ? simi() : tolva();
+  dagatalS.nota = () => { try { return N3() && (simiNu() || calMode !== "m"); } catch (e) { return false; } };
+  const dagatal_ = dagatalS;
+  window.roSkjair = Object.assign(window.roSkjair || {}, { dagatal: dagatal_ });
 
   /* ---------- Smellir ---------- */
   document.addEventListener("click", e => {
-    const t = e.target.closest?.("[data-ny-who],[data-ny-dag],[data-ny-man],[data-ny-helgi]"); if (!t || !t.closest(".ny-dg")) return;
+    const t = e.target.closest?.("[data-ny-who],[data-ny-dag],[data-ny-man],[data-ny-helgi],[data-ny-vika]"); if (!t || !t.closest(".ny-dg")) return;
     e.preventDefault();
     if (t.dataset.nyWho !== undefined) { const v = t.dataset.nyWho; return window.fbSetWho ? fbSetWho(v) : (window.CALWHO = v, render()); }
     if (t.dataset.nyDag) { try { calSel = t.dataset.nyDag; calMonth = new Date(d(calSel).getFullYear(), d(calSel).getMonth(), 1); } catch (er) {} return render(); }
     if (t.dataset.nyMan) { try { const x = d(calSel); x.setDate(1); x.setMonth(x.getMonth() + +t.dataset.nyMan); calSel = isoDay(x); calMonth = new Date(x.getFullYear(), x.getMonth(), 1); } catch (er) {} return render(); }
     if (t.dataset.nyHelgi !== undefined) { st.helgi = !st.helgi; return render(); }
+    if (t.dataset.nyVika) { try { const x = d(calSel); x.setDate(x.getDate() + 7 * +t.dataset.nyVika); calSel = isoDay(x); calMonth = new Date(x.getFullYear(), x.getMonth(), 1); } catch (er) {} return render(); }
+  });
+  document.addEventListener("change", e => {
+    const t = e.target.closest?.("[data-ny-whos]"); if (!t) return; const v = t.value;
+    return window.fbSetWho ? fbSetWho(v) : (window.CALWHO = v, render());
   });
 })();

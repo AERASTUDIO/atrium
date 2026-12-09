@@ -461,3 +461,92 @@ html.ro.n3 .ny-dg .ny-ev-xs { display: flex; align-items: baseline; gap: 6px; pa
 html.ro.n3 .ny-dg .ny-ev-xs > small { flex: none; }
 html.ro.n3 .ny-dg .ny-ev-xs > b { margin: 0; min-width: 0; }
 html.ro.n3 .ny-dg .ny-ev-xs > span { display: none; }
+
+/* ---------- Sími, tillaga 9.12.2026 (ro-simi-ny.js): glóandi miðjuhnappur, kveðja með mynd, Dagatal sem dagaræma + tímalína ---------- */
+html.ro.n3 .ny-mig { display: none; }
+@media (min-width: 1024px) { html.ro.n3 .ro-tabbar .ny-mid { display: none; } }
+@media (max-width: 1023px) {
+  /* Neðri stika: dökk í báðum útlitum (fyrirmyndin), miðjuhnappur rís upp úr henni */
+  html.ro.n3:not(#n3a):not(#n3b) .ro-tabbar { align-items: center; overflow: visible; background: rgba(20, 20, 27, .9); box-shadow: 0 18px 40px -16px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .06); }
+  html.ro.n3:not(#n3a):not(#n3b) .ro-tabbar .ro-tab { color: rgba(235, 236, 245, .55); }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c) .ro-tabbar .ro-tab[aria-current="page"] { color: #FFFFFF; background: rgba(255, 255, 255, .1); box-shadow: none; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c) .ro-tabbar .ro-tab.ny-mid { flex: 0 0 68px; min-height: 50px; padding: 0; background: none; overflow: visible; }
+  html.ro.n3 .ny-mid-c { width: 58px; height: 58px; margin-top: -26px; border-radius: 50%; display: grid; place-items: center; color: #FFFFFF;
+    background: radial-gradient(circle at 35% 28%, rgba(255, 255, 255, .45), transparent 42%), var(--ny-gl);
+    box-shadow: 0 0 0 5px rgba(20, 20, 27, .9), 0 10px 26px -4px rgba(106, 107, 255, .75), 0 0 34px rgba(79, 163, 255, .45); transition: transform .16s; }
+  html.ro.n3 .ny-mid-c svg { width: 26px; height: 26px; }
+  html.ro.n3 .ny-mid[aria-expanded="true"] .ny-mid-c { transform: rotate(45deg); }
+  html.ro.n3 .ny-mid.ny-mid-hug .ny-mid-c svg { width: 25px; height: 25px; }
+  html.ro.n3 .ny-mid:active .ny-mid-c { transform: scale(.94); }
+  /* Huginn: enginn sér hringur lengur – stikan birtist aðeins þegar hún er opnuð úr miðjuhnappnum */
+  html.ro.n3 body.ro-hugon .ro-tabbar { right: 14px !important; }
+  html.ro.n3:not(#n3a):not(#n3b) body:not(.ny-hug-opid) .ro-hug { display: none !important; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c) body.ny-hug-opid .ro-hug { display: flex !important; left: 14px; right: 14px; width: auto; height: 54px; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); padding: 0 6px 0 8px; border-radius: 27px; justify-content: flex-start; }
+  html.ro.n3 body.ny-hug-opid .ro-hug :is(input, .ro-hug-s) { position: static !important; width: auto !important; height: auto !important; opacity: 1 !important; pointer-events: auto !important; }
+  html.ro.n3 body.ny-hug-opid .ro-hug input { flex: 1; min-width: 0; }
+  html.ro.n3 body.ny-hug-opid .ro-hug .ro-hug-ic { width: 36px; height: 36px; flex: none; }
+  /* Valið (leið B) */
+  html.ro.n3 .ny-mid-val { position: fixed; z-index: 60; left: 50%; transform: translateX(-50%); bottom: calc(100px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 6px; padding: 8px; border-radius: 26px;
+    background: rgba(24, 24, 32, .94); -webkit-backdrop-filter: blur(30px); backdrop-filter: blur(30px); box-shadow: 0 24px 50px -18px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 255, 255, .07); }
+  html.ro.n3 .ny-mid-val button { width: 76px; padding: 12px 4px 10px; border: 0; border-radius: 18px; background: none; color: #EDEEF5; display: flex; flex-direction: column; align-items: center; gap: 7px; font: 500 12px/1.2 var(--ro-font); text-align: center; cursor: pointer; }
+  html.ro.n3 .ny-mid-val button:active, html.ro.n3 .ny-mid-val button:focus-visible { background: rgba(255, 255, 255, .08); outline: none; }
+  html.ro.n3 .ny-mv-ic { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .08); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1); }
+  html.ro.n3 .ny-mid-val [data-ny-midv="hug"] .ny-mv-ic { background: radial-gradient(circle at 35% 28%, rgba(255, 255, 255, .4), transparent 45%), var(--ny-gl); box-shadow: 0 0 18px rgba(106, 107, 255, .55); }
+  html.ro.n3 body.ny-mid-opid::after { content: ""; position: fixed; inset: 0; z-index: 55; background: rgba(8, 8, 12, .35); pointer-events: none; }
+  /* Leið B: „+ Nýtt“ er í miðjunni, ekki í hausnum */
+  html.ro.n3.ny-mid-b:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e) .ny-hd .ro-btn[data-ro-t="nytt"] { display: none !important; }
+
+  /* Í dag: kveðja með mynd (fyrirmyndin) */
+  html.ro.n3 .ny-idag .ny-hd { align-items: center; column-gap: 12px; }
+  html.ro.n3 .ny-mig { display: grid; place-items: center; width: 46px; height: 46px; flex: none; border-radius: 50%; font: 600 15px/1 var(--ro-font); color: #FFFFFF;
+    background: linear-gradient(140deg, #3B3F55, #23252F); box-shadow: 0 0 0 2px var(--ro-bg), 0 0 0 3.5px rgba(155, 140, 255, .7); }
+  html.ro.n3 .ny-idag .ny-h1 .ny-kv { display: block; margin-bottom: 3px; font: 400 13px/1.2 var(--ro-font); color: var(--ro-ink2); letter-spacing: 0; }
+  html.ro.n3 .ny-idag .ny-hd > div:not(.ny-nuna) p { display: none; }
+
+  /* Dagatal í síma */
+  html.ro.n3 .ny-dg.ny-dgs { display: flex; flex-direction: column; gap: 16px; margin: 0; min-height: 0; }
+  html.ro.n3 .ny-dgs .ny-dg-hd { align-items: flex-end; flex-wrap: nowrap; }
+  html.ro.n3 .ny-dgs .ny-dg-hd p { order: -1; margin: 0 0 2px; font: 400 13px/1.3 var(--ro-font); color: var(--ro-ink2); }
+  html.ro.n3 .ny-dgs .ny-dg-hd > div:first-child { display: flex; flex-direction: column; }
+  html.ro.n3 .ny-veljari { position: relative; }
+  html.ro.n3 .ny-veljari select { appearance: none; -webkit-appearance: none; height: 36px; padding: 0 30px 0 14px; border: 0; border-radius: 999px; background: var(--ro-fill); color: var(--ro-ink); font: 500 14px/1 var(--ro-font);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; background-size: 14px; }
+  html.ro.n3 .ny-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  html.ro.n3 .ny-pillur { display: flex; align-items: center; gap: 4px; }
+  html.ro.n3 .ny-pil-r { flex: 1; display: flex; gap: 6px; min-width: 0; }
+  html.ro.n3 .ny-pil-n { width: 28px; height: 36px; flex: none; border: 0; background: none; color: var(--ro-ink2); display: grid; place-items: center; padding: 0; }
+  html.ro.n3 .ny-pil { flex: 1 1 0; min-width: 0; height: 74px; padding: 9px 0 8px; border: 0; border-radius: 22px; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer;
+    background: var(--ny-card); color: var(--ro-ink); box-shadow: inset 0 0 0 1px rgba(127, 127, 140, .14); }
+  html.ro.n3 .ny-pil span { font: 500 10.5px/1 var(--ro-font); text-transform: uppercase; letter-spacing: .04em; color: var(--ro-ink2); }
+  html.ro.n3 .ny-pil b { font: 500 21px/1.1 var(--ro-font); font-variant-numeric: tabular-nums; }
+  html.ro.n3 .ny-pil i { width: 5px; height: 5px; border-radius: 50%; }
+  html.ro.n3 .ny-pil i.ny-hef { background: var(--ro-ink2); opacity: .7; }
+  html.ro.n3 .ny-pil.ny-td:not(.ny-val) b { color: #6A6BFF; }
+  html.ro.n3[data-theme="dark"] .ny-pil.ny-td:not(.ny-val) b { color: #9FB4FF; }
+  html.ro.n3 .ny-pil.ny-val { color: #FFFFFF; background: radial-gradient(circle at 40% 15%, rgba(255, 255, 255, .35), transparent 55%), linear-gradient(170deg, #4FA3FF, #6A6BFF); box-shadow: 0 10px 22px -8px rgba(79, 120, 255, .8), 0 0 22px rgba(79, 163, 255, .35); }
+  html.ro.n3 .ny-pil.ny-val span { color: rgba(255, 255, 255, .85); }
+  html.ro.n3 .ny-pil.ny-val i.ny-hef { background: #FFFFFF; }
+  html.ro.n3 .ny-dgs-t { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  html.ro.n3 .ny-dgs-t b { font: 500 16px/1.3 var(--ro-font); color: var(--ro-ink); }
+  html.ro.n3 .ny-dgs-t span { flex: 1; font: 400 13px/1.3 var(--ro-font); color: var(--ro-ink2); }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c) .ny-dgs-t .ro-btn { height: 32px; }
+  /* Tímalínan: engin grind – fljótandi spjöld á bakgrunninum með litrák, núna-lína í lit með tímamerki */
+  html.ro.n3 .ny-dgs .ny-grind { background: none; box-shadow: none; border-radius: 0; overflow: visible; }
+  html.ro.n3 .ny-dgs .ny-g-haus { display: none; }
+  html.ro.n3 .ny-dgs .ny-g-heill { border-radius: 18px; background: var(--ny-card); }
+  html.ro.n3 .ny-dgs .ny-ev { padding: 10px 12px 10px 16px; border-radius: 16px; }
+  html.ro.n3 .ny-dgs .ny-ev::before { content: ""; position: absolute; left: 7px; top: 10px; bottom: 10px; width: 3px; border-radius: 2px; background: var(--c); }
+  html.ro.n3 .ny-dgs .ny-ev:not(.ny-ev-t) { position: relative; }
+  html.ro.n3 .ny-dgs .ny-ev .ny-dot { display: none; }
+  html.ro.n3 .ny-dgs .ny-ev b { font-size: 14px; }
+  html.ro.n3[data-theme="dark"] .ny-dgs .ny-ev:not(.ny-ev-sk) { background: linear-gradient(180deg, #23242E, #1C1D25); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 12px 24px -14px rgba(0, 0, 0, .8); }
+  html.ro.n3 .ny-dgs .ny-ev-sk::before { display: none; }
+  html.ro.n3 .ny-dgs .ny-nul { height: 2px; opacity: 1; background: linear-gradient(90deg, #4FA3FF, rgba(106, 107, 255, .2)); box-shadow: 0 0 10px rgba(79, 163, 255, .7); }
+  html.ro.n3 .ny-dgs .ny-nul::before { display: none; }
+  html.ro.n3:not(#n3a) .ny-dgs .ny-nut { left: 0; right: auto; padding: 4px 8px; background: linear-gradient(170deg, #4FA3FF, #6A6BFF); color: #FFFFFF; box-shadow: 0 0 14px rgba(79, 163, 255, .7); }
+}
+@media (max-width: 1023px) {
+  html.ro.n3 .ny-idag .ny-hd > .ny-mig + div { flex: 1 1 0; min-width: 0; }
+  html.ro.n3 .ny-dg.ny-dgs { padding-top: 10px; }
+}
+@media (max-width: 1023px) { html.ro.n3 .ny-dgs .ny-kl { transform: translateY(-50%); } }

@@ -32,7 +32,7 @@
     const inni = new Set(hopar.flatMap(([, xs]) => xs.map(x => x.k)));
     const meira = SECS().filter(x => !inni.has(x.k) && x.k !== "meira" && !x.nobar);
     // Nýtt útlit (n3, umferð 2 – símatillagan): Í dag · Dagatal · Pantanir · Tímar · Meira
-    const simi = (document.documentElement.classList.contains("n3") ? ["heim", "dagatal", pn ? "pantanir" : "verkefni", "timar"] : ["heim", "timar", pn ? "pantanir" : "verkefni"]).map(by).filter(Boolean);
+    const simi = (document.documentElement.classList.contains("n3") ? ["heim", "dagatal", pn ? "pantanir" : "verkefni"] : ["heim", "timar", pn ? "pantanir" : "verkefni"]).map(by).filter(Boolean);
     return { hopar, meira, simi };
   }
   // Virkur hluti: sá sem flipinn tilheyrir, eða sá sem opið atriði á heima í
@@ -94,7 +94,10 @@
     if (!b) { b = document.createElement("nav"); b.className = "ro-tabbar"; b.setAttribute("aria-label", "Valmynd"); document.body.appendChild(b); }
     const { simi, meira, hopar } = skipan(), cur = virkur(), B = tolur(), iBar = simi.includes(cur);
     const restin = [...hopar.flatMap(([, xs]) => xs).filter(x => !simi.includes(x)), ...meira];
-    b.innerHTML = simi.map(x => `<button type="button" class="ro-tab" data-ro-k="${E(x.k)}" data-ro-tab="${E(fyrsti(x))}"${x === cur ? ' aria-current="page"' : ""}>${x.ic || ""}<span>${E(x.l)}</span>${B[x.k] ? `<span class="ro-badge">${E(B[x.k])}</span>` : ""}</button>`).join("")
+    const tab = x => `<button type="button" class="ro-tab" data-ro-k="${E(x.k)}" data-ro-tab="${E(fyrsti(x))}"${x === cur ? ' aria-current="page"' : ""}>${x.ic || ""}<span>${E(x.l)}</span>${B[x.k] ? `<span class="ro-badge">${E(B[x.k])}</span>` : ""}</button>`;
+    // Nýtt útlit (tillaga 9.12.2026): glóandi miðjuhnappur (ro-simi-ny.js) milli 2. og 3. liðar
+    const mid = document.documentElement.classList.contains("n3") && window.roMidja ? roMidja() : "";
+    b.innerHTML = simi.slice(0, 2).map(tab).join("") + mid + simi.slice(2).map(tab).join("")
       + `<button type="button" class="ro-tab" data-ro-meira${!iBar && cur && restin.includes(cur) ? ' aria-current="page"' : ""}>${IC_MEIRA}<span>${!iBar && cur && restin.includes(cur) ? E(cur.l) : "Meira"}</span></button>`;
   }
 
