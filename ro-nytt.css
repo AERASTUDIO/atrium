@@ -155,7 +155,7 @@ html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nl
 html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-ev { display: flex; justify-content: space-between; gap: 10px; margin: 0; padding: 8px 12px; border-radius: 12px; background: rgba(255, 255, 255, .7); box-shadow: inset 3px 0 0 var(--c); }
 html.ro.n3[data-theme="dark"][data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-ev { background: rgba(255, 255, 255, .06); }
 html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-hg { grid-column: 1 / -1; min-height: 0; }
-@media (max-height: 859px) { html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-hg { display: none; } } /* lágur skjár: Huginn víkur svo grindin rekist ekki á setninguna */
+@media (min-width: 1100px) and (max-height: 859px) { html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-hg { display: none; } } /* lágur skjár: Huginn víkur svo grindin rekist ekki á setninguna */
 html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-hg small { display: flex; align-items: center; gap: 8px; }
 html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-hg small i { width: 14px; height: 14px; border-radius: 50%; background: linear-gradient(100deg, #4FA3FF, #6A6BFF 50%, #9B5CFF); box-shadow: 0 0 12px rgba(106, 107, 255, .55); }
 html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-q { align-self: flex-end; margin: 0; padding: 7px 12px; border-radius: 14px 14px 4px 14px; background: rgba(127, 127, 140, .16); }
@@ -176,6 +176,17 @@ html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nl
 @media (max-width: 899px) and (max-height: 700px) {
   html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-tag { margin-top: 28px !important; font-size: 26px !important; }
 }
+/* Sími (Dagur 9.12.2026, P1): Næst og Vikan þín hlið við hlið og Huginn undir (þar sem hann er í boði), milli setningar og
+   innskráningar. Aðeins á nógu háum skjá – á litlum síma (t.d. SE, 667 px) víkja spjöldin. */
+@media (max-width: 899px) and (min-height: 740px) {
+  html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-art .llogo { order: 0; } html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-tag { order: 1; } html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-co { order: 2; }
+  html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-sp { order: 3; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; margin: clamp(24px, 5vh, 56px) 0 0; font: 400 12px/1.35 var(--ro-font); color: var(--nyl-ink); }
+  html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login:not([hidden]) .nyl-sp { animation: nylInn .4s cubic-bezier(.23, 1, .32, 1) .3s both !important; }
+  html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-k { min-height: 0; padding: 13px 14px; border-radius: 18px; gap: 4px; }
+  html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-k:nth-child(3), html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-k:nth-child(4) { display: none; }
+  html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-k em { font-size: 30px; } html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-bar { height: 26px; }
+}
+@media (max-width: 899px) and (min-height: 740px) and (prefers-reduced-motion: reduce) { html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-sp { animation: none !important; } }
 /* iPhone (heimaskjásapp, iOS 26 – skjámynd Dags 9.12, 2.329.0): neðstu 34 pt (svæði heimastikunnar) eru utan þess sem föst lög
    (position: fixed) ná að mála – þau klippast þar, sama hve há þau eru. Þar sést aðeins bakgrunnur html (strigans).
    Því liggja norðurljósin sjálf á html meðan innskráningin eða opnunarskjárinn sést (100% × 100lvh = allur skjárinn), og
