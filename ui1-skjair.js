@@ -1595,11 +1595,10 @@
     if (g) g.hidden = true;
     In.querySelector(".lpair")?.remove();   // tómur eftir að merkin voru færð
     In.prepend(art); In.append(f);
-    /* iPhone-heimaskjásapp (iOS 26): fasta lagið (position: fixed; inset: 0) nær ekki niður fyrir svæði heimastikunnar –
-       neðst sást 34 pt rönd (upptaka Dags 9.12, 2.326.0). Í uppréttu heimaskjásappi fyllir appið allan skjáinn, svo hæð skjásins
-       fer í --nyl-h og innskráningin er a.m.k. svo há. Ef glugginn (innerHeight) er samt styttri en skjárinn fer munurinn í
-       --nyl-d og formið lyftist um hann, svo hnappurinn lendi aldrei utan gluggans (ábending útgáfuþráðar 9.12). */
-    const gap = () => { let h = 0, d = 0; try { if ((navigator.standalone || matchMedia("(display-mode: standalone)").matches) && innerHeight > innerWidth) { h = Math.max(screen.height, screen.width); d = Math.max(0, h - innerHeight); } } catch (e) {} L.style.setProperty("--nyl-h", h + "px"); L.style.setProperty("--nyl-d", d + "px"); };
+    /* iPhone-heimaskjásapp (iOS 26): föst lög ná ekki niður fyrir svæði heimastikunnar. Norðurljósin liggja því á html (ro-nytt.css).
+       Hér er aðeins mælt hve mikið vantar upp á (skjárinn − innerHeight → --nyl-d), svo neðra bil formsins tvöfaldist ekki:
+       heimastikan er þá þegar fyrir neðan innskráninguna. Aðeins í uppréttu heimaskjásappi. */
+    const gap = () => { let d = 0; try { if ((navigator.standalone || matchMedia("(display-mode: standalone)").matches) && innerHeight > innerWidth) d = Math.max(0, Math.min(80, Math.max(screen.height, screen.width) - innerHeight)); } catch (e) {} L.style.setProperty("--nyl-d", d + "px"); };
     gap(); addEventListener("resize", gap); };
   n3Login(); document.addEventListener("DOMContentLoaded", n3Login);
 
