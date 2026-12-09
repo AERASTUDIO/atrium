@@ -262,16 +262,22 @@ html.ro.n3[data-theme="dark"] .ny-idag .ny-av.ny-me { background: #C9CCDA; color
   html.ro.n3 .ny-hd .ny-h1 { font-size: 24px; }
   html.ro.n3 .ny-idag .ny-seg button { padding: 0 10px; }
 }
-/* Núna (stimpilklukka/klukka, Yfirferð 8.12 atriði 4): ein mjó lína undir kveðjunni – ekki í tillögunni, haldið því Sonik stimplar inn hér */
-html.ro.n3 .ny-idag > .ro-gh { display: none; }
-html.ro.n3:not(#n3a):not(#n3b):not(#n3c) .ny-idag > .ro-grp:has(.ro-nu) { margin: -8px 0 0; padding: 4px 6px 4px 16px; border-radius: 999px; }
-html.ro.n3:not(#n3a):not(#n3b):not(#n3c) .ny-idag > .ro-grp:has(.ro-nu) .ro-row { min-height: 44px; padding: 0; border: 0; background: none; box-shadow: none; }
-html.ro.n3 .ny-idag > .ro-grp:has(.ro-nu) .ro-row b { font-weight: 500; }
-html.ro.n3 .ny-idag > .ro-grp:has(.ro-nu) .ro-row small { display: inline; margin-left: 8px; }
-html.ro.n3 .ny-idag > .ro-grp:has(.ro-nu) .ro-row > span:not(.ro-st):not(.ro-end) { display: flex; align-items: baseline; flex-wrap: wrap; }
-/* litbrigðið aðeins á „+ Nýtt“ (umferð 2) – Stimpla inn/Skrá tíma eru venjulegar pillur hér */
-html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d) .ny-idag > .ro-grp .ro-btn.ro-p { background: var(--ro-card); color: var(--ro-ink); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 0 0 1px rgba(20, 20, 40, .08), 0 4px 10px -6px rgba(0, 0, 0, .2); }
-html.ro.n3[data-theme="dark"]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) .ny-idag > .ro-grp .ro-btn.ro-p { background: rgba(255, 255, 255, .08); color: #FFFFFF; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 0 0 1px rgba(255, 255, 255, .08); }
+/* Núna (stimpilklukka, Yfirferð 8.12 atriði 4) í hausnum: staða í texta + „Stimpla inn“ sem venjuleg pilla. Ekki í tillögunni, en Sonik stimplar inn hér. */
+html.ro.n3 .ny-nuna:empty { display: none; }
+html.ro.n3 .ny-nuna > .ro-gh { display: none; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d) .ny-nuna > .ro-grp { margin: 0; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d) .ny-nuna .ro-row { min-height: 36px; padding: 0; gap: 10px; border: 0; background: none; box-shadow: none; }
+html.ro.n3 .ny-nuna .ro-row > .ro-st { display: none; }
+html.ro.n3 .ny-nuna .ro-row b { font: 400 13px/1.2 var(--ro-font); color: var(--ro-ink2); white-space: nowrap; }
+html.ro.n3 .ny-nuna .ro-row small { display: none; }
+/* litbrigðið aðeins á „+ Nýtt“ (umferð 2) – Stimpla inn/út er venjuleg pilla */
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d) .ny-nuna .ro-btn.ro-p { background: var(--ro-card); color: var(--ro-ink); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 0 0 1px rgba(20, 20, 40, .08), 0 4px 10px -6px rgba(0, 0, 0, .2); }
+html.ro.n3[data-theme="dark"]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) .ny-nuna .ro-btn.ro-p { background: rgba(255, 255, 255, .06); color: #FFFFFF; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 0 0 1px rgba(255, 255, 255, .07); }
+/* Huginn-hringur í haus (litbrigðisbrún) */
+html.ro.n3 .ny-hug { width: 44px; height: 44px; flex: none; display: grid; place-items: center; padding: 0; border: 2px solid transparent; border-radius: 50%; cursor: pointer; color: var(--ro-ink);
+  background: linear-gradient(var(--ro-card), var(--ro-card)) padding-box, conic-gradient(from 200deg, #4FA3FF, #9B5CFF, #FF9AC8, #FFD36A, #7CE0C3, #4FA3FF) border-box; }
+html.ro.n3[data-theme="dark"] .ny-hug { background: linear-gradient(#15151C, #15151C) padding-box, conic-gradient(from 200deg, #4FA3FF, #9B5CFF, #FF9AC8, #FFD36A, #7CE0C3, #4FA3FF) border-box; }
+html.ro.n3 .ny-idag .ny-chip.ny-upp { gap: 6px; color: var(--ny-k-pn); }
 html.ro.n3:not(#n3a):not(#n3b):not(#n3c) .ny-idag .ny-bm { min-height: 56px; padding: 6px 12px; }
 html.ro.n3:not(#n3a):not(#n3b):not(#n3c) .ny-idag .ny-bm + .ny-bm { margin-top: 2px; }
 html.ro.n3 .ny-idag .ro-fsk:not(:empty) { margin-top: 0; }
@@ -289,7 +295,6 @@ html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d) .ny-idag :is(.ny-bm b, .ny-bm
   html.ro.n3[data-theme="dark"]:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e) body.kerfi:has(.ny-idag) #view {
     --ro-vbg: rgba(13, 13, 18, .55) !important; background: rgba(13, 13, 18, .55) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 0 0 1px rgba(255, 255, 255, .06), 0 50px 100px -40px rgba(0, 0, 0, .9) !important;
   }
-  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f) body.kerfi:has(.ny-idag) .smbell { top: 34px !important; right: 40px !important; }
 }
 html.ro.n3 .ny-idag .ny-bars i.ny-on:not(.ny-nu-d) { opacity: .55; }
 /* Í dag í síma (tillaga simi-pd): Næst í fullri breidd, Vikan og Pantanir hlið við hlið, smærri tölur, síur faldar, „+“ sem hringur */
@@ -304,9 +309,52 @@ html.ro.n3 .ny-idag .ny-bars i.ny-on:not(.ny-nu-d) { opacity: .55; }
   html.ro.n3 .ny-idag .ny-bl { display: none; }
   html.ro.n3 .ny-idag .ny-bun > :not(:first-child) .ny-wsub { margin-top: 10px; font-size: 12px; }
   html.ro.n3 .ny-idag .ny-seg { display: none; }
-  html.ro.n3 .ny-idag .ny-end em:not(.ny-seint) { display: none; }
-  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d) .ny-hd .ro-btn.ro-p { width: 44px; min-width: 44px; height: 44px; padding: 0; font-size: 0; border-radius: 50%; }
-  html.ro.n3 .ny-hd .ro-btn.ro-p::before { content: "+"; font: 300 26px/1 var(--ro-font); }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d) .ny-hd .ro-btn.ro-p[data-ro-t="nytt"] { width: 44px; min-width: 44px; height: 44px; padding: 0; font-size: 0; border-radius: 50%; }
+  html.ro.n3 .ny-hd .ro-btn.ro-p[data-ro-t="nytt"]::before { content: "+"; font: 300 26px/1 var(--ro-font); }
   html.ro.n3 .ny-idag > .ro-grp:has(.ro-nu) .ro-row small { display: none; }
   html.ro.n3:not(#n3a):not(#n3b):not(#n3c) .ny-idag > .ro-grp:has(.ro-nu) { margin-top: -4px; }
+}
+
+/* ---------- Bjallan í brautinni (tillagan), tölva ---------- */
+@media (min-width: 1024px) {
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g) body.kerfi #u2bell {
+    position: fixed !important; left: 27px !important; right: auto !important; top: auto !important; bottom: 132px !important; width: 44px !important; height: 44px !important; border-radius: 50% !important;
+    background: none !important; box-shadow: none !important; color: var(--ny-ico) !important; z-index: 41 !important; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g) body.kerfi #u2bell:hover { background: var(--ro-fill) !important; }
+  html.ro.n3 .ny-idag .ny-hd { padding-right: 0; }
+}
+/* ---------- Huginn-stikan (ro-huginn.js) í nýja útlitinu: glerpilla neðst í glugganum; í síma hringur hægra megin við neðri stikuna ---------- */
+html.ro.n3:not(#n3a):not(#n3b) .ro-hug { border-radius: 999px; padding: 8px 8px 8px 12px; color: var(--ro-ink);
+  background: var(--ny-glass); -webkit-backdrop-filter: blur(30px) saturate(1.2); backdrop-filter: blur(30px) saturate(1.2); box-shadow: var(--ny-glass-sh); }
+html.ro.n3 .ro-hug::before { background: radial-gradient(30% 160% at 4% 50%, rgba(155, 92, 255, .22), transparent 70%); }
+html.ro.n3 .ro-hug-ic { width: 32px; height: 32px; border-radius: 50%; color: #FFFFFF; background: radial-gradient(circle at 35% 30%, #FFFFFF, #C9C2FF 35%, #6A6BFF 80%); }
+html.ro.n3 .ro-hug-ic svg { opacity: 0; }
+html.ro.n3:not(#n3a) .ro-hug input { color: var(--ro-ink); }
+html.ro.n3:not(#n3a) .ro-hug input::placeholder { color: var(--ro-ink2); }
+html.ro.n3:not(#n3a) .ro-hug-till button { border-radius: 999px; background: var(--ro-fill); color: var(--ro-ink2); }
+html.ro.n3:not(#n3a) .ro-hug-s { border-radius: 50%; background: var(--ro-ink); color: var(--ro-bg); }
+@media (max-width: 1023px) {
+  html.ro.n3 body.ro-hugon .ro-tabbar { right: 86px !important; }
+  html.ro.n3:not(#n3a):not(#n3b) .ro-hug { left: auto; right: 14px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); width: 62px; height: 62px; padding: 0; justify-content: center; border-radius: 50%;
+    background: linear-gradient(var(--ny-glass), var(--ny-glass)) padding-box, conic-gradient(from 200deg, #4FA3FF, #9B5CFF, #FF9AC8, #FFD36A, #7CE0C3, #4FA3FF) border-box; border: 2px solid transparent; }
+  html.ro.n3 .ro-hug:not(:focus-within) :is(input, .ro-hug-s) { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  html.ro.n3 .ro-hug-ic { width: 100%; height: 100%; background: none; color: var(--ro-ink); cursor: pointer; }
+  html.ro.n3 .ro-hug-ic svg { opacity: 1; width: 22px; height: 22px; }
+  html.ro.n3:not(#n3a):not(#n3b) .ro-hug:focus-within { left: 14px; width: auto; height: 54px; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); padding: 0 6px 0 8px; border-radius: 27px; justify-content: flex-start; }
+  html.ro.n3 .ro-hug:focus-within .ro-hug-ic { width: 36px; height: 36px; flex: none; }
+  html.ro.n3 body.ro-hugon { padding-bottom: 96px; }
+}
+html.ro.n3 body.ro-hugon #u4hug { display: none !important; }   /* ein leið til Hugins: stikan neðst + hringurinn í haus */
+@media (min-width: 1024px) {
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g) body.kerfi #u2bell span { position: absolute !important; top: 10px !important; right: 10px !important; width: 6px !important; height: 6px !important; min-width: 0 !important; padding: 0 !important; border-radius: 50% !important; font-size: 0 !important; color: transparent !important; background: #9B8CFF !important; box-shadow: none !important; }
+}
+@media (max-width: 1023px) {
+  html.ro.n3 .ny-hd { flex-wrap: wrap; row-gap: 6px; }
+  html.ro.n3 .ny-hd > div:first-child { flex: 1 1 0; min-width: 0; }
+  html.ro.n3 .ny-hd > .ny-sp { display: none; }
+  html.ro.n3 .ny-hd .ny-nuna { order: 5; flex: 1 1 100%; }
+  html.ro.n3 .ny-hd .ny-nuna .ro-row { justify-content: space-between; }
+  html.ro.n3 .ny-hd .ny-hug { display: none; }
+  html.ro.n3:not(#n3a):not(#n3b) .ro-tabbar { display: flex; gap: 2px; }
+  html.ro.n3:not(#n3a):not(#n3b) .ro-tabbar .ro-tab { flex: 1 1 0; min-width: 0; font-size: 11px; }
 }

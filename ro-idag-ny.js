@@ -13,6 +13,8 @@
   const H = n => tr(() => num(Math.round((+n || 0) * 10) / 10), String(Math.round((+n || 0) * 10) / 10).replace(".", ","));
   const nuStr = () => { const n = new Date(); return String(n.getHours()).padStart(2, "0") + ":" + String(n.getMinutes()).padStart(2, "0"); };
   const iso = x => tr(() => isoDay(x), "");
+  const ARR = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>';
+  const IC_HUG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l1.9 4.6 4.6 1.9-4.6 1.9L12 16.5l-1.9-4.6L5.5 10l4.6-1.9z"/></svg>';
   const CHEV = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
   // Hluti línu í Bíður mín (sama lykill og stikan, data-ro-k) – ræður lit punktsins og síunni
   const HLUTI = { pantanir: "pantanir", ltilbod: "tilbod", trk: "fjarmal", verk: "verkefni", dagatal: "dagatal", lvorur: "bunadur", postur: "postur", hfrag: "heim" };
@@ -40,7 +42,7 @@
     const wk = dagar.reduce((s, x) => s + x, 0) + (k && window.liveWeekH ? tr(() => liveWeekH(k.start), 0) : 0);
     const mx = Math.max(8, ...dagar);
     const aAaetlun = wk >= g * Math.min(1, (ti + 1) / 5) * 0.8;
-    return `<div class="ro-grp ny-w" data-ro-tab="timar" role="button" tabindex="0"><div class="ny-wh"><b>Vikan þín</b>${ti < 5 ? `<span class="ny-chip">${aAaetlun ? "á áætlun" : "undir áætlun"}</span>` : ""}</div>
+    return `<div class="ro-grp ny-w" data-ro-tab="timar" role="button" tabindex="0"><div class="ny-wh"><b>Vikan þín</b>${ti < 5 ? `<span class="ny-chip${aAaetlun ? " ny-upp" : ""}">${aAaetlun ? ARR + "á áætlun" : "undir áætlun"}</span>` : ""}</div>
       <div class="ny-big">${H(wk)}<small>/ ${H(g)} klst.</small></div>
       <div class="ny-bars" aria-hidden="true">${dagar.map((h, i) => `<i class="${i < ti ? "ny-on" : i === ti ? "ny-on ny-nu-d" : ""}" style="height:${Math.max(6, Math.round(h / mx * 100))}%"></i>`).join("")}</div>
       <div class="ny-bl" aria-hidden="true">${DS.map(d => `<span>${d}</span>`).join("")}</div></div>`;
@@ -56,21 +58,34 @@
   }
 
   /* ---------- Bíður mín: síur Allt · Pantanir · Verk ---------- */
-  const BM_MAX = 6;
+  const BM_MAX = 5;
+  // Dagur línunnar (Dagur 9.12: dagur hægra megin í stað aðgerðar): gjalddagi reiknings, afhending/skil pöntunar, skiladagur verkefnis
+  const SKST = ["Sun", "Mán", "Þri", "Mið", "Fim", "Fös", "Lau"];
+  function dagurLinu(at) {
+    at = String(at || ""); let m, x = "";
+    if ((m = at.match(/reikn:([\w-]+)/))) x = tr(() => (S.reikningar || []).find(r => r.id === m[1])?.gjalddagi, "");
+    else if ((m = at.match(/tb:([\w-]+)/))) x = tr(() => { const P = salaAPI.PN().find(p => p.id === m[1]); return P && (/afhent/i.test(P.stada || "") ? P.til : P.fra); }, "");
+    else if ((m = at.match(/verk:([\w-]+)"?$/) || at.match(/verk:verk:([\w-]+)/))) x = tr(() => verkefni().find(p => p.id === m[1])?.skiladagur, "");
+    x = String(x || "").slice(0, 10); if (!/^\d{4}-\d\d-\d\d$/.test(x)) return null;
+    const t0 = new Date(today.getFullYear(), today.getMonth(), today.getDate()), d = new Date(x + "T00:00:00"), n = Math.round((d - t0) / 864e5);
+    return n < 0 ? { l: "Seint", w: 1 } : n === 0 ? { l: "Í dag", w: 1 } : n === 1 ? { l: "Á morgun" } : n < 7 ? { l: SKST[d.getDay()] } : { l: "Síðar" };
+  }
   function bidur() {
     const L = [], sj = new Map();
     (window.__roBM || []).forEach(it => { const k = it.at, f = k && sj.get(k); if (!f) { const c = Object.assign({}, it); L.push(c); if (k) sj.set(k, c); return; } f.sub = [f.sub, it.sub].filter(Boolean).join(" · "); f.late = f.late || it.late; });
     const rows = L.map(it => Object.assign(it, { h: hluti(it.at) }));
     const nP = rows.filter(r => r.h === "pantanir").length, nV = rows.filter(r => r.h === "verkefni").length;
     const row = it => `<div class="ro-row ny-bm" data-ny-h="${E(it.h)}" ${it.at} role="button" tabindex="0"><i class="ny-dot" data-ro-k="${E(it.h)}"></i>
-      <span><b>${E(it.title)}</b><small${it.late ? ' class="ro-late"' : ""}>${E([it.tag, it.sub].filter(Boolean).join(" · "))}</small></span>
-      <span class="ny-end">${it.late ? `<em class="ny-seint">Seint</em>` : `<em>${E(it.verb || "")}</em>`}${CHEV}</span></div>`;
+      <span><b>${E(it.title)}</b><small${it.late ? ' class="ro-late"' : ""}>${E(it.sub || it.tag || "")}</small></span>
+      <span class="ny-end">${(() => { const dg = dagurLinu(it.at) || (it.late ? { l: "Seint", w: 1 } : null); return dg ? `<em${dg.w ? ' class="ny-seint"' : ""}>${E(dg.l)}</em>` : ""; })()}${CHEV}</span></div>`;
     const sia = nP && nV ? `<span class="ny-seg" role="group" aria-label="Sía"><button type="button" aria-pressed="true" data-ny-f="">Allt</button><button type="button" aria-pressed="false" data-ny-f="pantanir">Pantanir</button><button type="button" aria-pressed="false" data-ny-f="verkefni">Verk</button></span>` : "";
     return `<div class="ro-grp ny-w ny-bmw" data-ny-f=""><div class="ny-wh"><b>Bíður mín</b>${L.length ? `<span class="ny-cnt">${L.length}</span>` : ""}<span class="ny-sp"></span>${sia}</div>
       <div class="ny-list">${rows.slice(0, BM_MAX).map(row).join("") || `<div class="ro-empty"><b>Ekkert bíður þín</b>Það sem þú þarft að gera birtist hér.</div>`}
       ${rows.length > BM_MAX ? `<div class="ny-meira" data-act="tab:hfrag" role="button" tabindex="0">Sjá öll ${rows.length}</div>` : ""}</div>
       ${nP && nV ? `<div class="ny-fela">${["pantanir", "verkefni"].map(h => rows.filter(r => r.h === h).slice(0, BM_MAX).map(r => row(r).replace('class="ro-row ny-bm"', `class="ro-row ny-bm ny-f-${h}"`)).join("")).join("")}</div>` : ""}</div>`;
   }
+  // Huginn-hringurinn í haus (og hringurinn í síma) setur bendilinn í stikuna neðst
+  document.addEventListener("click", e => { if (!e.target.closest?.("[data-ny-hug], html.n3 .ro-hug-ic")) return; document.querySelector("#rohug input")?.focus(); });
   // Síurnar skipta um sýn án þess að teikna skjáinn aftur
   document.addEventListener("click", e => {
     const b = e.target.closest(".ny-bmw [data-ny-f]"); if (!b || b.classList.contains("ny-bmw")) return;
@@ -86,7 +101,7 @@
       r.push(`<div class="ny-ag${a.past ? " ny-lidid" : ""}"><span class="ny-kl">${E(a.time || "")}</span><div class="ny-ev" style="--c:${dagLitur(a)}"${a.open ? ` data-open="${E(a.open)}" role="button" tabindex="0"` : ""}><small><i class="ny-dot"></i>${E([a.kind, a.sub].filter(Boolean).join(" · "))}</small><b>${E(a.title)}</b></div></div>`);
     });
     if (!sett && ag.length) r.push(nuna);
-    return `<div class="ro-grp ny-w"><div class="ny-wh"><b>Dagskrá</b><span class="ny-sp"></span><button type="button" class="ro-btn ro-t ny-lnk" data-ro-tab="dagatal">Dagatal</button></div>
+    return `<div class="ro-grp ny-w"><div class="ny-wh"><b>Dagskrá</b><span class="ny-sp"></span><button type="button" class="ro-btn ro-t ny-lnk" data-ro-tab="dagatal" aria-label="Opna dagatal">í dag</button></div>
       ${r.join("") || `<div class="ro-empty"><b>Ekkert á dagskrá</b>Fundir, afhendingar og skil dagsins birtast hér.</div>`}</div>`;
   }
 
@@ -108,8 +123,8 @@
   window.roIdagNy = function ({ kv, nafn, haus, eldri }) {
     const bun = [naest(), vikan(), pantanir()].filter(Boolean);
     return `<div class="ro-skjar ro-idag-s ny-idag">
-      <div class="ny-hd"><div><h1 class="ny-h1">${E(kv)}${nafn ? ", " + E(nafn) : ""}</h1><p>${E(DL[today.getDay()])} ${today.getDate()}. ${E(MNL[today.getMonth()])}</p></div><span class="ny-sp"></span>${haus}</div>
-      ${tr(() => window.roNuna ? roNuna({ idag: 1, ny: 1 }) : "", "")}
+      <div class="ny-hd"><div><h1 class="ny-h1">${E(kv)}${nafn ? ", " + E(nafn) : ""}</h1><p>${E(DL[today.getDay()])} ${today.getDate()}. ${E(MNL[today.getMonth()])}</p></div><span class="ny-sp"></span>
+        <div class="ny-nuna">${tr(() => window.roNuna ? roNuna({ idag: 1 }) : "", "")}</div>${haus}${document.getElementById("rohug") ? `<button type="button" class="ny-hug" data-ny-hug aria-label="Spyrja Hugin" title="Huginn">${IC_HUG}</button>` : ""}</div>
       <div class="ny-bun" style="--n:${bun.length}">${bun.join("")}</div>
       <div class="ny-tveir">${bidur()}${dagskra()}</div>
       ${verkefniIGangi()}
