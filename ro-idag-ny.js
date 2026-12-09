@@ -150,7 +150,7 @@
   window.roIdagNy = function ({ kv, nafn, haus, eldri }) {
     const bun = [naest(), vikan(), pantanir()].filter(Boolean);
     return `<div class="ro-skjar ro-idag-s ny-idag">
-      <div class="ny-hd"><div><h1 class="ny-h1">${E(kv)}${nafn ? ", " + E(nafn) : ""}</h1><p>${E(DL[today.getDay()])} ${today.getDate()}. ${E(MNL[today.getMonth()])}</p></div><span class="ny-sp"></span>
+      <div class="ny-hd">${nafn ? `<span class="ny-mig" aria-hidden="true">${E(tr(() => STARFS().find(x => x.sk === ME())?.sk, "") || nafn.slice(0, 2).toUpperCase())}</span>` : ""}<div><h1 class="ny-h1"><span class="ny-kv">${E(kv)}${nafn ? ", " : ""}</span>${nafn ? E(nafn) : ""}</h1><p>${E(DL[today.getDay()])} ${today.getDate()}. ${E(MNL[today.getMonth()])}</p></div><span class="ny-sp"></span>
         <div class="ny-nuna">${tr(() => window.roNuna ? roNuna({ idag: 1 }) : "", "")}</div>${haus}${document.getElementById("rohug") ? `<button type="button" class="ny-hug" data-ny-hug aria-label="Spyrja Hugin" title="Huginn">${IC_HUG}</button>` : ""}</div>
       <div class="ny-bun" style="--n:${bun.length}">${bun.join("")}</div>
       <div class="ny-tveir">${bidur()}${dagskra()}</div>
