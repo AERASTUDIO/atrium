@@ -225,14 +225,19 @@ html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):has(body > #login:n
 /* Safari á iPhone (skjámynd Dags 9.12, 2.330.0): svæðin undir stöðustikunni og vafrastikunni fá aðeins grunnlit html, ekki myndina,
    svo norðurljósin enduðu í beinni línu. Myndin dofnar í grunnlitinn efst og neðst, svo engin skil sjáist – líka í heimaskjásappi, ef myndin skyldi enda ofar en skjárinn. */
   html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):has(body > #login:not([hidden])), html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):has(body > #splash) { --nyl-edge: #DFE0E8;
-    background-image: linear-gradient(180deg, var(--nyl-edge) 0, transparent 64px, transparent calc(100% - 64px), var(--nyl-edge) 100%), var(--nyl-bands), var(--nyl-base) !important; }
+    background-image: linear-gradient(180deg, var(--nyl-edge) 0, transparent 64px, transparent 82%, var(--nyl-edge) 97%), var(--nyl-bands), var(--nyl-base) !important; } /* neðstu ~15 % dofna alveg í grunnlitinn: þá sést engin lína hvar sem iOS klippir (Dagur 9.12 kl. 18:16) */
   html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f)[data-theme="dark"]:has(body > #login:not([hidden])), html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f)[data-theme="dark"]:has(body > #splash) { --nyl-edge: #08070D; }
   /* Safari 26 (iPhone, ekki heimaskjásapp) litar stöðustikuna og vafrastikuna eftir body og föstu lagi við brúnina, ekki theme-color.
      body var gegnsætt → Safari notaði sjálfgefinn lit kerfisútlitsins (ljósgrár í ljósu kerfisútliti, skjámynd Dags 9.12 kl. 17:48).
      (ro-n3.css gerir body gegnsætt með 8 :not – hér 9 + :has svo þetta vinni.) Aðeins utan heimaskjásapps (html.nyl-sa, sett í app.html – @media (display-mode) brást í iPhone-heimaskjásappi 9.12 kl. 18:05: #login fékk þá ógegnsæja myndina, sem klipptist 34 pt ofan við botninn). Því fá body og #login (fasta lagið) sama lit og brún myndarinnar; #login ber myndina sjálft. */
   html.ro.n3:not(.nyl-sa):not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):has(body > #login:not([hidden])) body, html.ro.n3:not(.nyl-sa):not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):has(body > #splash) body { background-color: var(--nyl-edge) !important; }
-  html.ro.n3:not(.nyl-sa):not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):has(body > #login:not([hidden])) body > #login:not(#nlg) { background: linear-gradient(180deg, var(--nyl-edge) 0, transparent 64px, transparent calc(100% - 64px), var(--nyl-edge) 100%), var(--nyl-bands), var(--nyl-base) !important;
-    background-color: var(--nyl-edge) !important; }
+  /* Safari 26 (9.12 kl. 18:15): fast lag sem snertir neðri brún (#login, position: fixed; inset: 0) lætur Safari mála gegnheila
+     stiku neðst í stað þess að sýna síðuna undir fljótandi vafrastikunni. Í vafra er #login því ekki fast heldur liggur efst í
+     skjalinu (absolute, hæð 100svh = sýnilega svæðið fyrir ofan stikuna), gegnsætt, og norðurljósin á html (100lvh) ná undir stikuna. */
+  html.ro.n3:not(.nyl-sa):not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):has(body > #login:not([hidden])) body > #login:not(#nlg) { position: absolute !important; top: 0 !important; left: 0 !important; right: auto !important; bottom: auto !important;
+    width: 100% !important; height: 100svh !important; background: transparent !important; }
+  html.ro.n3:not(.nyl-sa):not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):has(body > #login:not([hidden])), html.ro.n3:not(.nyl-sa):not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):has(body > #splash) {
+    background-image: linear-gradient(180deg, var(--nyl-edge) 0, transparent 64px, transparent 82%, var(--nyl-edge) 97%), var(--nyl-bands), var(--nyl-base) !important; }
 html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):has(body > #login:not([hidden])) body > :not(#login):not(#splash) { visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; } /* appið undir gegnsærri innskráningunni sést ekki */
 /* Merkið hoppaði í lok opnunar (upptaka Dags 9.12): (1) u4.css lét allan vinstri dálkinn (.nyl-art, með merkinu) renna 6 px upp
    og dofna inn á sama tíma og merki opnunarskjásins rann á sinn stað – það lenti því 6 px of neðarlega og stökk svo; (2) í síma var
@@ -787,3 +792,4 @@ html.ro.n3 .ny-mid-val [data-ny-midv="hug"] .ny-mv-ic > svg { visibility: hidden
 html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf):not(#nlg) body #login .nyl-hg small i { width: 18px; height: 18px; border-radius: 0; background: var(--ny-hrafn) center / contain no-repeat; box-shadow: none; }
 /* Efst í brautinni: Atrium-merkið (skuggamynd eins og favicon) í stað kúlu */
 html.ro.n3:not(#n3a):not(#n3b) .ro-side .ro-brand { width: 28px; height: 28px; border-radius: 0; background: var(--ny-atr) center / contain no-repeat; }
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-art .llogo { pointer-events: auto; -webkit-tap-highlight-color: transparent; } /* 5 smellir á merkið opna greiningu (n3Login) */

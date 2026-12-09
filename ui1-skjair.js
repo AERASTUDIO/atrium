@@ -1611,7 +1611,19 @@
       const tk = art.querySelector(innerWidth < 600 ? ".nyl-tk" : ".nyl-sp"); art.querySelectorAll(".nyl-x").forEach(e => e.classList.remove("nyl-x"));   // sími: stafli · spjaldtölva upprétt: spjöld
       if (!tk || innerWidth >= 900) return; const t = tk.getBoundingClientRect(), up = (art.querySelector(".nyl-co") || art.querySelector(".nyl-tag")).getBoundingClientRect().bottom, dn = f.getBoundingClientRect().top;
       if (t.top - up < 24 || dn - t.bottom < 24) tk.classList.add("nyl-x"); };
-    fit(); addEventListener("resize", fit); new MutationObserver(fit).observe(L, { attributes: true, attributeFilter: ["hidden"] }); };
+    fit(); addEventListener("resize", fit); new MutationObserver(fit).observe(L, { attributes: true, attributeFilter: ["hidden"] });
+    /* Greining (Dagur 9.12): ?diag, eða 5 smellir á Atrium-merkið (heimaskjásapp getur ekki bætt við ?diag), sýnir mælingar efst. */
+    const diag = () => { const v = u => { const e = document.createElement("div"); e.style.cssText = "position:fixed;top:0;left:-9px;width:1px;height:" + u + ";visibility:hidden"; document.body.append(e); const h = e.getBoundingClientRect().height; e.remove(); return Math.round(h); };
+      const sb = (() => { const e = document.createElement("div"); e.style.cssText = "position:fixed;bottom:0;height:env(safe-area-inset-bottom,0px);width:1px;visibility:hidden"; document.body.append(e); const h = e.getBoundingClientRect().height; e.remove(); return Math.round(h); })();
+      let sa = "?"; try { sa = matchMedia("(display-mode: standalone)").matches ? "já" : "nei"; } catch (e) {}
+      const r = [["útgáfa", typeof APP_VERSION !== "undefined" ? APP_VERSION : "?"], ["SW stýrir", navigator.serviceWorker && navigator.serviceWorker.controller ? "já" : "nei"],
+        ["innerHeight", innerHeight], ["outerHeight", outerHeight], ["screen", screen.width + "×" + screen.height], ["visualViewport", window.visualViewport ? Math.round(visualViewport.height) : "?"],
+        ["100lvh / svh / dvh", v("100lvh") + " / " + v("100svh") + " / " + v("100dvh")], ["safe-area bottom", sb], ["display-mode standalone", sa], ["navigator.standalone", String(navigator.standalone)],
+        ["nyl-sa", H.classList.contains("nyl-sa") ? "já" : "nei"], ["--nyl-sh", H.style.getPropertyValue("--nyl-sh") || "–"], ["þema", H.dataset.theme]];
+      let d = document.getElementById("nyl-diag"); if (!d) { d = document.createElement("pre"); d.id = "nyl-diag"; d.style.cssText = "position:absolute;z-index:99;top:calc(env(safe-area-inset-top,0px) + 6px);right:6px;margin:0;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.78);color:#fff;font:11px/1.45 ui-monospace,Menlo,monospace;pointer-events:auto;white-space:pre"; L.append(d); d.onclick = () => d.remove(); }
+      d.textContent = r.map(x => x[0] + ": " + x[1]).join("\n"); };
+    try { if (new URLSearchParams(location.search).has("diag")) setTimeout(diag, 600); } catch (e) {}
+    let nT = 0, nN = 0; lg && lg.addEventListener("click", () => { const t = Date.now(); nN = t - nT < 600 ? nN + 1 : 1; nT = t; if (nN >= 5) { nN = 0; diag(); } }); };
   n3Login(); document.addEventListener("DOMContentLoaded", n3Login);
 
   /* ---------- 2.192.0 (U4, áfangi 3): strjúkaðgerðir í síma ----------
