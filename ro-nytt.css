@@ -138,7 +138,7 @@ html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nl
   html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-tag { margin: clamp(48px, 17vh, 200px) 0 0 !important; font-size: 30px !important; }
   html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-co { margin-top: 18px; font-size: 13px; }
   html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-co .lco { height: 26px !important; max-height: 26px !important; }
-  html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form { top: auto; width: 100%; padding: 0 26px calc(env(safe-area-inset-bottom, 0px) + 14px); }
+  html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form { top: auto; width: 100%; padding: 0 26px calc(env(safe-area-inset-bottom, 0px) + var(--nyl-d, 0px) + 14px); } /* --nyl-d: glugginn styttri en skjárinn → formið helst innan hans */
   html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form > *, html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form .lval { max-width: none !important; }
   html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form .u4lh { font-size: 26px !important; }
 }
@@ -146,7 +146,7 @@ html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nl
   html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-tag { margin-top: 28px !important; font-size: 26px !important; }
 }
 /* iPhone (heimaskjásapp, 9.12.2026): innskráningin náði ekki niður að neðstu brún – 34 pt rönd í lit html sást undir henni.
-   Fasta lagið er styttra en skjárinn (iOS 26), þó innerHeight sé rétt. n3Login() setur hæð gluggans (innerHeight) í --nyl-h í uppréttu
+   Fasta lagið er styttra en skjárinn (iOS 26), þó innerHeight sé rétt. n3Login() setur hæð skjásins í --nyl-h í uppréttu
    heimaskjásappi og innskráningin er a.m.k. svo há. html fær auk þess grunnlit innskráningarinnar (sértækara en þokureglan
    aftar í skránni, sem annars vann – útgáfuþráðurinn benti á það), svo engin skil sjáist þó eitthvað vanti upp á. */
 html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login { bottom: auto !important; height: max(100%, var(--nyl-h, 0px)) !important; }
