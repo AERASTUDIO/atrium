@@ -1,7 +1,6 @@
 /* Nýtt útlit – sími (tillaga 9.12.2026, aðeins html.ro.n3): glóandi miðjuhnappur í neðri stiku.
-   Leið B (mælt): hnappurinn opnar lítið val – Huginn (ef virkur), Skanna (ef QR-eining er á), Skrá tíma (ef Tímar) og Nýtt.
-   Leið A: hnappurinn opnar Hugin beint; „+ Nýtt“ helst í haus. Ef Huginn er óvirkur verður hnappurinn „+ Nýtt“.
-   Val á leið: ?midja=A eða localStorage "ny-midja" = "A" | "B" (aðeins til samanburðar meðan tillagan er skoðuð). */
+   Hnappurinn opnar lítið val (Dagur valdi leið B 9.12.2026): Huginn (ef virkur), Skanna (ef QR-eining er á), Skrá tíma (ef Tímar) og Nýtt.
+   „+ Nýtt“ er því ekki í haus skjáa í síma. */
 (function () {
   const tr = (f, d) => { try { const v = f(); return v == null ? d : v; } catch (e) { return d; } };
   const E = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -12,17 +11,14 @@
     skanna: '<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M4 12h16"/>',
     timi: '<circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 1.5M10 3h4"/>'
   };
-  const leid = () => tr(() => new URLSearchParams(location.search).get("midja") || localStorage.getItem("ny-midja"), "") === "A" ? "A" : "B";
   const hugOn = () => !!document.getElementById("rohug") || tr(() => !!window.ORG?.claude && ON("claude") && !!window.USER && !(window.isVett && isVett()) && typeof window.claudeOpna === "function", false);
   const skannaOn = () => tr(() => window.qrIsOn && qrIsOn() && window.qrScan, false);
   const timarOn = () => tr(() => ON("timar"), false);
-  function merki() { document.documentElement.classList.toggle("ny-mid-a", leid() === "A"); document.documentElement.classList.toggle("ny-mid-b", leid() === "B"); }
+  function merki() { document.documentElement.classList.add("ny-mid-b"); }
 
   window.roMidja = () => {
     merki();
-    const A = leid() === "A", hug = hugOn();
-    const lbl = A ? (hug ? "Huginn" : "Nýtt") : "Aðgerðir";
-    return `<button type="button" class="ro-tab ny-mid${A && hug ? " ny-mid-hug" : ""}" data-ny-mid aria-label="${lbl}" aria-haspopup="${A ? "false" : "menu"}" aria-expanded="false"><span class="ny-mid-c">${SV(A && hug ? IC.hug : IC.plus, 26)}</span></button>`;
+    return `<button type="button" class="ro-tab ny-mid" data-ny-mid aria-label="Aðgerðir" aria-haspopup="menu" aria-expanded="false"><span class="ny-mid-c">${SV(IC.plus, 26)}</span></button>`;
   };
 
   function lokaVal() { document.querySelector(".ny-mid-val")?.remove(); document.querySelector("[data-ny-mid]")?.setAttribute("aria-expanded", "false"); document.body.classList.remove("ny-mid-opid"); }
@@ -55,7 +51,6 @@
     const b = e.target.closest?.("[data-ny-mid]");
     if (b) { e.preventDefault(); e.stopPropagation();
       if (document.querySelector(".ny-mid-val")) return lokaVal();
-      if (leid() === "A") return hugOn() ? opnaHugin() : smella({ "data-ro-t": "nytt" });
       return opnaVal(b); }
     if (document.querySelector(".ny-mid-val") && !e.target.closest(".ny-mid-val")) lokaVal();
     if (document.body.classList.contains("ny-hug-opid") && !e.target.closest("#rohug")) document.body.classList.remove("ny-hug-opid");

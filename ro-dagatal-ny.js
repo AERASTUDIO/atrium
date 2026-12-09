@@ -103,7 +103,7 @@
       ${tr(() => secOf("dagatal").tabs.some(x => x[0] === "pndag") && (!window.tabOn || tabOn("pndag")), false) ? `<button type="button" class="ny-dgp-n" data-act="tab:pndag">${IC_VK}<span>Verkdagatal</span></button>` : ""}
       ${folk}
       <div class="ny-dgp-h">Flokkar</div>${flokkar.map(([l, c]) => `<div class="ny-dgp-f"><i class="ny-dot${c ? "" : " ny-dot-sk"}" style="${c ? "--c:" + E(c) : ""}"></i><span>${E(l)}</span></div>`).join("")}
-      <span class="ny-sp"></span>${mini}</aside>`;
+      ${mini}</aside>`;
   }
 
   /* ---------- Grindin ---------- */
