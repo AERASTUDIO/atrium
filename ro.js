@@ -31,7 +31,8 @@
       .map(([l, ks]) => [l, ks.map(by).filter(Boolean)]).filter(([, xs]) => xs.length);
     const inni = new Set(hopar.flatMap(([, xs]) => xs.map(x => x.k)));
     const meira = SECS().filter(x => !inni.has(x.k) && x.k !== "meira" && !x.nobar);
-    const simi = ["heim", "timar", pn ? "pantanir" : "verkefni"].map(by).filter(Boolean);
+    // Nýtt útlit (n3, umferð 2 – símatillagan): Í dag · Dagatal · Pantanir · Tímar · Meira
+    const simi = (document.documentElement.classList.contains("n3") ? ["heim", "dagatal", pn ? "pantanir" : "verkefni", "timar"] : ["heim", "timar", pn ? "pantanir" : "verkefni"]).map(by).filter(Boolean);
     return { hopar, meira, simi };
   }
   // Virkur hluti: sá sem flipinn tilheyrir, eða sá sem opið atriði á heima í

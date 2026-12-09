@@ -116,6 +116,11 @@
     const sersn = `<button type="button" class="ro-btn ro-sersn" onclick="idagSersnida()" aria-label="Sérsníða Í dag" title="Sérsníða Í dag">${IC_SERSN}</button>`;
     // Röð og breidd notandans (Sérsníða) gilda (8.12.2026 – áður var breiddin hunsuð): ⅔ fer í breiða dálkinn, ⅓ í þann mjóa,
     // full breidd undir dálkunum – alltaf í röð notandans. Ró-einingar teiknast í Ró, aðrar í eldra útliti.
+    // Nýtt útlit (umferð 2, 8.12.2026): Í dag teiknað eftir tillögunni (ro-idag-ny.js). Einingar utan tillögunnar birtast fyrir neðan.
+    if (N3() && window.roIdagNy) {
+      const eldri = mods.filter(m => !RO.has(m[0])).map(([, h]) => `<div class="ro-eldra">${h}</div>`).join("");
+      return roIdagNy({ kv, nafn, haus: `${bell}${sersn}<button type="button" class="ro-btn ro-p" data-ro-t="nytt" aria-label="Nýtt">+ Nýtt</button>`, eldri });
+    }
     const n3 = N3(), TEIKNA = { bidur, dagurinn, vikan: n3 ? () => "" : vikan };   // N3: tölur Vikunnar eru í borðanum
     const nBm = () => new Set((window.__roBM || []).map(it => it.at || it.title)).size;   // sama talning og Bíður mín (ein lína á áfangastað)
     const html = ([k, h]) => RO.has(k) ? TEIKNA[k]() : `<div class="ro-eldra">${h}</div>`;
