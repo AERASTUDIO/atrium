@@ -48,7 +48,7 @@
       const tot = es.reduce((s, e) => s + (+e.timar || 0), 0); wTot += tot; if (di === tIso) idagH = tot;
       es.forEach(e => { const k = e.verkefniId || ""; verk.set(k, (verk.get(k) || 0) + (+e.timar || 0)); });
       const sug = (i > 4 && !helg ? [] : cal.get(di) || []).filter(it => it.t === "fund").filter(it => !es.some(e => api.skrad(e, it)));
-      if (di <= tIso) nSug += sug.length;
+      if (di <= tIso) nSug += sug.filter(it => !it.o?.date || new Date(it.o.date) <= new Date()).length;   // aðeins fundir sem eru hafnir
       return { x, di, es, sug, tot, helgi: i > 4, framtid: di > tIso, idag: di === tIso };
     });
     // Mánuðurinn til dagsins á móti vinnuskyldu (sama regla og ro-timar.js)
@@ -100,6 +100,9 @@
   }
   function sugRod(it, di) {
     const pid = it.o?.projectId || "", h = it.o?.end && it.o?.date ? Math.max(.5, Math.round((new Date(it.o.end) - new Date(it.o.date)) / 18e5) / 2) : 1, kl = it.o?.date ? A().HM(it.o.date) : "";
+    // Fundur sem er ekki hafinn: á dagskrá, daufur og án „Skrá“ (tillaga 9.12 – skráning eftir á, ekki fyrir fram)
+    const hafinn = it.o?.date ? new Date(it.o.date) <= new Date() : di <= iso(today);
+    if (!hafinn) return `<!--${rk(kl)}--><div class="ny-tmr ny-tmr-fram"><span class="ny-kl">${E(kl)}</span><span class="ny-tmr-t"><b>${E(it.title || "Fundur")}</b><small><i class="ny-dot" style="--c:var(--ny-k-fund)"></i>Fundur úr dagatali · á dagskrá</small></span><span class="ny-tmr-h"></span></div>`;
     return `<!--${rk(kl)}--><div class="ny-tmr ny-tmr-sug"><span class="ny-kl">${E(kl)}</span><span class="ny-tmr-t"><b>${E(it.title || "Fundur")}</b><small><i class="ny-dot" style="--c:var(--ny-k-fund)"></i>Fundur úr dagatali · ekki skráður</small></span>
       <span class="ny-tmr-h"><button type="button" class="ro-btn" data-ro-t="skra" data-d="${E(di)}" data-p="${E(pid)}" data-desc="${E(it.title || "")}"${it.o?.date && it.o?.end ? ` data-fra="${E(A().HM(it.o.date))}" data-til="${E(A().HM(it.o.end))}"` : ""} aria-label="Skrá ${H(h)} klst. – ${E(it.title || "Fundur")}">Skrá ${H(h)} klst.</button></span></div>`;
   }
