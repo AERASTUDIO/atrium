@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Býr til app-tákn Atrium (frá 9.12.2026, „C · Frost“ í nýja útlitinu): grafít Atrium-merkið á ljósri norðurljósaþoku
-(sömu litir og ljósa útlitið í ro-nytt.css). Sama tákn í öllum öppum (Dagur 9.12.2026: „frost á öllum öppum“), án merkis fyrirtækis.
+"""Býr til app-tákn Atrium (frá 9.12.2026 kl. 17:30, „E · Hvítt“; tók við af „C · Frost“ sama dag): lítil grafít skuggamynd
+Atrium-merkisins á hvítum fleti, mikið loft, engir litir. Sama tákn í öllum öppum, án merkis fyrirtækis.
+Skráarheitin atrium-frost-* héldust frá C · Frost svo engar vísanir þyrfti að breyta (app.html, manifest, uppsetningar.py).
 
   python3 tools/takn.py      -> icons/atrium-frost.svg, atrium-frost-maskable.svg, atrium-frost-favicon.svg og <m>/takn(-maskable).svg
   node tools/takn-png.js     -> PNG úr SVG (Playwright): icons/atrium-frost-192/512/maskable-512/apple-touch.png og
@@ -42,13 +43,24 @@ def merki(s):
   o = (1 - s) / 2 * 100; l, m, d = LITIR
   f = "".join(f'<polygon points="{a}" fill="{l}"/><polygon points="{b}" fill="{m}"/><polygon points="{c}" fill="{d}"/>' for a, b, c in FLETIR)
   return f'<g transform="translate({o:.2f} {o:.2f}) scale({s})">{f}</g>'
+HVITT = '<linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#ECECF2"/></linearGradient>'
+def skuggamynd(s, lit="#1C1B26"):
+  o = (1 - s) / 2 * 100
+  return f'<g transform="translate({o:.2f} {o:.2f}) scale({s})">' + "".join(f'<polygon points="{p}" fill="{lit}"/>' for p in SKUGGAMYND) + "</g>"
 def svg(t, mask):
+  # E · Hvítt; maskable: merkið vel innan miðjuhrings (r = 40%) svo Android klippi það ekki
+  return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512"><defs>{HVITT}</defs>'
+          f'<rect width="100" height="100" fill="url(#w)"/>{skuggamynd(.42 if mask else .46)}</svg>')
+def favicon():
+  return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">'
+          f'<rect width="100" height="100" rx="22" fill="#F6F6F9"/>{skuggamynd(.62)}</svg>')
+def svg_frost(t, mask):
   # maskable: merkið innan miðjuhrings (r = 40%) svo Android klippi það ekki
   s = .54 if mask else .66; k = .54 / .66 if mask else 1
   logo = nest(t["merki"], round(t["b"] * k, 2)) if t else ""
   return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512"><defs>{THOKA}</defs>'
           f'{grunnur()}{merki(s)}{logo}</svg>')
-def favicon():
+def favicon_frost():
   s = .64; o = (1 - s) / 2 * 100
   f = "".join(f'<polygon points="{p}" fill="{LITIR[0]}"/>' for p in SKUGGAMYND)
   return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100"><defs>{THOKA}</defs>'
