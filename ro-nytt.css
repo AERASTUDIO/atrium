@@ -230,7 +230,7 @@ html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):has(body > #login:n
   /* Safari 26 (iPhone, ekki heimaskjásapp) litar stöðustikuna og vafrastikuna eftir body og föstu lagi við brúnina, ekki theme-color.
      body var gegnsætt → Safari notaði sjálfgefinn lit kerfisútlitsins (ljósgrár í ljósu kerfisútliti, skjámynd Dags 9.12 kl. 17:48).
      (ro-n3.css gerir body gegnsætt með 8 :not – hér 9 + :has svo þetta vinni.) Aðeins utan heimaskjásapps (html.nyl-sa, sett í app.html – @media (display-mode) brást í iPhone-heimaskjásappi 9.12 kl. 18:05: #login fékk þá ógegnsæja myndina, sem klipptist 34 pt ofan við botninn). Því fá body og #login (fasta lagið) sama lit og brún myndarinnar; #login ber myndina sjálft. */
-  html.ro.n3:not(.nyl-sa):not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):has(body > #login:not([hidden])) body, html.ro.n3:not(.nyl-sa):not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):has(body > #splash) body { background-color: var(--nyl-edge) !important; }
+  /* body-litur tekinn út 9.12 kl. 20:10: body þekur allan skjáinn og faldi norðurljósin á html í Safari. Safari tekur þá lit html (rétt þema frá fyrstu teikningu). */
   /* Safari 26 (9.12 kl. 18:15): fast lag sem snertir neðri brún (#login, position: fixed; inset: 0) lætur Safari mála gegnheila
      stiku neðst í stað þess að sýna síðuna undir fljótandi vafrastikunni. Í vafra er #login því ekki fast heldur liggur efst í
      skjalinu (absolute, hæð 100svh = sýnilega svæðið fyrir ofan stikuna), gegnsætt, og norðurljósin á html (100lvh) ná undir stikuna. */
