@@ -569,3 +569,9 @@ html.ro.n3[data-theme="dark"]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) {
   background-color: #110F1B !important;
   background-image: radial-gradient(60% 55% at 18% 0%, rgba(120, 70, 200, .36), transparent 70%), radial-gradient(45% 50% at 92% 8%, rgba(40, 110, 200, .28), transparent 70%) !important;
 }
+
+/* Dagur 9.12.2026: skjárinn nær óslitið upp undir stöðustikuna (eins og iPhone-öpp). Áður var bilið (safe area) padding á html,
+   svo efsti hlutinn var sér rönd. Nú er html án bils og efnið (body) dregið niður; þokan á body::before (fast lag, inset 0) nær alla leið upp. */
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d) { padding-top: 0 !important; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body { padding-top: env(safe-area-inset-top, 0px) !important; }
+@media (min-width: 1024px) { html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body { padding-top: 0 !important; } }
