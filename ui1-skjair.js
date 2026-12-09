@@ -1583,6 +1583,11 @@
       <div class="nyl-k"><small>Pantanir í dag</small><p class="nyl-ev" style="--c:#519160"><b>Búnaður</b><span>afhent 14:00</span></p><p class="nyl-ev" style="--c:#AB723C"><b>Svið</b><span>sótt 16:30</span></p></div>
       <div class="nyl-k"><small>Bíður mín</small><em>4</em><span>2 tilboð · 2 erindi</span></div>${window.ORG && ORG.claude ? `
       <div class="nyl-k nyl-hg"><small><i></i>Huginn</small><p class="nyl-q">Hvað fer út á morgun?</p><p class="nyl-a">Þrjár pantanir: Búnaður, Svið og Ljós. Allar staðfestar.</p></div>` : ""}</div>`);
+    /* Sími: tilkynningastafli í stað spjaldanna (Dagur 9.12.2026 kl. 16:20) – fremsta tilkynningin og tvær á bak við, eins og á lásskjá. */
+    const nm = (lg && lg.querySelector(".lmark")) ? lg.querySelector(".lmark").outerHTML.replace('class="lmark"', 'class="nyl-nim"').replace(/ role="img" aria-label="[^"]*"/, "") : "";
+    art.querySelector(".nyl-tag").insertAdjacentHTML("beforebegin", `<div class="nyl-tk" aria-hidden="true">
+      <div class="nyl-nt"><span class="nyl-ni">${nm}</span><div><p><b>Atrium</b><span>núna</span></p><b>Ný pöntun frá viðskiptavini</b><span>Búnaður og svið · afhending fös. 14:00</span></div></div>
+      <div class="nyl-nt"></div><div class="nyl-nt"></div></div>`);
     if (lco && lco.getAttribute("src") && co && co !== "Atrium") { const c = document.createElement("div"); c.className = "nyl-co"; c.append(lco); c.insertAdjacentHTML("beforeend", `<span>Vinnusvæði ${E(co)}</span>`); art.append(c); }
     else if (lco) lco.hidden = true;
     const f = document.createElement("div"); f.className = "nyl-form";
@@ -1599,7 +1604,12 @@
        Hér er aðeins mælt hve mikið vantar upp á (skjárinn − innerHeight → --nyl-d), svo neðra bil formsins tvöfaldist ekki:
        heimastikan er þá þegar fyrir neðan innskráninguna. Aðeins í uppréttu heimaskjásappi. */
     const gap = () => { let d = 0; try { if ((navigator.standalone || matchMedia("(display-mode: standalone)").matches) && innerHeight > innerWidth) d = Math.max(0, Math.min(80, Math.max(screen.height, screen.width) - innerHeight)); } catch (e) {} L.style.setProperty("--nyl-d", d + "px"); };
-    gap(); addEventListener("resize", gap); };
+    gap(); addEventListener("resize", gap);
+    /* Sími: hæð formsins → --nyl-fh (staflinn miðjast í auða svæðinu ofan við það); staflinn falinn ef hann kemst ekki fyrir með 24 px bili. */
+    const tk = art.querySelector(".nyl-tk"), fit = () => { if (!tk || L.hidden) return; L.style.setProperty("--nyl-fh", (innerWidth < 900 ? f.offsetHeight : 0) + "px"); tk.classList.remove("nyl-x");
+      if (innerWidth >= 900) return; const t = tk.getBoundingClientRect(), up = (art.querySelector(".nyl-co") || art.querySelector(".nyl-tag")).getBoundingClientRect().bottom, dn = f.getBoundingClientRect().top;
+      if (t.top - up < 24 || dn - t.bottom < 24) tk.classList.add("nyl-x"); };
+    fit(); addEventListener("resize", fit); new MutationObserver(fit).observe(L, { attributes: true, attributeFilter: ["hidden"] }); };
   n3Login(); document.addEventListener("DOMContentLoaded", n3Login);
 
   /* ---------- 2.192.0 (U4, áfangi 3): strjúkaðgerðir í síma ----------
