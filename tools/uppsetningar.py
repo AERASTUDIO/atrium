@@ -43,8 +43,10 @@ def smida(m, src, ver=None):
     rep('<link rel="manifest" href="manifest.webmanifest?v=3">', f'<link rel="manifest" href="{m}/manifest.webmanifest">')
     # App-tákn uppsetningarinnar (tools/takn.py; frá 2.39.0 vírrammi með hálftóni, ?v=2 svo tækin sæki nýja táknið)
     if os.path.exists(os.path.join(ROT, m, "apple-touch-icon.png")):
-        rep('<link rel="icon" type="image/png" href="icons/atrium-icon-192.png">', f'<link rel="icon" type="image/png" href="{m}/icon-192.png?v=2">')
-        rep('<link rel="apple-touch-icon" href="icons/atrium-apple-touch-icon.png">', f'<link rel="apple-touch-icon" href="{m}/apple-touch-icon.png?v=2">')
+        # 9.12.2026: Atrium-táknið heitir atrium-frost-* í app.html frá nýja tákninu (C · Frost); eldri útgáfur nota atrium-icon-*
+        nytt = 'href="icons/atrium-frost-192.png"' in h
+        rep('<link rel="icon" type="image/png" href="icons/' + ('atrium-frost-192.png' if nytt else 'atrium-icon-192.png') + '">', f'<link rel="icon" type="image/png" href="{m}/icon-192.png?v=2">')
+        rep('<link rel="apple-touch-icon" href="icons/' + ('atrium-frost-apple-touch.png' if nytt else 'atrium-apple-touch-icon.png') + '">', f'<link rel="apple-touch-icon" href="{m}/apple-touch-icon.png?v=2">')
     # 9.12.2026: nýja útlitið (ORG.n3 = "alltaf") nær undir stöðustikuna í heimaskjásappi. iOS les apple-mobile-web-app-status-bar-style úr
     # HTML-inu sjálfu (ekki eftir breytingu í JS), svo gildið er sett hér fyrir þær uppsetningar.
     fy = os.path.join(ROT, m, "fyrirtaeki.js")
