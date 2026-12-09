@@ -1,24 +1,20 @@
 #!/usr/bin/env python3
-"""Býr til app-tákn Atrium og hverrar uppsetningar (frá 9.12.2026, tillaga „C · Frost“ í nýja útlitinu):
-grafít Atrium-merkið á ljósri norðurljósaþoku (sömu litir og ljósa útlitið í ro-nytt.css) og merki fyrirtækisins í miðjunni (í „atríuminu“).
+"""Býr til app-tákn Atrium (frá 9.12.2026, „C · Frost“ í nýja útlitinu): grafít Atrium-merkið á ljósri norðurljósaþoku
+(sömu litir og ljósa útlitið í ro-nytt.css). Sama tákn í öllum öppum (Dagur 9.12.2026: „frost á öllum öppum“), án merkis fyrirtækis.
 
-  python3 tools/takn.py              -> Atrium-táknið (dev): icons/atrium-frost.svg, atrium-frost-maskable.svg, atrium-frost-favicon.svg
-  python3 tools/takn.py aera sonik   -> líka <m>/takn.svg og <m>/takn-maskable.svg fyrir þessar uppsetningar
-  node tools/takn-png.js [aera sonik] -> PNG úr SVG (Playwright): icons/atrium-frost-192/512/maskable-512/apple-touch.png
-                                        og <m>/icon-192, icon-512, icon-maskable-512, apple-touch-icon fyrir uppsetningarnar sem eru nefndar
+  python3 tools/takn.py      -> icons/atrium-frost.svg, atrium-frost-maskable.svg, atrium-frost-favicon.svg og <m>/takn(-maskable).svg
+  node tools/takn-png.js     -> PNG úr SVG (Playwright): icons/atrium-frost-192/512/maskable-512/apple-touch.png og
+                                <m>/icon-192, icon-512, icon-maskable-512, apple-touch-icon fyrir hverja uppsetningu í UPPS
 
-Ný skráarheiti Atrium-táknsins (atrium-frost-*) eru aðeins í app.html og dev/manifest.webmanifest, svo dev fær nýja táknið strax
-en festar uppsetningar (ut/<útgáfa>/app.html) halda gamla tákninu þar til þær fá nýja útgáfu.
-Tákn uppsetninganna (<m>/icon-*.png) eru ekki fest við útgáfu: keyrðu takn.py/takn-png.js með þeim aðeins þegar nýja útlitið
-fer á þær (sama útgáfa), hækkaðu ?v= á táknum í uppsetningar.py og <m>/manifest.webmanifest, og minntu iPhone-notendur á að setja appið upp aftur. party.is er ekki í TAKN fyrr en Dagur segir til.
-Favicon notar einfaldaða skuggamynd merkisins (brotin verða skörð), því brotin sjást ekki í 16 px."""
+Tákn uppsetninganna (<m>/icon-*.png) og manifest eru ekki fest við útgáfu, svo nýtt tákn birtist strax í öllum öppum.
+tools/uppsetningar.py vísar líka favicon og Atrium-táknum allra uppsetninga á atrium-frost-* (líka festra).
+iPhone geymir gamla táknið: setja þarf appið upp aftur á heimaskjá til að fá nýja táknið.
+Favicon notar einfaldaða skuggamynd merkisins (brotin verða skörð), því brotin sjást ekki í 16 px.
+Til að setja merki fyrirtækis í miðjuna síðar: svg({"merki": "<m>/merki-ljos.svg", "b": 20}, ...)."""
 import os, re, base64
 ROT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # merki: útgáfa fyrir ljósan grunn; b: breidd merkis í % af tákninu
-TAKN = {
-  "aera":  {"merki": "icons/merki-ljos.svg", "b": 19},
-  "sonik": {"merki": "sonik/merki-ljos.svg", "b": 23},
-}
+UPPS = ["aera", "sonik", "party"]  # uppsetningar með eigin <m>/icon-*.png
 # Fletir Atrium-merkisins (0–100) og litur hvers flatar: ytri flötur, innri flötur, brot
 FLETIR = [("0,0 72,0 58,14 0,14","0,14 58,14 72,28 0,28","72,0 72,28 58,14"),
   ("100,0 100,72 86,58 86,0","86,0 86,58 72,72 72,0","100,72 72,72 86,58"),
@@ -58,8 +54,7 @@ def favicon():
   return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100"><defs>{THOKA}</defs>'
           f'{grunnur(22)}<g transform="translate({o:.2f} {o:.2f}) scale({s})">{f}</g></svg>')
 def skrifa(p, s): open(os.path.join(ROT, p), "w", encoding="utf-8").write(s)
-import sys
-for m in sys.argv[1:]:
-  t = TAKN[m]; skrifa(f"{m}/takn.svg", svg(t, False)); skrifa(f"{m}/takn-maskable.svg", svg(t, True)); print("Tákn:", m)
+for m in UPPS:
+  skrifa(f"{m}/takn.svg", svg(None, False)); skrifa(f"{m}/takn-maskable.svg", svg(None, True)); print("Tákn:", m)
 skrifa("icons/atrium-frost.svg", svg(None, False)); skrifa("icons/atrium-frost-maskable.svg", svg(None, True))
 skrifa("icons/atrium-frost-favicon.svg", favicon()); print("Tákn: Atrium (icons/atrium-frost*) og favicon")
