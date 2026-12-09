@@ -557,3 +557,15 @@ html.ro.n3 .ny-dgp .ny-mini { margin-top: 18px; }
   html.ro.n3 .ny-dgs .ny-ev-sk :is(b, small, span) { color: var(--ro-ink2) !important; }
   html.ro.n3 .ny-dgs .ny-ev-sk b { font-weight: 400; }
 }
+
+/* Safari á iPhone (9.12.2026): svæðið undir stöðustikunni tekur lit html-bakgrunnsins, sem var næstum svartur (#0A0A0F).
+   html fær nú efsta tón þokunnar (sama og theme-color í app-grunnur.js) og sömu þoku, svo efsti hlutinn rennur saman við appið. */
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d) {
+  background-color: #E2E0EE !important;
+  background-image: radial-gradient(60% 55% at 18% 0%, rgba(185, 165, 255, .55), transparent 70%), radial-gradient(45% 50% at 92% 8%, rgba(150, 200, 255, .5), transparent 70%) !important;
+  background-repeat: no-repeat !important;
+}
+html.ro.n3[data-theme="dark"]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) {
+  background-color: #110F1B !important;
+  background-image: radial-gradient(60% 55% at 18% 0%, rgba(120, 70, 200, .36), transparent 70%), radial-gradient(45% 50% at 92% 8%, rgba(40, 110, 200, .28), transparent 70%) !important;
+}
