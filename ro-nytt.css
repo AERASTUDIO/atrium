@@ -743,3 +743,25 @@ html.ro.n3[data-theme="dark"]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) {
 html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d) { padding-top: 0 !important; }
 html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body { padding-top: env(safe-area-inset-top, 0px) !important; }
 @media (min-width: 1024px) { html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body { padding-top: 0 !important; } }
+
+/* ---------- Huginn sem hrafn og Atrium-merki í brautinni (Dagur 9.12.2026: „huginn má fá Hrafn“, kúlan víkur) ----------
+   Hrafninn er teiknaður úr skáflötum í sömu þremur grafíttónum og Atrium-merkið (C · Frost). Hann kemur í stað glóandi kúlunnar
+   í Huginn-stikunni, haus („Spyrja Hugin“), vali miðjuhnappsins í síma og sýnispjaldinu á innskráningu. Engin litbrigði eða glói. */
+html.ro.n3 { --ny-hrafn: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpolygon points=%223,21 5,10 9,5.5 14,4.5 17.5,7.5 12,9%22 fill=%22%234A4A5C%22/%3E%3Cpolygon points=%223,21 5,10 12,9 17,12 14,14.5 15,17 13,17.5 13.5,21%22 fill=%22%231C1B26%22/%3E%3Cpolygon points=%2217.5,7.5 23.5,11 17,12 12,9%22 fill=%22%231C1B26%22/%3E%3Cpolygon points=%2217,12 12,9 14,14.5%22 fill=%22%238C8CA3%22/%3E%3Ccircle cx=%2213.3%22 cy=%227.6%22 r=%22.9%22 fill=%22%23FFFFFF%22/%3E%3C/svg%3E"); --ny-hrafn-d: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpolygon points=%223,21 5,10 9,5.5 14,4.5 17.5,7.5 12,9%22 fill=%22%23B5B4C8%22/%3E%3Cpolygon points=%223,21 5,10 12,9 17,12 14,14.5 15,17 13,17.5 13.5,21%22 fill=%22%23ECEBF3%22/%3E%3Cpolygon points=%2217.5,7.5 23.5,11 17,12 12,9%22 fill=%22%23ECEBF3%22/%3E%3Cpolygon points=%2217,12 12,9 14,14.5%22 fill=%22%236E6D85%22/%3E%3Ccircle cx=%2213.3%22 cy=%227.6%22 r=%22.9%22 fill=%22%2315141C%22/%3E%3C/svg%3E"); --ny-atr: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cg fill=%22%231C1B26%22%3E%3Cpolygon points=%220,0 72,0 58,14 72,28 0,28%22/%3E%3Cpolygon points=%22100,0 100,72 86,58 72,72 72,0%22/%3E%3Cpolygon points=%22100,100 28,100 42,86 28,72 100,72%22/%3E%3Cpolygon points=%220,100 0,28 14,42 28,28 28,100%22/%3E%3C/g%3E%3C/svg%3E"); --ny-atr-d: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cg fill=%22%23ECEBF3%22%3E%3Cpolygon points=%220,0 72,0 58,14 72,28 0,28%22/%3E%3Cpolygon points=%22100,0 100,72 86,58 72,72 72,0%22/%3E%3Cpolygon points=%22100,100 28,100 42,86 28,72 100,72%22/%3E%3Cpolygon points=%220,100 0,28 14,42 28,28 28,100%22/%3E%3C/g%3E%3C/svg%3E"); }
+html.ro.n3[data-theme="dark"] { --ny-hrafn: var(--ny-hrafn-d); --ny-atr: var(--ny-atr-d); }
+/* Huginn-stikan */
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d) .ro-hug-ic { background: var(--ny-hrafn) center / 22px no-repeat, var(--ro-card); box-shadow: inset 0 0 0 1px rgba(127, 127, 140, .18); }
+html.ro.n3[data-theme="dark"]:not(#n3a):not(#n3b):not(#n3c):not(#n3d) .ro-hug-ic { background: var(--ny-hrafn) center / 22px no-repeat, rgba(255, 255, 255, .06); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d) .ro-hug-ic svg { opacity: 0 !important; }
+html.ro.n3:not(#n3a):not(#n3b) .ro-hug::before { display: none; }
+/* „Spyrja Hugin“ í haus: glerhringur í stað regnbogabrúnar */
+html.ro.n3:not(#n3a):not(#n3b) .ny-hug { border: 0; background: var(--ny-hrafn) center / 22px no-repeat, var(--ro-card); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 0 0 1px rgba(20, 20, 40, .08), 0 4px 10px -6px rgba(0, 0, 0, .2); }
+html.ro.n3[data-theme="dark"]:not(#n3a):not(#n3b) .ny-hug { background: var(--ny-hrafn) center / 22px no-repeat, rgba(255, 255, 255, .06); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 0 0 1px rgba(255, 255, 255, .07); }
+html.ro.n3 .ny-hug > svg { visibility: hidden; }
+/* Val miðjuhnappsins í síma (dökkt spjald í báðum útlitum) */
+html.ro.n3:not(#n3a):not(#n3b) .ny-mid-val [data-ny-midv="hug"] .ny-mv-ic { background: var(--ny-hrafn-d) center / 24px no-repeat, rgba(255, 255, 255, .08); box-shadow: none; }
+html.ro.n3 .ny-mid-val [data-ny-midv="hug"] .ny-mv-ic > svg { visibility: hidden; }
+/* Sýnispjald Hugins á innskráningu */
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf):not(#nlg) body #login .nyl-hg small i { width: 18px; height: 18px; border-radius: 0; background: var(--ny-hrafn) center / contain no-repeat; box-shadow: none; }
+/* Efst í brautinni: Atrium-merkið (skuggamynd eins og favicon) í stað kúlu */
+html.ro.n3:not(#n3a):not(#n3b) .ro-side .ro-brand { width: 28px; height: 28px; border-radius: 0; background: var(--ny-atr) center / contain no-repeat; }
