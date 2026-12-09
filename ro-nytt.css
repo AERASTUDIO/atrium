@@ -66,6 +66,95 @@ html.ro.n3 body::after {
   background-image: var(--n3-korn); background-size: 160px 160px;
 }
 
+/* ---------- Innskráning C2 · beint á bakgrunni (Dagur 9.12.2026) ----------
+   Engin spjöld eða gluggi: norðurljós eru allur bakgrunnurinn (ljós eða dökk eftir þema), Atrium-merkið efst til vinstri,
+   setning og merki fyrirtækisins neðst til vinstri, innskráningin beint á bakgrunninum hægra megin (í síma neðst).
+   Uppbyggingin (.nyl-art / .nyl-form) er sett saman í ui1-skjair.js (n3Login) úr sömu einingum og áður, svo firebase.js er óbreytt.
+   Hver uppsetning má lita norðurljósin í <m>/utlit.css með --nyl-bands. Gestahnappurinn er falinn (Dagur 9.12.2026: „til að byrja með“). */
+html.ro.n3 {
+  --nyl-base: linear-gradient(180deg, #E9E8F0, #DFE0E8);
+  --nyl-bands: radial-gradient(60% 16% at 34% 62%, rgba(79,163,255,.45), transparent 70%), radial-gradient(54% 14% at 44% 73%, rgba(155,92,255,.38), transparent 70%),
+    radial-gradient(50% 12% at 30% 83%, rgba(255,150,170,.35), transparent 70%), radial-gradient(40% 40% at 92% 96%, rgba(185,165,255,.45), transparent 72%),
+    radial-gradient(34% 30% at 90% 6%, rgba(150,200,255,.5), transparent 70%);
+  --nyl-ink: #14141C; --nyl-ink2: rgba(20, 20, 28, .64); --nyl-ink3: rgba(20, 20, 28, .5);
+}
+html.ro.n3[data-theme="dark"] {
+  --nyl-base: linear-gradient(180deg, #0B0A14, #08070D);
+  --nyl-bands: radial-gradient(60% 16% at 34% 62%, rgba(80,130,255,.6), transparent 70%), radial-gradient(54% 14% at 44% 73%, rgba(155,92,255,.55), transparent 70%),
+    radial-gradient(50% 12% at 30% 83%, rgba(200,80,150,.32), transparent 70%), radial-gradient(40% 40% at 92% 96%, rgba(120,90,255,.35), transparent 72%),
+    radial-gradient(34% 30% at 90% 6%, rgba(79,163,255,.22), transparent 70%);
+  --nyl-ink: #FFFFFF; --nyl-ink2: rgba(255, 255, 255, .68); --nyl-ink3: rgba(255, 255, 255, .5);
+}
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login { background: var(--nyl-bands), var(--nyl-base) !important; color: var(--nyl-ink) !important; padding: 0 !important; display: block !important; overflow: hidden !important; font-family: var(--ro-font) !important; }
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login[hidden] { display: none !important; }
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login::before { content: none !important; animation: none !important; }
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login::after { content: "" !important; position: absolute !important; inset: 0 !important; z-index: 0 !important; pointer-events: none !important; animation: none !important;
+  background: var(--n3-korn) !important; background-size: 160px !important; mix-blend-mode: overlay !important; opacity: .5 !important; }
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .login-in { position: absolute !important; inset: 0 !important; z-index: 1; width: auto !important; max-width: none !important; margin: 0 !important; padding: 0 !important; display: block !important;
+  background: transparent !important; box-shadow: none !important; border: 0 !important; border-radius: 0 !important; transform: none !important; text-align: left !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-art { box-sizing: border-box; max-width: none !important; position: absolute; inset: 0; display: flex; flex-direction: column; padding: 56px 64px; pointer-events: none; }
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-art .llogo { display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: flex-start !important; gap: 14px !important;
+  margin: 0 !important; position: static !important; transform: none !important; animation: none !important; }
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-art .lmark { width: 56px !important; height: 56px !important; }
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-art .lword { width: auto !important; height: 44px !important; }
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-tag { margin: auto 0 0 !important; max-width: 560px; font: 300 44px/1.1 var(--ro-font) !important; letter-spacing: -.035em; color: var(--nyl-ink) !important; }
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-tag b { font-weight: 500; }
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-co { margin-top: 28px; display: flex; align-items: center; gap: 12px; font: 400 14px/1 var(--ro-font); color: var(--nyl-ink2); }
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-co .lco { height: 30px !important; max-height: 30px !important; width: auto !important; max-width: 120px !important; margin: 0 !important; animation: none !important; object-fit: contain; }
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form { box-sizing: border-box; max-width: none !important; position: absolute; top: 0; right: 0; bottom: 0; width: 40%; display: flex; flex-direction: column; justify-content: center; padding: 0 clamp(48px, 7vw, 120px) 0 20px; }
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form > * { max-width: 380px; width: 100%; }
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form .u4lh { margin: 0 !important; font: 500 30px/1.15 var(--ro-font) !important; letter-spacing: -.025em; color: var(--nyl-ink) !important; }
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form > p { margin: 10px 0 0 !important; font: 400 15px/1.45 var(--ro-font) !important; color: var(--nyl-ink2) !important; animation: none !important; }
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form .lval { display: flex !important; flex-direction: column !important; width: 100% !important; max-width: 380px !important; margin: 34px 0 0 !important; gap: 12px !important; align-self: auto !important; }
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form .lval .lopt { animation: none !important; }
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form .lval .lopt.pri { display: flex !important; align-items: center; justify-content: center; gap: 12px; width: 100% !important; min-height: 52px !important; padding: 0 20px !important;
+  border: 0 !important; border-radius: 999px !important; background: var(--ny-gl) !important; color: #FFFFFF !important; font: 600 15.5px/1 var(--ro-font) !important; letter-spacing: -.01em;
+  box-shadow: var(--ny-glow), inset 0 1px 0 rgba(255, 255, 255, .35) !important; opacity: 1 !important; transition: transform .16s, filter .16s; }
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form .lval .lopt.pri:hover { filter: brightness(1.08); }
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form .lval .lopt.pri:active { transform: scale(.97); }
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form .lval .lopt.pri:focus-visible { outline: none; box-shadow: var(--ny-glow), 0 0 0 3px rgba(106, 107, 255, .45) !important; }
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form .lval .lopt.pri .nyl-ms { flex: none; width: 22px; height: 22px; border-radius: 6px; background: rgba(255, 255, 255, .95); display: grid; place-items: center; }
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form .lval .lopt.pri .nyl-ms svg { width: 13px; height: 13px; }
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form .lval .lopt:not(.pri) { display: none !important; }
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form .u4lf { display: block; margin: 22px 0 0 !important; font: 400 12.5px/1.5 var(--ro-font) !important; color: var(--nyl-ink3) !important; text-align: left !important; }
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form #login-msg { margin-top: 12px; font: 500 13.5px/1.4 var(--ro-font); color: #F4938E !important; text-align: left; }
+html.ro.n3[data-theme="light"][data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form #login-msg { color: #B13E36 !important; }
+/* Ljóst: dekkri útgáfa Atrium-táknsins (sömu litir og icons/atrium-merki-ljos.svg), annars hverfa ljósu fletirnir */
+html.ro.n3[data-theme="light"] #login .lmark polygon:nth-child(3n+1), html.ro.n3[data-theme="light"] #splash .lmark polygon:nth-child(3n+1) { fill: #C9D1D9; }
+html.ro.n3[data-theme="light"] #login .lmark polygon:nth-child(3n+2), html.ro.n3[data-theme="light"] #splash .lmark polygon:nth-child(3n+2) { fill: #7C8896; }
+html.ro.n3[data-theme="light"] #login .lmark polygon:nth-child(3n), html.ro.n3[data-theme="light"] #splash .lmark polygon:nth-child(3n) { fill: #2F3742; }
+/* Setning, merki fyrirtækisins og innskráning dofna inn eftir að merkið hefur runnið af opnunarskjánum á sinn stað (einu sinni á dag – leyfð hreyfing) */
+@keyframes nylInn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login:not([hidden]) .nyl-tag, html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login:not([hidden]) .nyl-co, html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login:not([hidden]) .nyl-form { animation: nylInn .4s cubic-bezier(.23, 1, .32, 1) .25s both; }
+@media (prefers-reduced-motion: reduce) { html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-tag, html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-co, html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form { animation: none !important; } }
+/* Sími og mjór skjár: einn dálkur – merki efst, setning, innskráning neðst innan seilingar þumals; nær upp undir stöðustiku */
+@media (max-width: 899px) {
+  html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-art { padding: calc(env(safe-area-inset-top, 0px) + 22px) 28px 0; }
+  html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-art .lmark { width: 44px !important; height: 44px !important; }
+  html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-art .lword { height: 34px !important; }
+  html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-tag { margin: clamp(48px, 17vh, 200px) 0 0 !important; font-size: 30px !important; }
+  html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-co { margin-top: 18px; font-size: 13px; }
+  html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-co .lco { height: 26px !important; max-height: 26px !important; }
+  html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form { top: auto; width: 100%; padding: 0 26px calc(env(safe-area-inset-bottom, 0px) + 30px); }
+  html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form > *, html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form .lval { max-width: none !important; }
+  html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form .u4lh { font-size: 26px !important; }
+}
+@media (max-width: 899px) and (max-height: 700px) {
+  html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-tag { margin-top: 28px !important; font-size: 26px !important; }
+}
+/* Opnunarskjár: sami bakgrunnur, aðeins Atrium-merkið í miðju. Það rennur upp í hornið (app.html: end()) og setningin og innskráningin dofna inn. */
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) #splash { background: var(--nyl-bands), var(--nyl-base) !important; }
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) #splash .spl-in { flex-direction: row !important; gap: 24px !important; }
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) #splash .spl-in .lmark { width: 96px !important; height: 96px !important; }
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) #splash .spl-in .lword { width: auto !important; height: 75px !important; }
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) #splash .spl-sep, html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) #splash .spl-co { display: none !important; }
+html.ro.n3[data-theme="light"][data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) #splash .spl-in .lword { content: url("icons/atrium-ordmerki-ljos.svg"); }
+@media (max-width: 520px) {
+  html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) #splash .spl-in { gap: 14px !important; }
+  html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) #splash .spl-in .lmark { width: 68px !important; height: 68px !important; }
+  html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) #splash .spl-in .lword { height: 53px !important; }
+}
+
 /* ---------- Stika: fljótandi glerbraut í fullri hæð ---------- */
 @media (min-width: 1024px) {
   html.ro.n3:not(#n3a):not(#n3b) .ro-side {

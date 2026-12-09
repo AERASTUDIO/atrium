@@ -12,3 +12,15 @@
 
 /* 2.141.0: áherslu- og stöðulitir fyrirtækisins inni í appinu fjarlægðir – U2d gildir. */
 #splash{background:#0C2127!important; --spl-bg:#0C2127} /* --spl-bg: Ró notar hann á opnunarskjá (ro.css) */
+
+/* 9.12.2026: nýja útlitið (N3) – norðurljós innskráningar og opnunarskjás í litum Sonik (teal og berjalitur), sjá „Innskráning C2“ í ro-nytt.css */
+html.ro.n3:not(#nla) {
+  --nyl-bands: radial-gradient(60% 16% at 34% 62%, rgba(60,170,200,.42), transparent 70%), radial-gradient(54% 14% at 44% 73%, rgba(42,114,137,.42), transparent 70%),
+    radial-gradient(50% 12% at 30% 83%, rgba(178,89,125,.30), transparent 70%), radial-gradient(40% 40% at 92% 96%, rgba(126,208,228,.4), transparent 72%),
+    radial-gradient(34% 30% at 90% 6%, rgba(150,200,255,.45), transparent 70%);
+}
+html.ro.n3[data-theme="dark"]:not(#nla) {
+  --nyl-bands: radial-gradient(60% 16% at 34% 62%, rgba(60,170,200,.55), transparent 70%), radial-gradient(54% 14% at 44% 73%, rgba(42,114,137,.75), transparent 70%),
+    radial-gradient(50% 12% at 30% 83%, rgba(178,89,125,.42), transparent 70%), radial-gradient(40% 40% at 92% 96%, rgba(42,114,137,.4), transparent 72%),
+    radial-gradient(34% 30% at 90% 6%, rgba(126,208,228,.16), transparent 70%);
+}

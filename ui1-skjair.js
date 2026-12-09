@@ -1563,6 +1563,31 @@
       Promise.all(im.map(i => i.decode ? i.decode().catch(() => {}) : Promise.resolve())).then(done); setTimeout(done, 1200); }
     L.querySelector(".lval")?.insertAdjacentHTML("afterend", `<small class="u4lf">Starfsfólk${co ? " " + E(co) : ""} notar vinnunetfangið sitt. Gestir nota netfangið sem þeim var boðið með.</small>`); };
   u4Login(); document.addEventListener("DOMContentLoaded", u4Login);
+  /* ---------- 9.12.2026: innskráning C2 í nýja útlitinu (html.ro.n3) – beint á bakgrunni, engin spjöld ----------
+     Sömu einingar og áður (#login-ms, #login-msg, merkin) eru færðar í tvo hluta: .nyl-art (merki, setning, fyrirtæki) og .nyl-form.
+     Gestahnappurinn er falinn (Dagur 9.12.2026: „til að byrja með“) en helst í DOM svo firebase.js sé óbreytt. Útlit: ro-nytt.css. */
+  const n3Login = () => { const L = document.getElementById("login"), H = document.documentElement;
+    if (!L || L.dataset.nyl || !L.dataset.u4 || !H.classList.contains("n3")) return; L.dataset.nyl = "1";
+    const In = L.querySelector(".login-in"), co = window.ORG?.nafn || "", lg = L.querySelector(".llogo"), lco = document.getElementById("login-colog"),
+      h1 = L.querySelector(".u4lh"), p = L.querySelector(".login-in > p"), lval = L.querySelector(".lval"), lf = L.querySelector(".u4lf"), msg = document.getElementById("login-msg"),
+      ms = document.getElementById("login-ms"), g = document.getElementById("login-gestur");
+    if (!In || !lval) return;
+    const art = document.createElement("div"); art.className = "nyl-art";
+    if (lg) art.append(lg);
+    art.insertAdjacentHTML("beforeend", `<p class="nyl-tag">Verkefni, tímar og pantanir <b>á&nbsp;einum&nbsp;stað.</b></p>`);
+    if (lco && lco.getAttribute("src") && co && co !== "Atrium") { const c = document.createElement("div"); c.className = "nyl-co"; c.append(lco); c.insertAdjacentHTML("beforeend", `<span>Vinnusvæði ${E(co)}</span>`); art.append(c); }
+    else if (lco) lco.hidden = true;
+    const f = document.createElement("div"); f.className = "nyl-form";
+    if (h1) { h1.textContent = "Skráðu þig inn"; f.append(h1); }
+    if (p) { p.textContent = co && co !== "Atrium" ? `Með vinnuaðgangi ${co} hjá Microsoft.` : "Með vinnuaðganginum þínum hjá Microsoft."; f.append(p); }
+    f.append(lval);
+    if (lf) { lf.textContent = co && co !== "Atrium" ? `Notaðu vinnunetfangið þitt hjá ${co}.` : "Notaðu vinnunetfangið þitt."; f.append(lf); }
+    if (msg) f.append(msg);
+    if (ms) ms.innerHTML = `<span class="nyl-ms" aria-hidden="true"><svg viewBox="0 0 21 21"><rect width="10" height="10" fill="#F25022"/><rect x="11" width="10" height="10" fill="#7FBA00"/><rect y="11" width="10" height="10" fill="#00A4EF"/><rect x="11" y="11" width="10" height="10" fill="#FFB900"/></svg></span>Skrá inn með Microsoft`;
+    if (g) g.hidden = true;
+    In.querySelector(".lpair")?.remove();   // tómur eftir að merkin voru færð
+    In.prepend(art); In.append(f); };
+  n3Login(); document.addEventListener("DOMContentLoaded", n3Login);
 
   /* ---------- 2.192.0 (U4, áfangi 3): strjúkaðgerðir í síma ----------
      Strokið til vinstri á línu sýnir aðgerðir hægra megin (eins og í iOS):
