@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Býr til app-tákn Atrium (frá 9.12.2026 kl. 17:30, „E · Hvítt“; tók við af „C · Frost“ sama dag): lítil grafít skuggamynd
 Atrium-merkisins á hvítum fleti, mikið loft, engir litir. Sama tákn í öllum öppum, án merkis fyrirtækis.
-Skráarheitin atrium-frost-* héldust frá C · Frost svo engar vísanir þyrfti að breyta (app.html, manifest, uppsetningar.py).
+Skráarheitin breytast þegar táknið breytist (C · Frost hét atrium-frost-*): sama slóð með nýju efni skilaði gamla tákninu
+úr skyndiminni þegar Dagur setti dev upp á Windows 9.12.2026. Uppsetningar: <m>/takn-*.png (gömlu <m>/icon-*.png eru uppfærð líka, sw.js SHELL vísar á þau).
 
-  python3 tools/takn.py      -> icons/atrium-frost.svg, atrium-frost-maskable.svg, atrium-frost-favicon.svg og <m>/takn(-maskable).svg
-  node tools/takn-png.js     -> PNG úr SVG (Playwright): icons/atrium-frost-192/512/maskable-512/apple-touch.png og
+  python3 tools/takn.py      -> icons/atrium-takn.svg, atrium-takn-maskable.svg, atrium-takn-favicon.svg og <m>/takn(-maskable).svg
+  node tools/takn-png.js     -> PNG úr SVG (Playwright): icons/atrium-takn-192/512/maskable-512/apple-touch.png og
                                 <m>/icon-192, icon-512, icon-maskable-512, apple-touch-icon fyrir hverja uppsetningu í UPPS
 
 Tákn uppsetninganna (<m>/icon-*.png) og manifest eru ekki fest við útgáfu, svo nýtt tákn birtist strax í öllum öppum.
-tools/uppsetningar.py vísar líka favicon og Atrium-táknum allra uppsetninga á atrium-frost-* (líka festra).
+tools/uppsetningar.py vísar líka favicon og Atrium-táknum allra uppsetninga á atrium-takn-* (líka festra).
 iPhone geymir gamla táknið: setja þarf appið upp aftur á heimaskjá til að fá nýja táknið.
 Favicon notar einfaldaða skuggamynd merkisins (brotin verða skörð), því brotin sjást ekki í 16 px.
 Til að setja merki fyrirtækis í miðjuna síðar: svg({"merki": "<m>/merki-ljos.svg", "b": 20}, ...)."""
@@ -68,5 +69,5 @@ def favicon_frost():
 def skrifa(p, s): open(os.path.join(ROT, p), "w", encoding="utf-8").write(s)
 for m in UPPS:
   skrifa(f"{m}/takn.svg", svg(None, False)); skrifa(f"{m}/takn-maskable.svg", svg(None, True)); print("Tákn:", m)
-skrifa("icons/atrium-frost.svg", svg(None, False)); skrifa("icons/atrium-frost-maskable.svg", svg(None, True))
-skrifa("icons/atrium-frost-favicon.svg", favicon()); print("Tákn: Atrium (icons/atrium-frost*) og favicon")
+skrifa("icons/atrium-takn.svg", svg(None, False)); skrifa("icons/atrium-takn-maskable.svg", svg(None, True))
+skrifa("icons/atrium-takn-favicon.svg", favicon()); print("Tákn: Atrium (icons/atrium-takn*) og favicon")
