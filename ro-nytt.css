@@ -138,19 +138,27 @@ html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nl
   html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-tag { margin: clamp(48px, 17vh, 200px) 0 0 !important; font-size: 30px !important; }
   html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-co { margin-top: 18px; font-size: 13px; }
   html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-co .lco { height: 26px !important; max-height: 26px !important; }
-  html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form { top: auto; width: 100%; padding: 0 26px calc(max(env(safe-area-inset-bottom, 0px), var(--nyl-gap, 0px)) + 14px); }
+  html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form { top: auto; width: 100%; padding: 0 26px calc(env(safe-area-inset-bottom, 0px) + 14px); }
   html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form > *, html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form .lval { max-width: none !important; }
   html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form .u4lh { font-size: 26px !important; }
 }
 @media (max-width: 899px) and (max-height: 700px) {
   html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-tag { margin-top: 28px !important; font-size: 26px !important; }
 }
-/* iPhone (heimaskjásapp, 9.12.2026): innskráningin náði ekki niður að neðstu brún – 34 pt rönd í lit html sást undir henni
-   (glugginn er styttri en skjárinn um svæði heimastikunnar). n3Login() mælir muninn í --nyl-gap og innskráningin nær yfir hann;
-   html fær sama grunnlit svo engin skil sjáist meðan mælt er. */
-html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login { bottom: calc(-1 * var(--nyl-gap, 0px)) !important; }
-html.ro.n3:has(body > #login:not([hidden])) { background: #DFE0E8 !important; }
-html.ro.n3[data-theme="dark"]:has(body > #login:not([hidden])) { background: #08070D !important; }
+/* iPhone (heimaskjásapp, 9.12.2026): innskráningin náði ekki niður að neðstu brún – 34 pt rönd í lit html sást undir henni.
+   Fasta lagið er styttra en skjárinn (iOS 26), þó innerHeight sé rétt. n3Login() setur hæð skjásins í --nyl-h í uppréttu
+   heimaskjásappi og innskráningin er a.m.k. svo há. html fær auk þess grunnlit innskráningarinnar (sértækara en þokureglan
+   aftar í skránni, sem annars vann – útgáfuþráðurinn benti á það), svo engin skil sjáist þó eitthvað vanti upp á. */
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login { bottom: auto !important; height: max(100%, var(--nyl-h, 0px)) !important; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):has(body > #login:not([hidden])) { background: #DFE0E8 !important; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e)[data-theme="dark"]:has(body > #login:not([hidden])) { background: #08070D !important; }
+/* Merkið hoppaði í lok opnunar (upptaka Dags 9.12): (1) u4.css lét allan vinstri dálkinn (.nyl-art, með merkinu) renna 6 px upp
+   og dofna inn á sama tíma og merki opnunarskjásins rann á sinn stað – það lenti því 6 px of neðarlega og stökk svo; (2) í síma var
+   bilið milli merkis og orðmerkis ekki í sama hlutfalli og á opnunarskjánum, svo orðmerkið lenti 4 px of vinstra megin.
+   Nú stendur merkið kyrrt (aðeins setningin, merki fyrirtækisins og innskráningin dofna inn) og bilið er í réttu hlutfalli. */
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login:not([hidden]) .nyl-art { animation: none !important; }
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login:not([hidden]) .nyl-tag, html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login:not([hidden]) .nyl-co, html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login:not([hidden]) .nyl-form { animation: nylInn .4s cubic-bezier(.23, 1, .32, 1) .25s both !important; }
+@media (prefers-reduced-motion: reduce) { html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login:not([hidden]) .nyl-tag, html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login:not([hidden]) .nyl-co, html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login:not([hidden]) .nyl-form { animation: none !important; } }
 /* Opnunarskjár: sami bakgrunnur, aðeins Atrium-merkið í miðju. Það rennur upp í hornið (app.html: end()) og setningin og innskráningin dofna inn. */
 html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) #splash { background: var(--nyl-bands), var(--nyl-base) !important; }
 html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) #splash .spl-in { flex-direction: row !important; gap: 24px !important; }
@@ -159,7 +167,7 @@ html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nl
 html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) #splash .spl-sep, html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) #splash .spl-co { display: none !important; }
 html.ro.n3[data-theme="light"][data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) #splash .spl-in .lword { content: url("icons/atrium-ordmerki-ljos.svg"); }
 @media (max-width: 520px) {
-  html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) #splash .spl-in { gap: 14px !important; }
+  html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) #splash .spl-in { gap: calc(68px * 14 / 44) !important; } /* sama hlutfall og í .llogo (44 px merki, 14 px bil) */
   html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) #splash .spl-in .lmark { width: 68px !important; height: 68px !important; }
   html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) #splash .spl-in .lword { height: 53px !important; }
 }
