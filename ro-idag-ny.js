@@ -24,10 +24,33 @@
   const dagLitur = a => /^fund:/.test(a.open || "") || /fund/i.test(a.kind || "") ? "var(--ny-k-fund)" : /^tb:/.test(a.open || "") || /pönt/i.test(a.kind || "") ? "var(--ny-k-pn)" : "var(--ny-k-gr)";
 
   /* ---------- Búnaður ---------- */
+  // Fyrsta atriði á dagskrá eftir daginn í dag (sömu reglur og Dagskrá dagsins í ui1-skjair.js: fundir/skil/viðburðir + afhendingar og skil pantana notandans)
+  function fyrstaFramundan() {
+    const hm = w => { const m = String(w || "").match(/T(\d\d:\d\d)/) || String(w || "").match(/^(\d\d:\d\d)/); return m ? m[1] : ""; };
+    let cal = new Map(); try { cal = calItems(); } catch (e) {}
+    const PN = tr(() => (window.salaAPI?.PN?.() || []).filter(P => !window.tbMine || tbMine(P)), []);
+    for (let i = 1; i <= 7; i++) {
+      const x = new Date(today); x.setDate(x.getDate() + i); const t = iso(x), ag = [];
+      (cal.get(t) || []).filter(c => !c.span && !c.done).forEach(c => ag.push({ time: hm(c.when), title: c.title || "", sub: c.nr || "", kind: c.kind || "", open: c.open }));
+      PN.forEach(P => { const fra = String(P.fra || "").slice(0, 10), til = String(P.til || "").slice(0, 10), who = P.tengilidur || P.vidskiptavinur || "";
+        if (fra === t && ["Ný", "Staðfest"].includes(P.stada)) ag.push({ time: hm(P.fra), title: [P.nr, P.heiti].filter(Boolean).join(" "), sub: who, kind: "Afhending", open: "tb:" + P.id });
+        if (P.stada === "Afhent" && til === t) ag.push({ time: hm(P.til), title: [P.nr, P.heiti].filter(Boolean).join(" "), sub: who, kind: "Skil pöntunar", open: "tb:" + P.id }); });
+      if (!ag.length) continue;
+      ag.sort((a, b) => (a.time || "99").localeCompare(b.time || "99"));
+      return { ...ag[0], dagur: i === 1 ? "Á morgun" : DL[x.getDay()] };
+    }
+    return null;
+  }
   function naest() {
     const nu = nuStr(), ag = window.__roDag || [];
     const n = ag.find(a => a.time && a.time >= nu && !a.past) || ag.find(a => !a.time && !a.past);
-    if (!n) return `<div class="ro-grp ny-w"><div class="ny-wh"><b>Næst</b></div><div class="ny-big ny-tom">–</div><div class="ny-wsub">Ekkert meira á dagskrá í dag</div></div>`;
+    if (!n) {
+      // Dagskrá dagsins búin (9.12.2026): sýna fyrsta atriði næstu daga (allt að viku fram) í stað tóms reits
+      const f = tr(() => fyrstaFramundan(), null);
+      if (!f) return `<div class="ro-grp ny-w"><div class="ny-wh"><b>Næst</b></div><div class="ny-big ny-tom">–</div><div class="ny-wsub">Ekkert á dagskrá næstu daga</div></div>`;
+      return `<div class="ro-grp ny-w"${f.open ? ` data-open="${E(f.open)}" role="button" tabindex="0"` : ""}><div class="ny-wh"><b>Næst</b><span>${E(f.dagur)}</span></div>
+      <div class="ny-big">${E(f.time || f.dagur)}</div><div class="ny-wsub"><i class="ny-dot" style="--c:${dagLitur(f)}"></i><b>${E(f.title)}</b>${f.sub ? ` <span>${E(f.sub)}</span>` : ""}</div></div>`;
+    }
     let eftir = "";
     if (n.time) { const [h, m] = n.time.split(":").map(Number), d = new Date(), mn = h * 60 + m - (d.getHours() * 60 + d.getMinutes()); eftir = mn <= 0 ? "núna" : mn < 60 ? `eftir ${mn} mín.` : `eftir ${Math.floor(mn / 60)} klst.${mn % 60 ? " " + (mn % 60) + " mín." : ""}`; }
     return `<div class="ro-grp ny-w"${n.open ? ` data-open="${E(n.open)}" role="button" tabindex="0"` : ""}><div class="ny-wh"><b>Næst</b><span>${E(eftir || n.kind || "")}</span></div>

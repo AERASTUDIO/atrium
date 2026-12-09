@@ -1484,7 +1484,9 @@
     const MOD = { vika: ["Vikan framundan", "Skil, fundir og afhendingar vikunnar", 3, vfH], bidur: ["Bíður mín", "Það sem krefst aðgerðar", 2, bmH], vikan: ["Vikan þín", "Tímar á móti markmiði", 1, vikH], verkefni: ["Verkefni í gangi", "Framvinda og skil", 3, pjH4 || pjH], lykil: ["Lykiltölur", "Tímar, tilboð, óreikningsfært og skil", 3, lykH], till: ["Tillaga", "Ein ábending með aðgerð, reiknuð úr gögnunum", 3, tilH],
       dagurinn: ["Dagurinn", "Fundir, skil og afhendingar dagsins", 1, dagskraHTML()], framundan: ["Framundan", "Næstu 7 dagar", 2, hcard("Framundan", fr.length, "Ekkert næstu 7 daga.", fr, "hfram", it => relW(it.date) + (it.time ? " " + it.time : "") + " · " + it.title)] };
     // 2.223.0: einingar í eigin skrám bæta við spjöldum (IDAG_EXT: k → [heiti, lýsing, breidd, () => html, sjálfgefið á?])
-    Object.entries(window.IDAG_EXT || {}).forEach(([k, v]) => { if (!MOD[k]) { let h = ""; try { h = v[3](); } catch (e) {} MOD[k] = [v[0], v[1], v[2], h, v[4]]; } });
+    // Nýtt útlit (9.12.2026): „Dagurinn í dag“ (samantekt) endurtekur Dagskrá og Næst – sjálfgefið slökkt, kveikt í Sérsníða ef notandi vill
+    const n3x = document.documentElement.classList.contains("n3");
+    Object.entries(window.IDAG_EXT || {}).forEach(([k, v]) => { if (!MOD[k]) { let h = ""; try { h = v[3](); } catch (e) {} MOD[k] = [v[0], v[1], v[2], h, n3x && k === "samantekt" ? 0 : v[4]]; } });
     window.__idagMOD = Object.fromEntries(Object.entries(MOD).map(([k, v]) => [k, [v[0], v[1], v[2], v[4]]]));
     const L = idagLayout();
     Object.keys(MOD).forEach(k => { if (!L.order.includes(k)) L.order.splice(1, 0, k); });
