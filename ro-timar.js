@@ -172,6 +172,8 @@
   }
   window.roSkjair = Object.assign(window.roSkjair || {}, { timar });
   window.roNuna = nuna;   // sami hópur efst á Í dag (ro-idag.js)
+  // Nýja útlitið (ro-timar-ny.js) teiknar Vikuna með sömu reglum: vikuval, „skráður fundur“, flipar, vinnuskylda, stimpilklukka
+  window.roTimarApi = { st, skrad, flipar3, markmid, vidveraOn, vikuNr, HM, HMs, meEm };
 
   /* ---------- Smellir ---------- */
   document.addEventListener("click", e => {
