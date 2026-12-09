@@ -169,20 +169,25 @@ html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nl
   html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-tag { margin: clamp(48px, 17vh, 200px) 0 0 !important; font-size: 30px !important; }
   html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-co { margin-top: 18px; font-size: 13px; }
   html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-co .lco { height: 26px !important; max-height: 26px !important; }
-  html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form { top: auto; width: 100%; padding: 0 26px calc(env(safe-area-inset-bottom, 0px) + var(--nyl-d, 0px) + 14px); } /* --nyl-d: glugginn styttri en skjárinn → formið helst innan hans */
+  html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form { top: auto; width: 100%; padding: 0 26px calc(max(0px, env(safe-area-inset-bottom, 0px) - var(--nyl-d, 0px)) + 14px); } /* --nyl-d: neðsti hluti skjásins sem fasta lagið nær ekki yfir – heimastikan er þá þegar utan þess */
   html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form > *, html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form .lval { max-width: none !important; }
   html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form .u4lh { font-size: 26px !important; }
 }
 @media (max-width: 899px) and (max-height: 700px) {
   html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-tag { margin-top: 28px !important; font-size: 26px !important; }
 }
-/* iPhone (heimaskjásapp, 9.12.2026): innskráningin náði ekki niður að neðstu brún – 34 pt rönd í lit html sást undir henni.
-   Fasta lagið er styttra en skjárinn (iOS 26), þó innerHeight sé rétt. n3Login() setur hæð skjásins í --nyl-h í uppréttu
-   heimaskjásappi og innskráningin er a.m.k. svo há. html fær auk þess grunnlit innskráningarinnar (sértækara en þokureglan
-   aftar í skránni, sem annars vann – útgáfuþráðurinn benti á það), svo engin skil sjáist þó eitthvað vanti upp á. */
-html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login { bottom: auto !important; height: max(100%, var(--nyl-h, 0px)) !important; }
-html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):has(body > #login:not([hidden])) { background: #DFE0E8 !important; }
-html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e)[data-theme="dark"]:has(body > #login:not([hidden])) { background: #08070D !important; }
+/* iPhone (heimaskjásapp, iOS 26 – skjámynd Dags 9.12, 2.329.0): neðstu 34 pt (svæði heimastikunnar) eru utan þess sem föst lög
+   (position: fixed) ná að mála – þau klippast þar, sama hve há þau eru. Þar sést aðeins bakgrunnur html (strigans).
+   Því liggja norðurljósin sjálf á html meðan innskráningin eða opnunarskjárinn sést (100% × 100lvh = allur skjárinn), og
+   #login er gegnsætt ofan á. Myndin nær þá alltaf alla leið niður, óháð því hvar fasta lagið endar. */
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):has(body > #login:not([hidden])), html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):has(body > #splash) {
+  background: var(--nyl-bands), var(--nyl-base) !important; background-size: 100% 100lvh !important; background-repeat: no-repeat !important;
+  background-position: top left !important; background-color: #DFE0E8 !important; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e)[data-theme="dark"]:has(body > #login:not([hidden])), html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e)[data-theme="dark"]:has(body > #splash) { background-color: #08070D !important; }
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login { background: transparent !important; }
+@media (max-width: 899px) { html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login::after { content: none !important; } } /* kornið (fast lag) endaði í beinni línu ofan við heimastikuna */
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):has(body > #login:not([hidden])) body::before, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):has(body > #login:not([hidden])) body::after { display: none !important; } /* þoka appsins myndi annars hylja norðurljósin */
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):has(body > #login:not([hidden])) body > :not(#login):not(#splash) { visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; } /* appið undir gegnsærri innskráningunni sést ekki */
 /* Merkið hoppaði í lok opnunar (upptaka Dags 9.12): (1) u4.css lét allan vinstri dálkinn (.nyl-art, með merkinu) renna 6 px upp
    og dofna inn á sama tíma og merki opnunarskjásins rann á sinn stað – það lenti því 6 px of neðarlega og stökk svo; (2) í síma var
    bilið milli merkis og orðmerkis ekki í sama hlutfalli og á opnunarskjánum, svo orðmerkið lenti 4 px of vinstra megin.
