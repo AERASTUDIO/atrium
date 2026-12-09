@@ -73,13 +73,17 @@
   function bidur() {
     const L = [], sj = new Map();
     (window.__roBM || []).forEach(it => { const k = it.at, f = k && sj.get(k); if (!f) { const c = Object.assign({}, it); L.push(c); if (k) sj.set(k, c); return; } f.sub = [f.sub, it.sub].filter(Boolean).join(" · "); f.late = f.late || it.late; });
-    const rows = L.map(it => Object.assign(it, { h: hluti(it.at) }));
+    // Aðeins það sem ég þarf að gera (Dagur 7.12): viðvaranir eiga heima á Verkefnum, samantektir fjármála á Reikningum, lager á Vörulista;
+    // óúthlutuð erindi sér aðeins admin. Gildir aðeins í nýja útlitinu (talan í stikunni, bmCount, er óbreytt).
+    const adm = tr(() => window.USER?.hlutverk === "admin", false);
+    const burt = it => /^(Viðvörun|Lager)\b/.test(it.tag || "") || /komið yfir áætlun|stefnir í [\d,]+ ?% af áætlun/.test(it.title || "") || /data-act="u1(?:go|kpf):trk:(?:oreikn)?"/.test(it.at || "") || (!adm && /óúthlutað/.test(it.sub || ""));
+    const rows = L.filter(it => !burt(it)).map(it => Object.assign(it, { h: hluti(it.at) }));
     const nP = rows.filter(r => r.h === "pantanir").length, nV = rows.filter(r => r.h === "verkefni").length;
     const row = it => `<div class="ro-row ny-bm" data-ny-h="${E(it.h)}" ${it.at} role="button" tabindex="0"><i class="ny-dot" data-ro-k="${E(it.h)}"></i>
       <span><b>${E(it.title)}</b><small${it.late ? ' class="ro-late"' : ""}>${E(it.sub || it.tag || "")}</small></span>
       <span class="ny-end">${(() => { const dg = dagurLinu(it.at) || (it.late ? { l: "Seint", w: 1 } : null); return dg ? `<em${dg.w ? ' class="ny-seint"' : ""}>${E(dg.l)}</em>` : ""; })()}${CHEV}</span></div>`;
     const sia = nP && nV ? `<span class="ny-seg" role="group" aria-label="Sía"><button type="button" aria-pressed="true" data-ny-f="">Allt</button><button type="button" aria-pressed="false" data-ny-f="pantanir">Pantanir</button><button type="button" aria-pressed="false" data-ny-f="verkefni">Verk</button></span>` : "";
-    return `<div class="ro-grp ny-w ny-bmw" data-ny-f=""><div class="ny-wh"><b>Bíður mín</b>${L.length ? `<span class="ny-cnt">${L.length}</span>` : ""}<span class="ny-sp"></span>${sia}</div>
+    return `<div class="ro-grp ny-w ny-bmw" data-ny-f=""><div class="ny-wh"><b>Bíður mín</b>${rows.length ? `<span class="ny-cnt">${rows.length}</span>` : ""}<span class="ny-sp"></span>${sia}</div>
       <div class="ny-list">${rows.slice(0, BM_MAX).map(row).join("") || `<div class="ro-empty"><b>Ekkert bíður þín</b>Það sem þú þarft að gera birtist hér.</div>`}
       ${rows.length > BM_MAX ? `<div class="ny-meira" data-act="tab:hfrag" role="button" tabindex="0">Sjá öll ${rows.length}</div>` : ""}</div>
       ${nP && nV ? `<div class="ny-fela">${["pantanir", "verkefni"].map(h => rows.filter(r => r.h === h).slice(0, BM_MAX).map(r => row(r).replace('class="ro-row ny-bm"', `class="ro-row ny-bm ny-f-${h}"`)).join("")).join("")}</div>` : ""}</div>`;
