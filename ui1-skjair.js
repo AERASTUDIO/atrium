@@ -1613,8 +1613,8 @@
       if (t.top - up < 24 || dn - t.bottom < 24) tk.classList.add("nyl-x"); };
     fit(); addEventListener("resize", fit); new MutationObserver(fit).observe(L, { attributes: true, attributeFilter: ["hidden"] });
     /* Greining (Dagur 9.12): ?diag, eða 5 smellir á Atrium-merkið (heimaskjásapp getur ekki bætt við ?diag), sýnir mælingar efst. */
-    const diag = () => { const v = u => { const e = document.createElement("div"); e.style.cssText = "position:fixed;top:0;left:-9px;width:1px;height:" + u + ";visibility:hidden"; document.body.append(e); const h = e.getBoundingClientRect().height; e.remove(); return Math.round(h); };
-      const sb = (() => { const e = document.createElement("div"); e.style.cssText = "position:fixed;bottom:0;height:env(safe-area-inset-bottom,0px);width:1px;visibility:hidden"; document.body.append(e); const h = e.getBoundingClientRect().height; e.remove(); return Math.round(h); })();
+    const diag = () => { const v = u => { const e = document.createElement("div"); e.style.cssText = "position:fixed;top:0;left:-9px;width:1px;height:" + u + ";visibility:hidden"; L.append(e); const h = e.getBoundingClientRect().height; e.remove(); return Math.round(h); };
+      const sb = (() => { const e = document.createElement("div"); e.style.cssText = "position:fixed;bottom:0;height:env(safe-area-inset-bottom,0px);width:1px;visibility:hidden"; L.append(e); const h = e.getBoundingClientRect().height; e.remove(); return Math.round(h); })();
       let sa = "?"; try { sa = matchMedia("(display-mode: standalone)").matches ? "já" : "nei"; } catch (e) {}
       const r = [["útgáfa", typeof APP_VERSION !== "undefined" ? APP_VERSION : "?"], ["SW stýrir", navigator.serviceWorker && navigator.serviceWorker.controller ? "já" : "nei"],
         ["innerHeight", innerHeight], ["outerHeight", outerHeight], ["screen", screen.width + "×" + screen.height], ["visualViewport", window.visualViewport ? Math.round(visualViewport.height) : "?"],
