@@ -122,6 +122,14 @@ html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nl
 html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form .u4lf { display: none !important; } /* Dagur 9.12: smáletrið „Notaðu vinnunetfangið þitt“ tekið út */
 html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form #login-msg { margin-top: 12px; font: 500 13.5px/1.4 var(--ro-font); color: #F4938E !important; text-align: left; }
 html.ro.n3[data-theme="light"][data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form #login-msg { color: #B13E36 !important; }
+/* Bið og villur (yfirferð 10.12.2026, tillaga 4): hnappurinn dofnar með snúð meðan beðið er eftir Microsoft (firebase.js setur
+   aria-busy og textann); villuboð fá milt rautt spjald í stað stakrar línu. */
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form .lval .lopt.pri[aria-busy="true"] { opacity: .72 !important; cursor: progress; transform: none; }
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form .lval .lopt.pri[aria-busy="true"]::before { content: ""; flex: none; width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; opacity: .8; animation: nylSnu .8s linear infinite; }
+@keyframes nylSnu { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form .lval .lopt.pri[aria-busy="true"]::before { animation: none; } }
+html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form #login-msg:not(:empty) { margin-top: 14px; padding: 11px 14px; border-radius: var(--r-hn, 10px); box-sizing: border-box; background: rgba(177, 62, 54, .22); font-weight: 400; line-height: 1.45; }
+html.ro.n3[data-theme="light"][data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-form #login-msg:not(:empty) { background: rgba(177, 62, 54, .09); }
 /* Ljóst: dekkri útgáfa Atrium-táknsins (sömu litir og icons/atrium-merki-ljos.svg), annars hverfa ljósu fletirnir */
 html.ro.n3[data-theme="light"] #login .lmark polygon:nth-child(3n+1), html.ro.n3[data-theme="light"] #splash .lmark polygon:nth-child(3n+1) { fill: #C9D1D9; }
 html.ro.n3[data-theme="light"] #login .lmark polygon:nth-child(3n+2), html.ro.n3[data-theme="light"] #splash .lmark polygon:nth-child(3n+2) { fill: #7C8896; }
