@@ -1578,7 +1578,7 @@
     /* Tölva: sýnispjöld úr Í dag (+ Huginn þar sem hann er í boði, ORG.claude) í auða svæðinu (Dagur 9.12.2026, kostur A – almenn sýnigögn, snyrtileg grind).
        Aðeins skraut (aria-hidden); ro-nytt.css sýnir þau á breiðum og nógu háum skjá, og tvö + Hugin í síma (P1). */
     art.querySelector(".nyl-tag").insertAdjacentHTML("beforebegin", `<div class="nyl-sp" aria-hidden="true">
-      <div class="nyl-k"><small>Næst</small><b><i style="--c:#5682BB"></i>Verkefni A – Harpa</b><span>10:00 – 12:00</span></div>
+      <div class="nyl-k"><small>Næst</small><b><i style="--c:#5682BB"></i>Verkefni A – Harpa</b><span>10:00 – 12:00</span><b style="margin-top:6px"><i style="--c:#519160"></i>Fundur – Verkefni B</b><span>14:00 – 15:00</span></div>
       <div class="nyl-k"><small>Vikan þín</small><em>31,5<u>klst.</u></em><p class="nyl-bar"><i style="height:70%"></i><i style="height:92%"></i><i style="height:56%"></i><i class="nyl-of" style="height:36%"></i><i class="nyl-of" style="height:18%"></i></p></div>
       <div class="nyl-k"><small>Pantanir í dag</small><p class="nyl-ev" style="--c:#519160"><b>Búnaður</b><span>afhent 14:00</span></p><p class="nyl-ev" style="--c:#AB723C"><b>Svið</b><span>sótt 16:30</span></p></div>
       <div class="nyl-k"><small>Bíður mín</small><em>4</em><span>2 tilboð · 2 erindi</span></div>${window.ORG && ORG.claude ? `
@@ -1610,7 +1610,8 @@
     const fit = () => { if (L.hidden) return; L.style.setProperty("--nyl-fh", (innerWidth < 900 ? f.offsetHeight : 0) + "px");
       const tk = art.querySelector(innerWidth < 600 ? ".nyl-tk" : ".nyl-sp"); art.querySelectorAll(".nyl-x").forEach(e => e.classList.remove("nyl-x"));   // sími: stafli · spjaldtölva upprétt: spjöld
       if (!tk || innerWidth >= 900) return; const t = tk.getBoundingClientRect(), up = (art.querySelector(".nyl-co") || art.querySelector(".nyl-tag")).getBoundingClientRect().bottom, dn = f.getBoundingClientRect().top;
-      if (t.top - up < 24 || dn - t.bottom < 24) tk.classList.add("nyl-x"); };
+      const lb = innerWidth < 600 && lg ? art.querySelector(".nyl-tag").getBoundingClientRect().top - lg.getBoundingClientRect().bottom : 99;   /* 10.12.2026: í síma liggja setning og stafli saman – bilið upp að merkinu má ekki hverfa */
+      if (t.top - up < 24 || dn - t.bottom < 24 || lb < 24) tk.classList.add("nyl-x"); };
     fit(); addEventListener("resize", fit); new MutationObserver(fit).observe(L, { attributes: true, attributeFilter: ["hidden"] });
     /* Greining (Dagur 9.12): ?diag, eða 5 smellir á Atrium-merkið (heimaskjásapp getur ekki bætt við ?diag), sýnir mælingar efst. */
     const diag = () => { const v = u => { const e = document.createElement("div"); e.style.cssText = "position:fixed;top:0;left:-9px;width:1px;height:" + u + ";visibility:hidden"; L.append(e); const h = e.getBoundingClientRect().height; e.remove(); return Math.round(h); };
