@@ -794,3 +794,13 @@ html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nl
 /* Efst í brautinni: Atrium-merkið (skuggamynd eins og favicon) í stað kúlu */
 html.ro.n3:not(#n3a):not(#n3b) .ro-side .ro-brand { width: 28px; height: 28px; border-radius: 0; background: var(--ny-atr) center / contain no-repeat; }
 html.ro.n3[data-utlit]:not(#nla):not(#nlb):not(#nlc):not(#nld):not(#nle):not(#nlf) body #login .nyl-art .llogo { pointer-events: auto; -webkit-tap-highlight-color: transparent; } /* 5 smellir á merkið opna greiningu (n3Login) */
+/* Innskráning, samfelldur bakgrunnur (Dagur 10.12 kl. 00:04).
+   (1) Heimaskjásapp: opnunarskjárinn fyllti skjáinn en um leið og innskráningin birtist komu skil neðst. Eini munurinn á þessu tvennu
+       var ro.css: html og body fá height: 100% + overflow: hidden meðan #login sést (ekki meðan opnunarskjárinn sést). Á iOS styttir það
+       rótina niður í hæð klippta svæðisins. Í nýja útlitinu skrunar innskráningin ekki (allt fast/absolute), svo því er sleppt hér.
+   (2) Safari: stöðustikan byrjaði svört og skipti svo um lit. Grunnliturinn (sá sami og --nyl-c) gildir nú strax frá fyrstu teikningu,
+       áður en body og opnunarskjárinn eru til – þar til innskráningin er falin (appið sjálft heldur sínum lit). */
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):has(body > #login:not([hidden])),
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):has(body > #login:not([hidden])) body { height: auto !important; overflow: visible !important; }
+html.ro.n3:not(:has(body > #login[hidden])) { background-color: #E4E4EE; }
+html.ro.n3[data-theme="dark"]:not(:has(body > #login[hidden])) { background-color: #0D0B18; }
