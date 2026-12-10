@@ -237,7 +237,7 @@ html.ro.n3.nyl-sa:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):no
 /* Í vafra er #login ekki fast lag (fast lag við neðri brún lætur Safari 26 mála gegnheila stiku) heldur efst í skjalinu, 100svh, gegnsætt. */
 html.ro.n3:not(.nyl-sa):not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):has(body > #login:not([hidden])) body > #login:not(#nlg) { position: absolute !important; top: 0 !important; left: 0 !important; right: auto !important; bottom: auto !important;
   width: 100% !important; height: 100svh !important; background: transparent !important; }
-html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):has(body > #login:not([hidden])) body > :not(#login):not(#splash) { visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; } /* appið undir gegnsærri innskráningunni sést ekki */
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):has(body > #login:not([hidden])) body > :not(#login):not(#splash) { display: none !important; } /* appið undir gegnsærri innskráningunni sést ekki */
 /* Merkið hoppaði í lok opnunar (upptaka Dags 9.12): (1) u4.css lét allan vinstri dálkinn (.nyl-art, með merkinu) renna 6 px upp
    og dofna inn á sama tíma og merki opnunarskjásins rann á sinn stað – það lenti því 6 px of neðarlega og stökk svo; (2) í síma var
    bilið milli merkis og orðmerkis ekki í sama hlutfalli og á opnunarskjánum, svo orðmerkið lenti 4 px of vinstra megin.
