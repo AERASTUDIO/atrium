@@ -804,3 +804,12 @@ html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g)
 html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):has(body > #login:not([hidden])) body { height: auto !important; overflow: visible !important; }
 html.ro.n3:not(:has(body > #login[hidden])) { background-color: #E4E4EE; }
 html.ro.n3[data-theme="dark"]:not(:has(body > #login[hidden])) { background-color: #0D0B18; }
+/* Heimaskjásapp, samfelldur bakgrunnur – 2. tilraun (Dagur 10.12 kl. 00:36, 2.340.0 lagaði ekki).
+   Staðreyndir: (a) opnunarskjárinn (#splash, fast lag) fyllir skjáinn á iPhone; (b) innskráningin (#login, líka fast lag, sama mynd) og
+   myndin á html enduðu báðar ~812 pt og neðan við sást aðeins grunnlitur html (#0D0B18). (c) Í 2.340.0 varð hæð html/body 0 meðan
+   innskráningin sést (öll börn body föst eða falin) en 840 á opnunarskjánum. Í stað þess að endurgera lagið: opnunarskjárinn
+   lifir áfram sem bakgrunnur (app.html: #splash.nyl-bg), innskráningin er gegnsæ ofan á honum og html/body halda sömu hæð og á opnunarskjánum. */
+html.ro.n3.nyl-sa:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i) body > #splash.nyl-bg { z-index: 49 !important; opacity: 1 !important; pointer-events: none !important; transition: none !important; }
+html.ro.n3.nyl-sa:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):has(body > #splash.nyl-bg) body > #login:not(#nlg) { background: transparent !important; }
+html.ro.n3.nyl-sa:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):has(body > #login:not([hidden])),
+html.ro.n3.nyl-sa:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):has(body > #login:not([hidden])) body { height: 100% !important; }
