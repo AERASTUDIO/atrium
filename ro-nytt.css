@@ -813,3 +813,14 @@ html.ro.n3.nyl-sa:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):no
 html.ro.n3.nyl-sa:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):has(body > #splash.nyl-bg) body > #login:not(#nlg) { background: transparent !important; }
 html.ro.n3.nyl-sa:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):has(body > #login:not([hidden])),
 html.ro.n3.nyl-sa:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):has(body > #login:not([hidden])) body { height: 100% !important; }
+/* Heimaskjásapp – RÓT skilanna neðst (mæling Dags 10.12 kl. 08:41, 2.342.0): innerHeight 840, skjár 874, safe-area bottom 34.
+   Skilin eru nákvæmlega við 840 pt. Föst lög (#splash, #login) ná aðeins að innerHeight (840); neðstu 34 pt (heimastikan) eru UTAN
+   gluggans og iOS teiknar þar aðeins efni SKJALSINS – eða grunnlit html ef skjalið er styttra. Á opnunarskjánum var skjalið hærra en
+   840 (falda appið tók enn pláss), svo html-myndin náði niður; um leið og innskráningin birtist var skjalið 840 (ro.css: height:100% /
+   seinna: appið display:none) og þá sást aðeins grunnliturinn. Lagfæring: skjalið er alltaf a.m.k. skjáhæð (874) meðan opnunarskjár eða
+   innskráning sést, html ber myndina eina (föstu lögin gegnsæ, svo engin skil verða í litbrigðunum við 840), og skrun er stöðvað. */
+@media (hover: none) and (pointer: coarse) { /* aðeins sími/spjaldtölva – í tölvuappi er --nyl-sh ekki gluggahæð */
+html.ro.n3.nyl-sa:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j):has(body > #login:not([hidden])), html.ro.n3.nyl-sa:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j):has(body > #splash) { height: auto !important; min-height: max(100lvh, var(--nyl-sh, 0px)) !important; overflow: visible !important; overscroll-behavior: none !important; }
+html.ro.n3.nyl-sa:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j):has(body > #login:not([hidden])) body, html.ro.n3.nyl-sa:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j):has(body > #splash) body { height: auto !important; min-height: max(100lvh, var(--nyl-sh, 0px)) !important; overflow: visible !important; touch-action: none; }
+html.ro.n3.nyl-sa:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j):has(body > #login:not([hidden])) body > #login:not(#nlg):not(#nlh), html.ro.n3.nyl-sa:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) body > #splash:not(#nlg):not(#nlh) { background: transparent !important; }
+}

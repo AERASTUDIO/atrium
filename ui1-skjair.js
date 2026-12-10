@@ -1618,7 +1618,7 @@
       let sa = "?"; try { sa = matchMedia("(display-mode: standalone)").matches ? "já" : "nei"; } catch (e) {}
       const r = [["útgáfa", typeof APP_VERSION !== "undefined" ? APP_VERSION : "?"], ["SW stýrir", navigator.serviceWorker && navigator.serviceWorker.controller ? "já" : "nei"],
         ["innerHeight", innerHeight], ["outerHeight", outerHeight], ["screen", screen.width + "×" + screen.height], ["visualViewport", window.visualViewport ? Math.round(visualViewport.height) : "?"],
-        ["100lvh / svh / dvh", v("100lvh") + " / " + v("100svh") + " / " + v("100dvh")], ["safe-area bottom", sb], ["display-mode standalone", sa], ["navigator.standalone", String(navigator.standalone)],
+        ["100lvh / svh / dvh", v("100lvh") + " / " + v("100svh") + " / " + v("100dvh")], ["safe-area bottom", sb], ["skjal (scrollHeight)", document.documentElement.scrollHeight], ["display-mode standalone", sa], ["navigator.standalone", String(navigator.standalone)],
         ["nyl-sa", H.classList.contains("nyl-sa") ? "já" : "nei"], ["--nyl-sh", H.style.getPropertyValue("--nyl-sh") || "–"], ["þema", H.dataset.theme]];
       let d = document.getElementById("nyl-diag"); if (!d) { d = document.createElement("pre"); d.id = "nyl-diag"; d.style.cssText = "position:absolute;z-index:99;top:calc(env(safe-area-inset-top,0px) + 6px);right:6px;margin:0;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.78);color:#fff;font:11px/1.45 ui-monospace,Menlo,monospace;pointer-events:auto;white-space:pre"; L.append(d); d.onclick = () => d.remove(); }
       d.textContent = r.map(x => x[0] + ": " + x[1]).join("\n"); };
