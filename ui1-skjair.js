@@ -1563,6 +1563,69 @@
       Promise.all(im.map(i => i.decode ? i.decode().catch(() => {}) : Promise.resolve())).then(done); setTimeout(done, 1200); }
     L.querySelector(".lval")?.insertAdjacentHTML("afterend", `<small class="u4lf">Starfsfólk${co ? " " + E(co) : ""} notar vinnunetfangið sitt. Gestir nota netfangið sem þeim var boðið með.</small>`); };
   u4Login(); document.addEventListener("DOMContentLoaded", u4Login);
+  /* ---------- 9.12.2026: innskráning C2 í nýja útlitinu (html.ro.n3) – beint á bakgrunni, engin spjöld ----------
+     Sömu einingar og áður (#login-ms, #login-msg, merkin) eru færðar í tvo hluta: .nyl-art (merki, setning, fyrirtæki) og .nyl-form.
+     Gestahnappurinn er falinn (Dagur 9.12.2026: „til að byrja með“) en helst í DOM svo firebase.js sé óbreytt. Útlit: ro-nytt.css. */
+  const n3Login = () => { const L = document.getElementById("login"), H = document.documentElement;
+    if (!L || L.dataset.nyl || !L.dataset.u4 || !H.classList.contains("n3")) return; L.dataset.nyl = "1";
+    const In = L.querySelector(".login-in"), co = window.ORG?.nafn || "", lg = L.querySelector(".llogo"), lco = document.getElementById("login-colog"),
+      h1 = L.querySelector(".u4lh"), p = L.querySelector(".login-in > p"), lval = L.querySelector(".lval"), lf = L.querySelector(".u4lf"), msg = document.getElementById("login-msg"),
+      ms = document.getElementById("login-ms"), g = document.getElementById("login-gestur");
+    if (!In || !lval) return;
+    const art = document.createElement("div"); art.className = "nyl-art";
+    if (lg) art.append(lg);
+    art.insertAdjacentHTML("beforeend", `<p class="nyl-tag">Allt sem skiptir máli <b>á&nbsp;einum&nbsp;stað.</b></p>`);
+    /* Tölva: sýnispjöld úr Í dag (+ Huginn þar sem hann er í boði, ORG.claude) í auða svæðinu (Dagur 9.12.2026, kostur A – almenn sýnigögn, snyrtileg grind).
+       Aðeins skraut (aria-hidden); ro-nytt.css sýnir þau á breiðum og nógu háum skjá, og tvö + Hugin í síma (P1). */
+    art.querySelector(".nyl-tag").insertAdjacentHTML("beforebegin", `<div class="nyl-sp" aria-hidden="true">
+      <div class="nyl-k"><small>Næst</small><b><i style="--c:#5682BB"></i>Verkefni A – Harpa</b><span>10:00 – 12:00</span><b style="margin-top:6px"><i style="--c:#519160"></i>Fundur – Verkefni B</b><span>14:00 – 15:00</span></div>
+      <div class="nyl-k"><small>Vikan þín</small><em>31,5<u>klst.</u></em><p class="nyl-bar"><i style="height:70%"></i><i style="height:92%"></i><i style="height:56%"></i><i class="nyl-of" style="height:36%"></i><i class="nyl-of" style="height:18%"></i></p></div>
+      <div class="nyl-k"><small>Pantanir í dag</small><p class="nyl-ev" style="--c:#519160"><b>Búnaður</b><span>afhent 14:00</span></p><p class="nyl-ev" style="--c:#AB723C"><b>Svið</b><span>sótt 16:30</span></p></div>
+      <div class="nyl-k"><small>Bíður mín</small><em>4</em><span>2 tilboð · 2 erindi</span></div>${window.ORG && ORG.claude ? `
+      <div class="nyl-k nyl-hg"><small><i></i>Huginn</small><p class="nyl-q">Hvað fer út á morgun?</p><p class="nyl-a">Þrjár pantanir: Búnaður, Svið og Ljós. Allar staðfestar.</p></div>` : ""}</div>`);
+    /* Sími: tilkynningastafli í stað spjaldanna (Dagur 9.12.2026 kl. 16:20) – fremsta tilkynningin og tvær á bak við, eins og á lásskjá. */
+    const nm = (lg && lg.querySelector(".lmark")) ? lg.querySelector(".lmark").outerHTML.replace('class="lmark"', 'class="nyl-nim"').replace(/ role="img" aria-label="[^"]*"/, "") : "";
+    art.querySelector(".nyl-tag").insertAdjacentHTML("beforebegin", `<div class="nyl-tk" aria-hidden="true">
+      <div class="nyl-nt"><span class="nyl-ni">${nm}</span><div><p><b>Atrium</b><span>núna</span></p><b>Ný pöntun frá viðskiptavini</b><span>Búnaður og svið · afhending fös. 14:00</span></div></div>
+      <div class="nyl-nt"></div><div class="nyl-nt"></div></div>`);
+    if (lco && lco.getAttribute("src") && co && co !== "Atrium") { const c = document.createElement("div"); c.className = "nyl-co"; c.append(lco); c.insertAdjacentHTML("beforeend", `<span>Vinnusvæði ${E(co)}</span>`); art.append(c); }
+    else if (lco) lco.hidden = true;
+    const f = document.createElement("div"); f.className = "nyl-form";
+    if (h1) { h1.textContent = "Skráðu þig inn"; f.append(h1); }
+    if (p) { p.textContent = co && co !== "Atrium" ? `Með vinnuaðgangi ${co} hjá Microsoft.` : "Með vinnuaðganginum þínum hjá Microsoft."; f.append(p); }
+    f.append(lval);
+    if (lf) { lf.textContent = co && co !== "Atrium" ? `Notaðu vinnunetfangið þitt hjá ${co}.` : "Notaðu vinnunetfangið þitt."; f.append(lf); }
+    if (msg) f.append(msg);
+    if (ms) ms.innerHTML = `<span class="nyl-ms" aria-hidden="true"><svg viewBox="0 0 21 21"><rect width="10" height="10" fill="#F25022"/><rect x="11" width="10" height="10" fill="#7FBA00"/><rect y="11" width="10" height="10" fill="#00A4EF"/><rect x="11" y="11" width="10" height="10" fill="#FFB900"/></svg></span>Skrá inn með Microsoft`;
+    if (g) g.hidden = true;
+    In.querySelector(".lpair")?.remove();   // tómur eftir að merkin voru færð
+    In.prepend(art); In.append(f);
+    /* iPhone-heimaskjásapp (iOS 26): föst lög ná ekki niður fyrir svæði heimastikunnar. Norðurljósin liggja því á html (ro-nytt.css).
+       Hér er aðeins mælt hve mikið vantar upp á (skjárinn − innerHeight → --nyl-d), svo neðra bil formsins tvöfaldist ekki:
+       heimastikan er þá þegar fyrir neðan innskráninguna. Aðeins í uppréttu heimaskjásappi. */
+    const gap = () => { let d = 0; try { if ((navigator.standalone || matchMedia("(display-mode: standalone)").matches) && innerHeight > innerWidth) d = Math.max(0, Math.min(80, Math.max(screen.height, screen.width) - innerHeight)); } catch (e) {} L.style.setProperty("--nyl-d", d + "px"); let sh = 0; try { if (navigator.standalone || matchMedia("(display-mode: standalone)").matches) sh = innerHeight > innerWidth ? Math.max(screen.height, screen.width) : Math.min(screen.height, screen.width); } catch (e) {}
+      H.style.setProperty("--nyl-sh", sh + "px"); };   // heimaskjásapp: norðurljósin á html ná yfir allan skjáinn (100lvh nær þar ekki niður – skjámynd Dags 9.12 kl. 17:49)
+    gap(); addEventListener("resize", gap);
+    /* Sími og spjaldtölva upprétt: hæð formsins → --nyl-fh (staflinn/spjöldin miðjast í auða svæðinu ofan við það); staflinn falinn ef hann kemst ekki fyrir með 24 px bili. */
+    const fit = () => { if (L.hidden) return; L.style.setProperty("--nyl-fh", (innerWidth < 900 ? f.offsetHeight : 0) + "px");
+      const tk = art.querySelector(innerWidth < 600 ? ".nyl-tk" : ".nyl-sp"); art.querySelectorAll(".nyl-x").forEach(e => e.classList.remove("nyl-x"));   // sími: stafli · spjaldtölva upprétt: spjöld
+      if (!tk || innerWidth >= 900) return; const t = tk.getBoundingClientRect(), up = (art.querySelector(".nyl-co") || art.querySelector(".nyl-tag")).getBoundingClientRect().bottom, dn = f.getBoundingClientRect().top;
+      const lb = innerWidth < 600 && lg ? art.querySelector(".nyl-tag").getBoundingClientRect().top - lg.getBoundingClientRect().bottom : 99;   /* 10.12.2026: í síma liggja setning og stafli saman – bilið upp að merkinu má ekki hverfa */
+      if (t.top - up < 24 || dn - t.bottom < 24 || lb < 24) tk.classList.add("nyl-x"); };
+    fit(); addEventListener("resize", fit); new MutationObserver(fit).observe(L, { attributes: true, attributeFilter: ["hidden"] });
+    /* Greining (Dagur 9.12): ?diag, eða 5 smellir á Atrium-merkið (heimaskjásapp getur ekki bætt við ?diag), sýnir mælingar efst. */
+    const diag = () => { const v = u => { const e = document.createElement("div"); e.style.cssText = "position:fixed;top:0;left:-9px;width:1px;height:" + u + ";visibility:hidden"; L.append(e); const h = e.getBoundingClientRect().height; e.remove(); return Math.round(h); };
+      const sb = (() => { const e = document.createElement("div"); e.style.cssText = "position:fixed;bottom:0;height:env(safe-area-inset-bottom,0px);width:1px;visibility:hidden"; L.append(e); const h = e.getBoundingClientRect().height; e.remove(); return Math.round(h); })();
+      let sa = "?"; try { sa = matchMedia("(display-mode: standalone)").matches ? "já" : "nei"; } catch (e) {}
+      const r = [["útgáfa", typeof APP_VERSION !== "undefined" ? APP_VERSION : "?"], ["SW stýrir", navigator.serviceWorker && navigator.serviceWorker.controller ? "já" : "nei"],
+        ["innerHeight", innerHeight], ["outerHeight", outerHeight], ["screen", screen.width + "×" + screen.height], ["visualViewport", window.visualViewport ? Math.round(visualViewport.height) : "?"],
+        ["100lvh / svh / dvh", v("100lvh") + " / " + v("100svh") + " / " + v("100dvh")], ["safe-area bottom", sb], ["skjal (scrollHeight)", document.documentElement.scrollHeight], ["display-mode standalone", sa], ["navigator.standalone", String(navigator.standalone)],
+        ["nyl-sa", H.classList.contains("nyl-sa") ? "já" : "nei"], ["--nyl-sh", H.style.getPropertyValue("--nyl-sh") || "–"], ["þema", H.dataset.theme]];
+      let d = document.getElementById("nyl-diag"); if (!d) { d = document.createElement("pre"); d.id = "nyl-diag"; d.style.cssText = "position:absolute;z-index:99;top:calc(env(safe-area-inset-top,0px) + 6px);right:6px;margin:0;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.78);color:#fff;font:11px/1.45 ui-monospace,Menlo,monospace;pointer-events:auto;white-space:pre"; L.append(d); d.onclick = () => d.remove(); }
+      d.textContent = r.map(x => x[0] + ": " + x[1]).join("\n"); };
+    try { if (new URLSearchParams(location.search).has("diag")) setTimeout(diag, 600); } catch (e) {}
+    let nT = 0, nN = 0; lg && lg.addEventListener("click", () => { const t = Date.now(); nN = t - nT < 600 ? nN + 1 : 1; nT = t; if (nN >= 5) { nN = 0; diag(); } }); };
+  n3Login(); document.addEventListener("DOMContentLoaded", n3Login);
 
   /* ---------- 2.192.0 (U4, áfangi 3): strjúkaðgerðir í síma ----------
      Strokið til vinstri á línu sýnir aðgerðir hægra megin (eins og í iOS):

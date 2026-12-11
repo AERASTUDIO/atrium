@@ -41,10 +41,14 @@ def smida(m, src, ver=None):
     rep('<meta charset="utf-8">', '<meta charset="utf-8"><base href="../">')
     rep('<script src="fyrirtaeki.js"></script>', f'<script src="{m}/fyrirtaeki.js"></script>')
     rep('<link rel="manifest" href="manifest.webmanifest?v=3">', f'<link rel="manifest" href="{m}/manifest.webmanifest">')
-    # App-tákn uppsetningarinnar (tools/takn.py; frá 2.39.0 vírrammi með hálftóni, ?v=2 svo tækin sæki nýja táknið)
+    # 9.12.2026: nýja app-táknið (E · Hvítt) í öllum öppum, líka festum: favicon og Atrium-tákn vísa á icons/atrium-takn-*.
+    # Skráarheitin breytast með hverju nýju tákni (ekki ?v=) svo hvorki vafri, CDN né þjónustuskrifta geti skilað gömlu tákni.
+    for gam, ny in (("icons/atrium-favicon.svg", "icons/atrium-takn-favicon.svg"), ("icons/atrium-icon-192.png", "icons/atrium-takn-192.png"), ("icons/atrium-apple-touch-icon.png", "icons/atrium-takn-apple-touch.png")):
+        h = h.replace(f'href="{gam}"', f'href="{ny}"')
+    # App-tákn uppsetningarinnar (tools/takn.py): <m>/takn-*.png. Gömlu <m>/icon-*.png eru áfram til (sw.js SHELL vísar á þau).
     if os.path.exists(os.path.join(ROT, m, "apple-touch-icon.png")):
-        rep('<link rel="icon" type="image/png" href="icons/atrium-icon-192.png">', f'<link rel="icon" type="image/png" href="{m}/icon-192.png?v=2">')
-        rep('<link rel="apple-touch-icon" href="icons/atrium-apple-touch-icon.png">', f'<link rel="apple-touch-icon" href="{m}/apple-touch-icon.png?v=2">')
+        rep('<link rel="icon" type="image/png" href="icons/atrium-takn-192.png">', f'<link rel="icon" type="image/png" href="{m}/takn-192.png">')
+        rep('<link rel="apple-touch-icon" href="icons/atrium-takn-apple-touch.png">', f'<link rel="apple-touch-icon" href="{m}/takn-apple-touch.png">')
     # 9.12.2026: nýja útlitið (ORG.n3 = "alltaf") nær undir stöðustikuna í heimaskjásappi. iOS les apple-mobile-web-app-status-bar-style úr
     # HTML-inu sjálfu (ekki eftir breytingu í JS), svo gildið er sett hér fyrir þær uppsetningar.
     fy = os.path.join(ROT, m, "fyrirtaeki.js")
