@@ -36,12 +36,15 @@
   }
   const merki = it => {
     if (it.k === "dv") return it.lab || "Verk";
-    if (it.k === "afh") return "Sala · afhending";
+    if (it.k === "afh") return "Afhending";   // rýni 8f: græni punkturinn segir pöntun
     if (it.k === "proj") return "Í vinnslu";
     return tr(() => dtVT[it.k][0], "");
   };
 
   /* ---------- Gögn ---------- */
+  // „+ Úthluta“ og Óúthlutað: aðeins verk og leiga, ekki sölupantanir (rýni á 13 atriðum, Dagur 11.12)
+  const vantar = it => !!it.need && !(it.menn || []).length && it.k !== "afh";
+  const AMINNING = new Set(["frestur", "gjd"]);   // rýni 3: frestir og gjalddagar eru áminningar, ekki spjöld
   const STF = () => new Map(tr(() => STARFS(), []).map(x => [x.sk, x.nafn]));
   function gogn(dagar) {
     const X = tr(() => dtVerkSt(), null); if (!X) return null;
@@ -54,48 +57,52 @@
     R.forEach((xs, k) => R.set(k, xs.filter(it => !(it.k === "hefst" && [...iStiku].some(id => String(it.go).endsWith(":" + id))))));
     const qq = lc(X.q), pass = it => {
       if (X.f === "min" && !(it.menn || []).includes(me)) return false;
-      if (X.f === "obu" && !(it.need && !(it.menn || []).length)) return false;
+      if (X.f === "obu" && !vantar(it)) return false;
       if ((X.f === "afh" || X.f === "frestur") && X.VGRP[it.k] !== X.f) return false;
       if (qq && !lc([it.txt, it.sub, ...(it.menn || []).map(sk => SK.get(sk) || sk)].join(" ")).includes(qq)) return false;
       return true; };
     const allt = [...R.values()].flat(), fj = { "": allt.length + band.length, min: 0, obu: 0, afh: 0, frestur: 0 };
-    [...allt, ...band].forEach(it => { if ((it.menn || []).includes(me)) fj.min++; if (it.need && !(it.menn || []).length) fj.obu++; const g = X.VGRP[it.k]; if (g === "afh" || g === "frestur") fj[g]++; });
+    [...allt, ...band].forEach(it => { if ((it.menn || []).includes(me)) fj.min++; if (vantar(it)) fj.obu++; const g = X.VGRP[it.k]; if (g === "afh" || g === "frestur") fj[g]++; });
     const F = new Map([...R].map(([k, xs]) => [k, xs.filter(pass)]));
-    return { X, R: F, band: band.filter(pass).sort((x, y) => x.a.localeCompare(y.a) || (x.k === "proj" ? -1 : 1)), fj, SK, me };
+    return { X, vantar, R: F, band: band.filter(pass).sort((x, y) => x.a.localeCompare(y.a) || (x.k === "proj" ? -1 : 1)), fj, SK, me };
   }
 
   /* ---------- Hlutar ---------- */
   const av = (sk, me, SK) => `<span class="ny-av${sk === me ? " ny-me" : ""}" title="${E(SK.get(sk) || sk)}">${E(String(sk).slice(0, 2).toUpperCase())}</span>`;
-  function folk(it, g, lang) {
+  const uthl = it => vantar(it) ? `<button type="button" class="ny-uthl" data-act="${E(it.go)}">+ Úthluta</button>` : "";
+  function folk(it, g) {
     const M = it.menn || [];
-    if (!M.length) return it.need ? `<button type="button" class="ny-uthl" data-act="${E(it.go)}">+ Úthluta</button>` : "";
-    const nm = M.length === 1 && lang ? `<span class="ny-vk-nm">${E(String(g.SK.get(M[0]) || M[0]).split(" ")[0])}</span>` : "";
-    return `<span class="ny-avs">${M.slice(0, 3).map(sk => av(sk, g.me, g.SK)).join("")}${M.length > 3 ? `<span class="ny-av ny-av-n">+${M.length - 3}</span>` : ""}</span>${nm}`;
+    if (!M.length) return "";
+    return `<span class="ny-avs" title="${E(M.map(sk => g.SK.get(sk) || sk).join(", "))}">${M.slice(0, 3).map(sk => av(sk, g.me, g.SK)).join("")}${M.length > 3 ? `<span class="ny-av ny-av-n">+${M.length - 3}</span>` : ""}</span>`;
   }
   const CK = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
   function spjald(it, g) {
     const dv = it.k === "dv", chk = dv ? `<button type="button" class="ny-vk-chk${it.done ? " on" : ""}" data-act="dvlok:${E(it.id)}" aria-label="${it.done ? "Merkja ólokið" : "Merkja lokið"}" title="${it.done ? "Lokið – smelltu til að opna aftur" : "Merkja lokið"}">${CK}</button>` : "";
-    const f = folk(it, g, true);
-    return `<div class="ny-vk-c${it.done ? " ny-lok" : ""}" style="--c:${litur(it)}" data-act="${E(it.go)}" role="button" tabindex="0">
-      <small><i class="ny-dot"></i><span>${E(merki(it))}</span>${it.t ? `<em>${E(it.t)}</em>` : ""}${chk}</small><b>${E(it.txt)}</b>${it.sub ? `<span class="ny-vk-sub">${E(it.sub)}</span>` : ""}${f ? `<div class="ny-vk-f">${f}</div>` : ""}</div>`;
+    // Rýni 2 (Dagur 11.12): tími feitletraður fremst, upphafsstafir í efstu línu, tegund ekki tvisvar; hakið kemur í stað punktsins við yfirferð
+    const lab = merki(it), sub = it.sub && it.sub !== lab ? it.sub : "", u = uthl(it);
+    return `<div class="ny-vk-c${it.done ? " ny-lok" : ""}${dv ? " ny-vk-dv" : ""}" style="--c:${litur(it)}" data-act="${E(it.go)}" role="button" tabindex="0">
+      <small>${chk}<i class="ny-dot"></i>${it.t ? `<strong>${E(it.t)}</strong>` : ""}<span>${E(lab)}</span>${folk(it, g)}</small><b>${E(it.txt)}</b>${sub ? `<span class="ny-vk-sub">${E(sub)}</span>` : ""}${u ? `<div class="ny-vk-f">${u}</div>` : ""}</div>`;
   }
+  const aminning = it => `<div class="ny-vk-am" style="--c:${litur(it)}" data-act="${E(it.go)}" role="button" tabindex="0"><i class="ny-dot"></i><span>${E(it.txt)}${it.k === "gjd" ? " · gjalddagi" : ""}</span></div>`;
+  const aminningar = xs => xs.length ? `<div class="ny-vk-amh">Áminningar</div>${xs.map(aminning).join("")}` : "";
   const bil = (a, b) => { const x = dd(a), y = dd(b); return x.getDate() + "." + (x.getMonth() !== y.getMonth() ? " " + MNS[x.getMonth()] : "") + "–" + y.getDate() + ". " + MNS[y.getMonth()]; };
   function stika(it, g, stil) {
-    const f = folk(it, g, false);
-    return `<div class="ny-vk-s${it.done ? " ny-lok" : ""}" style="--c:${litur(it)};${stil || ""}" data-act="${E(it.go)}" role="button" tabindex="0"><i class="ny-dot"></i><b>${E(it.txt)}</b><span>${E([it.sub, it.k === "proj" ? "í vinnslu" : "", bil(it.a, it.b)].filter(Boolean).join(" · "))}</span><span class="ny-sp"></span>${f}</div>`;
+    // Rýni 8a: ein lína – heiti og dagabil; verkefni/viðskiptavinur við yfirferð
+    const f = folk(it, g) || uthl(it);
+    return `<div class="ny-vk-s${it.done ? " ny-lok" : ""}" style="--c:${litur(it)};${stil || ""}" data-act="${E(it.go)}" role="button" tabindex="0" title="${E([it.txt, it.sub, it.k === "proj" ? "í vinnslu" : ""].filter(Boolean).join(" · "))}"><i class="ny-dot"></i><b>${E(it.txt)}</b><span class="ny-vk-bil">${E(bil(it.a, it.b))}</span><span class="ny-sp"></span>${f}</div>`;
   }
 
   /* ---------- Tölva ---------- */
   function hausT(X, dagar, g) {
     const m = X.m, a = dd(X.a), d0 = dd(dagar[0]), d1 = dd(dagar[dagar.length - 1]);
     const allt = [...g.R.values()].flat(), nAfh = allt.filter(it => X.VGRP[it.k] === "afh").length, nSkil = allt.filter(it => it.k === "skil").length, nGang = g.band.length;
-    const undir = m === "m" ? [allt.length ? allt.length + " atriði" : "Ekkert í mánuðinum", nAfh ? nAfh + " afhendingar og skil" : ""] :
+    const undir = m === "m" ? [Stor(MNL[a.getMonth()]) + " " + a.getFullYear(), allt.length ? allt.length + " atriði" : "ekkert í mánuðinum", nAfh ? nAfh + " afhendingar og skil" : ""] :
       [m === "d" ? `${DL[a.getDay()]} ${a.getDate()}. ${MNS[a.getMonth()]}` : `Vika ${G().vikuNr(d0)} · ${bil(dagar[0], dagar[dagar.length - 1])}`,
         nGang ? nGang + " í gangi" : "", nAfh ? nAfh + (nAfh === 1 ? " afhending" : " afhendingar") : "", nSkil ? nSkil + " skil" : ""];
     const sjon = `<span class="ny-seg ny-seg-dg" role="group" aria-label="Sýn">${[["d", "Dagur"], ["v", "Vika"], ["m", "Mánuður"], ...(window.pfCalHTML ? [["tl", "Tímalína"]] : [])].map(([k, l]) => `<button type="button" data-act="dtsyn:v:${k}" aria-pressed="${m === k}">${l}</button>`).join("")}</span>`;
     const nl = m === "d" ? ["Fyrri dagur", "Næsti dagur"] : m === "m" ? ["Fyrri mánuður", "Næsti mánuður"] : ["Fyrri vika", "Næsta vika"];
     const nav = m === "tl" ? "" : `<span class="ny-nav"><button type="button" class="ro-btn ny-ic" data-act="dverk:-1" aria-label="${nl[0]}">${G().CHL}</button><button type="button" class="ro-btn" data-act="dverk:0">Í dag</button><button type="button" class="ro-btn ny-ic" data-act="dverk:1" aria-label="${nl[1]}">${G().CHR}</button></span>`;
-    return `<div class="ny-hd ny-dg-hd"><div><h1 class="ny-h1">Verk og pantanir</h1><p>${E(undir.filter(Boolean).join(" · "))}</p></div><span class="ny-sp"></span>
+    return `<div class="ny-hd ny-dg-hd"><div><h1 class="ny-h1">Verkdagatal</h1><p>${E(undir.filter(Boolean).join(" · "))}</p></div><span class="ny-sp"></span>
       ${sjon}${nav}<button type="button" class="ro-btn ro-p" data-act="dvny2:${dagar.includes(tdk()) ? tdk() : dagar[0]}">+ Verk</button></div>`;
   }
   const leitH = X => `<label class="ny-vk-q"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg><input id="dvq" type="search" placeholder="Leita" aria-label="Leita að starfsmanni eða verki" value="${E(X.q)}" autocomplete="off"></label>`;
@@ -107,16 +114,17 @@
   }
   function vikaT(X, dagar, g) {
     const n = dagar.length, einn = n === 1, wk = k => (dd(k).getDay() + 6) % 7;
-    const helgiVerk = dagar.some(k => wk(k) >= 5 && (g.R.get(k) || []).some(it => it.k === "dv"));
+    // Rýni 1 (Dagur 11.12): helgin opnast sjálf þegar eitthvað á henni þarf mann (afhending, skil, verk) – ekki fyrir áminningar einar
+    const helgiVerk = dagar.some(k => wk(k) >= 5 && (g.R.get(k) || []).some(it => !AMINNING.has(it.k)));
     const opin = einn || st.helgi || helgiVerk, mjo = k => !einn && wk(k) >= 5 && !opin;
     const cols = dagar.map(k => mjo(k) ? "64px" : "minmax(0, 1fr)").join(" ");
-    const haus = dagar.map(k => { const x = dd(k), c = (g.R.get(k) || []).length;
-      return `<button type="button" class="ny-vk-dh${k === tdk() ? " ny-td" : ""}${mjo(k) ? " ny-mjo" : ""}" data-act="dtday:v:${k}"><b>${x.getDate()}</b><span>${DS[wk(k)]}</span>${!mjo(k) && c ? `<small>${c} atriði</small>` : ""}</button>`; }).join("");
+    const haus = dagar.map(k => { const x = dd(k);
+      return `<button type="button" class="ny-vk-dh${k === tdk() ? " ny-td" : ""}${mjo(k) ? " ny-mjo" : ""}" data-act="dtday:v:${k}"><b>${x.getDate()}</b><span>${DS[wk(k)]}</span></button>`; }).join("");
     const stikur = g.band.map(it => { const s0 = Math.max(0, dagar.findIndex(k => k >= it.a)), e0 = (() => { let i = n - 1; while (i > 0 && dagar[i] > it.b) i--; return i; })();
       return stika(it, g, `grid-column:${s0 + 1} / ${e0 + 2}`); }).join("");
     const dalkar = dagar.map(k => { const xs = g.R.get(k) || [];
       if (mjo(k)) return `<div class="ny-vk-col ny-mjo">${xs.map(it => `<i class="ny-bar" style="--c:${litur(it)}" title="${E(merki(it) + (it.t ? " " + it.t : "") + " · " + it.txt)}"></i>`).join("")}</div>`;
-      return `<div class="ny-vk-col${k === tdk() ? " ny-td" : ""}">${xs.map(it => spjald(it, g)).join("")}<button type="button" class="ny-vk-add" data-act="dvny2:${k}">+ Verk</button></div>`; }).join("");
+      return `<div class="ny-vk-col${k === tdk() ? " ny-td" : ""}">${xs.filter(it => !AMINNING.has(it.k)).map(it => spjald(it, g)).join("")}<button type="button" class="ny-vk-add" data-act="dvny2:${k}">+ Verk</button>${aminningar(xs.filter(it => AMINNING.has(it.k)))}</div>`; }).join("");
     const helgiTakki = !einn && !helgiVerk ? `<button type="button" class="ny-helgi" data-ny-vhelgi aria-pressed="${st.helgi}">${st.helgi ? "Fela helgina" : "Helgin"}</button>` : "";
     return `<div class="ny-vk${einn ? " ny-vk-1" : ""}" style="--cols:${cols}">
       <div class="ny-vk-haus">${haus}</div>
@@ -140,7 +148,9 @@
     const dagar = man ? X.span("m", sel) : vik, g = gogn(dagar);
     const fj = k => (g.R.get(k) || []).length;
     const pillur = vik.filter((k, i) => i < 5 || fj(k) || k === sel).map(k => { const x = dd(k), n = fj(k);
-      return `<button type="button" class="ny-pil${k === sel ? " ny-val" : ""}${k === tdk() ? " ny-td" : ""}" data-act="dverka:${k}" aria-pressed="${k === sel}" aria-label="${DS[(x.getDay() + 6) % 7]} ${x.getDate()}.${n ? " " + n + " atriði" : ""}"><span>${DS[(x.getDay() + 6) % 7]}</span><b>${x.getDate()}</b><i class="${n ? "ny-hef" : ""}"></i></button>`; }).join("");
+      // Rýni 7: allt að þrír punktar í lit tegundar; gulbrúnn fremst ef eitthvað er ómannað
+      const L = g.R.get(k) || [], C = [...new Set([...(L.some(vantar) ? ["var(--ny-warn)"] : []), ...L.map(litur)])].slice(0, 3);
+      return `<button type="button" class="ny-pil${k === sel ? " ny-val" : ""}${k === tdk() ? " ny-td" : ""}" data-act="dverka:${k}" aria-pressed="${k === sel}" aria-label="${DS[(x.getDay() + 6) % 7]} ${x.getDate()}.${n ? " " + n + " atriði" : ""}${L.some(vantar) ? ", ómannað" : ""}"><span>${DS[(x.getDay() + 6) % 7]}</span><b>${x.getDate()}</b><span class="ny-pp">${C.map(c => `<i style="--c:${c}"></i>`).join("")}</span></button>`; }).join("");
     const skref = n => { const x = dd(sel); x.setDate(x.getDate() + n); return iso(x); }, skrefM = n => { const x = dd(sel); x.setDate(1); x.setMonth(x.getMonth() + n); return iso(x); };
     const efst = man ? G().manPunktar(s, k => (g.R.get(k) || []).map(litur), sel, k => `data-act="dverka:${k}"`)
       : `<div class="ny-pillur"><button type="button" class="ny-pil-n" data-act="dverka:${skref(-7)}" aria-label="Fyrri vika">${G().CHL}</button><div class="ny-pil-r">${pillur}</div><button type="button" class="ny-pil-n" data-act="dverka:${skref(7)}" aria-label="Næsta vika">${G().CHR}</button></div>`;
@@ -153,7 +163,7 @@
       ${seg}${efst}${flogur}
       <div class="ny-dgs-t"><b>${E(DL[s.getDay()])} ${s.getDate()}. ${MNS[s.getMonth()]}</b><span>${n ? n + " atriði" : "Ekkert þennan dag"}</span>${sel !== tdk() ? `<button type="button" class="ro-btn" data-act="dverka:${tdk()}">Í dag</button>` : ""}</div>
       ${gangur.length ? `<div class="ny-vk-gh">Í gangi</div><div class="ny-vk-gl">${gangur.map(it => stika(it, g)).join("")}</div>` : ""}
-      <div class="ny-vk-sl">${xs.map(it => spjald(it, g)).join("")}<button type="button" class="ny-vk-add" data-act="dvny2:${sel}">+ Verk</button></div>
+      <div class="ny-vk-sl">${xs.filter(it => !AMINNING.has(it.k)).map(it => spjald(it, g)).join("")}<button type="button" class="ny-vk-add" data-act="dvny2:${sel}">+ Verk</button>${aminningar(xs.filter(it => AMINNING.has(it.k)))}</div>
     </div>`;
   }
 

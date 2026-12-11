@@ -978,3 +978,46 @@ html.ro.n3.nyl-sa:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):no
 html.ro.n3.nyl-sa:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j):has(body > #login:not([hidden])) body, html.ro.n3.nyl-sa:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j):has(body > #splash) body { height: auto !important; min-height: max(100lvh, var(--nyl-sh, 0px)) !important; overflow: visible !important; touch-action: none; }
 html.ro.n3.nyl-sa:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j):has(body > #login:not([hidden])) body > #login:not(#nlg):not(#nlh), html.ro.n3.nyl-sa:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) body > #splash:not(#nlg):not(#nlh) { background: transparent !important; }
 }
+/* Rýni 11.12 (Dagur): þéttari spjöld, áminningar, ein lína í stiku, litapunktar í dagaræmu, upphafsstafir í dagatali allra */
+html.ro.n3 .ny-vk-c { padding: 10px 12px 11px; gap: 2px; }
+html.ro.n3 .ny-vk-c small { position: relative; min-height: 22px; gap: 6px; }
+html.ro.n3 .ny-vk-c small strong { font-weight: 600; color: var(--ro-ink); font-variant-numeric: tabular-nums; }
+html.ro.n3 .ny-vk-c small > span:not(.ny-avs) { min-width: 0; overflow-wrap: anywhere; }
+html.ro.n3 .ny-vk-c small .ny-avs { margin-left: auto; }
+html.ro.n3 .ny-vk-c small .ny-av { width: 22px; height: 22px; font-size: 9px; }
+html.ro.n3 .ny-vk-c > b { font-size: 14px; }
+html.ro.n3 .ny-vk-f { margin-top: 6px; }
+/* hakið í stað punktsins við yfirferð (aðeins verk) */
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d) .ny-vk-c .ny-vk-chk { position: absolute; left: -6px; top: 50%; right: auto; bottom: auto; transform: translateY(-50%); width: 18px !important; height: 18px !important; }
+html.ro.n3 .ny-vk-dv:hover small .ny-dot, html.ro.n3 .ny-vk-dv:has(.ny-vk-chk.on) small .ny-dot, html.ro.n3 .ny-vk-dv:focus-within small .ny-dot { visibility: hidden; }
+html.ro.n3 .ny-vk-c:has(.ny-vk-chk.on) small em, html.ro.n3 .ny-vk-c:hover:has(.ny-vk-chk) small em { visibility: visible; }
+@media (max-width: 1023px) { html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d) .ny-vks .ny-vk-chk { left: -6px; top: 50%; bottom: auto; right: auto; width: 20px !important; height: 20px !important; } html.ro.n3 .ny-vks .ny-vk-dv small .ny-dot { visibility: hidden; } }
+/* áminningar neðst í degi */
+html.ro.n3 .ny-vk-amh { margin-top: 4px; padding: 0 4px; font: 500 11.5px/1 var(--ro-font); color: var(--ro-ink2); }
+html.ro.n3 .ny-vk-am { display: flex; align-items: baseline; gap: 7px; padding: 4px 6px; border-radius: 8px; cursor: pointer; font: 400 12.5px/1.3 var(--ro-font); color: var(--ro-ink2); }
+html.ro.n3 .ny-vk-am .ny-dot { align-self: flex-start; margin-top: 5px; width: 6px; height: 6px; }
+html.ro.n3 .ny-vk-am span { min-width: 0; overflow-wrap: anywhere; }
+html.ro.n3 .ny-vk-am:hover { background: var(--ro-fill); color: var(--ro-ink); }
+html.ro.n3 .ny-vk-1 .ny-vk-amh, html.ro.n3 .ny-vk-1 .ny-vk-am { grid-column: 1 / -1; }
+/* stikan: heiti og dagabil */
+html.ro.n3 .ny-vk-s { flex-wrap: wrap; row-gap: 2px; }
+html.ro.n3 .ny-vk-s b { white-space: normal; overflow-wrap: anywhere; min-width: 0; }
+html.ro.n3 .ny-vk-s .ny-vk-bil { white-space: nowrap; }
+/* dagshaus án fjölda */
+html.ro.n3 .ny-vk-dh small { display: none; }
+/* litapunktar í dagaræmu (bæði dagatöl) */
+html.ro.n3 .ny-pil .ny-pp { display: flex; gap: 3px; height: 5px; font-size: 0; letter-spacing: 0; }
+html.ro.n3 .ny-pil .ny-pp i { width: 5px; height: 5px; border-radius: 50%; background: var(--c); opacity: 1; }
+html.ro.n3 .ny-pil.ny-val .ny-pp i { box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .9); }
+/* upphafsstafir eiganda þegar dagatal allra er sýnt */
+html.ro.n3 .ny-ev-av { margin-left: auto; padding-left: 6px; font: 600 10px/1 var(--ro-font); letter-spacing: .02em; color: var(--ro-ink2); white-space: nowrap; }
+html.ro.n3 .ny-stika .ny-ev-av { margin-left: auto; }
+html.ro.n3 .ny-vk-c small { flex-wrap: wrap; row-gap: 4px; }
+html.ro.n3 .ny-vk-c small > span:not(.ny-avs) { flex: 0 1 auto; overflow-wrap: break-word; }
+html.ro.n3 .ny-vk-c > b, html.ro.n3 .ny-vk-sub, html.ro.n3 .ny-vk-s b, html.ro.n3 .ny-vk-am span { overflow-wrap: break-word; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d) .ny-vk-c .ny-vk-chk { left: -5px; width: 16px !important; height: 16px !important; }
+html.ro.n3 .ny-vk-c { padding-left: 11px; padding-right: 10px; }
+html.ro.n3 .ny-vk-dagar, html.ro.n3 .ny-vk-haus, html.ro.n3 .ny-vk-band { column-gap: 8px; }
+html.ro.n3 .ny-g-heill .ny-stika { align-self: start; }
+html.ro.n3 .ny-dg .ny-ev small { flex-wrap: wrap; white-space: nowrap; row-gap: 2px; }
+html.ro.n3 .ny-pil.ny-val .ny-pp i { background: #FFFFFF; box-shadow: none; }

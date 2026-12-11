@@ -60,6 +60,8 @@
     // Verk á vikuplani (dagteymi.js): mín verk, eða allra þegar „Allir“ er valið
     tr(() => (S.dagsverk || []).filter(Dv => !Dv.lokid && (sk === "*" || (Dv.menn || []).map(x => String(x).toUpperCase()).includes(String(sk).toUpperCase()))).forEach(Dv => {
       const proj = Dv.verkefniId ? tr(() => findProj(Dv.verkefniId), null) : null;
+      // Rýni 5 (Dagur 11.12): verk yfir marga daga er ein stika, eins og í Verkdagatali
+      if (Dv.til && Dv.til > Dv.dagur) { if (Dv.dagur <= iso(dagar[dagar.length - 1]) && Dv.til >= iso(dagar[0])) span.push({ t: "dv", kind: "Verk", title: Dv.heiti || "Verk", nr: proj?.nr || "", act: "dvopn:" + Dv.id, proj, menn: Dv.menn || [], o: { timabilFra: Dv.dagur, timabilTil: Dv.til } }); return; }
       dagar.forEach(x => { const k = iso(x); if (!(Dv.dagur <= k && (Dv.til || Dv.dagur) >= k)) return; const m = HM(Dv.kl), en = HM(Dv.klTil || Dv.klTil);
         const it = { t: "dv", kind: "Verk", title: Dv.heiti || "Verk", nr: proj?.nr || "", act: "dvopn:" + Dv.id, proj, menn: Dv.menn || [] };
         if (m == null) D.get(k).heill.push(it); else D.get(k).timi.push(Object.assign(it, { st: m, en: en && en > m ? en : m + 60 })); });
@@ -67,8 +69,8 @@
     // Pantanir: afhending og skil (sömu reglur og síminn, simi2.js)
     tr(() => salaAPI.PN().filter(P => !window.tbMine || sk === "*" || tbMine(P)).forEach(P => {
       const f = String(P.fra || "").slice(0, 10), t = String(P.til || "").slice(0, 10);
-      if (D.has(f) && !["Skilað", "Lokið", "Hætt við"].includes(P.stada)) D.get(f).heill.push({ t: "pn", kind: "Afhending", title: [P.nr, P.heiti].filter(Boolean).join(" "), sub: P.vidskiptavinur || P.tengilidur || "", open: "tb:" + P.id });
-      if (D.has(t) && t !== f && P.stada === "Afhent") D.get(t).heill.push({ t: "pn", kind: "Skil", title: [P.nr, P.heiti].filter(Boolean).join(" "), sub: P.vidskiptavinur || P.tengilidur || "", open: "tb:" + P.id });
+      if (D.has(f) && !["Skilað", "Lokið", "Hætt við"].includes(P.stada)) D.get(f).heill.push({ t: "pn", kind: "Afhending", title: [P.nr, P.heiti].filter(Boolean).join(" "), sub: P.vidskiptavinur || P.tengilidur || "", open: "tb:" + P.id, menn: P.starfsmenn || [] });
+      if (D.has(t) && t !== f && P.stada === "Afhent") D.get(t).heill.push({ t: "pn", kind: "Skil", title: [P.nr, P.heiti].filter(Boolean).join(" "), sub: P.vidskiptavinur || P.tengilidur || "", open: "tb:" + P.id, menn: P.starfsmenn || [] });
     }), 0);
     // Skráðir tímar (með klukku): aðeins þess sem dagatalið sýnir
     const em = w && w !== "*" ? w : tr(() => fbMe(), "");
@@ -132,13 +134,24 @@
       return `<button type="button" ${dagAttr(kk)} class="${x.getMonth() !== a.getMonth() ? "ny-ut " : ""}${kk === tdk ? "ny-td " : ""}${kk === val ? "ny-val" : ""}" aria-pressed="${kk === val}" aria-label="${x.getDate()}. ${MNL[x.getMonth()]}"><b>${x.getDate()}</b><span>${C.map(c => `<i style="--c:${c}"></i>`).join("")}</span></button>`; }).join("")}</div></div>`;
   }
 
+  /* ---------- Hver á atburðinn (rýni 5): upphafsstafir þegar dagatal allra er sýnt ---------- */
+  const lcE = x => String(x || "").trim().toLowerCase();
+  function eigendur(i) {
+    if (Array.isArray(i.menn) && i.menn.length) return i.menn;
+    const o = i.o || {}, us = tr(() => nuUsers() || [], []), skOf = em => tr(() => us.find(u => lcE(u.email) === lcE(em))?.sk, "") || "";
+    if (i.t === "fund") { const att = tr(() => window.fbAtt ? fbAtt(o) : [], []).filter(a => a.svar !== "nei").map(a => skOf(a.netfang) || tr(() => us.find(u => lcE(u.nafn) === lcE(a.nafn))?.sk, "")); return [...new Set([skOf(o.stofnandi), ...att].filter(Boolean))]; }
+    if (i.t === "undir") return [...new Set([o.abyrgd, ...(o.starfsmenn || [])].filter(Boolean))];
+    return o.starfsmenn || [];
+  }
+  const upph = i => { if (hver() !== "*") return ""; const M = eigendur(i); return M.length ? `<span class="ny-ev-av">${M.slice(0, 3).map(x => E(String(x).slice(0, 2).toUpperCase())).join(" ")}${M.length > 3 ? " +" + (M.length - 3) : ""}</span>` : ""; };
+
   /* ---------- Grindin ---------- */
   const flis = (i, cls, stil) => {
     const opn = i.open ? `data-open="${E(i.open)}" role="button" tabindex="0"` : i.act ? `data-act="${E(i.act)}" role="button" tabindex="0"` : "";
     const tm = i.st != null ? (i.en - i.st > 45 || i.t === "skrad" ? kl(i.st) + "–" + kl(i.en) : kl(i.st)) : (i.kind || "");
     const aukalina = i.t === "skrad" ? ["Skráð", i.nr].filter(Boolean).join(" · ") : i.sub || i.nr || "";
     return `<div class="ny-ev ${cls || ""}${i.t === "skrad" ? " ny-ev-sk" : ""}${i.done ? " ny-ev-lok" : ""}" style="--c:${i.t === "skrad" ? LIT.gr : litur(i)};${stil || ""}" ${opn}>
-      <small><i class="ny-dot"></i>${E(tm)}${i.st == null && i.nr ? " · " + E(i.nr) : ""}</small><b>${E(i.title)}</b>${aukalina && !(i.st == null && i.nr && !i.sub) ? `<span>${E(aukalina)}</span>` : ""}${i.t === "skrad" && i.timar ? `<span>${E(H(i.timar))} klst.</span>` : ""}</div>`;
+      <small><i class="ny-dot"></i>${E(tm)}${i.st == null && i.nr ? " · " + E(i.nr) : ""}${i.t === "skrad" ? "" : upph(i)}</small><b>${E(i.title)}</b>${aukalina && !(i.st == null && i.nr && !i.sub) ? `<span>${E(aukalina)}</span>` : ""}${i.t === "skrad" && i.timar ? `<span>${E(H(i.timar))} klst.</span>` : ""}</div>`;
   };
   // Atburðir sem skarast fá hver sína braut (einfaldur dálkaskiptir)
   function brautir(L) {
@@ -162,9 +175,9 @@
     const stikur = span.map(i => { const a = String(i.o?.timabilFra || "").slice(0, 10), b = String(i.o?.timabilTil || i.o?.timabilFra || "").slice(0, 10);
       const s0 = Math.max(0, dagar.findIndex(x => iso(x) >= a)), e0 = (() => { let k = dagar.length - 1; while (k > 0 && iso(dagar[k]) > b) k--; return k; })();
       if (a > sidasti || b < fyrsti) return "";
-      return `<div class="ny-stika" style="grid-column:${s0 + 2} / ${e0 + 3};--c:${litur(i)}" ${i.open ? `data-open="${E(i.open)}" role="button" tabindex="0"` : ""}><i class="ny-dot"></i><b>${E(i.title)}</b>${i.nr ? `<span>${E(i.nr)}</span>` : ""}</div>`; }).join("");
+      return `<div class="ny-stika" style="grid-column:${s0 + 2} / ${e0 + 3};--c:${litur(i)}" ${i.open ? `data-open="${E(i.open)}" role="button" tabindex="0"` : i.act ? `data-act="${E(i.act)}" role="button" tabindex="0"` : ""}><i class="ny-dot"></i><b>${E(i.title)}</b>${i.nr ? `<span>${E(i.nr)}</span>` : ""}${upph(i)}</div>`; }).join("");
     const heill = dagar.map((x, k) => { const b = D.get(iso(x)), mjo = !einnDagur && k >= 5 && !helgiOpin;
-      const MAX = 3, umfram = mjo ? 0 : Math.max(0, b.heill.length - MAX), syn = mjo ? b.heill : b.heill.slice(0, umfram ? MAX - 1 : MAX);
+      const MAX = 2, umfram = mjo ? 0 : Math.max(0, b.heill.length - MAX), syn = mjo ? b.heill : b.heill.slice(0, umfram ? MAX - 1 : MAX);
       return `<div class="ny-hd-c${mjo ? " ny-mjo" : ""}" style="grid-column:${k + 2}">${umfram ? "" : ""}${syn.map(i => mjo ? `<i class="ny-bar" style="--c:${litur(i)}" title="${E((i.kind ? i.kind + ": " : "") + i.title)}"></i>` : flis(Object.assign({}, i, { st: null, sub: "", kind: ({ skil: "Skil", undir: "Skil", vidb: "Viðburður", pn: i.kind, dv: "Verk" })[i.t] || i.kind }), "ny-ev-hd")).join("")}${umfram ? `<button type="button" class="ny-fleiri" data-act="calday:${iso(x)}">${umfram + 1} í viðbót</button>` : ""}</div>`; }).join("");
     const erHeill = span.length || [...D.values()].some(b => b.heill.length);
     const timar = [...Array(h1 - h0)].map((_, k) => `<span class="ny-kl" style="top:${k * PX}px">${P2(h0 + k)}:00</span>`).join("");
@@ -190,7 +203,7 @@
     const g = atridi(dagar), M = new Map();
     g.D.forEach((b, k) => M.set(k, [...b.heill.map(i => Object.assign({}, i, { st: null })), ...b.timi.slice().sort((x, y) => x.st - y.st)].map(i => ({ c: litur(i), t: i.st != null ? kl(i.st) : "", txt: i.title,
       attr: i.open ? `data-open="${E(i.open)}" role="button" tabindex="0"` : i.act ? `data-act="${E(i.act)}" role="button" tabindex="0"` : "" }))));
-    g.span.forEach(i => { const a = String(i.o?.timabilFra || "").slice(0, 10), b = String(i.o?.timabilTil || a).slice(0, 10); M.forEach((L, k) => { if (k >= a && k <= b) L.unshift({ c: litur(i), t: "", txt: i.title, attr: i.open ? `data-open="${E(i.open)}" role="button" tabindex="0"` : "" }); }); });
+    g.span.forEach(i => { const a = String(i.o?.timabilFra || "").slice(0, 10), b = String(i.o?.timabilTil || a).slice(0, 10); M.forEach((L, k) => { if (k >= a && k <= b) L.unshift({ c: litur(i), t: "", txt: i.title, attr: i.open ? `data-open="${E(i.open)}" role="button" tabindex="0"` : i.act ? `data-act="${E(i.act)}" role="button" tabindex="0"` : "" }); }); });
     return M;
   }
   const manDagar = sel => { const a = new Date(sel.getFullYear(), sel.getMonth(), 1), s0 = new Date(a); s0.setDate(1 - (a.getDay() + 6) % 7); return [...Array(42)].map((_, k) => { const x = new Date(s0); x.setDate(s0.getDate() + k); return x; }); };
@@ -225,7 +238,7 @@
     return `<div class="ro-skjar ny-dg">
       ${hlidar(sel, { manudur: true })}
       <section class="ny-dgm">
-        <div class="ny-hd ny-dg-hd"><div><h1 class="ny-h1">${E(MNL[sel.getMonth()][0].toUpperCase() + MNL[sel.getMonth()].slice(1))} ${sel.getFullYear()}</h1><p>${nFund ? nFund + " atriði í mánuðinum" : "Ekkert á dagskrá"}</p></div><span class="ny-sp"></span>
+        <div class="ny-hd ny-dg-hd"><div><h1 class="ny-h1">${E(MNL[sel.getMonth()][0].toUpperCase() + MNL[sel.getMonth()].slice(1))} ${sel.getFullYear()}</h1><p>${E(["Mitt dagatal", hver() === "*" ? "allir" : hver() ? String(tr(() => (nuUsers() || []).find(u => lcE(u.email) === hver())?.nafn, hver())).split(" ")[0] : "", nFund ? nFund + " atriði" : "ekkert á dagskrá"].filter(Boolean).join(" · "))}</p></div><span class="ny-sp"></span>
           ${sjon}<span class="ny-nav">${nav}</span><button type="button" class="ro-btn ro-p" data-ro-t="nytt" aria-label="Nýtt">+ Nýtt</button></div>
         ${manGrind(sel, k => M.get(k), k => "calday:" + k)}
       </section>
@@ -236,10 +249,11 @@
     const sel = tr(() => d(calSel), null) || new Date(today), a = tr(() => mondayOf(sel), sel), tdk = iso(today), sk = iso(sel);
     const vika = [...Array(7)].map((_, k) => { const x = new Date(a); x.setDate(a.getDate() + k); return x; });
     const gv = atridi(vika), fj = k => { const b = gv.D.get(k); return b ? b.heill.length + b.timi.length : 0; };
+    const punktar = k => { const b = gv.D.get(k); if (!b) return ""; const C = [...new Set([...b.heill, ...b.timi].map(litur))].slice(0, 3); return C.map(c => `<i style="--c:${c}"></i>`).join(""); };
     // Helgin aðeins ef eitthvað er á henni eða hún er valin (eins og í tölvu)
     const syn = vika.filter((x, k) => k < 5 || fj(iso(x)) || iso(x) === sk), man = tr(() => calMode, "v") === "m";
     const pillur = syn.map(x => { const k = iso(x), n = fj(k);
-      return `<button type="button" class="ny-pil${k === sk ? " ny-val" : ""}${k === tdk ? " ny-td" : ""}" data-ny-dag="${k}" aria-pressed="${k === sk}" aria-label="${DS[(x.getDay() + 6) % 7]} ${x.getDate()}.${n ? " " + n + " atriði" : ""}"><span>${DS[(x.getDay() + 6) % 7]}</span><b>${x.getDate()}</b><i class="${n ? "ny-hef" : ""}"></i></button>`; }).join("");
+      return `<button type="button" class="ny-pil${k === sk ? " ny-val" : ""}${k === tdk ? " ny-td" : ""}" data-ny-dag="${k}" aria-pressed="${k === sk}" aria-label="${DS[(x.getDay() + 6) % 7]} ${x.getDate()}.${n ? " " + n + " atriði" : ""}"><span>${DS[(x.getDay() + 6) % 7]}</span><b>${x.getDate()}</b><span class="ny-pp">${punktar(k)}</span></button>`; }).join("");
     const g = atridi([sel]), b = g.D.get(sk), n = b.heill.length + b.timi.length;
     const klst = b.skrad.reduce((t, x) => t + (+x.timar || (x.en - x.st) / 60), 0);
     const us = tr(() => (nuUsers() || []).filter(u => u.email && u.virkur !== false), []), me = tr(() => fbMe(), ""), w = hver();
@@ -259,7 +273,7 @@
   const tolva = dagatal;
   const dagatalS = () => simiNu() ? simi() : tolva();
   dagatalS.nota = () => N3();
-  window.nyDg = { hlidar, manGrind, manPunktar, litur, LIT, flokkLitur, IC_CAL, IC_VK, CHL, CHR, vikuNr, simiNu };
+  window.nyDg = { eigendur, hlidar, manGrind, manPunktar, litur, LIT, flokkLitur, IC_CAL, IC_VK, CHL, CHR, vikuNr, simiNu };
   const dagatal_ = dagatalS;
   window.roSkjair = Object.assign(window.roSkjair || {}, { dagatal: dagatal_ });
 
