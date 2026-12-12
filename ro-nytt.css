@@ -860,3 +860,140 @@ html.ro.n3.nyl-sa:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):no
 html.ro.n3.nyl-sa:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j):has(body > #login:not([hidden])) body, html.ro.n3.nyl-sa:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j):has(body > #splash) body { height: auto !important; min-height: max(100lvh, var(--nyl-sh, 0px)) !important; overflow: visible !important; touch-action: none; }
 html.ro.n3.nyl-sa:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j):has(body > #login:not([hidden])) body > #login:not(#nlg):not(#nlh), html.ro.n3.nyl-sa:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) body > #splash:not(#nlg):not(#nlh) { background: transparent !important; }
 }
+
+/* ---------- Útlitsrýni 12.12.2026 (Dagur: já við atriðum 1–11, 15, 16; spjöld sem 1b · dýpra gler) – tölva fyrst ----------
+   Tillaga og svör: https://claude.ai/artifact/596JzWFG6DzUusTTSWV7wW. Viðmiðið er innskráningin (C2): sömu norðurljósabönd, sama leturmynstur
+   (létt + áhersla í 500), grafít fyrir aðgerð, sami fókushringur og þrýstingur. Útlitshlutinn gildir frá 1024 px (sími bíður, Dagur 12.12);
+   það sem fylgir breyttri uppbyggingu í ro-idag-ny.js (Næst án tíma, erindi, Á morgun, núll) gildir alls staðar.
+   Ný klasanöfn (athuguð við eldri kóða): ny-txt, ny-nll, ny-nu-l, ny-er, ny-amorgun. Ný tákn: --ny-bands, --ny-gl-s, --ny-val, --ny-val-sh, --ny-hringur. */
+html.ro.n3 {
+  /* 1 · sömu bönd og sjálfgefna innskráningin; ekki --nyl-bands því uppsetning má lita innskráninguna en ekki appið */
+  --ny-bands: radial-gradient(60% 16% at 34% 62%, rgba(79,163,255,.45), transparent 70%), radial-gradient(54% 14% at 44% 73%, rgba(155,92,255,.38), transparent 70%),
+    radial-gradient(50% 12% at 30% 83%, rgba(255,150,170,.35), transparent 70%), radial-gradient(40% 40% at 92% 96%, rgba(185,165,255,.45), transparent 72%),
+    radial-gradient(34% 30% at 90% 6%, rgba(150,200,255,.5), transparent 70%), radial-gradient(50% 40% at 70% 30%, rgba(150,200,255,.35), transparent 70%);
+  --ny-bands-g: linear-gradient(180deg, #E9E8F0, #DFE0E8);
+  --ny-gl-s: linear-gradient(to top, #6A6BFF, #4FA3FF);                 /* litbrigðið lóðrétt (súla dagsins) */
+  --ny-val: #FFFFFF; --ny-val-sh: inset 0 1px 0 #FFFFFF, 0 6px 14px -8px rgba(40, 30, 90, .45);   /* 3 · „valið“ */
+  --ny-hringur: 0 0 0 3px rgba(106, 107, 255, .45);                      /* 16 · fókushringur innskráningar */
+  --ny-graf: #14141C; --ny-graf-t: #FFFFFF;
+}
+html.ro.n3[data-theme="dark"] {
+  --ny-bands: radial-gradient(60% 16% at 34% 62%, rgba(80,130,255,.6), transparent 70%), radial-gradient(54% 14% at 44% 73%, rgba(155,92,255,.55), transparent 70%),
+    radial-gradient(50% 12% at 30% 83%, rgba(200,80,150,.32), transparent 70%), radial-gradient(40% 40% at 92% 96%, rgba(120,90,255,.35), transparent 72%),
+    radial-gradient(34% 30% at 90% 6%, rgba(79,163,255,.22), transparent 70%);
+  --ny-bands-g: linear-gradient(180deg, #0B0A14, #08070D);
+  --ny-val: rgba(255, 255, 255, .16); --ny-val-sh: inset 0 1px 0 rgba(255, 255, 255, .14);
+  --ny-graf: #FFFFFF; --ny-graf-t: #14141C;
+}
+/* Þrítóna Atrium-merkið (sömu fletir og litir og .lmark á innskráningu) í stað einlitrar skuggamyndar – atriði 5 */
+html.ro.n3 { --ny-atr: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cg fill=%22%23C9D1D9%22%3E%3Cpolygon points=%220,0 72,0 58,14 0,14%22/%3E%3Cpolygon points=%22100,0 100,72 86,58 86,0%22/%3E%3Cpolygon points=%22100,100 28,100 42,86 100,86%22/%3E%3Cpolygon points=%220,100 0,28 14,42 14,100%22/%3E%3C/g%3E%3Cg fill=%22%237C8896%22%3E%3Cpolygon points=%220,14 58,14 72,28 0,28%22/%3E%3Cpolygon points=%2286,0 86,58 72,72 72,0%22/%3E%3Cpolygon points=%22100,86 42,86 28,72 100,72%22/%3E%3Cpolygon points=%2214,100 14,42 28,28 28,100%22/%3E%3C/g%3E%3Cg fill=%22%232F3742%22%3E%3Cpolygon points=%2272,0 72,28 58,14%22/%3E%3Cpolygon points=%22100,72 72,72 86,58%22/%3E%3Cpolygon points=%2228,100 28,72 42,86%22/%3E%3Cpolygon points=%220,28 28,28 14,42%22/%3E%3C/g%3E%3C/svg%3E"); }
+html.ro.n3[data-theme="dark"] { --ny-atr: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cg fill=%22%23DFE5EA%22%3E%3Cpolygon points=%220,0 72,0 58,14 0,14%22/%3E%3Cpolygon points=%22100,0 100,72 86,58 86,0%22/%3E%3Cpolygon points=%22100,100 28,100 42,86 100,86%22/%3E%3Cpolygon points=%220,100 0,28 14,42 14,100%22/%3E%3C/g%3E%3Cg fill=%22%2393A0AD%22%3E%3Cpolygon points=%220,14 58,14 72,28 0,28%22/%3E%3Cpolygon points=%2286,0 86,58 72,72 72,0%22/%3E%3Cpolygon points=%22100,86 42,86 28,72 100,72%22/%3E%3Cpolygon points=%2214,100 14,42 28,28 28,100%22/%3E%3C/g%3E%3Cg fill=%22%234B5664%22%3E%3Cpolygon points=%2272,0 72,28 58,14%22/%3E%3Cpolygon points=%22100,72 72,72 86,58%22/%3E%3Cpolygon points=%2228,100 28,72 42,86%22/%3E%3Cpolygon points=%220,28 28,28 14,42%22/%3E%3C/g%3E%3C/svg%3E"); }
+
+/* Fylgir uppbyggingu ro-idag-ny.js – gildir í tölvu og síma */
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-idag .ny-big.ny-txt { font: 500 22px/1.25 var(--ro-font); letter-spacing: -.02em; min-height: 50px; align-items: center; overflow-wrap: anywhere; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-idag .ny-big > span:not(.ny-sp) { display: inline-flex; align-items: baseline; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-idag .ny-big .ny-nll { color: var(--ro-ink3, var(--ro-ink2)); opacity: .55; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-idag .ny-bm.ny-er small { display: -webkit-box !important; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden !important; }   /* frávik frá „aldrei …“: efni erindis, opnast í einum smelli */
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-idag .ny-amorgun { display: flex; align-items: center; gap: 10px; margin: 18px 0 8px; font: 400 12px/1 var(--ro-font); color: var(--ro-ink2); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-idag .ny-amorgun::after { content: ""; flex: 1; height: 1px; background: var(--ro-line); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-idag .ny-bl .ny-nu-l { color: var(--ro-ink); font-weight: 500; }
+
+@media (min-width: 1024px) {
+  /* 1 · Bakgrunnur og spjöld (1b): norðurljósabönd á bak við allt, glugginn án móðu, spjöldin gler með ljósbrún og dýpri skugga.
+     Vikið frá „gler aðeins á því sem flýtur“ að vali Dags 12.12 (spjald 1b). Aðeins Í dag og Dagatal fá glerspjöldin; aðrir skjáir halda sínum. */
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) body::before { background: var(--ny-bands), var(--ny-bands-g); opacity: 1; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) body.kerfi:is(:has(.ny-idag), :has(.ny-dg)) #view { --ro-vbg: rgba(255, 255, 255, .1) !important; background: rgba(255, 255, 255, .1) !important; -webkit-backdrop-filter: none; backdrop-filter: none;
+    box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .85), 0 0 0 1px rgba(255, 255, 255, .4), 0 40px 80px -50px rgba(40, 30, 90, .5) !important; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h)[data-theme="dark"] body.kerfi:is(:has(.ny-idag), :has(.ny-dg)) #view { --ro-vbg: rgba(14, 14, 22, .22) !important; background: rgba(14, 14, 22, .22) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 0 0 1px rgba(255, 255, 255, .06) !important; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) :is(.ny-idag, .ny-dg) { --ny-card: rgba(255, 255, 255, .46);
+    --n3-sh: inset 0 1.5px 0 #FFFFFF, inset 0 0 0 1.5px rgba(255, 255, 255, .7), inset 0 -18px 28px -22px rgba(120, 110, 200, .18), 0 1px 2px rgba(40, 30, 90, .06), 0 30px 50px -28px rgba(40, 30, 90, .5); }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h)[data-theme="dark"] :is(.ny-idag, .ny-dg) { --ny-card: rgba(255, 255, 255, .06); --n3-sh: inset 0 1px 0 rgba(255, 255, 255, .2), inset 0 0 0 1px rgba(255, 255, 255, .08), 0 40px 60px -30px rgba(0, 0, 0, .8); }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-idag .ny-w, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-dg .ny-grind { -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5); }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-dgp { background: rgba(255, 255, 255, .28); }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h)[data-theme="dark"] .ny-dgp { background: rgba(255, 255, 255, .025); }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not([data-theme="dark"]) :is(.ny-idag, .ny-dg) .ny-ev:not(.ny-ev-sk) { box-shadow: inset 0 1px 0 #FFFFFF, 0 0 0 1px rgba(255, 255, 255, .8), 0 10px 18px -12px rgba(40, 30, 90, .45); }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h)[data-theme="dark"] :is(.ny-idag, .ny-dg) .ny-ev:not(.ny-ev-sk) { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 0 0 1px rgba(255, 255, 255, .07); }
+
+  /* 2 · Kveðja og fyrirsagnir: sama mynstur og setningin á innskráningu (létt, nafnið í 500) */
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-hd .ny-h1 { font-size: 30px; font-weight: 500; letter-spacing: -.025em; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-hd .ny-h1 .ny-kv { font-weight: 300; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-hd p { margin-top: 6px; font-size: 14px; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-idag .ny-wh { font-size: 12px; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-idag .ny-wh > b { font-size: 14px; font-weight: 500; }
+
+  /* 3 · Eitt útlit fyrir „valið“: ljós upphleyptur flötur (braut, síur, Mitt dagatal). Grafít = aðgerð og hak. Litbrigðið aðeins núna / í dag / + Nýtt. */
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ro-side .ro-item[aria-current="page"], html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-dgp-n[aria-current="page"], html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) :is(.ny-idag, .ny-dg) .ny-seg button[aria-pressed="true"] { background: var(--ny-val); box-shadow: var(--ny-val-sh); color: var(--ro-ink); }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h)[data-theme="dark"] .ro-side .ro-item[aria-current="page"] { color: #FFFFFF; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-dgp-r[aria-pressed="true"] .ny-chk { box-shadow: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.4l2.6 2.6L12 5.4' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 16px no-repeat, var(--ny-graf); }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h)[data-theme="dark"] .ny-dgp-r[aria-pressed="true"] .ny-chk {
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.4l2.6 2.6L12 5.4' fill='none' stroke='%2314141C' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 16px no-repeat, var(--ny-graf); }
+
+  /* 4 · Punktar í braut aðeins þar sem eitthvað bíður mín: Í dag og bjallan; Pantanir halda sínum (ný pöntun bíður staðfestingar). Einn litur. */
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ro-side .ro-item:not([data-ro-k="heim"]):not([data-ro-k="pantanir"]) .ro-n { display: none; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ro-side .ro-item .ro-n { background: var(--ny-graf); }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) body.kerfi #u2bell span { background: var(--ny-graf) !important; }
+
+  /* 5 · Merkið í brautinni: þrítóna (táknið --ny-atr er endurskilgreint hér að ofan) */
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ro-side .ro-brand { width: 30px; height: 30px; }
+
+  /* 6 · Eldri einingar á Í dag (Pakka, Fyrstu skref) í sama búningi og nýju spjöldin */
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) body.kerfi #view .ny-idag .ro-eldri { gap: 22px !important; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) body.kerfi #view .ny-idag .ro-eldri section.card, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) body.kerfi #view .ny-idag .ro-fsk section.fsk { margin: 0; padding: 20px 22px !important; border: 0 !important; border-radius: 22px !important; background: var(--ny-card) !important; box-shadow: var(--n3-sh) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5); }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) body.kerfi #view .ny-idag .ro-eldri .uhch h3, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) body.kerfi #view .ny-idag .ro-fsk .fsk-t { font: 500 14px/1.3 var(--ro-font) !important; letter-spacing: 0 !important; color: var(--ro-ink) !important; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) body.kerfi #view .ny-idag .ro-eldri .uhch .m, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) body.kerfi #view .ny-idag .ro-fsk .fsk-y, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) body.kerfi #view .ny-idag .ro-eldri .pkg { font: 400 12px/1.3 var(--ro-font) !important; color: var(--ro-ink2) !important; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) body.kerfi #view .ny-idag .ro-eldri .pkg { margin-top: 8px !important; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) body.kerfi #view .ny-idag :is(.ro-eldri, .ro-fsk) .btn { height: 32px !important; min-height: 0 !important; padding: 0 14px !important; border: 0 !important; border-radius: 999px !important; font: 500 13px/1 var(--ro-font) !important; color: var(--ro-ink) !important; background: var(--ro-fill) !important; box-shadow: none !important; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) body.kerfi #view .ny-idag .ro-eldri .pkbar, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) body.kerfi #view .ny-idag .ro-fsk .fsk-bar { height: 6px !important; border-radius: 3px !important; background: rgba(127, 127, 140, .2) !important; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) body.kerfi #view .ny-idag .ro-eldri .pkbar > i, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) body.kerfi #view .ny-idag .ro-fsk .fsk-bar > i { border-radius: 3px !important; background: var(--ro-ink) !important; opacity: .8; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) body.kerfi #view .ny-idag .ro-eldri .pkn b, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) body.kerfi #view .ny-idag .ro-fsk .fsk-m b { font: 500 14px/1.3 var(--ro-font) !important; color: var(--ro-ink) !important; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) body.kerfi #view .ny-idag .ro-eldri .pkn small, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) body.kerfi #view .ny-idag .ro-fsk .fsk-m small { font: 400 12px/1.3 var(--ro-font) !important; color: var(--ro-ink2) !important; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) body.kerfi #view .ny-idag .ro-fsk .fsk-l li { border-color: var(--ro-line) !important; }
+
+  /* 7 · Vikan þín: hver súla er dagsmarkið (ljós braut) fyllt að skráðum tímum; dagurinn í dag í litbrigðinu */
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-idag .ny-bars { align-items: stretch; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-idag .ny-bars i { height: 100% !important; opacity: 1; border-radius: 6px; background: linear-gradient(to top, var(--ro-ink) var(--h, 0%), rgba(127, 127, 140, .16) var(--h, 0%)); }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not([data-theme="dark"]) .ny-idag .ny-bars i { background: linear-gradient(to top, #2A2D38 var(--h, 0%), rgba(127, 127, 140, .16) var(--h, 0%)); }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-idag .ny-bars i.ny-nu-d { background: var(--ny-gl-s) bottom / 100% var(--h, 0%) no-repeat, rgba(127, 127, 140, .16); }
+
+  /* 9 · „Sjá öll“ sem pilla */
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-idag .ny-meira { display: inline-flex; align-items: center; height: 32px; padding: 0 14px; margin-top: 10px; border-radius: 999px; background: var(--ro-fill); color: var(--ro-ink); }
+
+  /* 10 · Dagskrá jafnhá Bíður mín; liðnir atburðir með útlínu í stað þess að dofna (lesanlegir) */
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-idag .ny-tveir { align-items: stretch; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-idag .ny-ag.ny-lidid { opacity: 1; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-idag .ny-ag.ny-lidid .ny-ev { background: transparent; box-shadow: inset 0 0 0 1px rgba(127, 127, 140, .22); }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-idag .ny-ag.ny-lidid :is(.ny-ev b, .ny-kl) { color: var(--ro-ink2); }
+
+  /* 11 · Litla mánaðardagatalið: valda vikan er eitt band (ekki sjö reitir); dagurinn í dag heldur litbrigðinu */
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-mini-g { column-gap: 0; row-gap: 2px; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-mini-g button { border-radius: 8px; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-mini-g button.ny-iv:not(.ny-td) { border-radius: 0; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-mini-g button.ny-iv:nth-child(7n+1):not(.ny-td) { border-radius: 8px 0 0 8px; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-mini-g button.ny-iv:nth-child(7n):not(.ny-td) { border-radius: 0 8px 8px 0; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-mini-g button.ny-iv.ny-td { position: relative; }
+
+  /* 15 · Þrep: horn 8 · 14 · 22 · 28 · pilla; letur 12 · 13 · 14 · 16 · 22 · 30 · 48 (hálfu þrepin felld niður) */
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-dg .ny-ev, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-dg .ny-ev-hd, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-dgp-n, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-dgp-r { border-radius: 14px; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-dg .ny-stika { border-radius: 8px; font-size: 12px; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-dg .ny-ev small, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-dgp-h, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-mini-g span, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-g-kl .ny-kl, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-dh.ny-mjo, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-nut, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-g-hl, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-helgi, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-idag .ny-nu span { font-size: 12px; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-dg .ny-ev-hd b, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-idag .ny-bm small, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ro-side .ro-item > span:not(.ro-dot):not(.ro-n) { font-size: 12px; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-idag .ny-wsub, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-mini-h { font-size: 13px; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-idag .ny-bm b, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-idag .ny-ev b, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-idag .ny-pt, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-idag .ny-big small { font-size: 14px; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-dh.ny-td b { font-size: 16px; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-dh.ny-mjo b { font-size: 16px; }
+
+  /* 16 · Svörun eins og á innskráningarhnappinum: lyfting við bendil, þrýstingur, fókushringur */
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) :is(.ny-idag, .ny-dg, .ro-side) :is(button, [role="button"], a):focus-visible, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ro-btn:focus-visible, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) body.kerfi #u2bell:focus-visible { outline: none !important; box-shadow: var(--ny-hringur) !important; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-idag .ny-w[role="button"]:focus-visible, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) :is(.ny-idag, .ny-dg) .ny-ev:focus-visible { outline: none !important; box-shadow: var(--n3-sh), var(--ny-hringur) !important; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-idag .ny-w[role="button"] { transition: transform 160ms cubic-bezier(.23, 1, .32, 1), box-shadow 160ms; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-idag .ny-w[role="button"]:hover { transform: translateY(-1px); }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-idag .ny-w[role="button"]:active { transform: scale(.985); }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) :is(.ny-idag, .ny-dg) :is(.ny-seg button, .ny-dgp-n, .ny-dgp-r, .ny-mini-g button, .ny-mini-h button, .ny-helgi, .ny-fleiri, .ny-meira, .ny-dh), html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ro-side .ro-item, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-hug { transition: transform 160ms cubic-bezier(.23, 1, .32, 1), background-color 160ms; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) :is(.ny-idag, .ny-dg) :is(.ny-seg button, .ny-dgp-n, .ny-dgp-r, .ny-mini-g button, .ny-mini-h button, .ny-helgi, .ny-fleiri, .ny-meira):active, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ro-side .ro-item:active, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-hug:active, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) :is(.ny-idag .ro-eldri, .ny-idag .ro-fsk) .btn:active { transform: scale(.97); }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) :is(.ny-idag, .ny-dg) .ny-ev[role="button"]:active, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-dg .ny-ev:not(.ny-ev-t):active, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-idag .ny-bm:active { transform: scale(.985); }
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-idag .ny-w[role="button"], html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) :is(.ny-idag, .ny-dg) :is(button, [role="button"], .ny-ev, .ny-bm), html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ro-side .ro-item, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-hug, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) :is(.ny-idag .ro-eldri, .ny-idag .ro-fsk) .btn { transition: none !important; transform: none !important; }
+}
