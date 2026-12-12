@@ -78,10 +78,11 @@
   const CK = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
   function spjald(it, g) {
     const dv = it.k === "dv", chk = dv ? `<button type="button" class="ny-vk-chk${it.done ? " on" : ""}" data-act="dvlok:${E(it.id)}" aria-label="${it.done ? "Merkja ólokið" : "Merkja lokið"}" title="${it.done ? "Lokið – smelltu til að opna aftur" : "Merkja lokið"}">${CK}</button>` : "";
-    // Rýni 2 (Dagur 11.12): tími feitletraður fremst, upphafsstafir í efstu línu, tegund ekki tvisvar; hakið kemur í stað punktsins við yfirferð
+    // Rýni 2 (Dagur 11.12): tími feitletraður fremst, tegund ekki tvisvar; hakið kemur í stað punktsins við yfirferð.
+    // Útlitsrýni 14 (Dagur 12.12): fólk á föstum stað neðst á spjaldinu („+ Úthluta“ vinstra megin, upphafsstafir hægra megin)
     const lab = merki(it), sub = it.sub && it.sub !== lab ? it.sub : "", u = uthl(it);
     return `<div class="ny-vk-c${it.done ? " ny-lok" : ""}${dv ? " ny-vk-dv" : ""}" style="--c:${litur(it)}" data-act="${E(it.go)}" role="button" tabindex="0">
-      <small>${chk}<i class="ny-dot"></i>${it.t ? `<strong>${E(it.t)}</strong>` : ""}<span>${E(lab)}</span>${folk(it, g)}</small><b>${E(it.txt)}</b>${sub ? `<span class="ny-vk-sub">${E(sub)}</span>` : ""}${u ? `<div class="ny-vk-f">${u}</div>` : ""}</div>`;
+      <small>${chk}<i class="ny-dot"></i>${it.t ? `<strong>${E(it.t)}</strong>` : ""}<span>${E(lab)}</span></small><b>${E(it.txt)}</b>${sub ? `<span class="ny-vk-sub">${E(sub)}</span>` : ""}${(() => { const f = folk(it, g); return u || f ? `<div class="ny-vk-fot">${u || "<span></span>"}${f}</div>` : ""; })()}</div>`;
   }
   const aminning = it => `<div class="ny-vk-am" style="--c:${litur(it)}" data-act="${E(it.go)}" role="button" tabindex="0"><i class="ny-dot"></i><span>${E(it.txt)}${it.k === "gjd" ? " · gjalddagi" : ""}</span></div>`;
   const aminningar = xs => xs.length ? `<div class="ny-vk-amh">Áminningar</div>${xs.map(aminning).join("")}` : "";

@@ -122,7 +122,7 @@
       const syn = L.length > MAX ? L.slice(0, MAX - 1) : L;
       return `<div class="ny-mg-c${ut ? " ny-ut" : ""}${helgi ? " ny-helg" : ""}${kk === tdk ? " ny-td" : ""}${opt.val === kk ? " ny-val" : ""}">
         <button type="button" class="ny-mg-d" data-act="${E(dagAct(kk))}" aria-label="${x.getDate()}. ${MNL[x.getMonth()]}"><b>${x.getDate()}</b></button>
-        ${syn.map(l => `<div class="ny-mg-l${l.lok ? " ny-lok" : ""}" style="--c:${l.c}" ${l.attr || ""}><i class="ny-dot"></i><span>${l.t ? `<em>${E(l.t)}</em> ` : ""}${E(l.txt)}</span></div>`).join("")}
+        ${syn.map(l => `<div class="ny-mg-l${l.lok ? " ny-lok" : ""}" style="--c:${l.c}" ${l.attr || ""}${/title=/.test(l.attr || "") ? "" : ` title="${E((l.t ? l.t + " " : "") + l.txt)}"`}><i class="ny-dot"></i><span>${l.t ? `<em>${E(l.t)}</em> ` : ""}${E(l.txt)}</span></div>`).join("")}
         ${L.length > MAX ? `<button type="button" class="ny-mg-m" data-act="${E(dagAct(kk))}">${L.length - syn.length} í viðbót</button>` : ""}</div>`; }).join("");
     return `<div class="ny-mg"><div class="ny-mg-h">${DS.map((l, k) => `<span class="${k >= 5 ? "ny-helg" : ""}">${l}</span>`).join("")}</div><div class="ny-mg-g">${cells}</div></div>`;
   }

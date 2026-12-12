@@ -1021,3 +1021,14 @@ html.ro.n3 .ny-vk-dagar, html.ro.n3 .ny-vk-haus, html.ro.n3 .ny-vk-band { column
 html.ro.n3 .ny-g-heill .ny-stika { align-self: start; }
 html.ro.n3 .ny-dg .ny-ev small { flex-wrap: wrap; white-space: nowrap; row-gap: 2px; }
 html.ro.n3 .ny-pil.ny-val .ny-pp i { background: #FFFFFF; box-shadow: none; }
+/* Útlitsrýni 14 (Dagur 12.12): fólk neðst á spjaldi á föstum stað, og glerflötur vikunnar fyllir hæðina */
+html.ro.n3 .ny-vk-fot { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 24px; margin-top: 6px; }
+html.ro.n3 .ny-vk-fot .ny-av { width: 22px; height: 22px; font-size: 9px; }
+html.ro.n3 .ny-vk-c small { flex-wrap: nowrap; }
+html.ro.n3 .ny-vk-c small > span { white-space: nowrap; }
+html.ro.n3 .ny-vkd .ny-vk { min-height: calc(100vh - 150px); }
+/* Útlitsrýni 12 (Dagur 12.12): Mánuður – ein lína á atriði, stytt með þrípunkti; fullt heiti þegar dagurinn er opnaður */
+html.ro.n3 .ny-mg-l { align-items: center; padding: 2px 6px; }
+html.ro.n3 .ny-mg-l span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.ro.n3 .ny-mg-l .ny-dot { align-self: center; margin-top: 0; }
+html.ro.n3 .ny-mg-c { min-height: 132px; }
