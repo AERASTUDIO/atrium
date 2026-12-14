@@ -301,7 +301,7 @@ if (user.hlutverk !== "admin") {
   go();
 }
 
-window.aeraSignOut = () => location.reload(); // „Skrá út“ í sýniútgáfu: innskráningarskjárinn birtist aftur og sýnigögnin byrja upp á nýtt
+window.aeraSignOut = () => location.replace(location.pathname + location.search); // „Skrá út“ í sýniútgáfu: innskráningarskjárinn birtist aftur og sýnigögnin byrja upp á nýtt
 document.querySelectorAll('[onclick="aeraSignOut()"]').forEach(b => { b.textContent = "Skrá út"; });
 const v = document.getElementById("appver"); if (v) v.textContent = "Sýniútgáfa";
 document.title = (window.ORG?.nafn || "Atrium") + " · sýniútgáfa";

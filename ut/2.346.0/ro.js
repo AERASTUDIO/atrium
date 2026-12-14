@@ -31,7 +31,8 @@
       .map(([l, ks]) => [l, ks.map(by).filter(Boolean)]).filter(([, xs]) => xs.length);
     const inni = new Set(hopar.flatMap(([, xs]) => xs.map(x => x.k)));
     const meira = SECS().filter(x => !inni.has(x.k) && x.k !== "meira" && !x.nobar);
-    const simi = ["heim", "timar", pn ? "pantanir" : "verkefni"].map(by).filter(Boolean);
+    // Nýtt útlit (n3, umferð 2 – símatillagan): Í dag · Dagatal · Pantanir · Tímar · Meira
+    const simi = (document.documentElement.classList.contains("n3") ? ["heim", "dagatal", pn ? "pantanir" : "verkefni"] : ["heim", "timar", pn ? "pantanir" : "verkefni"]).map(by).filter(Boolean);
     return { hopar, meira, simi };
   }
   // Virkur hluti: sá sem flipinn tilheyrir, eða sá sem opið atriði á heima í
@@ -57,7 +58,7 @@
   // Tímar opnast á „Vikan mín“ (ro-timar.js), Pantanir og Tilboð á listanum (ro-pantanir.js, ro-tilbod.js); Yfirlit er flipi á skjánum
   const LISTI = { timar: "timar", pantanir: "pantanir", tilbod: "ltilbod", fjarmal: "trk", verkefni: "verk", vidsk: "vsk", bunadur: "lvorur" };   // hluti → flipinn sem opnast (ef Ró-skjár er til)
   const fyrsti = x => { const t = LISTI[x.k]; return t && window.roSkjair?.[t] && x.tabs.some(y => y[0] === t) ? t : x.tabs[0][0]; };
-  const lidur = (x, cur, n) => `<button type="button" class="ro-item" data-ro-tab="${E(fyrsti(x))}"${x === cur ? ' aria-current="page"' : ""}><span class="ro-dot" style="--c:${litur(x.k)}">${x.ic || ""}</span><span>${E(x.l)}</span>${n ? `<span class="ro-n">${E(n)}</span>` : ""}</button>`;
+  const lidur = (x, cur, n) => `<button type="button" class="ro-item" data-ro-k="${E(x.k)}" data-ro-tab="${E(fyrsti(x))}"${x === cur ? ' aria-current="page"' : ""}><span class="ro-dot" style="--c:${litur(x.k)}">${x.ic || ""}</span><span>${E(x.l)}</span>${n ? `<span class="ro-n">${E(n)}</span>` : ""}</button>`;
 
   /* ---------- Vinstri stika ---------- */
   function byggjaStiku() {
@@ -84,7 +85,7 @@
     s.querySelector("[data-ro-foot]").innerHTML = (U ? `<button type="button" class="ro-me" data-ro-tab="meira"><span class="ro-av">${E(ini)}</span><span><b>${E(U.nafn || U.email || "")}</b><small>${E(window.ROLES?.[U.hlutverk]?.heiti || U.hlutverk || "")}</small></span></button>` : "<span style='flex:1'></span>")
       + `<button type="button" class="ro-btn ro-t" data-ro-tab="stillingar" aria-label="Stillingar" title="Stillingar"${t === "stillingar" ? ' aria-current="page"' : ""}>${IC_STILL.replace("<svg", '<svg width="18" height="18"')}</button>`;
     const img = s.querySelector("[data-ro-logo]"), lg = window.ORG?.merki || window.ORG?.logo || {};
-    if (img) { const dk = document.documentElement.dataset.theme === "dark", src = dk ? (lg.dokk || lg.ljos) : (lg.ljos || lg.dokk); if (img.getAttribute("src") !== src) img.src = src; }
+    if (img) { const dk = document.documentElement.dataset.theme === "dark" || document.documentElement.classList.contains("n3"), src = dk ? (lg.dokk || lg.ljos) : (lg.ljos || lg.dokk); if (img.getAttribute("src") !== src) img.src = src; }
   }
 
   /* ---------- Neðri valmynd (sími) ---------- */
@@ -93,7 +94,10 @@
     if (!b) { b = document.createElement("nav"); b.className = "ro-tabbar"; b.setAttribute("aria-label", "Valmynd"); document.body.appendChild(b); }
     const { simi, meira, hopar } = skipan(), cur = virkur(), B = tolur(), iBar = simi.includes(cur);
     const restin = [...hopar.flatMap(([, xs]) => xs).filter(x => !simi.includes(x)), ...meira];
-    b.innerHTML = simi.map(x => `<button type="button" class="ro-tab" data-ro-tab="${E(fyrsti(x))}"${x === cur ? ' aria-current="page"' : ""}>${x.ic || ""}<span>${E(x.l)}</span>${B[x.k] ? `<span class="ro-badge">${E(B[x.k])}</span>` : ""}</button>`).join("")
+    const tab = x => `<button type="button" class="ro-tab" data-ro-k="${E(x.k)}" data-ro-tab="${E(fyrsti(x))}"${x === cur ? ' aria-current="page"' : ""}>${x.ic || ""}<span>${E(x.l)}</span>${B[x.k] ? `<span class="ro-badge">${E(B[x.k])}</span>` : ""}</button>`;
+    // Nýtt útlit (tillaga 9.12.2026): glóandi miðjuhnappur (ro-simi-ny.js) milli 2. og 3. liðar
+    const mid = document.documentElement.classList.contains("n3") && window.roMidja ? roMidja() : "";
+    b.innerHTML = simi.slice(0, 2).map(tab).join("") + mid + simi.slice(2).map(tab).join("")
       + `<button type="button" class="ro-tab" data-ro-meira${!iBar && cur && restin.includes(cur) ? ' aria-current="page"' : ""}>${IC_MEIRA}<span>${!iBar && cur && restin.includes(cur) ? E(cur.l) : "Meira"}</span></button>`;
   }
 
@@ -115,8 +119,9 @@
     // Eldra CSS sýnir flipana með !important, svo þeir eru faldir með innfelldum stíl (gengur framar öllu í stílsíðum)
     // Aðeins þar sem listi með öllu er til (t.d. „Allar“); Vörulisti hefur engan slíkan og heldur flipunum sínum
     // Tölva: .hdtabs (data-act="tab:x"); sími: .smtrack (data-tab="x")
+    // Flipar Vörulistans á Útleigu og Yfirliti (ro-utleiga.js, data-ro-vl) eru Listi · Útleiga · Yfirlit, ekki sviðaflipar
     const K = b => b.dataset.tab || String(b.dataset.act || "").slice(4);
-    document.querySelectorAll(".hdtabs, .smtrack").forEach(h => { const bs = [...h.querySelectorAll("button[data-act^='tab:'], button[data-tab]")], ok = bs.some(b => !SV.has(K(b)));
+    document.querySelectorAll(".hdtabs:not([data-ro-vl]), .smtrack:not([data-ro-vl])").forEach(h => { const bs = [...h.querySelectorAll("button[data-act^='tab:'], button[data-tab]")], ok = bs.some(b => !SV.has(K(b)));
       bs.forEach(b => { const sv = ok && SV.has(K(b)); b.classList.toggle("ro-svid", sv); sv ? b.style.setProperty("display", "none", "important") : b.style.removeProperty("display"); });
       // Einn flipi eftir (t.d. „Allar“) segir ekkert – þá hverfur röðin
       bs.filter(b => !(ok && SV.has(K(b)))).length < 2 && ok ? h.style.setProperty("display", "none", "important") : h.style.removeProperty("display"); });
@@ -143,15 +148,17 @@
   function skjar() {
     let t, det; try { t = tab; det = DETAIL; } catch (e) { return; }
     let gogn = false; try { gogn = !!S; } catch (e) {}   // ekkert teiknað fyrr en gögnin eru komin (innskráning, opnunarskjár)
-    const f = gogn ? window.roSkjair?.[t] : null, v = document.getElementById("view");
+    const f0 = gogn ? window.roSkjair?.[t] : null, v = document.getElementById("view");
+    const f = f0 && (!f0.nota || f0.nota()) ? f0 : null;   // skjár getur sagt að hann eigi ekki við (t.d. Mitt dagatal aðeins í Viku/Degi í nýja útlitinu)
     if (!v) return;
     // Klasar eldri skjáa (ro-eldri) eru fjarlægðir fyrir hverja teikningu svo CSS þeirra fylgi ekki yfir á næsta skjá; krókurinn setur sinn aftur.
-    v.classList.remove("ro-elv", "ro-dgv", "ro-pov", "ro-spv", "ro-tmv", "ro-tfv", "ro-tsv", "ro-yfv", "ro-uvv", "ro-ltv");
+    v.classList.remove("ro-elv", "ro-dgv", "ro-pov", "ro-spv", "ro-tmv", "ro-tfv", "ro-tsv", "ro-yfv", "ro-uvv", "ro-ltv", "ro-utv");
     // Opið atriði í tölvu (tvískiptur skjár): Ró-listinn heldur sér vinstra megin í stað eldri listans; valin lína sem flötur.
     // Sömu data-open og áður, svo smellur opnar sama atriði. Spjaldið hægra megin (.spdet) er óbreytt.
     if (f && det && tolvuMq.matches) { const sl = v.querySelector(":scope > .split > .splist");
       if (sl && !sl.classList.contains("smscr")) { try { const top = sl.scrollTop; sl.innerHTML = f(); sl.classList.add("ro-spl"); sl.scrollTop = top;
         const val = [...sl.querySelectorAll("[data-open]")].find(r => r.dataset.open === det); if (val) { val.classList.add("ro-valid"); val.setAttribute("aria-current", "true"); val.scrollIntoView?.({ block: "nearest" }); } } catch (e) { console.warn("ro listi", e); } } }
+    v.classList.remove("ro-hlv");   // Óklárað, Framundan, Tilkynningar (ro-heimlistar.js)
     if (!f || det) { if (v.classList.contains("ro-v")) { v.classList.remove("ro-v"); v.style.removeProperty("background"); }
       // Eldri skjár sem heldur uppbyggingu sinni en fær Ró-haus (ro-<skjár>.js skráir sig í window.roEldri[tab])
       // Með opnu atriði er krókurinn aðeins kallaður ef hann segist eiga við (k.opid, t.d. listinn í tvískiptum Pósti í tölvu).
@@ -159,7 +166,7 @@
       if (k && (!det || k.opid)) { try { k(v, det); } catch (e) { console.warn("ro eldri", e); } }
       window.roTikk?.(); return; }
     // Eldra CSS setur bakgrunn #view með !important – Ró-skjár er á gráum grunni með hvítum hópum
-    v.innerHTML = f(); v.classList.add("ro-v"); v.style.setProperty("background", "var(--ro-bg)", "important");
+    v.innerHTML = f(); v.classList.add("ro-v"); v.style.setProperty("background", "var(--ro-vbg, var(--ro-bg))", "important");
     window.roListaleit?.(v, t);   // leit inni í lista í síma (ro-listaleit.js)
     window.roTikk?.();
   }

@@ -5,6 +5,8 @@
 let PREFILL=null, calSel=isoDay(today), calMonth=new Date(today.getFullYear(),today.getMonth(),1);
 const MONL=["janúar","febrúar","mars","apríl","maí","júní","júlí","ágúst","september","október","nóvember","desember"];
 const DAYL=["sunnudagur","mánudagur","þriðjudagur","miðvikudagur","fimmtudagur","föstudagur","laugardagur"];
+// Yfirferð 8.12 (atriði 19, regla A): rönd atburðar = flokkur verkefnisins (rlinur.js › rlOf); N3 (ro-n3.css) teiknar hana, aðrir hunsa --rl
+const calRL=i=>{try{const id=window.rlOf&&i&&i.o&&i.t!=="fund"&&rlOf(i.o); const r=id&&window.RL&&RL().find(x=>x.id===id); return r&&r.litur?";--rl:"+String(r.litur).replace(/[^#\w(),.% -]/g,""):"";}catch(e){return "";}};
 const CALC={fund:"var(--ink)",skil:"#B4532A",vidb:"#7C8896",undir:"#93A0AD",time:"#C9D1D9",teymi:"var(--b3)",msev:"var(--b2)",fbod:"var(--b2)"}; // merkjahandbók: tónar af stáli; skil fá dempaðan áherslulit
 let _cal={k:null,v:null,m:null}, _calC={};
 // who (2.81.0): ""=mitt dagatal, netfang=dagatal annars starfsmanns, "*"=allir
@@ -40,7 +42,7 @@ function vCalWeek(){
     <button type="button" class="iconbtn" data-act="calnav:-1" aria-label="Fyrri vika">${CHL}</button><button type="button" class="iconbtn" data-act="calnav:1" aria-label="Næsta vika">${CHR}</button></div>
   <div class="wkcal">${days.map(x=>{const iso=isoDay(x), l=(items.get(iso)||[]).filter(i=>!i.span), sp=(items.get(iso)||[]).filter(i=>i.span);
     return `<section class="wkday${iso===isoDay(today)?" now":""}"><button type="button" class="wkh" data-act="calday:${iso}"><b>${x.getDate()}</b><span>${DAYL[x.getDay()]}</span></button>
-    <div class="wkitems">${l.length?l.map(i=>`<a class="wki" ${tapAttr(i.open.split(":")[0],i.open.slice(i.open.indexOf(":")+1))} style="--c:${CALC[i.t]||"var(--b2)"}"><span class="wkt">${hhmm(i.when)||esc(i.kind)}${i.t==="teymi"&&hhmm(i.when)?" · "+esc(i.kind):""}</span>${esc(i.title)}</a>`).join(""):`<span class="wke">${sp.length?esc(sp.map(i=>i.title).join(", "))+" í gangi":"–"}</span>`}</div></section>`;}).join("")}</div>
+    <div class="wkitems">${l.length?l.map(i=>`<a class="wki" ${tapAttr(i.open.split(":")[0],i.open.slice(i.open.indexOf(":")+1))} style="--c:${CALC[i.t]||"var(--b2)"}${calRL(i)}" data-t="${i.t}"><span class="wkt">${hhmm(i.when)||esc(i.kind)}${i.t==="teymi"&&hhmm(i.when)?" · "+esc(i.kind):""}</span>${esc(i.title)}</a>`).join(""):`<span class="wke">${sp.length?esc(sp.map(i=>i.title).join(", "))+" í gangi":"–"}</span>`}</div></section>`;}).join("")}</div>
   ${calAdd()}`;
 }
 function vCalDay(){
@@ -54,7 +56,7 @@ function vCalDay(){
   const top=m=>(m-h0*60)/60*PX+24, now=new Date(), isToday=calSel===isoDay(today), nowM=now.getHours()*60+now.getMinutes();
   const grid=`<div class="dgrid" style="height:${H}px"><span class="colh" style="left:52px">Dagskrá</span><span class="colh" style="left:calc(50% + 26px)">Unnið</span>
     ${[...Array(h1-h0+1)].map((_,k)=>`<div class="hr" style="top:${k*PX+24}px">${pad(h0+k)}</div>`).join("")}
-    ${evs.map(v=>`<a class="ev" ${tapAttr(v.i.open.split(":")[0],v.i.open.slice(v.i.open.indexOf(":")+1))} style="--c:${CALC[v.i.t]};top:${top(v.st)}px;height:${Math.max(26,(v.en-v.st)/60*PX-3)}px;left:48px;right:calc(50% + 4px)"><b>${esc(v.i.title)}</b><small>${hhmm(v.i.when)}${v.i.o?.stadsetning?" · "+esc(v.i.o.stadsetning):""}</small></a>`).join("")}
+    ${evs.map(v=>`<a class="ev" ${tapAttr(v.i.open.split(":")[0],v.i.open.slice(v.i.open.indexOf(":")+1))} data-t="${v.i.t}" style="--c:${CALC[v.i.t]}${calRL(v.i)};top:${top(v.st)}px;height:${Math.max(26,(v.en-v.st)/60*PX-3)}px;left:48px;right:calc(50% + 4px)"><b>${esc(v.i.title)}</b><small>${hhmm(v.i.when)}${v.i.o?.stadsetning?" · "+esc(v.i.o.stadsetning):""}</small></a>`).join("")}
     ${wk.map(v=>`<a class="ev" ${tapAttr("time",v.e.id)} style="--c:${CALC.time};top:${top(v.st)}px;height:${Math.max(26,(v.en-v.st)/60*PX-3)}px;left:calc(50% + 22px);right:6px"><b>${esc(cleanLys(v.e.lysing))}</b><small>${v.e.fra}–${v.e.til} · ${esc(v.e.nr||"")}</small></a>`).join("")}
     ${isToday&&nowM>=h0*60&&nowM<=h1*60?`<div class="nowl" style="top:${top(nowM)}px"></div>`:""}</div>`;
   return `${calModes()}<div class="cal-head"><h2>${dayTitle(x)}${isToday?" · í dag":""}</h2><button type="button" class="chipbtn" data-act="calnav:0">Í dag</button>
@@ -71,7 +73,7 @@ function vCal(){
   const rows=cells[35].getMonth()!==mo?35:42;
   const chevL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg>', chevR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>';
   const dayCell=x=>{const iso=isoDay(x), l=items.get(iso)||[], pts=[...new Set(l.filter(i=>!i.span).map(i=>i.t))].slice(0,3), sp=l.some(i=>i.span);
-    return `<button type="button" class="cday${x.getMonth()!==mo?" out":""}${iso===isoDay(today)?" today":""}" data-act="cal:${iso}" aria-pressed="${iso===calSel}" aria-label="${x.getDate()}. ${MONL[x.getMonth()]}${l.length?", "+l.length+" atriði":""}"><span class="n">${x.getDate()}</span><span class="dots">${pts.map(t=>`<i style="--c:${CALC[t]}"></i>`).join("")}</span>${(()=>{const ev=l.filter(i=>!i.span); return ev.length?`<span class="clab">${ev.slice(0,3).map(i=>`<em style="--c:${CALC[i.t]}">${esc(i.title)}</em>`).join("")}${ev.length>3?`<em class="more">+${ev.length-3}</em>`:""}</span>`:"";})()}${sp?'<span class="span"></span>':""}</button>`;};
+    return `<button type="button" class="cday${x.getMonth()!==mo?" out":""}${iso===isoDay(today)?" today":""}" data-act="cal:${iso}" aria-pressed="${iso===calSel}" aria-label="${x.getDate()}. ${MONL[x.getMonth()]}${l.length?", "+l.length+" atriði":""}"><span class="n">${x.getDate()}</span><span class="dots">${pts.map(t=>`<i style="--c:${CALC[t]}"></i>`).join("")}</span>${(()=>{const ev=l.filter(i=>!i.span); return ev.length?`<span class="clab">${ev.slice(0,3).map(i=>`<em style="--c:${CALC[i.t]}${calRL(i)}" data-t="${i.t}">${esc(i.title)}</em>`).join("")}${ev.length>3?`<em class="more">+${ev.length-3}</em>`:""}</span>`:"";})()}${sp?'<span class="span"></span>':""}</button>`;};
   const sel=d(calSel), list=items.get(calSel)||[];
   const card=i=>`<div class="card tap${i.done?" compact":""}" ${tapAttr(i.open.split(":")[0],i.open.slice(i.open.indexOf(":")+1))}><div class="row"><div class="grow"><div class="kind">${esc(i.kind)}${hhmm(i.when)?" · kl. "+hhmm(i.when):""}</div><div class="t">${esc(i.title)}</div>
     <div class="meta">${i.nr?`<span class="nr">${esc(i.nr)}</span>`:""}${i.o?.stadsetning?`<span>${esc(i.o.stadsetning)}</span>`:""}${i.t==="skil"&&i.o?.stada?statusPill(i.o.stada):""}</div>${i.t==="fund"?meetBtn(i.o):""}</div>${CHEV}</div></div>`;
