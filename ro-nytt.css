@@ -997,3 +997,12 @@ html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g)
 @media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
   html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-idag .ny-w[role="button"], html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) :is(.ny-idag, .ny-dg) :is(button, [role="button"], .ny-ev, .ny-bm), html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ro-side .ro-item, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-hug, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) :is(.ny-idag .ro-eldri, .ny-idag .ro-fsk) .btn { transition: none !important; transform: none !important; }
 }
+
+/* Þemalitur B (Dagur 14.12.2026, https://claude.ai/artifact/WSLhE5z8B1nXkqZfwhHtXq): aðalhnappar („+ Nýtt“ o.fl.) grafít eins og innskráningarhnappurinn
+   (hvítir í dökku); „í dag“ (dagatal, lítið mánaðardagatal, súla dagsins) í einum rólegum bláum (--ny-idag-l) án glóa. Tölva fyrst; sími heldur litbrigðinu. */
+html.ro.n3 { --ny-idag-l: #5B6CFF; }
+@media (min-width: 1024px) {
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) { --ny-gl: var(--ny-idag-l); --ny-glow: none; --ny-gl-s: linear-gradient(var(--ny-idag-l), var(--ny-idag-l)); }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) :is(.ro-btn.ro-p, .smib.ro-plushd, .smib.ro-plusctx):not(.ny-nuna .ro-btn) { background: var(--nyl-hn); color: var(--nyl-hn-t); box-shadow: var(--nyl-hn-sh); }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) :is(.ro-btn.ro-p, .smib.ro-plushd, .smib.ro-plusctx):not(.ny-nuna .ro-btn):hover { background: var(--nyl-hn); filter: none; opacity: .9; }
+}
