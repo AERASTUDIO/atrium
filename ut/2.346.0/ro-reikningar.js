@@ -55,9 +55,11 @@
       <div class="ro-grp${W ? " ro-tafla" : ""}" style="${W ? "--pn:" + DALKAR : ""}">${L.map(W ? toflurod : simaRod).join("")}</div>`).join("");
     const tomt = `<div class="ro-grp" style="margin-top:var(--ro-s4)"><div class="ro-empty"><b>Ekkert hér</b>Veldu aðra síu eða búðu til reikning.</div></div>`;
     const bell = document.querySelector("#view .smbell")?.outerHTML || "";
+    const man = tr(() => window.manadarReikn?.(), "");   // Mánuðurinn í Atrium fyrstu 10 daga mánaðar (manadar.js, Yfirferð 8.12)
     return `<div class="ro-skjar ro-pantanir ro-reikn">
       <div class="ro-head"><div class="ro-title" role="heading" aria-level="1">Reikningar</div><span style="flex:1"></span>${bell}<button type="button" class="ro-btn ro-p" ${D.nyr} aria-label="Nýtt: Reikningur">+<span class="ro-hlb"> Reikningur</span></button></div>
       ${seg}
+      ${man ? `<div class="ro-rkman">${man}</div>` : ""}
       <div class="ro-pnbar">${sia}</div>
       ${D.anVerk ? `<div class="ro-eldra ro-rkan">${D.anVerk}</div>` : ""}
       ${haus}${listi || tomt}

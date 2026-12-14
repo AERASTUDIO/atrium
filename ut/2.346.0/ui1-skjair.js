@@ -25,6 +25,11 @@
   const goal = () => +CFG().vikumark || 40;
   const meSk = () => ME();
   const mine = sk => faerslur().filter(e => (e.starfsmadur || ME()) === sk);
+  /* 8.12.2026 (Dagur): starfsmaður sér aðeins eigin tíma í Færslum, Skýrslum og Yfirliti tíma – líka „Hver vann hvað“.
+     Admin (fjarmal: „sér tíma og kostnað allra“) sér áfram alla. Vettvangstímar til staðfestingar (vett-ui.js) eru óbreyttir. */
+  const ALLIR = () => { try { return !window.can || can("fjarmal"); } catch (e) { return true; } };
+  const fsS = () => ALLIR() ? faerslur() : faerslur().filter(e => (e.starfsmadur || ME()) === ME());
+  const stS = () => ALLIR() ? STARFS() : STARFS().filter(x => x.sk === ME());
 
   // Svið verkefnis (Leiga · Sala · Þjónusta) leitt af deild verkefnisins og línum tengdra tilboða; Innra = án verkefnis
   window.svidOf = function (p) {
@@ -68,7 +73,7 @@
 
   /* ---------- Tímar › Færslur ---------- */
   const allF = () => {
-    const t = faerslur().map(e => ({ k: "time", id: e.id, date: e.date, lys: e.lysing || "", p: findProj(e.verkefniId), mag: H(e.timar) + " klst.", h: +e.timar || 0, teg: "Tími", e }));   // 5.12.2026: tegund er alltaf Tími – „Án verkefnis“ er sía (r.p), ekki tegund
+    const t = fsS().map(e => ({ k: "time", id: e.id, date: e.date, lys: e.lysing || "", p: findProj(e.verkefniId), mag: H(e.timar) + " klst.", h: +e.timar || 0, teg: "Tími", e }));   // 5.12.2026: tegund er alltaf Tími – „Án verkefnis“ er sía (r.p), ekki tegund
     const c = (window.kostn ? kostn() : []).map(x => ({ k: "kostn", id: x.id, date: x.date, lys: x.lysing || "Kostnaður", p: findProj(x.verkefniId), mag: x.km ? x.km + " km" : kr(x.upphaed), h: 0, teg: x.km || /akstur/i.test(x.lysing || "") ? "Akstur" : "Kostnaður", e: x }));
     return [...t, ...c].sort((a, b) => String(b.date).localeCompare(String(a.date)));
   };
@@ -103,11 +108,11 @@
       const g = {}; es.forEach(e => { const p = findProj(e.verkefniId), key = st.grp === "verk" ? (p ? p.nr + " " + (p.stutt || p.nafn || "") : "Án verkefnis") : st.grp === "vfl" ? (!p ? "Án verkefnis" : !window.vflOn() ? ((window.rlName && rlName(p)) || "Án undirflokks") : svidOf(p).includes("Þjónusta") ? ((p.thjonusta || [])[0] || "Þjónusta – án verkflokks") : svidOf(p)[0]) : svidOf(p)[0]; g[key] = (g[key] || 0) + (+e.timar || 0); });
       const C = { "Þjónusta": "#1F5A96", "Leiga": "#5E86B3", "Sala": "#5E86B3", "Án verkefnis": "#9DB7D3" };
       st.hvRows = Object.entries(g).sort((a, b) => b[1] - a[1]).map(([n, h]) => [n, h, Math.round(h / tot * 100)]); st.hvLab = lab;
-      return `<div class="uct"><h3>Hvert fer tíminn · ${E(lab)} · allir</h3><span style="display:flex;gap:6px"><button type="button" class="btn sm" data-act="u1xl:">Excel</button><button type="button" class="btn sm primary" onclick="window.print()">PDF</button></span></div>${chips([["svid", "Eftir sviði"], ["vfl", window.vflOn() ? "Eftir verkflokki" : "Eftir undirflokki"], ["verk", "Eftir verkefni"]], st.grp, "u1grp")}` + (Object.entries(g).sort((a, b) => b[1] - a[1]).map(([n, h]) => hbar(E(n), h, h / tot * 100, C[n])).join("") || `<div class="uempty">Engir tímar á tímabilinu.</div>`);
+      return `<div class="uct"><h3>Hvert fer tíminn · ${E(lab)} · ${ALLIR() ? "allir" : "þú"}</h3><span style="display:flex;gap:6px"><button type="button" class="btn sm" data-act="u1xl:">Excel</button><button type="button" class="btn sm primary" onclick="window.print()">PDF</button></span></div>${chips([["svid", "Eftir sviði"], ["vfl", window.vflOn() ? "Eftir verkflokki" : "Eftir undirflokki"], ["verk", "Eftir verkefni"]], st.grp, "u1grp")}` + (Object.entries(g).sort((a, b) => b[1] - a[1]).map(([n, h]) => hbar(E(n), h, h / tot * 100, C[n])).join("") || `<div class="uempty">Engir tímar á tímabilinu.</div>`);
     }
     if (k === "skylda") {
       const [a, b] = range(), wd = workdays(a, b);
-      const rows = STARFS().map(s => { const u = es.filter(e => (e.starfsmadur || ME()) === s.sk).reduce((x, e) => x + (+e.timar || 0), 0), sk = goal() / 5 * wd, df = u - sk;
+      const rows = stS().map(s => { const u = es.filter(e => (e.starfsmadur || ME()) === s.sk).reduce((x, e) => x + (+e.timar || 0), 0), sk = goal() / 5 * wd, df = u - sk;
         return `<div class="uvs"><span>${E(s.nafn || s.sk)}</span><span class="m">${H(u)}</span><span class="m">${H(sk)}</span><span class="b${df <= -.05 ? " red" : ""}">${Math.abs(df) < .05 ? "0" : (df > 0 ? "+" : "−") + H(Math.abs(df))}</span></div>`; }).join("");
       return `<div class="uct"><h3>Vinnuskylda · ${E(lab)}</h3></div><div class="uvs h"><span>Starfsmaður</span><span>Unnið</span><span>Skylda</span><span>Tímabanki</span></div>${rows}<div class="unote">Skylda miðast við ${H(goal())} klst. á viku (Stillingar › Tímar) og virka daga á tímabilinu.</div>`;
     }
@@ -126,7 +131,7 @@
     return "";
   }
   U.tskyr = function () {
-    const [a, b, lab] = range(), es = faerslur().filter(e => { const x = d(e.date); return x && x >= a && x <= b && !e.live; });
+    const [a, b, lab] = range(), es = fsS().filter(e => { const x = d(e.date); return x && x >= a && x <= b && !e.live; });
     const right = `<select aria-label="Tímabil" onchange="doAct('u1rp:'+this.value)">${[["m0", "Þessi mánuður"], ["m1", "Síðasti mánuður"], ["y", "Síðustu 12 mánuðir"]].map(([k, l]) => `<option value="${k}"${k === st.rp ? " selected" : ""}>${l}</option>`).join("")}</select>`;
     const tiles = `<div class="utiles">${REP.map(([k, t, dsc]) => `<button type="button" class="utile${k === st.rep ? " on" : ""}" data-act="u1rep:${k}"><b>${E(t)}</b><small>${E(dsc)}</small></button>`).join("")}</div>`;
     if (st.rep === "vidsk") return head("Tímaskráning", "Skýrslur", right) + tiles + `<div class="card ucard">${vTimar("skyr")}</div>`;
@@ -1101,7 +1106,7 @@
     return dcard("Reikningsfært " + y + " eftir sviði" + (RLn.length ? " og undirflokki" : ""), keys.flatMap(k => [bar(window.svidHeiti ? svidHeiti(k) : k, by[k].t), ...Object.entries(by[k].s).sort((a, b) => b[1] - a[1]).map(([s, v]) => bar(s, v, 1))]), "trk", "Enginn reikningur á árinu.");
   }
   U.timyf = function () {
-    const a = mondayOf(today), fs = faerslur(), wk = fs.filter(e => d(e.date) >= a), g = goal();
+    const a = mondayOf(today), fs = fsS(), wk = fs.filter(e => d(e.date) >= a), g = goal();
     const staff = STARFS().filter(x => fs.some(e => e.starfsmadur === x.sk));
     const me = wk.filter(e => (e.starfsmadur || ME()) === ME()).reduce((s, e) => s + (+e.timar || 0), 0), team = wk.reduce((s, e) => s + (+e.timar || 0), 0);
     const m0 = new Date(today.getFullYear(), today.getMonth(), 1), mo = fs.filter(e => d(e.date) >= m0);
@@ -1213,7 +1218,7 @@
 
   /* Yfirlit tíma */
   U.timyf = function () {
-    const a = mondayOf(today), fs = faerslur(), wk = fs.filter(e => d(e.date) >= a), g = goal(), fin = window.can ? can("fjarmal") : true;
+    const a = mondayOf(today), fs = fsS(), wk = fs.filter(e => d(e.date) >= a), g = goal(), fin = window.can ? can("fjarmal") : true;
     const staff = STARFS().filter(x => fs.some(e => e.starfsmadur === x.sk)), hs = xs => xs.reduce((s, e) => s + (+e.timar || 0), 0);
     const mine = e => (e.starfsmadur || ME()) === ME(), me = hs(wk.filter(mine)), team = hs(wk), bill = hs(wk.filter(e => e.verkefniId || e.rukka));
     const m0 = new Date(today.getFullYear(), today.getMonth(), 1), mo = fs.filter(e => d(e.date) >= m0), moT = hs(mo);
@@ -1229,14 +1234,15 @@
     const MN = ["janúar", "febrúar", "mars", "apríl", "maí", "júní", "júlí", "ágúst", "september", "október", "nóvember", "desember"], cap = s => s.charAt(0).toUpperCase() + s.slice(1);
     const kps = yfk([
       ["Þín vika", H(me), "af " + H(g) + " klst.", `<span class="ymeter"><i style="width:${Math.min(100, me / g * 100)}%"></i></span>`, "", "dk"],
-      ["Teymið í vikunni", H(team), "klst.", E(staff.length + (staff.length === 1 ? " starfsmaður" : " starfsmenn")) + (team ? " · " + Math.round(bill / team * 100) + " % á verkefni" : "")],
+      ALLIR() ? ["Teymið í vikunni", H(team), "klst.", E(staff.length + (staff.length === 1 ? " starfsmaður" : " starfsmenn")) + (team ? " · " + Math.round(bill / team * 100) + " % á verkefni" : "")]
+        : ["Á verkefni í vikunni", H(bill), "klst.", team ? Math.round(bill / team * 100) + " % af þinni viku" : ""],   // 8.12.2026: starfsmaður sér aðeins sína tíma – ekkert „teymi“
       [cap(MN[today.getMonth()]), H(moT), "klst.", prT ? (moT >= prT ? `<i class="bl">+${H(moT - prT)} klst.</i>` : `${H(moT - prT)} klst.`) + " miðað við sama tíma í " + E(MN[p0.getMonth()]) : "ekkert skráð á sama tíma í " + E(MN[p0.getMonth()])],
       ["Óreikningsfært", H(unbE), "klst.", fin ? E(OI.pn.length ? kr(Math.max(0, unbK - (OI.pnKr || 0))) + " fyrir tíma og kostnað · auk " + kr(OI.pnKr || 0) + " í " + OI.pn.length + (OI.pn.length === 1 ? " pöntun" : " pöntunum") : kr(unbK)) : "bíður reiknings", fin ? "trk:oreikn" : ""]]);
     const dayCols = `<div class="ydays">${days.map(x => `<div title="${E(x.l + ": " + H(x.h) + " klst.")}"><i class="${!x.h && x.past && !x.we ? "miss" : x.k === isoD(today) ? "cur" : ""}" style="height:${x.h ? Math.max(4, x.h / dmx * 100) : 0}%"></i><b>${x.h ? H(x.h) : ""}</b><span>${x.l}</span></div>`).join("")}</div>`
       + `<div class="yleg"><span><i></i>skráð</span>${gap.length ? `<span class="warn"><i class="miss"></i>${gap.length === 1 ? "einn virkur dagur" : gap.length + " virkir dagar"} án skráningar</span>` : ""}</div>`;
     const lbl = k => { if (k === "x") return ["", "Án verkefnis", ""]; if (k.startsWith("v:")) { const c = (S?.vidskiptavinir || []).find(c => String(c.id) === k.slice(2)); return ["", "Án verkefnis · Rukka", c?.name || ""]; } const p = findProj(k.slice(2)); return [p?.nr || "", p ? (p.stutt || p.nafn || "") : "Verkefni", p?.vidskiptavinur || ""]; };
     return head("Tímaskráning", "Yfirlit tíma", btn("+ Skrá tíma", "tab:timar", "primary")) + kps
-      + `<div class="udash ydash y21">` + ycard("Vikan hjá teyminu", (staff.length ? ybars(staff.map(x => { const h = hs(wk.filter(e => e.starfsmadur === x.sk)); return [(x.nafn || x.sk).split(" ")[0], h, g, H(h) + " klst.", { c: x.sk === ME() ? "g" : "", goal: 100 }]; })) : yempty("Engir tímar skráðir í vikunni."))
+      + `<div class="udash ydash y21">` + ycard(ALLIR() ? "Vikan hjá teyminu" : "Vikan þín", (staff.length ? ybars(staff.map(x => { const h = hs(wk.filter(e => e.starfsmadur === x.sk)); return [(x.nafn || x.sk).split(" ")[0], h, g, H(h) + " klst.", { c: x.sk === ME() ? "g" : "", goal: 100 }]; })) : yempty("Engir tímar skráðir í vikunni."))
           + `<div class="uhch ysub"><h3>Þín vika eftir dögum</h3></div>` + dayCols, "tskyr", "strik = vikumarkmið")
       + ycard("Hvert fer tíminn · " + MN[today.getMonth()], (moT ? ybars([...SV, "Án verkefnis"].filter(k => by[k]).map(k => [k === "Án verkefnis" ? k : svH(k), by[k], moT, Math.round(by[k] / moT * 100) + " %", { c: k === "Án verkefnis" ? "" : "g" }])) : yempty("Engir tímar í mánuðinum."))
           + (top.length ? `<div class="uhch ysub"><h3>Mest unnið í</h3></div>` + top.map(([k, h]) => { const [nr, t, s] = lbl(k); return yrow(k.startsWith("p:") ? go("verk", "verk:" + k.slice(2)) : `data-act="tab:tfaer" role="button" tabindex="0"`, nr, t, E(s), `<span class="yam">${H(h)} klst.</span>`); }).join("") : ""), "tskyr") + `</div>`;
@@ -1478,7 +1484,9 @@
     const MOD = { vika: ["Vikan framundan", "Skil, fundir og afhendingar vikunnar", 3, vfH], bidur: ["Bíður mín", "Það sem krefst aðgerðar", 2, bmH], vikan: ["Vikan þín", "Tímar á móti markmiði", 1, vikH], verkefni: ["Verkefni í gangi", "Framvinda og skil", 3, pjH4 || pjH], lykil: ["Lykiltölur", "Tímar, tilboð, óreikningsfært og skil", 3, lykH], till: ["Tillaga", "Ein ábending með aðgerð, reiknuð úr gögnunum", 3, tilH],
       dagurinn: ["Dagurinn", "Fundir, skil og afhendingar dagsins", 1, dagskraHTML()], framundan: ["Framundan", "Næstu 7 dagar", 2, hcard("Framundan", fr.length, "Ekkert næstu 7 daga.", fr, "hfram", it => relW(it.date) + (it.time ? " " + it.time : "") + " · " + it.title)] };
     // 2.223.0: einingar í eigin skrám bæta við spjöldum (IDAG_EXT: k → [heiti, lýsing, breidd, () => html, sjálfgefið á?])
-    Object.entries(window.IDAG_EXT || {}).forEach(([k, v]) => { if (!MOD[k]) { let h = ""; try { h = v[3](); } catch (e) {} MOD[k] = [v[0], v[1], v[2], h, v[4]]; } });
+    // Nýtt útlit (9.12.2026): „Dagurinn í dag“ (samantekt) endurtekur Dagskrá og Næst – sjálfgefið slökkt, kveikt í Sérsníða ef notandi vill
+    const n3x = document.documentElement.classList.contains("n3");
+    Object.entries(window.IDAG_EXT || {}).forEach(([k, v]) => { if (!MOD[k]) { let h = ""; try { h = v[3](); } catch (e) {} MOD[k] = [v[0], v[1], v[2], h, n3x && k === "samantekt" ? 0 : v[4]]; } });
     window.__idagMOD = Object.fromEntries(Object.entries(MOD).map(([k, v]) => [k, [v[0], v[1], v[2], v[4]]]));
     const L = idagLayout();
     Object.keys(MOD).forEach(k => { if (!L.order.includes(k)) L.order.splice(1, 0, k); });
@@ -1496,12 +1504,15 @@
      nýju sjálfgefnu uppsetninguna einu sinni; hver og einn getur svo breytt henni. */
   const IDEF4 = { order: ["bidur", "vikan", "dagurinn", "verkefni", "vika", "framundan", "lykil", "till"], on: { bidur: 1, vikan: 1, dagurinn: 1 }, span: { bidur: 2, vikan: 1, dagurinn: 3 } };
   const u4on = () => typeof UTLIT !== "undefined" && UTLIT === "u4";
-  const IDEFx = () => u4on() ? IDEF4 : IDEF0;
+  // Ró (8.12.2026): Dagurinn sjálfgefið ⅓ (í mjóa dálkinum við hlið Bíður mín), eins og Ró-skjárinn hefur alltaf sýnt hann
+  const IDEFro = { order: IDEF4.order, on: IDEF4.on, span: { bidur: 2, vikan: 1, dagurinn: 1 } };
+  const IDEFx = () => document.documentElement.classList.contains("ro") ? IDEFro : u4on() ? IDEF4 : IDEF0;
   function idagLayout() { let L = null; try { L = JSON.parse(localStorage.getItem(IDAGK()) || "null"); } catch (e) {}
     const D = IDEFx(); if (!L || !Array.isArray(L.order)) return JSON.parse(JSON.stringify(D));
     L.on = L.on || {}; L.span = L.span || {};
     D.order.forEach(k => { if (!L.order.includes(k)) L.order.push(k); }); return L; }
   window.idagSersnida = () => { const M = window.__idagMOD || {}; let L = idagLayout();
+    Object.keys(M).forEach(k => { if (!L.order.includes(k)) L.order.push(k); });   // 8.12.2026: einingar úr eigin skrám (IDAG_EXT) vantaði á listann
     const draw = () => `<div class="adh"><h2>Sérsníða Í dag</h2><button type="button" class="adx" aria-label="Loka" data-adclose>✕</button></div><p class="adp">Raðaðu, kveiktu og slökktu á einingum og veldu breidd. Breytingin gildir bara fyrir þig.</p><div class="adl">`
       + L.order.filter(k => M[k]).map((k, i) => `<div class="idr${(L.on[k] ?? M[k][3]) ? " on" : ""}" data-k="${k}"><span class="idmv"><button type="button" data-mv="-1" aria-label="Færa upp"${i ? "" : " disabled"}>▲</button><button type="button" data-mv="1" aria-label="Færa niður">▼</button></span><div class="idt"><b>${E(M[k][0])}</b><small>${E(M[k][1])}</small></div>`
         + `<select data-sp aria-label="Breidd">${[[3, "Full"], [2, "⅔"], [1, "⅓"]].map(([v, l]) => `<option value="${v}"${(L.span[k] || M[k][2]) == v ? " selected" : ""}>${l}</option>`).join("")}</select><label class="idsw"><input type="checkbox" data-on${(L.on[k] ?? M[k][3]) ? " checked" : ""} aria-label="Sýna ${E(M[k][0])}"><i></i></label></div>`).join("")
@@ -1552,6 +1563,69 @@
       Promise.all(im.map(i => i.decode ? i.decode().catch(() => {}) : Promise.resolve())).then(done); setTimeout(done, 1200); }
     L.querySelector(".lval")?.insertAdjacentHTML("afterend", `<small class="u4lf">Starfsfólk${co ? " " + E(co) : ""} notar vinnunetfangið sitt. Gestir nota netfangið sem þeim var boðið með.</small>`); };
   u4Login(); document.addEventListener("DOMContentLoaded", u4Login);
+  /* ---------- 9.12.2026: innskráning C2 í nýja útlitinu (html.ro.n3) – beint á bakgrunni, engin spjöld ----------
+     Sömu einingar og áður (#login-ms, #login-msg, merkin) eru færðar í tvo hluta: .nyl-art (merki, setning, fyrirtæki) og .nyl-form.
+     Gestahnappurinn er falinn (Dagur 9.12.2026: „til að byrja með“) en helst í DOM svo firebase.js sé óbreytt. Útlit: ro-nytt.css. */
+  const n3Login = () => { const L = document.getElementById("login"), H = document.documentElement;
+    if (!L || L.dataset.nyl || !L.dataset.u4 || !H.classList.contains("n3")) return; L.dataset.nyl = "1";
+    const In = L.querySelector(".login-in"), co = window.ORG?.nafn || "", lg = L.querySelector(".llogo"), lco = document.getElementById("login-colog"),
+      h1 = L.querySelector(".u4lh"), p = L.querySelector(".login-in > p"), lval = L.querySelector(".lval"), lf = L.querySelector(".u4lf"), msg = document.getElementById("login-msg"),
+      ms = document.getElementById("login-ms"), g = document.getElementById("login-gestur");
+    if (!In || !lval) return;
+    const art = document.createElement("div"); art.className = "nyl-art";
+    if (lg) art.append(lg);
+    art.insertAdjacentHTML("beforeend", `<p class="nyl-tag">Allt sem skiptir máli <b>á&nbsp;einum&nbsp;stað.</b></p>`);
+    /* Tölva: sýnispjöld úr Í dag (+ Huginn þar sem hann er í boði, ORG.claude) í auða svæðinu (Dagur 9.12.2026, kostur A – almenn sýnigögn, snyrtileg grind).
+       Aðeins skraut (aria-hidden); ro-nytt.css sýnir þau á breiðum og nógu háum skjá, og tvö + Hugin í síma (P1). */
+    art.querySelector(".nyl-tag").insertAdjacentHTML("beforebegin", `<div class="nyl-sp" aria-hidden="true">
+      <div class="nyl-k"><small>Næst</small><b><i style="--c:#5682BB"></i>Verkefni A – Harpa</b><span>10:00 – 12:00</span><b style="margin-top:6px"><i style="--c:#519160"></i>Fundur – Verkefni B</b><span>14:00 – 15:00</span></div>
+      <div class="nyl-k"><small>Vikan þín</small><em>31,5<u>klst.</u></em><p class="nyl-bar"><i style="height:70%"></i><i style="height:92%"></i><i style="height:56%"></i><i class="nyl-of" style="height:36%"></i><i class="nyl-of" style="height:18%"></i></p></div>
+      <div class="nyl-k"><small>Pantanir í dag</small><p class="nyl-ev" style="--c:#519160"><b>Búnaður</b><span>afhent 14:00</span></p><p class="nyl-ev" style="--c:#AB723C"><b>Svið</b><span>sótt 16:30</span></p></div>
+      <div class="nyl-k"><small>Bíður mín</small><em>4</em><span>2 tilboð · 2 erindi</span></div>${window.ORG && ORG.claude ? `
+      <div class="nyl-k nyl-hg"><small><i></i>Huginn</small><p class="nyl-q">Hvað fer út á morgun?</p><p class="nyl-a">Þrjár pantanir: Búnaður, Svið og Ljós. Allar staðfestar.</p></div>` : ""}</div>`);
+    /* Sími: tilkynningastafli í stað spjaldanna (Dagur 9.12.2026 kl. 16:20) – fremsta tilkynningin og tvær á bak við, eins og á lásskjá. */
+    const nm = (lg && lg.querySelector(".lmark")) ? lg.querySelector(".lmark").outerHTML.replace('class="lmark"', 'class="nyl-nim"').replace(/ role="img" aria-label="[^"]*"/, "") : "";
+    art.querySelector(".nyl-tag").insertAdjacentHTML("beforebegin", `<div class="nyl-tk" aria-hidden="true">
+      <div class="nyl-nt"><span class="nyl-ni">${nm}</span><div><p><b>Atrium</b><span>núna</span></p><b>Ný pöntun frá viðskiptavini</b><span>Búnaður og svið · afhending fös. 14:00</span></div></div>
+      <div class="nyl-nt"></div><div class="nyl-nt"></div></div>`);
+    if (lco && lco.getAttribute("src") && co && co !== "Atrium") { const c = document.createElement("div"); c.className = "nyl-co"; c.append(lco); c.insertAdjacentHTML("beforeend", `<span>Vinnusvæði ${E(co)}</span>`); art.append(c); }
+    else if (lco) lco.hidden = true;
+    const f = document.createElement("div"); f.className = "nyl-form";
+    if (h1) { h1.textContent = "Skráðu þig inn"; f.append(h1); }
+    if (p) { p.textContent = co && co !== "Atrium" ? `Með vinnuaðgangi ${co} hjá Microsoft.` : "Með vinnuaðganginum þínum hjá Microsoft."; f.append(p); }
+    f.append(lval);
+    if (lf) { lf.textContent = co && co !== "Atrium" ? `Notaðu vinnunetfangið þitt hjá ${co}.` : "Notaðu vinnunetfangið þitt."; f.append(lf); }
+    if (msg) f.append(msg);
+    if (ms) ms.innerHTML = `<span class="nyl-ms" aria-hidden="true"><svg viewBox="0 0 21 21"><rect width="10" height="10" fill="#F25022"/><rect x="11" width="10" height="10" fill="#7FBA00"/><rect y="11" width="10" height="10" fill="#00A4EF"/><rect x="11" y="11" width="10" height="10" fill="#FFB900"/></svg></span>Skrá inn með Microsoft`;
+    if (g) g.hidden = true;
+    In.querySelector(".lpair")?.remove();   // tómur eftir að merkin voru færð
+    In.prepend(art); In.append(f);
+    /* iPhone-heimaskjásapp (iOS 26): föst lög ná ekki niður fyrir svæði heimastikunnar. Norðurljósin liggja því á html (ro-nytt.css).
+       Hér er aðeins mælt hve mikið vantar upp á (skjárinn − innerHeight → --nyl-d), svo neðra bil formsins tvöfaldist ekki:
+       heimastikan er þá þegar fyrir neðan innskráninguna. Aðeins í uppréttu heimaskjásappi. */
+    const gap = () => { let d = 0; try { if ((navigator.standalone || matchMedia("(display-mode: standalone)").matches) && innerHeight > innerWidth) d = Math.max(0, Math.min(80, Math.max(screen.height, screen.width) - innerHeight)); } catch (e) {} L.style.setProperty("--nyl-d", d + "px"); let sh = 0; try { if (navigator.standalone || matchMedia("(display-mode: standalone)").matches) sh = innerHeight > innerWidth ? Math.max(screen.height, screen.width) : Math.min(screen.height, screen.width); } catch (e) {}
+      H.style.setProperty("--nyl-sh", sh + "px"); };   // heimaskjásapp: norðurljósin á html ná yfir allan skjáinn (100lvh nær þar ekki niður – skjámynd Dags 9.12 kl. 17:49)
+    gap(); addEventListener("resize", gap);
+    /* Sími og spjaldtölva upprétt: hæð formsins → --nyl-fh (staflinn/spjöldin miðjast í auða svæðinu ofan við það); staflinn falinn ef hann kemst ekki fyrir með 24 px bili. */
+    const fit = () => { if (L.hidden) return; L.style.setProperty("--nyl-fh", (innerWidth < 900 ? f.offsetHeight : 0) + "px");
+      const tk = art.querySelector(innerWidth < 600 ? ".nyl-tk" : ".nyl-sp"); art.querySelectorAll(".nyl-x").forEach(e => e.classList.remove("nyl-x"));   // sími: stafli · spjaldtölva upprétt: spjöld
+      if (!tk || innerWidth >= 900) return; const t = tk.getBoundingClientRect(), up = (art.querySelector(".nyl-co") || art.querySelector(".nyl-tag")).getBoundingClientRect().bottom, dn = f.getBoundingClientRect().top;
+      const lb = innerWidth < 600 && lg ? art.querySelector(".nyl-tag").getBoundingClientRect().top - lg.getBoundingClientRect().bottom : 99;   /* 10.12.2026: í síma liggja setning og stafli saman – bilið upp að merkinu má ekki hverfa */
+      if (t.top - up < 24 || dn - t.bottom < 24 || lb < 24) tk.classList.add("nyl-x"); };
+    fit(); addEventListener("resize", fit); new MutationObserver(fit).observe(L, { attributes: true, attributeFilter: ["hidden"] });
+    /* Greining (Dagur 9.12): ?diag, eða 5 smellir á Atrium-merkið (heimaskjásapp getur ekki bætt við ?diag), sýnir mælingar efst. */
+    const diag = () => { const v = u => { const e = document.createElement("div"); e.style.cssText = "position:fixed;top:0;left:-9px;width:1px;height:" + u + ";visibility:hidden"; L.append(e); const h = e.getBoundingClientRect().height; e.remove(); return Math.round(h); };
+      const sb = (() => { const e = document.createElement("div"); e.style.cssText = "position:fixed;bottom:0;height:env(safe-area-inset-bottom,0px);width:1px;visibility:hidden"; L.append(e); const h = e.getBoundingClientRect().height; e.remove(); return Math.round(h); })();
+      let sa = "?"; try { sa = matchMedia("(display-mode: standalone)").matches ? "já" : "nei"; } catch (e) {}
+      const r = [["útgáfa", typeof APP_VERSION !== "undefined" ? APP_VERSION : "?"], ["SW stýrir", navigator.serviceWorker && navigator.serviceWorker.controller ? "já" : "nei"],
+        ["innerHeight", innerHeight], ["outerHeight", outerHeight], ["screen", screen.width + "×" + screen.height], ["visualViewport", window.visualViewport ? Math.round(visualViewport.height) : "?"],
+        ["100lvh / svh / dvh", v("100lvh") + " / " + v("100svh") + " / " + v("100dvh")], ["safe-area bottom", sb], ["skjal (scrollHeight)", document.documentElement.scrollHeight], ["display-mode standalone", sa], ["navigator.standalone", String(navigator.standalone)],
+        ["nyl-sa", H.classList.contains("nyl-sa") ? "já" : "nei"], ["--nyl-sh", H.style.getPropertyValue("--nyl-sh") || "–"], ["þema", H.dataset.theme]];
+      let d = document.getElementById("nyl-diag"); if (!d) { d = document.createElement("pre"); d.id = "nyl-diag"; d.style.cssText = "position:absolute;z-index:99;top:calc(env(safe-area-inset-top,0px) + 6px);right:6px;margin:0;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.78);color:#fff;font:11px/1.45 ui-monospace,Menlo,monospace;pointer-events:auto;white-space:pre"; L.append(d); d.onclick = () => d.remove(); }
+      d.textContent = r.map(x => x[0] + ": " + x[1]).join("\n"); };
+    try { if (new URLSearchParams(location.search).has("diag")) setTimeout(diag, 600); } catch (e) {}
+    let nT = 0, nN = 0; lg && lg.addEventListener("click", () => { const t = Date.now(); nN = t - nT < 600 ? nN + 1 : 1; nT = t; if (nN >= 5) { nN = 0; diag(); } }); };
+  n3Login(); document.addEventListener("DOMContentLoaded", n3Login);
 
   /* ---------- 2.192.0 (U4, áfangi 3): strjúkaðgerðir í síma ----------
      Strokið til vinstri á línu sýnir aðgerðir hægra megin (eins og í iOS):

@@ -17,20 +17,39 @@ const fs = initializeFirestore(app, { localCache: persistentLocalCache({ tabMana
 const ref = path => doc(fs, ...path.split("/"));
 const login = document.getElementById("login");
 const loginMsg = document.getElementById("login-msg");
-const showLogin = (msg = "") => { login.hidden = false; loginMsg.textContent = msg; };
+// 10.12.2026: biðstaða á innskráningarhnappnum. Áður gerðist ekkert sýnilegt frá smelli þar til Microsoft-glugginn opnaðist,
+// svo fólk ýtti aftur. Hnappurinn er óvirkur og sýnir „Opna Microsoft …“ þar til svar berst; showLogin (villa, höfnun, hætt við)
+// losar hann alltaf, og til vara eftir 60 sek. ef ekkert svar berst.
+let bidT = 0;
+const bid = on => { clearTimeout(bidT);
+  document.querySelectorAll("#login-ms, #login-gestur").forEach(b => {
+    if (on) { if (b.dataset.bidHtml == null) b.dataset.bidHtml = b.innerHTML; b.disabled = true; b.setAttribute("aria-busy", "true"); if (b.id === "login-ms") b.textContent = "Opna Microsoft …"; }
+    else if (b.dataset.bidHtml != null) { b.innerHTML = b.dataset.bidHtml; delete b.dataset.bidHtml; b.disabled = false; b.removeAttribute("aria-busy"); } });
+  if (on) bidT = setTimeout(() => bid(false), 60000); };
+const showLogin = (msg = "") => { bid(false); login.hidden = false; loginMsg.textContent = msg; };
+// Villur frá Firebase á mannamáli; óþekktar villur halda kóðanum aftast svo hægt sé að greina þær.
+const VILLUR = {
+  "auth/network-request-failed": "Náði ekki sambandi við Microsoft. Athugaðu nettenginguna og reyndu aftur.",
+  "auth/too-many-requests": "Of margar tilraunir. Bíddu í nokkrar mínútur og reyndu aftur.",
+  "auth/user-disabled": "Aðgangurinn þinn er óvirkur. Hafðu samband við stjórnanda.",
+  "auth/user-cancelled": "Hætt var við innskráninguna hjá Microsoft.",
+  "auth/web-storage-unsupported": "Vafrinn leyfir ekki geymslu á tækinu (til dæmis í huliðsglugga). Opnaðu appið í venjulegum glugga.",
+  "auth/popup-blocked": "Vafrinn lokaði á innskráningargluggann. Leyfðu sprettiglugga fyrir þessa síðu og reyndu aftur.",
+};
+const villa = e => VILLUR[e?.code] || ("Innskráning tókst ekki. Reyndu aftur. (" + (e?.code || e?.message || "óþekkt villa") + ")");
 const lc = s => String(s || "").trim().toLowerCase();
 
 async function signIn(provider) {
-  loginMsg.textContent = "";
+  loginMsg.textContent = ""; bid(true);
   await persistReady;
-  try { await signInWithPopup(auth, provider); }
+  try { await signInWithPopup(auth, provider); }   // tókst: hnappurinn bíður áfram þar til onAuthStateChanged felur innskráninguna eða hafnar (showLogin)
   catch (e) {
     // Sumir símar leyfa ekki sprettiglugga – þá er farið á innskráningarsíðuna í staðinn.
     if (["auth/popup-blocked", "auth/operation-not-supported-in-this-environment"].includes(e.code)) {
-      try { await signInWithRedirect(auth, provider); } catch (e2) { showLogin("Innskráning tókst ekki: " + (e2.code || e2.message)); }
+      try { await signInWithRedirect(auth, provider); } catch (e2) { showLogin(villa(e2)); }
     } else if (e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request") {
-      showLogin("Innskráning tókst ekki: " + (e.code || e.message));
-    }
+      showLogin(villa(e));
+    } else bid(false);   // notandinn lokaði glugganum sjálfur: engin villa, hnappurinn losnar
   }
 }
 const msLogin = gestur => {
@@ -44,7 +63,7 @@ const msLogin = gestur => {
 const leid = v => { try { sessionStorage.setItem("atr:leid", v); } catch (e) {} };
 document.getElementById("login-ms").addEventListener("click", () => { leid("s"); msLogin(false); });
 document.getElementById("login-gestur")?.addEventListener("click", () => { leid("g"); msLogin(true); });
-getRedirectResult(auth).catch(e => showLogin("Innskráning tókst ekki: " + (e.code || e.message)));
+getRedirectResult(auth).catch(e => showLogin(villa(e)));
 
 // Skrá út (2.44.0, persónuvernd): auk innskráningar hverfa gögn fyrirtækisins af tækinu – afrit Firestore í vafranum (IndexedDB),
 // Microsoft-lyklar og staðbundnar stillingar þessarar uppsetningar. Aðrar uppsetningar á sama léni (eigið forskeyti) haldast.
@@ -53,7 +72,8 @@ window.aeraSignOut = async () => {
   try { await terminate(fs); await clearIndexedDbPersistence(fs); } catch (e) { console.warn("clearIndexedDbPersistence", e); }
   try { if (window.ORG?.lsForskeyti) localStorage.clear(); else { const L = window.localStorage, ADRAR = /^(demo|dev|party|sonik|[a-z0-9]+):/; for (let i = L.length - 1; i >= 0; i--) { const k = L.key(i); if (k && (!ADRAR.test(k) || k.startsWith("u1seen:"))) L.removeItem(k); } } } catch (e) {}
   try { sessionStorage.clear(); } catch (e) {}
-  location.reload();
+  // Slóðin án #t=… (staða gluggans): annars opnaðist næsta innskráning á skjánum sem skráð var út af, t.d. Ég og stillingar (Dagur 8.12.2026)
+  location.replace(location.pathname + location.search);
 };
 
 // Les notendaskrána (app/notendur). Skilar null ef aðgangur fæst ekki.
@@ -170,8 +190,14 @@ if ("serviceWorker" in navigator) {
   navigator.serviceWorker.addEventListener("controllerchange", () => {
     if (!hadController || reloading) return;
     if (window.__swWantReload) { reloading = true; location.reload(); return; }
+    // 9.12.2026: fyrsta opnun eftir útgáfu – síðan (index.html) kemur ný af netinu en skrárnar úr eldra skyndiminni, svo appið birtist
+    // blandað (t.d. gamla neðri stikan og Í dag í nýja útlitinu). Ef nýja útgáfan tekur við fyrstu 20 s eftir opnun er endurhlaðið einu sinni,
+    // áður en notandinn er byrjaður að vinna; síðar kemur áfram tilkynningin „Endurhlaða“ (2.145.16 – engin tvöföld endurhleðsla).
     // 2.168.0: aðeins ef útgáfa ÞESSARAR uppsetningar breyttist (sw.js fylgir nýjasta kóðanum – festar uppsetningar fá annars falska tilkynningu)
-    Promise.resolve(window.atrNyUtgafa ? window.atrNyUtgafa() : "?").then(nv => { if (!nv) return; try { (window.toast || (() => {}))("Ný útgáfa af appinu er komin", () => { reloading = true; location.reload(); }, "Endurhlaða"); } catch (e) {} });
+    Promise.resolve(window.atrNyUtgafa ? window.atrNyUtgafa() : "?").then(nv => { if (!nv) return;
+      // Fyrstu 20 s eftir opnun: endurhlaða strax (aðeins ef útgáfa þessarar uppsetningar breyttist – festar uppsetningar endurhlaðast ekki við dev-útgáfu)
+      if (performance.now() < 20000 && !document.querySelector("input:focus, textarea:focus")) { reloading = true; location.reload(); return; }
+      try { (window.toast || (() => {}))("Ný útgáfa af appinu er komin", () => { reloading = true; location.reload(); }, "Endurhlaða"); } catch (e) {} });
   });
   navigator.serviceWorker.register(new URL("sw.js", document.baseURI).href, { updateViaCache: "none" }).then(reg => {
     const check = () => reg.update().catch(() => {});
