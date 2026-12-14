@@ -71,7 +71,7 @@
 
   /* ---------- Hlutar ---------- */
   const av = (sk, me, SK) => `<span class="ny-av${sk === me ? " ny-me" : ""}" title="${E(SK.get(sk) || sk)}">${E(String(sk).slice(0, 2).toUpperCase())}</span>`;
-  const uthl = it => vantar(it) ? `<button type="button" class="ny-uthl" data-act="${E(it.go)}">+ Úthluta</button>` : "";
+  const uthl = it => vantar(it) ? `<button type="button" class="ny-uthl" data-act="${E(it.go)}" aria-label="Úthluta" title="Úthluta">+<span class="ny-uthl-t"> Úthluta</span></button>` : "";
   function folk(it, g, lang) {
     const M = it.menn || [];
     if (!M.length) return "";
@@ -119,9 +119,11 @@
   function vikaT(X, dagar, g) {
     const n = dagar.length, einn = n === 1, wk = k => (dd(k).getDay() + 6) % 7;
     // Rýni 1 (Dagur 11.12): helgin opnast sjálf þegar eitthvað á henni þarf mann (afhending, skil, verk) – ekki fyrir áminningar einar
-    const helgiVerk = dagar.some(k => wk(k) >= 5 && (g.R.get(k) || []).some(it => !AMINNING.has(it.k)));
+    // Undir 1280 px (útgáfuþráður 14.12): helgin opnast ekki sjálf – annars verða dálkarnir of mjóir; hnappurinn „Helgin“ opnar hana
+    const breidd = (() => { try { return matchMedia("(min-width: 1280px)").matches; } catch (e) { return true; } })();
+    const helgiVerk = breidd && dagar.some(k => wk(k) >= 5 && (g.R.get(k) || []).some(it => !AMINNING.has(it.k)));
     const opin = einn || st.helgi || helgiVerk, mjo = k => !einn && wk(k) >= 5 && !opin;
-    const cols = dagar.map(k => mjo(k) ? "64px" : "minmax(0, 1fr)").join(" ");
+    const cols = dagar.map(k => mjo(k) ? "64px" : "minmax(var(--vk-min, 0px), 1fr)").join(" ");
     const haus = dagar.map(k => { const x = dd(k);
       return `<button type="button" class="ny-vk-dh${k === tdk() ? " ny-td" : ""}${mjo(k) ? " ny-mjo" : ""}" data-act="dtday:v:${k}"><b>${x.getDate()}</b><span>${DS[wk(k)]}</span></button>`; }).join("");
     const stikur = g.band.map(it => { const s0 = Math.max(0, dagar.findIndex(k => k >= it.a)), e0 = (() => { let i = n - 1; while (i > 0 && dagar[i] > it.b) i--; return i; })();

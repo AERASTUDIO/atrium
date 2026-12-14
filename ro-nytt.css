@@ -1186,3 +1186,11 @@ html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g)
 @media (max-width: 1279px) { html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-idag .ny-erg { grid-template-columns: repeat(min(2, var(--n, 2)), minmax(0, 1fr)); } html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-idag .ny-erg > :nth-child(3) { display: none; } }
 @media (max-width: 1023px) { html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-idag .ny-erg { grid-template-columns: minmax(0, 1fr); gap: 10px; } html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-idag .ny-erg > :nth-child(2) { display: none; } html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-idag .ny-big > span:not(.ny-sp) > small { margin-right: 0; } html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-idag .ny-pnk .ny-big .ny-sp { flex-basis: 8px; } html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-idag .ny-pnk .ny-big { font-size: 26px; flex-wrap: nowrap; } html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-idag .ny-pnk .ny-big small { font-size: 12px; margin-left: 3px; } }
 html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-idag .ny-erm small em.ny-seint { margin-left: auto; font-style: normal; font-weight: 500; color: var(--ny-warn); }
+/* Verkdagatal undir 1280 px (útgáfuþráður 14.12): dálkur minnst 150 px og vikan skrunast til hliðar frekar en að texti fari út fyrir spjöld;
+   helgin opnast ekki sjálf (ro-verkdagatal-ny.js), nafn aðeins sem upphafsstafir og „+ Úthluta“ verður „+“ */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  html.ro.n3 .ny-vkd .ny-vk:not(.ny-vk-1) { --vk-min: 150px; overflow-x: auto; overscroll-behavior-x: contain; }
+  html.ro.n3 .ny-vkd .ny-vk-nm, html.ro.n3 .ny-vkd .ny-uthl-t { display: none; }
+  html.ro.n3 .ny-vkd .ny-vk-c .ny-uthl { width: 28px; padding: 0; display: inline-grid; place-items: center; font-size: 16px; }
+  html.ro.n3 .ny-vkd .ny-vk-c > b { font-size: 14px; }
+}
