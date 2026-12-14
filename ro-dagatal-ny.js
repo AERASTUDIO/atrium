@@ -275,7 +275,12 @@
   dagatalS.nota = () => N3();
   window.nyDg = { eigendur, hlidar, manGrind, manPunktar, litur, LIT, flokkLitur, IC_CAL, IC_VK, CHL, CHR, vikuNr, simiNu };
   const dagatal_ = dagatalS;
-  window.roSkjair = Object.assign(window.roSkjair || {}, { dagatal: dagatal_ });
+  // Tvö dagatöl (Dagur 14.12): í nýja útlitinu eru aðeins Mitt dagatal og Verkdagatal. Gamli Fólk-skjárinn (dteymi) og
+  // fundalistinn (fundir) vísa á Mitt dagatal – gamlir tenglar („Dagatal →“, „Fundalisti →“) og vistaður flipi lenda þar líka.
+  // Gögnum og eldra útliti er ekki breytt; utan nýja útlitsins eru skjáirnir óbreyttir.
+  const tilMitt = () => { try { tab = "dagatal"; localStorage.setItem("aera-tab", "dagatal"); } catch (e) {} return dagatalS(); };
+  tilMitt.nota = () => N3();
+  window.roSkjair = Object.assign(window.roSkjair || {}, { dagatal: dagatal_, dteymi: tilMitt, fundir: tilMitt });
 
   /* ---------- Smellir ---------- */
   document.addEventListener("click", e => {
