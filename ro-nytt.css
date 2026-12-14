@@ -808,6 +808,124 @@ html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d) { padding-top: 0 !important; 
 html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body { padding-top: env(safe-area-inset-top, 0px) !important; }
 @media (min-width: 1024px) { html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d) body { padding-top: 0 !important; } }
 
+/* ---------- Verkdagatal og Mánuður (tillaga 9.12.2026, ro-verkdagatal-ny.js + manGrind í ro-dagatal-ny.js) ---------- */
+/* hliðarspjald: síur með tákni og fjölda */
+html.ro.n3 .ny-vk-sia .ny-vk-si { width: 26px; display: grid; place-items: center; color: var(--ro-ink2); }
+html.ro.n3 .ny-vk-sia em { font: 400 13px/1 var(--ro-font); font-style: normal; color: var(--ro-ink2); font-variant-numeric: tabular-nums; }
+html.ro.n3 .ny-vk-sia em.ny-vk-w, html.ro.n3 .ny-vk-fl em.ny-vk-w { color: var(--ny-warn); font-weight: 500; }
+html.ro.n3 .ny-vk-sia[aria-pressed="true"] { background: #FFFFFF; color: var(--ro-ink); font-weight: 500; box-shadow: 0 4px 12px -8px rgba(0, 0, 0, .3); }
+html.ro.n3[data-theme="dark"] .ny-vk-sia[aria-pressed="true"] { background: rgba(255, 255, 255, .07); box-shadow: none; }
+html.ro.n3 .ny-vk-sia[aria-pressed="true"] .ny-vk-si, html.ro.n3 .ny-vk-sia[aria-pressed="true"] em:not(.ny-vk-w) { color: var(--ro-ink); }
+/* leit í haus, sama hæð og aðrar stýringar (36 px) */
+html.ro.n3 .ny-vk-q { display: flex; align-items: center; gap: 8px; height: 36px; margin: 0 0 6px; padding: 0 12px; border-radius: 12px; background: var(--ro-fill); color: var(--ro-ink2); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d) .ny-vk-q input { flex: 1; min-width: 0; width: auto !important; height: 34px !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; outline: 0; -webkit-appearance: none; appearance: none; font: 400 13.5px/1 var(--ro-font) !important; color: var(--ro-ink); }
+/* vikan: einn glerflötur, dagahaus, stikur, dálkar */
+html.ro.n3 .ny-vk { position: relative; border-radius: 22px; background: var(--ny-card); box-shadow: var(--n3-sh); padding: 8px 8px 14px; min-height: 0; }
+html.ro.n3 .ny-vk-haus, html.ro.n3 .ny-vk-band, html.ro.n3 .ny-vk-dagar { display: grid; grid-template-columns: var(--cols); column-gap: 10px; }
+html.ro.n3 .ny-vk-dh { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 8px 8px 10px; border: 0; background: none; cursor: pointer; color: var(--ro-ink2); font: 400 13px/1 var(--ro-font); text-align: left; }
+html.ro.n3 .ny-vk-dh b { font: 400 22px/1 var(--ro-font); color: var(--ro-ink); font-variant-numeric: tabular-nums; }
+html.ro.n3 .ny-vk-dh small { margin-left: auto; font: 400 12px/1 var(--ro-font); color: var(--ro-ink2); white-space: nowrap; }
+html.ro.n3 .ny-vk-dh.ny-td b { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: var(--ny-gl); color: #FFFFFF; font-size: 17px; box-shadow: var(--ny-glow); }
+html.ro.n3 .ny-vk-dh.ny-mjo { flex-direction: column-reverse; justify-content: center; gap: 6px; padding: 6px 0; font-size: 11.5px; text-align: center; align-items: center; }
+html.ro.n3 .ny-vk-dh.ny-mjo b { font-size: 16px; }
+html.ro.n3 .ny-vk-band { row-gap: 8px; padding: 4px 0 14px; grid-auto-flow: row dense; }
+html.ro.n3 .ny-vk-s { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 40px; box-sizing: border-box; padding: 4px 6px 4px 14px; border-radius: 999px; cursor: pointer;
+  font: 400 13px/1.25 var(--ro-font); color: var(--ro-ink2);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--c) 14%, rgba(255, 255, 255, .7)), color-mix(in srgb, var(--c) 5%, rgba(255, 255, 255, .55))); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 28%, transparent); }
+html.ro.n3[data-theme="dark"] .ny-vk-s { background: linear-gradient(90deg, color-mix(in srgb, var(--c) 20%, #15151C), color-mix(in srgb, var(--c) 8%, #15151C)); }
+html.ro.n3 .ny-vk-s b { font-weight: 500; color: var(--ro-ink); white-space: nowrap; }
+html.ro.n3 .ny-vk-s > span:not(.ny-sp):not(.ny-avs) { min-width: 0; overflow-wrap: anywhere; }
+html.ro.n3 .ny-vk-s .ny-sp { flex: 1; }
+html.ro.n3 .ny-vk-dagar { align-items: start; }
+html.ro.n3 .ny-vk-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 120px; }
+html.ro.n3 .ny-vk-col.ny-mjo { gap: 6px; padding: 6px 10px; }
+html.ro.n3 .ny-vk-col .ny-bar { display: block; height: 5px; border-radius: 3px; background: var(--c); }
+/* spjöldin: hlutlaust gler, litur aðeins sem punktur (Dagur 8.12 kl. 20:54) */
+html.ro.n3 .ny-vk-c { position: relative; display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 12px 14px 12px; border-radius: 16px; cursor: pointer;
+  background: rgba(255, 255, 255, .92); box-shadow: 0 0 0 1px rgba(0, 0, 0, .04), 0 8px 18px -12px rgba(40, 30, 90, .35); transition: transform .16s; }
+html.ro.n3[data-theme="dark"] .ny-vk-c { background: rgba(255, 255, 255, .05); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 0 0 1px rgba(255, 255, 255, .04); }
+html.ro.n3 .ny-vk-c:hover { box-shadow: 0 0 0 1px color-mix(in srgb, var(--c) 40%, transparent), 0 10px 22px -12px rgba(40, 30, 90, .45); }
+html.ro.n3 .ny-vk-c small { display: flex; align-items: center; gap: 7px; font: 400 12px/1.3 var(--ro-font); color: var(--ro-ink2); }
+html.ro.n3 .ny-vk-c small em { margin-left: auto; font-style: normal; font-variant-numeric: tabular-nums; }
+html.ro.n3 .ny-vk-c > b { font: 500 14.5px/1.3 var(--ro-font); color: var(--ro-ink); overflow-wrap: anywhere; }
+html.ro.n3 .ny-vk-sub { font: 400 13px/1.3 var(--ro-font); color: var(--ro-ink2); overflow-wrap: anywhere; }
+html.ro.n3 .ny-vk-f { display: flex; align-items: center; gap: 8px; margin-top: 8px; min-width: 0; }
+html.ro.n3 .ny-vk-nm { font: 400 13px/1.2 var(--ro-font); color: var(--ro-ink2); overflow-wrap: anywhere; }
+html.ro.n3 .ny-avs { display: inline-flex; flex: none; }
+html.ro.n3 .ny-avs .ny-av + .ny-av { margin-left: -4px; }
+html.ro.n3 .ny-dg .ny-avs .ny-av { box-shadow: 0 0 0 2px #FFFFFF; }
+html.ro.n3[data-theme="dark"] .ny-dg .ny-avs .ny-av { box-shadow: 0 0 0 2px #1A1922; }
+html.ro.n3 .ny-dg .ny-av-n { background: var(--ro-fill); color: var(--ro-ink2); }
+html.ro.n3 .ny-uthl { height: 28px; padding: 0 12px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--ny-warn) 8%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ny-warn) 55%, transparent);
+  font: 500 12.5px/1 var(--ro-font); color: var(--ny-warn); cursor: pointer; white-space: nowrap; flex: none; }
+html.ro.n3 .ny-uthl:hover { background: color-mix(in srgb, var(--ny-warn) 16%, transparent); }
+html.ro.n3 .ny-vk-chk { position: absolute; top: 9px; right: 9px; width: 22px; height: 22px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; color: transparent; cursor: pointer; box-shadow: inset 0 0 0 1.5px rgba(127, 127, 140, .45); opacity: 0; transition: opacity .16s; }
+html.ro.n3 .ny-vk-c:hover .ny-vk-chk, html.ro.n3 .ny-vk-chk:focus-visible, html.ro.n3 .ny-vk-chk.on { opacity: 1; }
+html.ro.n3 .ny-vk-chk:not(.on) { background-color: var(--ro-card); }
+html.ro.n3 .ny-vk-c:has(.ny-vk-chk.on) small em, html.ro.n3 .ny-vk-c:hover:has(.ny-vk-chk) small em { visibility: hidden; }
+html.ro.n3 .ny-vk-chk.on { background: var(--ny-k-pn); color: #FFFFFF; box-shadow: none; }
+html.ro.n3 .ny-vk-c.ny-lok { opacity: .55; background: transparent; box-shadow: inset 0 0 0 1px rgba(127, 127, 140, .14); }
+html.ro.n3 .ny-vk-c.ny-lok > b { text-decoration: line-through; font-weight: 400; color: var(--ro-ink2); }
+html.ro.n3 .ny-vk-add { align-self: flex-start; height: 30px; padding: 0 10px; border: 0; border-radius: 999px; background: none; font: 500 12.5px/1 var(--ro-font); color: var(--ro-ink2); cursor: pointer; opacity: 0; transition: opacity .16s; }
+html.ro.n3 .ny-vk-col:hover .ny-vk-add, html.ro.n3 .ny-vk-add:focus-visible { opacity: 1; }
+html.ro.n3 .ny-vk-add:hover { background: var(--ro-fill); color: var(--ro-ink); }
+html.ro.n3 .ny-vk-ht { position: absolute; right: 14px; bottom: 12px; }
+html.ro.n3 .ny-vk-1 .ny-vk-col { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+html.ro.n3 .ny-vk-1 .ny-vk-add { grid-column: 1 / -1; opacity: 1; }
+html.ro.n3 .ny-vk-tl { min-width: 0; }
+/* mánaðargrind (bæði dagatöl) */
+html.ro.n3 .ny-mg { border-radius: 22px; background: var(--ny-card); box-shadow: var(--n3-sh); padding: 6px 8px 10px; }
+html.ro.n3 .ny-mg-h, html.ro.n3 .ny-mg-g { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+html.ro.n3 .ny-mg-h span { padding: 10px 10px 8px; font: 400 12.5px/1 var(--ro-font); color: var(--ro-ink2); }
+html.ro.n3 .ny-mg-c { display: flex; flex-direction: column; gap: 3px; min-width: 0; min-height: 118px; padding: 6px 6px 8px; border-top: 1px solid rgba(127, 127, 140, .12); }
+html.ro.n3 .ny-mg-c.ny-helg { background: rgba(127, 127, 140, .045); }
+html.ro.n3 .ny-mg-c.ny-ut > * { opacity: .45; }
+html.ro.n3 .ny-mg-d { align-self: flex-start; min-width: 28px; height: 28px; padding: 0 6px; margin-bottom: 2px; border: 0; border-radius: 999px; background: none; font: 400 13.5px/1 var(--ro-font); color: var(--ro-ink); cursor: pointer; font-variant-numeric: tabular-nums; }
+html.ro.n3 .ny-mg-d:hover { background: var(--ro-fill); }
+html.ro.n3 .ny-mg-c.ny-td .ny-mg-d { background: var(--ny-gl); color: #FFFFFF; box-shadow: var(--ny-glow); }
+html.ro.n3 .ny-mg-l { display: flex; align-items: baseline; gap: 6px; min-width: 0; padding: 3px 6px; border-radius: 8px; cursor: pointer; font: 400 12.5px/1.3 var(--ro-font); color: var(--ro-ink); }
+html.ro.n3 .ny-mg-l:hover { background: var(--ro-fill); }
+html.ro.n3 .ny-mg-l .ny-dot { align-self: flex-start; margin-top: 5px; width: 6px; height: 6px; }
+html.ro.n3 .ny-mg-l em { font-style: normal; color: var(--ro-ink2); font-variant-numeric: tabular-nums; }
+html.ro.n3 .ny-mg-l span { min-width: 0; overflow-wrap: break-word; }
+html.ro.n3 .ny-mg-l.ny-lok span { text-decoration: line-through; color: var(--ro-ink2); }
+html.ro.n3 .ny-mg-m { align-self: flex-start; height: 24px; margin: 2px 0 0 4px; padding: 0 8px; border: 0; border-radius: 999px; background: var(--ro-fill); font: 500 11.5px/1 var(--ro-font); color: var(--ro-ink2); cursor: pointer; }
+/* sími: Vika | Mánuður, mánaðarpunktar, síuflögur, listi */
+html.ro.n3 .ny-sm-seg { display: flex; align-items: center; gap: 4px; }
+html.ro.n3 .ny-sm-seg .ny-sp { flex: 1; }
+html.ro.n3 .ny-sm-seg .ny-seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--ro-fill); }
+html.ro.n3 .ny-sm-seg .ny-seg button { height: 30px; padding: 0 14px; border: 0; border-radius: 999px; background: none; font: 500 13px/1 var(--ro-font); color: var(--ro-ink2); }
+html.ro.n3 .ny-sm-seg .ny-seg button[aria-pressed="true"] { background: var(--ro-card); color: var(--ro-ink); box-shadow: 0 2px 8px -4px rgba(0, 0, 0, .3); }
+html.ro.n3[data-theme="dark"] .ny-sm-seg .ny-seg button[aria-pressed="true"] { background: rgba(255, 255, 255, .1); }
+html.ro.n3 .ny-sm-man { font: 500 14px/1 var(--ro-font); color: var(--ro-ink); min-width: 78px; text-align: center; }
+html.ro.n3 .ny-mp { padding: 6px 4px 8px; border-radius: 22px; background: var(--ny-card); box-shadow: inset 0 0 0 1px rgba(127, 127, 140, .14); }
+html.ro.n3 .ny-mp-h, html.ro.n3 .ny-mp-g { display: grid; grid-template-columns: repeat(7, 1fr); }
+html.ro.n3 .ny-mp-h span { padding: 6px 0; text-align: center; font: 500 10.5px/1 var(--ro-font); color: var(--ro-ink2); }
+html.ro.n3 .ny-mp-g button { height: 46px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 0; border-radius: 14px; background: none; color: var(--ro-ink); }
+html.ro.n3 .ny-mp-g b { font: 400 15px/1 var(--ro-font); font-variant-numeric: tabular-nums; }
+html.ro.n3 .ny-mp-g span { display: flex; gap: 2px; height: 5px; }
+html.ro.n3 .ny-mp-g i { width: 5px; height: 5px; border-radius: 50%; background: var(--c); }
+html.ro.n3 .ny-mp-g .ny-ut { opacity: .4; }
+html.ro.n3 .ny-mp-g .ny-td:not(.ny-val) b { color: #6A6BFF; font-weight: 600; }
+html.ro.n3[data-theme="dark"] .ny-mp-g .ny-td:not(.ny-val) b { color: #9FB4FF; }
+html.ro.n3 .ny-mp-g .ny-val { color: #FFFFFF; background: linear-gradient(170deg, #4FA3FF, #6A6BFF); box-shadow: 0 8px 18px -8px rgba(79, 120, 255, .8); }
+html.ro.n3 .ny-mp-g .ny-val i { background: #FFFFFF; }
+html.ro.n3 .ny-vk-fl { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
+html.ro.n3 .ny-vk-fl::-webkit-scrollbar { display: none; }
+html.ro.n3 .ny-vk-fl button { flex: none; height: 34px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--ro-fill); font: 500 13px/1 var(--ro-font); color: var(--ro-ink2); white-space: nowrap; }
+html.ro.n3 .ny-vk-fl button em { font-style: normal; font-weight: 400; }
+html.ro.n3 .ny-vk-fl button[aria-pressed="true"] { background: var(--ro-ink); color: var(--ro-bg); }
+html.ro.n3 .ny-vk-fl button[aria-pressed="true"] em { color: inherit; }
+html.ro.n3 .ny-vk-gh { margin-bottom: -8px; font: 500 12.5px/1 var(--ro-font); color: var(--ro-ink2); }
+html.ro.n3 .ny-vk-gl, html.ro.n3 .ny-vk-sl { display: flex; flex-direction: column; gap: 10px; }
+html.ro.n3 .ny-vks .ny-vk-s { border-radius: 16px; flex-wrap: wrap; padding: 10px 8px 10px 14px; }
+html.ro.n3 .ny-vks .ny-vk-s b { white-space: normal; }
+html.ro.n3 .ny-vks .ny-vk-add { opacity: 1; }
+html.ro.n3 .ny-vks .ny-vk-chk { opacity: 1; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d) .ny-vk-q { display: flex !important; flex-direction: row !important; align-items: center !important; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d) .ny-vk-q svg { flex: none; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d) .ny-vk-chk { width: 22px !important; height: 22px !important; min-width: 0 !important; min-height: 0 !important; }
+@media (max-width: 1023px) { html.ro.n3 .ny-vks .ny-vk-chk { top: auto; bottom: 14px; right: 14px; width: 26px !important; height: 26px !important; } }
 /* ---------- Huginn sem hrafn og Atrium-merki í brautinni (Dagur 9.12.2026: „huginn má fá Hrafn“, kúlan víkur) ----------
    Hrafninn er teiknaður úr skáflötum í sömu þremur grafíttónum og Atrium-merkið (C · Frost). Hann kemur í stað glóandi kúlunnar
    í Huginn-stikunni, haus („Spyrja Hugin“), vali miðjuhnappsins í síma og sýnispjaldinu á innskráningu. Engin litbrigði eða glói. */
@@ -860,6 +978,39 @@ html.ro.n3.nyl-sa:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):no
 html.ro.n3.nyl-sa:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j):has(body > #login:not([hidden])) body, html.ro.n3.nyl-sa:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j):has(body > #splash) body { height: auto !important; min-height: max(100lvh, var(--nyl-sh, 0px)) !important; overflow: visible !important; touch-action: none; }
 html.ro.n3.nyl-sa:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j):has(body > #login:not([hidden])) body > #login:not(#nlg):not(#nlh), html.ro.n3.nyl-sa:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) body > #splash:not(#nlg):not(#nlh) { background: transparent !important; }
 }
+/* Rýni 11.12 (Dagur): áminningar, ein lína í stiku, litapunktar í dagaræmu, upphafsstafir í dagatali allra */
+/* áminningar neðst í degi */
+html.ro.n3 .ny-vk-amh { margin-top: 4px; padding: 0 4px; font: 500 11.5px/1 var(--ro-font); color: var(--ro-ink2); }
+html.ro.n3 .ny-vk-am { display: flex; align-items: baseline; gap: 7px; padding: 4px 6px; border-radius: 8px; cursor: pointer; font: 400 12.5px/1.3 var(--ro-font); color: var(--ro-ink2); }
+html.ro.n3 .ny-vk-am .ny-dot { align-self: flex-start; margin-top: 5px; width: 6px; height: 6px; }
+html.ro.n3 .ny-vk-am span { min-width: 0; overflow-wrap: anywhere; }
+html.ro.n3 .ny-vk-am:hover { background: var(--ro-fill); color: var(--ro-ink); }
+html.ro.n3 .ny-vk-1 .ny-vk-amh, html.ro.n3 .ny-vk-1 .ny-vk-am { grid-column: 1 / -1; }
+/* stikan: heiti og dagabil */
+html.ro.n3 .ny-vk-s { flex-wrap: wrap; row-gap: 2px; }
+html.ro.n3 .ny-vk-s b { white-space: normal; overflow-wrap: anywhere; min-width: 0; }
+html.ro.n3 .ny-vk-s .ny-vk-bil { white-space: nowrap; }
+/* dagshaus án fjölda */
+html.ro.n3 .ny-vk-dh small { display: none; }
+/* litapunktar í dagaræmu (bæði dagatöl) */
+html.ro.n3 .ny-pil .ny-pp { display: flex; gap: 3px; height: 5px; font-size: 0; letter-spacing: 0; }
+html.ro.n3 .ny-pil .ny-pp i { width: 5px; height: 5px; border-radius: 50%; background: var(--c); opacity: 1; }
+html.ro.n3 .ny-pil.ny-val .ny-pp i { box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .9); }
+/* upphafsstafir eiganda þegar dagatal allra er sýnt */
+html.ro.n3 .ny-ev-av { margin-left: auto; padding-left: 6px; font: 600 10px/1 var(--ro-font); letter-spacing: .02em; color: var(--ro-ink2); white-space: nowrap; }
+html.ro.n3 .ny-stika .ny-ev-av { margin-left: auto; }
+html.ro.n3 .ny-vk-c > b, html.ro.n3 .ny-vk-sub, html.ro.n3 .ny-vk-s b, html.ro.n3 .ny-vk-am span { overflow-wrap: break-word; }
+html.ro.n3 .ny-vk-dagar, html.ro.n3 .ny-vk-haus, html.ro.n3 .ny-vk-band { column-gap: 8px; }
+html.ro.n3 .ny-g-heill .ny-stika { align-self: start; }
+html.ro.n3 .ny-dg .ny-ev small { flex-wrap: wrap; white-space: nowrap; row-gap: 2px; }
+html.ro.n3 .ny-pil.ny-val .ny-pp i { background: #FFFFFF; box-shadow: none; }
+/* Útlitsrýni 14 (Dagur 12.12): glerflötur vikunnar fyllir hæðina. Spjöldin sjálf í útlitinu frá 9.12 (Dagur 14.12, atriði 3) */
+html.ro.n3 .ny-vkd .ny-vk { min-height: calc(100vh - 150px); }
+/* Útlitsrýni 12 (Dagur 12.12): Mánuður – ein lína á atriði, stytt með þrípunkti; fullt heiti þegar dagurinn er opnaður */
+html.ro.n3 .ny-mg-l { align-items: center; padding: 2px 6px; }
+html.ro.n3 .ny-mg-l span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.ro.n3 .ny-mg-l .ny-dot { align-self: center; margin-top: 0; }
+html.ro.n3 .ny-mg-c { min-height: 132px; }
 
 /* ---------- Útlitsrýni 12.12.2026 (Dagur: já við atriðum 1–11, 15, 16; spjöld sem 1b · dýpra gler) – tölva fyrst ----------
    Tillaga og svör: https://claude.ai/artifact/596JzWFG6DzUusTTSWV7wW. Viðmiðið er innskráningin (C2): sömu norðurljósabönd, sama leturmynstur
@@ -1006,6 +1157,10 @@ html.ro.n3 { --ny-idag-l: #5B6CFF; }
   html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) :is(.ro-btn.ro-p, .smib.ro-plushd, .smib.ro-plusctx):not(.ny-nuna .ro-btn) { background: var(--nyl-hn); color: var(--nyl-hn-t); box-shadow: var(--nyl-hn-sh); }
   html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) :is(.ro-btn.ro-p, .smib.ro-plushd, .smib.ro-plusctx):not(.ny-nuna .ro-btn):hover { background: var(--nyl-hn); filter: none; opacity: .9; }
 }
+/* Atriði 3 (Dagur 14.12): tegundin brotnar ekki í tvær línur – tíminn fer frekar niður fyrir hana í mjóum dálki */
+html.ro.n3 .ny-vk-c small { flex-wrap: wrap; row-gap: 2px; }
+html.ro.n3 .ny-vk-c small > span { white-space: nowrap; }
+
 
 /* ---------- Í dag: Erindi sem eigin rönd og spjaldið Pantanir (Dagur 14.12.2026, kostur B – https://claude.ai/artifact/7dqcWwuP9MEA9svQ8fx8MF) ----------
    Ný klasanöfn (athuguð við eldri kóða): ny-erb, ny-erg, ny-erk, ny-erm, ny-eriv, ny-erf, ny-ert, ny-erh, ny-erh2, ny-eru, ny-eru0, ny-erel, ny-pnk. */
@@ -1031,3 +1186,11 @@ html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g)
 @media (max-width: 1279px) { html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-idag .ny-erg { grid-template-columns: repeat(min(2, var(--n, 2)), minmax(0, 1fr)); } html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-idag .ny-erg > :nth-child(3) { display: none; } }
 @media (max-width: 1023px) { html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-idag .ny-erg { grid-template-columns: minmax(0, 1fr); gap: 10px; } html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-idag .ny-erg > :nth-child(2) { display: none; } html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-idag .ny-big > span:not(.ny-sp) > small { margin-right: 0; } html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-idag .ny-pnk .ny-big .ny-sp { flex-basis: 8px; } html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-idag .ny-pnk .ny-big { font-size: 26px; flex-wrap: nowrap; } html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-idag .ny-pnk .ny-big small { font-size: 12px; margin-left: 3px; } }
 html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-idag .ny-erm small em.ny-seint { margin-left: auto; font-style: normal; font-weight: 500; color: var(--ny-warn); }
+/* Verkdagatal undir 1280 px (útgáfuþráður 14.12): dálkur minnst 150 px og vikan skrunast til hliðar frekar en að texti fari út fyrir spjöld;
+   helgin opnast ekki sjálf (ro-verkdagatal-ny.js), nafn aðeins sem upphafsstafir og „+ Úthluta“ verður „+“ */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  html.ro.n3 .ny-vkd .ny-vk:not(.ny-vk-1) { --vk-min: 150px; overflow-x: auto; overscroll-behavior-x: contain; }
+  html.ro.n3 .ny-vkd .ny-vk-nm, html.ro.n3 .ny-vkd .ny-uthl-t { display: none; }
+  html.ro.n3 .ny-vkd .ny-vk-c .ny-uthl { width: 28px; padding: 0; display: inline-grid; place-items: center; font-size: 16px; }
+  html.ro.n3 .ny-vkd .ny-vk-c > b { font-size: 14px; }
+}
