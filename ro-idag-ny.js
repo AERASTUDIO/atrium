@@ -77,15 +77,57 @@
       <div class="ny-bars" aria-hidden="true">${dagar.map((h, i) => `<i class="${i < ti ? "ny-on" : i === ti ? "ny-on ny-nu-d" : ""}" style="height:${Math.max(6, pc(h))}%;--h:${pc(h)}%"></i>`).join("")}</div>
       <div class="ny-bl" aria-hidden="true">${DS.map((d, i) => `<span${i === ti ? ' class="ny-nu-l"' : ""}>${d}</span>`).join("")}</div></div>`;
   }
+  // Pantanir (Dagur 14.12.2026, kostur B): spjaldið á við Leigu OG Sölu. Fremst eru nýjar pantanir sem bíða staðfestingar, svo út og inn í dag.
+  // Þar sem hvorki Leiga né Sala er virk sýnir þriðja sætið Óreikningsfært hjá þeim sem hefur þá línu í Bíður mín (admin), annars ekkert.
   function pantanir() {
-    const PN = tr(() => window.salaAPI?.PN?.() || null, null); if (!PN) return "";
+    if (!tr(() => ON("leiga") || ON("sala"), false)) return oreikn();
+    const PN = tr(() => window.salaAPI?.PN?.() || null, null); if (!PN) return oreikn();
     const d = iso(today), opin = P => !/afhent|lokið|hætt|hafnað/i.test(P.stada || "");
-    const ut = PN.filter(P => P.fra === d && opin(P)), inn = PN.filter(P => P.til === d && P.fra !== d && /afhent/i.test(P.stada || ""));
+    const ny = PN.filter(P => P.stada === "Ný"), ut = PN.filter(P => String(P.fra || "").slice(0, 10) === d && opin(P)), inn = PN.filter(P => String(P.til || "").slice(0, 10) === d && String(P.fra || "").slice(0, 10) !== d && /afhent/i.test(P.stada || ""));
     const nofn = [...ut, ...inn].slice(0, 3).map(P => P.heiti || P.vidskiptavinur || P.nr).filter(Boolean);
-    return `<div class="ro-grp ny-w" data-ro-tab="pantanir" role="button" tabindex="0"><div class="ny-wh"><b>Pantanir í dag</b>${ut.length + inn.length ? `<span class="ny-chip">${ut.length + inn.length}</span>` : ""}</div>
-      <div class="ny-big"><span${ut.length ? "" : ' class="ny-nll"'}>${ut.length}<small>út</small></span><span class="ny-sp"></span><span${inn.length ? "" : ' class="ny-nll"'}>${inn.length}<small>inn</small></span></div>
-      <div class="ny-wsub ny-mute">${nofn.length ? nofn.map(E).join(" · ") : "Engar afhendingar eða skil í dag"}</div></div>`;
+    const t = (n, l) => `<span${n ? "" : ' class="ny-nll"'}>${n}<small>${l}</small></span>`;
+    return `<div class="ro-grp ny-w ny-pnk" data-ro-tab="pantanir" role="button" tabindex="0"><div class="ny-wh"><b>Pantanir</b></div>
+      <div class="ny-big">${t(ny.length, ny.length === 1 ? "ný" : "nýjar")}<span class="ny-sp"></span>${t(ut.length, "út")}<span class="ny-sp"></span>${t(inn.length, "inn")}</div>
+      <div class="ny-wsub ny-mute">${[ny.length ? `${ny.length} ${ny.length === 1 ? "bíður" : "bíða"} staðfestingar` : "", nofn.length ? "í dag: " + nofn.map(E).join(" · ") : "engar afhendingar eða skil í dag"].filter(Boolean).join(" · ")}</div></div>`;
   }
+  function oreikn() {
+    const it = (window.__roBM || []).find(x => /data-act="u1kpf:trk:oreikn"/.test(x.at || "")); if (!it) return "";
+    const m = String(it.title || "").split(" · ");
+    return `<div class="ro-grp ny-w" ${it.at}><div class="ny-wh"><b>${E(m[0] || "Óreikningsfært")}</b><span>án VSK</span></div>
+      <div class="ny-big ny-txt">${E(m[1] || "")}</div><div class="ny-wsub ny-mute">${E(String(it.sub || "").replace(/ · án VSK$/, ""))}</div></div>`;
+  }
+
+  /* ---------- Erindi: eigin rönd undir lykilspjöldunum (Dagur 14.12.2026: „Erindi þurfa að hafa mikið presence, þar er fyrsta snerting við kúnnann“) ----------
+     Allt að þrjú opin erindi: ósvöruð (Nýtt) fremst og elsta fyrst, svo þau sem eru í vinnslu. Röndin hverfur þegar ekkert er opið.
+     Hver sér hvað er óbreytt frá Bíður mín: admin sér öll, aðrir sín eigin (abyrgd) – óúthlutuð sér aðeins admin (Dagur 7.12). */
+  const ER_UPP = { postur: "Tölvupóstur", simi: "Sími", stadur: "Á staðnum", vefur: "Vefsíða", messenger: "Messenger", annad: "Annað" };
+  const ER_IC = { postur: '<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/>', simi: '<path d="M6.5 3.5h3l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 4.5 5.5a2 2 0 0 1 2-2z"/>',
+    vefur: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 2.5 14.4 0 17M12 3.5c-2.5 2.6-2.5 14.4 0 17"/>', annad: '<path d="M4 6.5h16v9.5H9.5L5 19.5V16H4z"/>' };
+  const erBid = x => { const t = new Date(x.barst || x.sidast || 0).getTime(); if (!t) return ""; const m = Math.max(1, Math.round((Date.now() - t) / 6e4)); return m < 60 ? m + " mín." : m < 1440 ? Math.round(m / 60) + " klst." : Math.round(m / 1440) + " d."; };
+  function erindiOpin() {
+    if (!tr(() => ON("erindi"), false)) return [];
+    const me = tr(() => ME(), ""), adm = tr(() => window.USER?.hlutverk === "admin", false);
+    return tr(() => S.erindi || [], []).filter(x => !x.sia && x.stada !== "Lokið" && (adm || (x.abyrgd && x.abyrgd === me)))
+      .sort((a, b) => (a.stada === "Nýtt" ? 0 : 1) - (b.stada === "Nýtt" ? 0 : 1) || String(a.barst || "").localeCompare(String(b.barst || "")));
+  }
+  function erindiRond() {
+    const L = erindiOpin(); if (!L.length) return "";
+    const ny = L.filter(x => x.stada === "Nýtt"), hver = x => x.fra?.nafn || x.vidskiptavinur || x.fra?.netfang || x.fra?.simi || "Óþekktur";
+    const adm = tr(() => window.USER?.hlutverk === "admin", false), ST = adm ? tr(() => STARFS().filter(p => p.sk), []) : [];
+    const opna = x => `data-open="er:${E(x.id)}" role="button" tabindex="0"`;
+    // Admin úthlutar beint af spjaldinu (Dagur 14.12.2026: „admin þarf að geta úthlutað erindum“) – sama aðgerð og í erindinu sjálfu (eri:ab)
+    const uth = x => adm && ST.length ? `<select class="ny-eru${x.abyrgd ? "" : " ny-eru0"}" data-ny-erab="${E(x.id)}" aria-label="Úthluta erindi frá ${E(hver(x))}"><option value=""${x.abyrgd ? "" : " selected"}>${x.abyrgd ? "Óúthlutað" : "Úthluta"}</option>${ST.map(p => `<option value="${E(p.sk)}"${x.abyrgd === p.sk ? " selected" : ""}>${E(p.nafn || p.sk)}</option>`).join("")}</select>` : "";
+    const spj = x => { const n = x.stada === "Nýtt", har = x.flokkun?.forgangur === "Hár", b = erBid(x);
+      return `<div class="ny-erk${n ? "" : " ny-eriv"}"><div class="ny-erm" ${opna(x)}>
+        <small><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ER_IC[x.uppruni] || ER_IC.annad}</svg>${E([ER_UPP[x.uppruni] || "", n ? (b ? "beið í " + b : "") : x.stada, adm ? "" : x.abyrgd].filter(Boolean).join(" · "))}${har ? `<em class="ny-seint">Áríðandi</em>` : ""}</small>
+        <b>${E(hver(x))}</b><p>${E(x.flokkun?.samantekt || x.efni || String(x.texti || "").slice(0, 140))}</p></div>
+        <div class="ny-erf"><span class="ny-ert">${E(x.flokkun?.tegund || "Erindi")}</span><span class="ny-sp"></span>${uth(x)}<button type="button" class="ny-erh${n ? "" : " ny-erh2"}" data-open="er:${E(x.id)}">${n ? "Svara" : "Opna"}</button></div></div>`; };
+    return `<div class="ro-grp ny-w ny-erb"><div class="ny-wh"><b>Erindi</b>${ny.length ? `<span class="ny-cnt">${ny.length} ${ny.length === 1 ? "nýtt" : "ný"}</span><span class="ny-erel">elsta beið í ${E(erBid(ny[0]))}</span>` : ""}<span class="ny-sp"></span><button type="button" class="ro-btn ro-t ny-lnk" data-act="tab:erindi">Öll erindi${L.length > 3 ? " · " + L.length : ""}</button></div>
+      <div class="ny-erg" style="--n:${Math.min(3, L.length)}">${L.slice(0, 3).map(spj).join("")}</div></div>`;
+  }
+
+  document.addEventListener("change", e => { const el = e.target.closest?.("select[data-ny-erab]"); if (!el) return;
+    Promise.resolve(tr(() => ACT_EXT.eri("eri", ["ab", el.dataset.nyErab, el.value], el), null)).then(() => { tr(() => toast(el.value ? "Erindi úthlutað" : "Úthlutun fjarlægð"), 0); tr(() => render(), 0); }); });
 
   /* ---------- Bíður mín: síur Allt · Pantanir · Verk ---------- */
   const BM_MAX = 5;
@@ -106,7 +148,8 @@
     // Aðeins það sem ég þarf að gera (Dagur 7.12): viðvaranir eiga heima á Verkefnum, samantektir fjármála á Reikningum, lager á Vörulista;
     // óúthlutuð erindi sér aðeins admin. Gildir aðeins í nýja útlitinu (talan í stikunni, bmCount, er óbreytt).
     const adm = tr(() => window.USER?.hlutverk === "admin", false);
-    const burt = it => /^(Viðvörun|Lager)\b/.test(it.tag || "") || /komið yfir áætlun|stefnir í [\d,]+ ?% af áætlun/.test(it.title || "") || /data-act="u1(?:go|kpf):trk:(?:oreikn)?"/.test(it.at || "") || (!adm && /óúthlutað/.test(it.sub || ""));
+    const erR = erindiOpin().length > 0;   // erindin eru þá í röndinni fyrir ofan, ekki á tveimur stöðum
+    const burt = it => (erR && /data-open="er:/.test(it.at || "")) || /^(Viðvörun|Lager)\b/.test(it.tag || "") || /komið yfir áætlun|stefnir í [\d,]+ ?% af áætlun/.test(it.title || "") || /data-act="u1(?:go|kpf):trk:(?:oreikn)?"/.test(it.at || "") || (!adm && /óúthlutað/.test(it.sub || ""));
     const rows = L.filter(it => !burt(it)).map(it => Object.assign(it, { h: hluti(it.at) }));
     const nP = rows.filter(r => r.h === "pantanir").length, nV = rows.filter(r => r.h === "verkefni").length;
     // Erindi (útlitsrýni 12.12.2026, atriði 9): „Sendandi · efni“ var allt í titlinum og línan varð 2–3 hæðir. Nú er sendandinn titill
@@ -167,6 +210,7 @@
       <div class="ny-hd">${nafn ? `<span class="ny-mig" aria-hidden="true">${E(tr(() => STARFS().find(x => x.sk === ME())?.sk, "") || nafn.slice(0, 2).toUpperCase())}</span>` : ""}<div><h1 class="ny-h1"><span class="ny-kv">${E(kv)}${nafn ? ", " : ""}</span>${nafn ? E(nafn) : ""}</h1><p>${E(DL[today.getDay()])} ${today.getDate()}. ${E(MNL[today.getMonth()])}</p></div><span class="ny-sp"></span>
         <div class="ny-nuna">${tr(() => window.roNuna ? roNuna({ idag: 1 }) : "", "")}</div>${haus}${document.getElementById("rohug") ? `<button type="button" class="ny-hug" data-ny-hug aria-label="Spyrja Hugin" title="Huginn">${IC_HUG}</button>` : ""}</div>
       <div class="ny-bun" style="--n:${bun.length}">${bun.join("")}</div>
+      ${tr(() => erindiRond(), "")}
       <div class="ny-tveir">${bidur()}${dagskra()}</div>
       ${verkefniIGangi()}
       ${eldri ? `<div class="ro-eldri">${eldri}</div>` : ""}
