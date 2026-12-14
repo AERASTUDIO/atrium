@@ -42,8 +42,10 @@
   };
 
   /* ---------- Gögn ---------- */
-  // „+ Úthluta“ og Óúthlutað: aðeins verk og leiga, ekki sölupantanir (rýni á 13 atriðum, Dagur 11.12)
-  const vantar = it => !!it.need && !(it.menn || []).length && it.k !== "afh";
+  // „+ Úthluta“ og Óúthlutað: allt sem fólk vinnur – verk, allar pantanir (sölupantanir líka), skil, viðburðir og verkefni í gangi (Dagur 14.12, atriði 8).
+  // Sömu reitir og áður: starfsmenn á pöntun, menn á verki, starfsmenn/ábyrgð á verkefni og undirverki. Áminningar (gjalddagar, tilboð sem renna út) fá ekki.
+  const UTHL = new Set(["skil", "vidb", "proj"]);
+  const vantar = it => (!!it.need || UTHL.has(it.k)) && !(it.menn || []).length;
   const AMINNING = new Set(["frestur", "gjd"]);   // rýni 3: frestir og gjalddagar eru áminningar, ekki spjöld
   const STF = () => new Map(tr(() => STARFS(), []).map(x => [x.sk, x.nafn]));
   function gogn(dagar) {
@@ -70,19 +72,20 @@
   /* ---------- Hlutar ---------- */
   const av = (sk, me, SK) => `<span class="ny-av${sk === me ? " ny-me" : ""}" title="${E(SK.get(sk) || sk)}">${E(String(sk).slice(0, 2).toUpperCase())}</span>`;
   const uthl = it => vantar(it) ? `<button type="button" class="ny-uthl" data-act="${E(it.go)}">+ Úthluta</button>` : "";
-  function folk(it, g) {
+  function folk(it, g, lang) {
     const M = it.menn || [];
     if (!M.length) return "";
-    return `<span class="ny-avs" title="${E(M.map(sk => g.SK.get(sk) || sk).join(", "))}">${M.slice(0, 3).map(sk => av(sk, g.me, g.SK)).join("")}${M.length > 3 ? `<span class="ny-av ny-av-n">+${M.length - 3}</span>` : ""}</span>`;
+    const nm = M.length === 1 && lang ? `<span class="ny-vk-nm">${E(String(g.SK.get(M[0]) || M[0]).split(" ")[0])}</span>` : "";
+    return `<span class="ny-avs" title="${E(M.map(sk => g.SK.get(sk) || sk).join(", "))}">${M.slice(0, 3).map(sk => av(sk, g.me, g.SK)).join("")}${M.length > 3 ? `<span class="ny-av ny-av-n">+${M.length - 3}</span>` : ""}</span>${nm}`;
   }
   const CK = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
   function spjald(it, g) {
     const dv = it.k === "dv", chk = dv ? `<button type="button" class="ny-vk-chk${it.done ? " on" : ""}" data-act="dvlok:${E(it.id)}" aria-label="${it.done ? "Merkja ólokið" : "Merkja lokið"}" title="${it.done ? "Lokið – smelltu til að opna aftur" : "Merkja lokið"}">${CK}</button>` : "";
-    // Rýni 2 (Dagur 11.12): tími feitletraður fremst, tegund ekki tvisvar; hakið kemur í stað punktsins við yfirferð.
-    // Útlitsrýni 14 (Dagur 12.12): fólk á föstum stað neðst á spjaldinu („+ Úthluta“ vinstra megin, upphafsstafir hægra megin)
-    const lab = merki(it), sub = it.sub && it.sub !== lab ? it.sub : "", u = uthl(it);
+    // Atriði 3 (Dagur 14.12): útlit spjaldsins eins og 9.12 – tegund og tími efst, hakið efst til hægri við yfirferð, fólk (eða „+ Úthluta“) neðst.
+    // Virknin úr rýni 2 heldur sér: tegund ekki tvisvar, „Afhending“, hak á verkum.
+    const lab = merki(it), sub = it.sub && it.sub !== lab ? it.sub : "", f = folk(it, g, true) || uthl(it);
     return `<div class="ny-vk-c${it.done ? " ny-lok" : ""}${dv ? " ny-vk-dv" : ""}" style="--c:${litur(it)}" data-act="${E(it.go)}" role="button" tabindex="0">
-      <small>${chk}<i class="ny-dot"></i>${it.t ? `<strong>${E(it.t)}</strong>` : ""}<span>${E(lab)}</span></small><b>${E(it.txt)}</b>${sub ? `<span class="ny-vk-sub">${E(sub)}</span>` : ""}${(() => { const f = folk(it, g); return u || f ? `<div class="ny-vk-fot">${u || "<span></span>"}${f}</div>` : ""; })()}</div>`;
+      <small><i class="ny-dot"></i><span>${E(lab)}</span>${it.t ? `<em>${E(it.t)}</em>` : ""}${chk}</small><b>${E(it.txt)}</b>${sub ? `<span class="ny-vk-sub">${E(sub)}</span>` : ""}${f ? `<div class="ny-vk-f">${f}</div>` : ""}</div>`;
   }
   const aminning = it => `<div class="ny-vk-am" style="--c:${litur(it)}" data-act="${E(it.go)}" role="button" tabindex="0"><i class="ny-dot"></i><span>${E(it.txt)}${it.k === "gjd" ? " · gjalddagi" : ""}</span></div>`;
   const aminningar = xs => xs.length ? `<div class="ny-vk-amh">Áminningar</div>${xs.map(aminning).join("")}` : "";
