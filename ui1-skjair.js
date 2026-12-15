@@ -101,7 +101,7 @@
     if (st.rp === "y") return [new Date(y, m - 11, 1), today, "síðustu 12 mán."];
     return [new Date(y, m, 1), today, MNs[m]]; };
   const hbar = (l, h, pct, c, extra = "") => `<div class="uhb"><span>${l}</span><span class="ubar"><i style="width:${Math.min(100, pct)}%;${c ? "background:" + c : ""}"></i></span><span class="m">${H(h)} klst.</span><span class="b">${extra || Math.round(pct) + " %"}</span></div>`;
-  const REP = [["hvert", "Hvert fer tíminn", "Eftir sviði og verkefni"], ["skylda", "Vinnuskylda", "Unnið á móti skyldu, tímabanki"], ["starf", "Eftir starfsmanni", "Hver vann hvað"], ["verk", "Eftir verkefnum", "Klst. á hvert verkefni"], ["aaetl", "Áætlun og raun", "Tímar á móti áætlun"], ["vidsk", "Tímaskýrsla til viðskiptavinar", "PDF, ef rukkað er eftir tímum"]];
+  const REP = [["hvert", "Hvert fer tíminn", "Eftir sviði og verkefni"], ["skylda", "Vinnuskylda", "Unnið á móti skyldu, tímabanki"], ["starf", "Eftir starfsmanni", "Hver vann hvað"], ["verk", "Eftir verkefnum", "Klst. á hvert verkefni"], ["aaetl", "Áætlun og raun", "Tímar á móti áætlun"], ["vidsk", "Tímaskýrsla til viðskiptavinar", "PDF, ef rukkað er eftir tímum"], ["teymi", "Vikan hjá teyminu", "Hver skráði hvað í vikunni"]];   // „Vikan hjá teyminu“ úr Yfirliti tíma (Yfirferð Tíma 14.12, atr. 8; aðeins admin)
   function repBody(k, es, lab) {
     const tot = es.reduce((s, e) => s + (+e.timar || 0), 0) || 1;
     if (k === "hvert") {
@@ -124,16 +124,24 @@
       const g = {}; es.forEach(e => { const p = findProj(e.verkefniId), key = p ? p.nr + " " + (p.stutt || p.nafn || "") : "Án verkefnis"; g[key] = (g[key] || 0) + (+e.timar || 0); });
       return `<div class="uct"><h3>Eftir verkefnum · ${E(lab)}</h3></div>` + Object.entries(g).sort((a, b) => b[1] - a[1]).map(([n, h]) => hbar(E(n), h, h / tot * 100)).join("");
     }
+    if (k === "teymi") {   // Yfirferð Tíma 14.12, atriði 8: úr Yfirliti tíma – líðandi vika, óháð tímabilsvali
+      const a = mondayOf(today), wk = fsS().filter(e => { const x = d(e.date); return x && x >= a && !e.live; }), g = goal();
+      const L = stS().map(s => [s, wk.filter(e => (e.starfsmadur || ME()) === s.sk).reduce((x, e) => x + (+e.timar || 0), 0)]).sort((x, y) => y[1] - x[1]);
+      return `<div class="uct"><h3>Vikan hjá teyminu · vika frá ${a.getDate()}. ${MNs[a.getMonth()]}</h3></div>` + (L.map(([s, h]) => hbar(E(s.nafn || s.sk), h, h / g * 100, "", `${Math.round(h / g * 100)} %`)).join("") || `<div class="uempty">Engir tímar skráðir í vikunni.</div>`) + `<div class="unote">Hlutfall af ${H(g)} klst. vikumarki (Stillingar › Tímar).</div>`;
+    }
     if (k === "aaetl") {
       const ps = verkefni().filter(p => !isDone(p) && +p.aklst > 0);
       return `<div class="uct"><h3>Áætlun og raun · verkefni í gangi</h3></div>` + (ps.map(p => { const r = +p.timar || 0, a = +p.aklst, over = r > a; return hbar(`<span class="m">${E(p.nr)}</span> ${E(p.stutt || p.nafn || "")}`, r, r / a * 100, over ? "#B13E36" : "", `<span class="${over ? "red" : ""}">${H(r)} / ${H(a)}</span>`); }).join("") || `<div class="uempty">Engin verkefni með áætlun.</div>`);
     }
     return "";
   }
+  // Nýja útlitið (ro-skyrslur-ny.js): tímabilið og lykiltölur fyrir hausinn – sömu reglur og skýrslurnar
+  U.tskyrInfo = () => { const [a, b, lab] = range(), es = fsS().filter(e => { const x = d(e.date); return x && x >= a && x <= b && !e.live; }), tot = es.reduce((s, e) => s + (+e.timar || 0), 0);
+    return { lab, rp: st.rp, allir: ALLIR(), tot, verk: es.filter(e => e.verkefniId).reduce((s, e) => s + (+e.timar || 0), 0) }; };
   U.tskyr = function () {
     const [a, b, lab] = range(), es = fsS().filter(e => { const x = d(e.date); return x && x >= a && x <= b && !e.live; });
     const right = `<select aria-label="Tímabil" onchange="doAct('u1rp:'+this.value)">${[["m0", "Þessi mánuður"], ["m1", "Síðasti mánuður"], ["y", "Síðustu 12 mánuðir"]].map(([k, l]) => `<option value="${k}"${k === st.rp ? " selected" : ""}>${l}</option>`).join("")}</select>`;
-    const tiles = `<div class="utiles">${REP.map(([k, t, dsc]) => `<button type="button" class="utile${k === st.rep ? " on" : ""}" data-act="u1rep:${k}"><b>${E(t)}</b><small>${E(dsc)}</small></button>`).join("")}</div>`;
+    const tiles = `<div class="utiles">${REP.filter(([k]) => k !== "teymi" || ALLIR()).map(([k, t, dsc]) => `<button type="button" class="utile${k === st.rep ? " on" : ""}" data-act="u1rep:${k}"><b>${E(t)}</b><small>${E(dsc)}</small></button>`).join("")}</div>`;
     if (st.rep === "vidsk") return head("Tímaskráning", "Skýrslur", right) + tiles + `<div class="card ucard">${vTimar("skyr")}</div>`;
     const side = st.rep === "skylda" ? "aaetl" : "skylda";
     return head("Tímaskráning", "Skýrslur", right) + tiles + `<div class="u2"><section class="card ucard">${repBody(st.rep, es, lab)}</section><section class="card ucard">${repBody(side, es, lab)}</section></div>`;

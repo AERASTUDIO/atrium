@@ -55,6 +55,7 @@
           <span class="ro-end ro-akt"><button type="button" class="ro-btn" data-ro-t="klukka">Byrja</button></span></div>`);
       }
     }
+    if (o0?.linur) return R.join("");   // ro-timar-ny.js: línurnar einar, í spjaldinu Núna
     return R.length ? `<div class="ro-gh"><span>Núna</span></div><div class="ro-grp">${R.join("")}</div>` : "";
   }
 
@@ -127,7 +128,7 @@
     if (!document.documentElement.classList.contains("ro")) return;
     let t = ""; try { t = tab; } catch (e) { return; }
     if (t !== "timar" && t !== "vidvera" && !SKYR.includes(t)) return;
-    const v = document.getElementById("view"); if (!v) return;
+    const v = document.getElementById("view"); if (!v || v.querySelector(".ny-tm")) return;   // nýja útlitið hefur sína flipa
     const hd = v.querySelector(".hdtabs:not([data-ro-t3])");
     if (hd) { hd.dataset.roT3 = "1"; hd.innerHTML = flipar3().map(([k, l]) => `<button type="button" role="tab" data-act="tab:${E(k === "tskyr" || !SKYR.includes(k) ? k : "tskyr")}" aria-selected="${virkur(k, t)}">${E(l)}</button>`).join(""); }
     if (SKYR.includes(t) && !v.querySelector(".ro-tundir")) {
@@ -172,6 +173,8 @@
   }
   window.roSkjair = Object.assign(window.roSkjair || {}, { timar });
   window.roNuna = nuna;   // sami hópur efst á Í dag (ro-idag.js)
+  // Nýja Vikan mín (ro-timar-ny.js) notar sama ástand (vikuval) og sömu reglur
+  window.roTimarApi = { st, skrad, flipar3, markmid, vidveraOn, vikuNr, HM, meEm, nuna };
 
   /* ---------- Smellir ---------- */
   document.addEventListener("click", e => {
