@@ -245,6 +245,7 @@ html.ro[data-theme="dark"] .ro-grp, html.ro[data-theme="dark"] .ro-stat { box-sh
 .ro-kl.ro-live { color: var(--ro-good); font-weight: 600; }
 .ro-sug .ro-kl { color: var(--ro-warn); }
 .ro-sug b { color: var(--ro-ink2); font-weight: 500; }
+.ro-sug.ro-sug-fram .ro-kl, .ro-sug.ro-sug-fram b { color: var(--ro-ink3); }   /* fundur ekki hafinn: daufur, enginn hnappur */
 .ro-kl.ro-plus { position: relative; align-self: stretch; }
 .ro-kl.ro-plus::before, .ro-kl.ro-plus::after { content: ""; position: absolute; left: 0; top: 50%; width: 12px; height: 1.75px; border-radius: 1px; background: var(--ro-acc); transform: translate(0, -50%); }
 .ro-kl.ro-plus::after { transform: translate(0, -50%) rotate(90deg); }
