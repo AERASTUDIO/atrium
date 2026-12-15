@@ -19,7 +19,7 @@
   const iso = x => isoDay(x);
   const dagur = x => x.getDate() + ". " + MN[x.getMonth()];
   const vikuNr = a => { const t = new Date(Date.UTC(a.getFullYear(), a.getMonth(), a.getDate() + 3)), y = new Date(Date.UTC(t.getUTCFullYear(), 0, 4)); return 1 + Math.round(((t - y) / 864e5 - 3 + ((y.getUTCDay() + 6) % 7)) / 7); };
-  const markmid = () => +tr(() => CFG().vikumark, 0) || 40;
+  const markmid = () => +tr(() => vikumarkOf(ME()), 0) || +tr(() => CFG().vikumark, 0) || 40;   // starfshlutfall (atriði 9)
   const meEm = () => String(tr(() => (window.VIEWAS || USER).email, "") || "").toLowerCase();
   const vidveraOn = () => tr(() => ON("vidvera"), false) && !tr(() => isVett(), false);
   const IC = p => `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;

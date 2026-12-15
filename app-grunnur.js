@@ -144,6 +144,10 @@ const STODUR=()=>CFG().stodur?.length?CFG().stodur:(window.ORG?.stodur?.length?O
 const VFL=()=>window.ORG?.utlit==="I"?"Verkflokkur":"Þjónusta";
 const THJ=()=>CFG().thjonusta?.length?CFG().thjonusta:(window.ORG?.thjonusta?.length?ORG.thjonusta:DEF_THJ);
 const STARFS=()=>CFG().starfsmenn?.length?CFG().starfsmenn:DEF_STARF;
+/* Vinnuskylda á viku fyrir starfsmann (Yfirferð Tíma 14.12, atriði 9): vikumark fyrirtækisins × starfshlutfall hans
+   (stillingar.starfsmenn[].hlutfall, 1–100, sjálfgefið 100). Án skammstöfunar: vikumark fyrirtækisins. */
+const vikumarkOf=sk=>{const g=+CFG().vikumark||40, h=+(sk?STARFS().find(x=>x.sk===sk)?.hlutfall:0); return h>0&&h<100?g*h/100:g;};
+window.vikumarkOf=vikumarkOf;
 // Innskráður notandi skráir á sig (skammstöfun úr notendaskrá); annars sá sem merktur er „ég“ í Starfsmönnum.
 const ME=()=>window.VIEWAS?.sk||window.USER?.sk||(STARFS().find(x=>x.eg)||STARFS()[0]).sk;
 // „Skoða sem“ (admin): sýnir aðeins það sem viðkomandi hlutverk sæi af tímum og kostnaði
@@ -306,7 +310,7 @@ function vYfirlit(sub="heim"){
   const openSubs=verkD().flatMap(p=>(p.undirverk||[]).filter(u=>u.stada!=="Done"));
   const hr=new Date().getHours(), first=(STARFS().find(x=>x.sk===ME())?.nafn||"").split(" ")[0];
   const greet=hr<5?"Góða nótt":hr<11?"Góðan daginn":hr<18?"Góðan dag":"Gott kvöld";
-  const goal=+CFG().vikumark||40, wk=weekSum(0,STARFS().length>1?ME():null,true), kH=klukka()?liveWeekH(klukka().start):0, pct=Math.min(1,(wk+kH)/goal), R=44, C=2*Math.PI*R;
+  const goal=vikumarkOf(ME()), wk=weekSum(0,STARFS().length>1?ME():null,true), kH=klukka()?liveWeekH(klukka().start):0, pct=Math.min(1,(wk+kH)/goal), R=44, C=2*Math.PI*R;
   const todayItems=(calItems().get(isoDay(today))||[]).filter(i=>!i.span).sort((a,b)=>String(hhmm(a.when)||"").localeCompare(String(hhmm(b.when)||"")));
   const k=klukka();
   const agenda=`<div class="agenda"><div class="ah"><span>Í dag · ${esc(dayTitle(today))}</span><span>${todayItems.length} atriði</span></div>

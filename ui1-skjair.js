@@ -23,6 +23,7 @@
   const isoD = x => isoDay(x);
   const workdays = (a, b) => { let n = 0; for (let x = new Date(a); x <= b; x.setDate(x.getDate() + 1)) if (x.getDay() % 6) n++; return n; };
   const goal = () => +CFG().vikumark || 40;
+  const goalOf = sk => (window.vikumarkOf ? vikumarkOf(sk) : goal()) || goal();   // starfshlutfall (Yfirferð Tíma 14.12, atr. 9)
   const meSk = () => ME();
   const mine = sk => faerslur().filter(e => (e.starfsmadur || ME()) === sk);
   /* 8.12.2026 (Dagur): starfsmaður sér aðeins eigin tíma í Færslum, Skýrslum og Yfirliti tíma – líka „Hver vann hvað“.
@@ -112,9 +113,9 @@
     }
     if (k === "skylda") {
       const [a, b] = range(), wd = workdays(a, b);
-      const rows = stS().map(s => { const u = es.filter(e => (e.starfsmadur || ME()) === s.sk).reduce((x, e) => x + (+e.timar || 0), 0), sk = goal() / 5 * wd, df = u - sk;
+      const rows = stS().map(s => { const u = es.filter(e => (e.starfsmadur || ME()) === s.sk).reduce((x, e) => x + (+e.timar || 0), 0), sk = goalOf(s.sk) / 5 * wd, df = u - sk;
         return `<div class="uvs"><span>${E(s.nafn || s.sk)}</span><span class="m">${H(u)}</span><span class="m">${H(sk)}</span><span class="b${df <= -.05 ? " red" : ""}">${Math.abs(df) < .05 ? "0" : (df > 0 ? "+" : "−") + H(Math.abs(df))}</span></div>`; }).join("");
-      return `<div class="uct"><h3>Vinnuskylda · ${E(lab)}</h3></div><div class="uvs h"><span>Starfsmaður</span><span>Unnið</span><span>Skylda</span><span>Tímabanki</span></div>${rows}<div class="unote">Skylda miðast við ${H(goal())} klst. á viku (Stillingar › Tímar) og virka daga á tímabilinu.</div>`;
+      return `<div class="uct"><h3>Vinnuskylda · ${E(lab)}</h3></div><div class="uvs h"><span>Starfsmaður</span><span>Unnið</span><span>Skylda</span><span>Tímabanki</span></div>${rows}<div class="unote">Skylda miðast við ${H(goal())} klst. á viku (Stillingar › Vinnuvika) × starfshlutfall hvers starfsmanns (Stillingar › Fólk) og virka daga á tímabilinu.</div>`;
     }
     if (k === "starf") {
       const g = {}; es.forEach(e => { const s = e.starfsmadur || ME(); g[s] = (g[s] || 0) + (+e.timar || 0); });
@@ -126,8 +127,8 @@
     }
     if (k === "teymi") {   // Yfirferð Tíma 14.12, atriði 8: úr Yfirliti tíma – líðandi vika, óháð tímabilsvali
       const a = mondayOf(today), wk = fsS().filter(e => { const x = d(e.date); return x && x >= a && !e.live; }), g = goal();
-      const L = stS().map(s => [s, wk.filter(e => (e.starfsmadur || ME()) === s.sk).reduce((x, e) => x + (+e.timar || 0), 0)]).sort((x, y) => y[1] - x[1]);
-      return `<div class="uct"><h3>Vikan hjá teyminu · vika frá ${a.getDate()}. ${MNs[a.getMonth()]}</h3></div>` + (L.map(([s, h]) => hbar(E(s.nafn || s.sk), h, h / g * 100, "", `${Math.round(h / g * 100)} %`)).join("") || `<div class="uempty">Engir tímar skráðir í vikunni.</div>`) + `<div class="unote">Hlutfall af ${H(g)} klst. vikumarki (Stillingar › Tímar).</div>`;
+      const L = stS().map(s => [s, wk.filter(e => (e.starfsmadur || ME()) === s.sk).reduce((x, e) => x + (+e.timar || 0), 0), goalOf(s.sk)]).sort((x, y) => y[1] - x[1]);
+      return `<div class="uct"><h3>Vikan hjá teyminu · vika frá ${a.getDate()}. ${MNs[a.getMonth()]}</h3></div>` + (L.map(([s, h, gs]) => hbar(E(s.nafn || s.sk) + (gs < g ? ` <span class="m">${Math.round(gs / g * 100)} %</span>` : ""), h, h / gs * 100, "", `${Math.round(h / gs * 100)} %`)).join("") || `<div class="uempty">Engir tímar skráðir í vikunni.</div>`) + `<div class="unote">Hlutfall af vikumarki hvers starfsmanns: ${H(g)} klst. × starfshlutfall (Stillingar › Fólk).</div>`;
     }
     if (k === "aaetl") {
       const ps = verkefni().filter(p => !isDone(p) && +p.aklst > 0);

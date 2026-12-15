@@ -67,7 +67,7 @@
   }
   function vikan() {
     if (!tr(() => ON("timar"), false)) return "";
-    const me = ME(), a = mondayOf(today), g = +tr(() => CFG().vikumark, 0) || 40, k = tr(() => klukka(), null);
+    const me = ME(), a = mondayOf(today), g = +tr(() => vikumarkOf(me), 0) || +tr(() => CFG().vikumark, 0) || 40, k = tr(() => klukka(), null);
     const mine = tr(() => faerslur(), []).filter(e => (e.starfsmadur || me) === me && !e.live);
     const dagar = DS.map((_, i) => { const x = new Date(a); x.setDate(x.getDate() + i); const s = iso(x); return mine.filter(e => e.date === s).reduce((t, e) => t + (+e.timar || 0), 0); });
     const ti = (today.getDay() + 6) % 7;   // lifandi klukka telst í vikutölunni (hér fyrir neðan), ekki í súlunni
