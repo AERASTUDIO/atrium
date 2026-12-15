@@ -19,7 +19,7 @@
   const iso = x => isoDay(x);
   const dagur = x => x.getDate() + ". " + MN[x.getMonth()];
   const vikuNr = a => { const t = new Date(Date.UTC(a.getFullYear(), a.getMonth(), a.getDate() + 3)), y = new Date(Date.UTC(t.getUTCFullYear(), 0, 4)); return 1 + Math.round(((t - y) / 864e5 - 3 + ((y.getUTCDay() + 6) % 7)) / 7); };
-  const markmid = () => +tr(() => CFG().vikumark, 0) || 40;
+  const markmid = () => +tr(() => vikumarkOf(ME()), 0) || +tr(() => CFG().vikumark, 0) || 40;   // starfshlutfall (atriði 9)
   const meEm = () => String(tr(() => (window.VIEWAS || USER).email, "") || "").toLowerCase();
   const vidveraOn = () => tr(() => ON("vidvera"), false) && !tr(() => isVett(), false);
   const IC = p => `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -55,6 +55,7 @@
           <span class="ro-end ro-akt"><button type="button" class="ro-btn" data-ro-t="klukka">Byrja</button></span></div>`);
       }
     }
+    if (o0?.linur) return R.join("");   // ro-timar-ny.js: línurnar einar, í spjaldinu Núna
     return R.length ? `<div class="ro-gh"><span>Núna</span></div><div class="ro-grp">${R.join("")}</div>` : "";
   }
 
@@ -127,7 +128,7 @@
     if (!document.documentElement.classList.contains("ro")) return;
     let t = ""; try { t = tab; } catch (e) { return; }
     if (t !== "timar" && t !== "vidvera" && !SKYR.includes(t)) return;
-    const v = document.getElementById("view"); if (!v) return;
+    const v = document.getElementById("view"); if (!v || v.querySelector(".ny-tm")) return;   // nýja útlitið hefur sína flipa
     const hd = v.querySelector(".hdtabs:not([data-ro-t3])");
     if (hd) { hd.dataset.roT3 = "1"; hd.innerHTML = flipar3().map(([k, l]) => `<button type="button" role="tab" data-act="tab:${E(k === "tskyr" || !SKYR.includes(k) ? k : "tskyr")}" aria-selected="${virkur(k, t)}">${E(l)}</button>`).join(""); }
     if (SKYR.includes(t) && !v.querySelector(".ro-tundir")) {
@@ -172,6 +173,8 @@
   }
   window.roSkjair = Object.assign(window.roSkjair || {}, { timar });
   window.roNuna = nuna;   // sami hópur efst á Í dag (ro-idag.js)
+  // Nýja Vikan mín (ro-timar-ny.js) notar sama ástand (vikuval) og sömu reglur
+  window.roTimarApi = { st, skrad, flipar3, markmid, vidveraOn, vikuNr, HM, meEm, nuna };
 
   /* ---------- Smellir ---------- */
   document.addEventListener("click", e => {

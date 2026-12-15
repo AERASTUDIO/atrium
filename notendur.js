@@ -89,17 +89,19 @@
     return out.sort((a, b) => ((b.u ? (b.u.virkur ? 2 : 0) : 1) - (a.u ? (a.u.virkur ? 2 : 0) : 1)) || (a.u?.hlutverk === "admin" ? -1 : b.u?.hlutverk === "admin" ? 1 : 0) || String(a.nafn).localeCompare(b.nafn, "is"));
   };
   const ini = n => String(n || "?").split(/\s+/).map(w => w[0] || "").join("").slice(0, 2).toUpperCase();
+  // Starfshlutfall (Yfirferð Tíma 14.12, atriði 9): stillingar.starfsmenn[].hlutfall, 1–100, sjálfgefið 100 – vinnuskylda = vikumark × hlutfall
+  const hlut = sk => { const h = +tr(() => STARFS().find(y => y.sk === sk)?.hlutfall, 0); return h > 0 && h <= 100 ? Math.round(h) : 100; };
   window.nuFolkHTML = () => {
     if (!can("notendur")) return `<div class="empty">Aðeins admin sér og breytir fólki.</div>`;
     const P = people(), me = x => (x.u && lc(x.u.email) === lc(USER?.email)) || (!x.u && x.sk === tr(() => ME(), ""));
     const row = x => { const u = x.u, n = faersluFj(x.sk), off = u && !u.virkur, id = u ? "u:" + u.email : "s:" + x.si;
       const sub = u ? `${esc(synt(u))}${u.gestur ? " · gestur" : ""} · síðast inni ${esc(when(u.sidast))}` : `Án innskráningar – skráð í tímaskráningu og á verkefnum`;
       return `<div class="fkrow${off ? " off" : ""}"><span class="fkav${u ? "" : " no"}" aria-hidden="true">${esc(x.sk || ini(x.nafn))}</span>
-        <div class="fkm"><div class="fkn"><b>${esc(x.nafn)}</b>${me(x) ? '<span class="tag">Ég</span>' : ""}${off ? '<span class="tag">Óvirkur</span>' : ""}</div><div class="fks">${sub}</div><div class="fks">${n} ${n === 1 ? "tímaskráning" : "tímaskráningar"}</div></div>
+        <div class="fkm"><div class="fkn"><b>${esc(x.nafn)}</b>${me(x) ? '<span class="tag">Ég</span>' : ""}${off ? '<span class="tag">Óvirkur</span>' : ""}</div><div class="fks">${sub}</div><div class="fks">${n} ${n === 1 ? "tímaskráning" : "tímaskráningar"}${hlut(x.sk) < 100 ? ` · ${hlut(x.sk)} % starf` : ""}</div></div>
         <div class="fkr">${u ? `<select data-nurole="${esc(u.email)}" aria-label="Hlutverk ${esc(x.nafn)}"${off ? " disabled" : ""}>${Object.keys(ROLES).map(r => `<option value="${r}"${r === nh(u.hlutverk) ? " selected" : ""}>${esc(roleName(r))}</option>`).join("")}</select>`
           : `<button type="button" class="btn sm" data-act="fkgive:${esc(id)}">Gefa aðgang</button>`}
           <details class="fkmore"><summary class="btn sm" aria-label="Fleiri aðgerðir">⋯</summary><div>
-            <button type="button" data-act="fkedit:${esc(id)}">Breyta nafni og skammstöfun</button>
+            <button type="button" data-act="fkedit:${esc(id)}">Breyta nafni, skammstöfun og starfshlutfalli</button>
             ${u && !me(x) ? `<button type="button" data-act="nuvirk:${esc(u.email)}">${u.virkur ? "Óvirkja – kemst ekki inn" : "Virkja aftur"}</button>` : ""}
             ${u ? (u.virkur ? "" : `<button type="button" class="danger" data-act="nudel:${esc(u.email)}">Eyða aðgangi</button>`) : (me(x) ? "" : `<button type="button" class="danger" data-act="cfg:sfdel:${x.si}">Eyða</button>`)}
           </div></details></div></div>`; };
@@ -117,6 +119,7 @@
     w.innerHTML = `<div class="qrscrim" data-x="1"></div><div class="qrsheet pfs"><div class="grab" aria-hidden="true"></div><div class="pfh"><h2>${esc(title)}</h2><button type="button" class="qrx" data-x="1" aria-label="Loka">✕</button></div>
       <div class="fkf"><label>Nafn<input id="fk-n" value="${esc(x?.nafn || "")}" placeholder="Fullt nafn" autocomplete="off"></label>
       <label>Skammstöfun<input id="fk-s" value="${esc(x?.sk || "")}" placeholder="T.d. JJ" maxlength="4" autocomplete="off"><small>Birtist í tímaskráningum og á verkefnum</small></label>
+      ${mode === "give" ? "" : `<label>Starfshlutfall<input id="fk-h" type="text" inputmode="numeric" value="${esc(String(x ? hlut(x.sk) : 100))}" maxlength="3" autocomplete="off"><small>Í prósentum. Vinnuskylda er ${esc(tr(() => num(+CFG().vikumark || 40), "40"))} klst. á viku við 100 %.</small></label>`}
       ${mode === "edit" ? "" : `<label class="fkchk"><input type="checkbox" id="fk-a"${mode === "give" || mode === "add" ? " checked" : ""}${mode === "give" ? " disabled" : ""}> Getur skráð sig inn í appið</label>
       <div id="fk-acc"><label>Netfang<input id="fk-e" type="email" value="${esc(email0)}" placeholder="nafn@${esc(DOMAIN)}" autocomplete="off"></label>
       <label>Hlutverk<select id="fk-r">${Object.keys(ROLES).map(r => `<option value="${r}"${r === "starfsmadur" ? " selected" : ""}>${esc(roleName(r))}</option>`).join("")}</select></label></div>`}</div>
@@ -134,6 +137,8 @@
     w.querySelector("#fk-ok").onclick = async () => {
       const nafn = n.value.trim(), s2 = sk.value.trim().toUpperCase(), hasAcc = ac ? ac.checked : !!u, e = lc(w.querySelector("#fk-e")?.value), hl = w.querySelector("#fk-r")?.value || "starfsmadur";
       if (!nafn) return err("Skráðu nafn."); if (!s2) return err("Skráðu skammstöfun.");
+      const hEl = w.querySelector("#fk-h"), hv = hEl ? Math.round(parseFloat(String(hEl.value).replace(",", ".").replace("%", ""))) : null;
+      if (hEl && !(hv >= 1 && hv <= 100)) return err("Starfshlutfall er tala frá 1 til 100.");
       const taken = nuUsers().some(y => y.sk === s2 && (!u || lc(y.email) !== lc(u.email))) || (tr(() => STARFS(), [])).some(y => y.sk === s2 && y.sk !== x?.sk);
       if (taken) return err(`Skammstöfunin ${s2} er þegar í notkun.`);
       if (hasAcc && mode !== "edit") { if (!/^[^@\s]+@[^@\s]+$/.test(e)) return err("Skráðu gilt netfang."); if (nuUsers().some(y => lc(y.email) === gestKey(e))) return err("Þetta netfang er þegar skráð."); }
@@ -141,7 +146,8 @@
       try {
         if (mode === "edit" && u) { await nuSave(N => { Object.assign(N[lc(u.email)], { nafn, sk: s2, breytt: now }); }); }
         if (hasAcc && mode !== "edit") await nuSave(N => { const g = gestKey(e); N[g] = { nafn, sk: s2, hlutverk: hl, virkur: true, stofnad: now, breytt: now, ...(g !== e ? { netfang: e, gestur: true } : {}) }; });
-        await cfgSave(c => { const i = c.starfsmenn.findIndex(y => y.sk === (oldSk || s2)); if (i >= 0) Object.assign(c.starfsmenn[i], { sk: s2, nafn }); else if (!c.starfsmenn.some(y => y.sk === s2)) c.starfsmenn.push({ sk: s2, nafn }); });
+        await cfgSave(c => { const i = c.starfsmenn.findIndex(y => y.sk === (oldSk || s2)); if (i >= 0) Object.assign(c.starfsmenn[i], { sk: s2, nafn }); else if (!c.starfsmenn.some(y => y.sk === s2)) c.starfsmenn.push({ sk: s2, nafn });
+          const t = c.starfsmenn.find(y => y.sk === s2); if (t && hv != null) { if (hv >= 100) delete t.hlutfall; else t.hlutfall = hv; } });
         if (oldSk && oldSk !== s2) toast("Athugið: eldri tímaskráningar eru áfram merktar " + oldSk);
         close(); toast(mode === "edit" ? "Vistað" : mode === "give" ? `${nafn} fékk aðgang` : `${nafn} bætt við`); render();
       } catch (e2) { err("Tókst ekki: " + (e2?.message || e2)); }

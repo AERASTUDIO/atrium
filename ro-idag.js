@@ -35,7 +35,7 @@
     const tolur = [];
     if (tr(() => ON("timar"), false)) {
       const me = ME(), a = mondayOf(today), b = new Date(a); b.setDate(b.getDate() + 7);
-      const k = tr(() => klukka(), null), g = +tr(() => CFG().vikumark, 0) || 40;
+      const k = tr(() => klukka(), null), g = +tr(() => vikumarkOf(me), 0) || +tr(() => CFG().vikumark, 0) || 40;
       const mine = faerslur().filter(e => (e.starfsmadur || me) === me && !e.live), dagur = isoDay(today);
       const wk = mine.filter(e => { const x = d(e.date); return x && x >= a && x < b; }).reduce((s, e) => s + (+e.timar || 0), 0) + (k && window.liveWeekH ? tr(() => liveWeekH(k.start), 0) : 0);
       const idag = mine.filter(e => e.date === dagur).reduce((s, e) => s + (+e.timar || 0), 0);
@@ -82,7 +82,7 @@
   function vikan() {
     if (!tr(() => ON("timar"), false)) return "";
     const me = ME(), a = mondayOf(today), b = new Date(a); b.setDate(b.getDate() + 7);
-    const k = tr(() => klukka(), null), g = +tr(() => CFG().vikumark, 0) || 40;
+    const k = tr(() => klukka(), null), g = +tr(() => vikumarkOf(me), 0) || +tr(() => CFG().vikumark, 0) || 40;
     const mine = faerslur().filter(e => (e.starfsmadur || me) === me && !e.live), dagur = isoDay(today);
     const wk = mine.filter(e => { const x = d(e.date); return x && x >= a && x < b; }).reduce((s, e) => s + (+e.timar || 0), 0) + (k && window.liveWeekH ? tr(() => liveWeekH(k.start), 0) : 0);
     const idag = mine.filter(e => e.date === dagur).reduce((s, e) => s + (+e.timar || 0), 0);
