@@ -1714,7 +1714,14 @@
       + `<div class="ucols uh"><span>${cols[0]}</span><span>${cols[1]}</span><span>${cols[2]}</span><span class="r">${cols[3]}</span></div>`
       + (xs.map(it => opt.row ? opt.row(it) : `<div class="urow uh" ${att(it)}><span class="m">${E(it.k)}</span><span class="t">${E(it.title)}${it.sub ? `<span class="m"><i class="msep"> · </i>${E(it.sub)}</span>` : ""}</span><span class="m">${E(it.date ? fmtD(it.date) + (it.time ? " " + it.time : "") : "")}</span><span class="r">${pill(it.pill, it.dark)}</span></div>`).join("") || `<div class="uempty">Ekkert hér.</div>`);
   };
-  U.hfrag = () => { const n3 = bmN3(), xs = n3 ? bmLinur() : oklItems(); return hlist(n3 ? "Bíður mín" : "Óklárað", xs, [...new Set(xs.map(x => x.k))], "hfrag"); };
+  /* Tiltekt 23.12.2026 (Dagur „já“ kl. 16:07): það sem sían tekur úr Bíður mín en á hvergi annars staðar leið frá Í dag
+     (vörur undir lágmarki, óreikningsfært, ógreiddir reikningar) fær eina gráa línu neðst. Hún er ekki talin með í tölunni. */
+  const bmEinnig = () => { const ok = (() => { try { return oklItems(); } catch (e) { return []; } })(), b = (act, t) => `<button type="button" data-act="${act}">${E(t)}</button>`, x = [];
+    const lg = ok.filter(it => it.k === "Lager" && /lágmark/.test(it.sub || "")).length; if (lg) x.push(b("u1kpf:svorur:low", lg === 1 ? "1 vara undir lágmarki" : lg + " vörur undir lágmarki"));
+    if (ok.some(it => /^oreikn:/.test(String(it.open || "")))) x.push(b("u1kpf:trk:oreikn", "Óreikningsfært"));
+    const og = ok.find(it => it.act === "u1go:trk:"); if (og) x.push(b("u1go:trk:", String(og.title || "").split(" · ")[0]));
+    return x.length ? `<p class="ubme">Einnig: ${x.join('<i class="msep"> · </i>')}</p>` : ""; };
+  U.hfrag = () => { const n3 = bmN3(), xs = n3 ? bmLinur() : oklItems(); return hlist(n3 ? "Bíður mín" : "Óklárað", xs, [...new Set(xs.map(x => x.k))], "hfrag") + (n3 ? bmEinnig() : ""); };
   U.hfram = () => { const xs = framItems(14), w7 = xs.filter(x => daysTo(x.date) <= 7);
     return hlist("Framundan", xs, [], "hfram", { def: "7", btn: nbtn("Fundur").replace(/data-act="fabnew[^"]*"/, 'data-act="add:fund"'), cols: ["Dags.", "Atriði · Verkefni", "Kl.", "Tegund"],
       chips: [["7", "7 dagar · " + w7.length], ["Fundur", "Fundir"], ["Skil", "Skil"], ["Afhending", "Afhendingar"], ["", "14 dagar · " + xs.length]],

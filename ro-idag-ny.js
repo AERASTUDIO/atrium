@@ -179,6 +179,7 @@
     return true;
   }
   window.bmSia = bmSia;
+  let bmF = "";   // valin sía í Bíður mín; geymd svo hún haldist þegar skjárinn teiknast aftur (23.12.2026)
   function bidur() {
     const L = [], sj = new Map();
     (window.__roBM || []).forEach(it => { const k = it.at, f = k && sj.get(k); if (!f) { const c = Object.assign({}, it); L.push(c); if (k) sj.set(k, c); return; } f.sub = [f.sub, it.sub].filter(Boolean).join(" · "); f.late = f.late || it.late; });
@@ -193,8 +194,9 @@
     const row = it => { const er = erindi(it); return `<div class="ro-row ny-bm${er ? " ny-er" : ""}" data-ny-h="${E(it.h)}" ${it.at} role="button" tabindex="0"><i class="ny-dot" data-ro-k="${E(it.h)}"></i>
       <span><b>${E(er ? er.b : it.title)}</b><small${it.late ? ' class="ro-late"' : ""}${er ? ` title="${E(er.s)}"` : ""}>${E(er ? er.s : it.sub || it.tag || "")}</small></span>
       <span class="ny-end">${(() => { const dg = dagurLinu(it.at) || (it.late ? { l: "Seint", w: 1 } : null); return dg ? `<em${dg.w ? ' class="ny-seint"' : ""}>${E(dg.l)}</em>` : ""; })()}${CHEV}</span></div>`; };
-    const sia = nP && nV ? `<span class="ny-seg" role="group" aria-label="Sía"><button type="button" aria-pressed="true" data-ny-f="">Allt</button><button type="button" aria-pressed="false" data-ny-f="pantanir">Pantanir</button><button type="button" aria-pressed="false" data-ny-f="verkefni">Verk</button></span>` : "";
-    return `<div class="ro-grp ny-w ny-bmw" data-ny-f=""><div class="ny-wh"><b>Bíður mín</b>${rows.length ? `<span class="ny-cnt">${rows.length}</span>` : ""}<span class="ny-sp"></span>${sia}</div>
+    const sia = nP && nV ? `<span class="ny-seg" role="group" aria-label="Sía">${[["", "Allt"], ["pantanir", "Pantanir"], ["verkefni", "Verk"]].map(([f, l]) => `<button type="button" aria-pressed="${f === bmF}" data-ny-f="${f}">${l}</button>`).join("")}</span>` : "";
+    if (!sia) bmF = "";
+    return `<div class="ro-grp ny-w ny-bmw" data-ny-f="${bmF}"><div class="ny-wh"><b>Bíður mín</b>${rows.length ? `<span class="ny-cnt">${rows.length}</span>` : ""}<span class="ny-sp"></span>${sia}</div>
       <div class="ny-list">${rows.slice(0, BM_MAX).map(row).join("") || `<div class="ro-empty"><b>Ekkert bíður þín</b>Það sem þú þarft að gera birtist hér.</div>`}
       ${rows.length > BM_MAX ? `<div class="ny-meira" data-act="tab:hfrag" role="button" tabindex="0" aria-label="Sjá öll ${rows.length} sem bíða þín">${rows.length - BM_MAX} í viðbót</div>` : ""}</div>
       ${nP && nV ? `<div class="ny-fela">${["pantanir", "verkefni"].map(h => rows.filter(r => r.h === h).slice(0, BM_MAX).map(r => row(r).replace('class="ro-row ny-bm', `class="ro-row ny-bm ny-f-${h}`)).join("")).join("")}</div>` : ""}</div>`;
@@ -204,7 +206,7 @@
   // Síurnar skipta um sýn án þess að teikna skjáinn aftur
   document.addEventListener("click", e => {
     const b = e.target.closest(".ny-bmw [data-ny-f]"); if (!b || b.classList.contains("ny-bmw")) return;
-    const w = b.closest(".ny-bmw"); w.dataset.nyF = b.dataset.nyF; w.querySelectorAll(".ny-seg button").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+    const w = b.closest(".ny-bmw"); w.dataset.nyF = bmF = b.dataset.nyF; w.querySelectorAll(".ny-seg button").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
   });
 
   /* ---------- Dagskrá: tímalína dagsins með núna-línu ---------- */
