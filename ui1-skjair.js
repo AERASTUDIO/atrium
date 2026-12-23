@@ -1310,7 +1310,13 @@
   }
   window.oklItems = oklItems;
   /* 2.150.2: fjöldinn í Bíður mín (sama tala í stikunni við Í dag) – atriðin + viðvaranir sem eru ekki þegar á listanum */
-  window.bmCount = () => { try { const ok = oklItems(), wn = window.snjWarnings ? snjWarnings() : [], seen = new Set(ok.map(it => it.open).filter(Boolean)); return ok.length + wn.filter(w => !w.open || !seen.has(w.open)).length; } catch (e) { return 0; } };
+  /* 23.12.2026: í nýja útlitinu (n3) sýnir Bíður mín aðeins það sem notandinn þarf að gera sjálfur (bmSia í ro-idag-ny.js).
+     bmLinur() er sami listi og spjaldið á Í dag vinnur úr, síaður eins, svo talan á flipanum og listinn (hfrag) passa við spjaldið. */
+  const bmN3 = () => !!window.bmSia && document.documentElement.classList.contains("n3");
+  const bmLinur = () => { const ok = oklItems(), wn = (() => { try { return window.snjWarnings ? snjWarnings() : []; } catch (e) { return []; } })(), seen = new Set(ok.map(it => it.open).filter(Boolean)), sj = new Set();
+    return [...ok.filter(it => it.dark), ...wn.filter(w => !w.open || !seen.has(w.open)).map(w => ({ k: w.lvl === 1 ? "Svara" : "Viðvörun", title: w.title, sub: w.sub, open: w.open, act: w.act, pill: /Fundarboð/.test(w.title) ? "Svara" : "Opna", dark: w.lvl === 1, warn: w.lvl > 1 })), ...ok.filter(it => !it.dark)]
+      .filter(window.bmSia).filter(it => { const k = it.open || it.act || ""; if (!k) return true; if (sj.has(k)) return false; sj.add(k); return true; }); };
+  window.bmCount = () => { try { if (bmN3()) return bmLinur().length; const ok = oklItems(), wn = window.snjWarnings ? snjWarnings() : [], seen = new Set(ok.map(it => it.open).filter(Boolean)); return ok.length + wn.filter(w => !w.open || !seen.has(w.open)).length; } catch (e) { return 0; } };
   window.u1Att = att;
   function framItems(days = 14) {
     const ti = isoD(today), ud = (window.utlDocs && ON("leiga") ? utlDocs() : []).filter(u => !u.T || !window.tbMine || tbMine(u.T)), ux = [];
@@ -1401,7 +1407,7 @@
     const verb = it => dest(it)[1];
     const tag = it => [it.grp === "Komið fram yfir" ? "Komið fram yfir" : it.k, stat(it)].filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join(" · ");
     const bmRow = it => `<div class="ubm" ${dest(it)[0]} role="button" tabindex="0"><i class="ubmd${it.dark ? " d" : it.warn ? " w" : ""}"></i><div class="ubmx"><small>${E(tag(it))}</small><b>${E(it.title)}</b>${it.sub ? `<span>${E(it.sub)}</span>` : ""}</div>${it.fela ? `<button type="button" class="btn ubmno" data-act="bmfela:${E(it.fela)}">Ekki núna</button>` : ""}<button type="button" class="btn${it.dark ? " primary" : ""}" ${dest(it)[0]}>${E(verb(it))}</button></div>`;
-    window.__roBM = bm.map(it => ({ tag: tag(it), title: it.title, sub: it.sub || "", dark: !!it.dark, warn: !!it.warn, late: it.grp === "Komið fram yfir", fela: it.fela || "", at: dest(it)[0], verb: verb(it) }));   // Ró (ro-idag.js) les sömu línur
+    window.__roBM = bm.map(it => ({ tag: tag(it), title: it.title, sub: it.sub || "", dark: !!it.dark, warn: !!it.warn, late: it.grp === "Komið fram yfir", fela: it.fela || "", at: dest(it)[0], verb: verb(it), k: it.k || "", open: it.open || "", act: it.act || "" }));   // Ró (ro-idag.js) les sömu línur; k/open/act fyrir bmSia
     const bmH = `<section class="card ucard ubmc" aria-label="Bíður mín"><div class="uhch"><h3>Bíður mín${bm.length ? ` <span class="ucnt">${bm.length}</span>` : ""}</h3>${bm.length > 6 ? `<a href="#" data-act="tab:hfrag">Sjá öll ${bm.length} →</a>` : ""}</div>${bm.length ? bm.slice(0, 6).map(bmRow).join("") : `<div class="uempty">Ekkert bíður þín – vel gert.</div>`}</section>`;
     // 2.139.0 (U2d): Í dag sem einingar sem hver notandi getur raðað, falið og breikkað (Sérsníða). Sjálfgefið: Vikan framundan · Bíður mín (⅔) + Vikan þín (⅓) · Verkefni í gangi
     const tdI = today2.reduce((x, e) => x + (+e.timar || 0), 0), pc = Math.min(1, wk / g), C = 2 * Math.PI * 31;
@@ -1708,7 +1714,7 @@
       + `<div class="ucols uh"><span>${cols[0]}</span><span>${cols[1]}</span><span>${cols[2]}</span><span class="r">${cols[3]}</span></div>`
       + (xs.map(it => opt.row ? opt.row(it) : `<div class="urow uh" ${att(it)}><span class="m">${E(it.k)}</span><span class="t">${E(it.title)}${it.sub ? `<span class="m"><i class="msep"> · </i>${E(it.sub)}</span>` : ""}</span><span class="m">${E(it.date ? fmtD(it.date) + (it.time ? " " + it.time : "") : "")}</span><span class="r">${pill(it.pill, it.dark)}</span></div>`).join("") || `<div class="uempty">Ekkert hér.</div>`);
   };
-  U.hfrag = () => { const xs = oklItems(); return hlist("Óklárað", xs, [...new Set(xs.map(x => x.k))], "hfrag"); };
+  U.hfrag = () => { const n3 = bmN3(), xs = n3 ? bmLinur() : oklItems(); return hlist(n3 ? "Bíður mín" : "Óklárað", xs, [...new Set(xs.map(x => x.k))], "hfrag"); };
   U.hfram = () => { const xs = framItems(14), w7 = xs.filter(x => daysTo(x.date) <= 7);
     return hlist("Framundan", xs, [], "hfram", { def: "7", btn: nbtn("Fundur").replace(/data-act="fabnew[^"]*"/, 'data-act="add:fund"'), cols: ["Dags.", "Atriði · Verkefni", "Kl.", "Tegund"],
       chips: [["7", "7 dagar · " + w7.length], ["Fundur", "Fundir"], ["Skil", "Skil"], ["Afhending", "Afhendingar"], ["", "14 dagar · " + xs.length]],
