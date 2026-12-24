@@ -1,4 +1,4 @@
-<!doctype html><!-- SJÁLFVIRKT BÚIÐ TIL úr ../app.html með tools/uppsetningar.py (uppsetning: aera, fest útgáfa 2.350.0 – ut/2.350.0/app.html). Ekki breyta hér. --><!-- SNIÐMÁT: ekki opnað beint. tools/uppsetningar.py býr til aera/index.html, sonik/index.html … úr þessari skrá. --><html lang="is"><head><meta charset="utf-8"><base href="../"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><meta name="theme-color" id="themecolor" content="#121416">
+<!doctype html><!-- SJÁLFVIRKT BÚIÐ TIL úr ../app.html með tools/uppsetningar.py (uppsetning: aera, fest útgáfa 2.352.0 – ut/2.352.0/app.html). Ekki breyta hér. --><!-- SNIÐMÁT: ekki opnað beint. tools/uppsetningar.py býr til aera/index.html, sonik/index.html … úr þessari skrá. --><html lang="is"><head><meta charset="utf-8"><base href="../"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><meta name="theme-color" id="themecolor" content="#121416">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Atrium">
 <link rel="manifest" href="aera/manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="icons/atrium-takn-favicon.svg"><link rel="icon" type="image/png" href="aera/takn-192.png"><link rel="apple-touch-icon" href="aera/takn-apple-touch.png">
@@ -9,10 +9,10 @@ if(window.AERA_DEMO){try{Object.defineProperty(window,"localStorage",{value:wind
 <script src="aera/fyrirtaeki.js"></script>
 <script>/* Uppsetningar á sama léni (t.d. /sonik/) fá sitt eigið svæði í localStorage svo stillingar og Microsoft-lyklar blandist ekki */
 if(window.ORG&&ORG.lsForskeyti){try{const L=window.localStorage,p=ORG.lsForskeyti;Object.defineProperty(window,"localStorage",{configurable:true,value:{getItem:k=>L.getItem(p+k),setItem:(k,v)=>L.setItem(p+k,v),removeItem:k=>L.removeItem(p+k),clear:()=>{for(let i=L.length-1;i>=0;i--){const k=L.key(i);if(k&&k.startsWith(p))L.removeItem(k);}},key:i=>{const ks=[];for(let j=0;j<L.length;j++){const k=L.key(j);if(k&&k.startsWith(p))ks.push(k.slice(p.length));}return ks[i]??null;},get length(){let n=0;for(let j=0;j<L.length;j++)if((L.key(j)||"").startsWith(p))n++;return n;}}});}catch(e){}}</script>
-<script src="ut/2.350.0/kjarni.js"></script>
+<script src="ut/2.352.0/kjarni.js"></script>
 <script>/* Merki fyrirtækis (uppsetningar) birtist við hlið Atrium */if((ORG.merki||ORG.logo||{}).ljos||(ORG.merki||ORG.logo||{}).dokk)document.documentElement.classList.add("hasco");</script>
-<script src="ut/2.350.0/ms.js"></script>
-<script src="ut/2.350.0/gogn.js"></script>
+<script src="ut/2.352.0/ms.js"></script>
+<script src="ut/2.352.0/gogn.js"></script>
 <script>/* Ró: rofinn er stilling tækisins (localStorage atr-ro, ?ro=1 / ?ro=0) – html.ro sett strax svo opnunarskjár og innskráning fái Ró-útlit frá fyrstu teikningu (ro.js ræður eftir innskráningu) *//* ORG.ro==="alltaf" (dev): alltaf á, án rofa; ?ro=0 slekkur í þeirri heimsókn til samanburðar */(function(){try{var q=new URLSearchParams(location.search).get("ro"),A=window.ORG&&ORG.ro==="alltaf";if(!A){if(q==="1")localStorage.setItem("atr-ro","1");else if(q==="0")localStorage.removeItem("atr-ro");}if((A?q!=="0":localStorage.getItem("atr-ro")==="1")&&!/[#&]w=1\b/.test(location.hash))document.documentElement.classList.add("ro")}catch(e){}})();</script>
 <script>/* N3 (útlitsprófun, Dagur 7.12.2026): ?utlit=n3 kveikir á nýja útlitinu á þessu tæki (localStorage atr-n3), ?utlit=0 slekkur. Aðeins með Ró; ekkert breytist án rofans.
    8.12.2026: ORG.n3==="alltaf" (dev) – alltaf á, óháð tæki; útskráning hreinsar localStorage og heimaskjásapp hefur eigin geymslu, svo rofinn týndist. ?utlit=0 slekkur í þeirri heimsókn. */(function(){try{var q=new URLSearchParams(location.search).get("utlit"),A=window.ORG&&ORG.n3==="alltaf";if(!A){if(q==="n3")localStorage.setItem("atr-n3","1");else if(q==="0")localStorage.removeItem("atr-n3");}if(A?q!=="0":localStorage.getItem("atr-n3")==="1"){document.documentElement.classList.add("n3");/* 9.12.2026 kl. 18:05: (1) heimaskjásapp merkt strax (nyl-sa) – @media (display-mode: standalone) er ekki áreiðanlegt á iPhone; (2) þema sett strax, áður en síðan teiknast: Safari 26 les lit stikanna af fyrstu teikningu og ljósa sjálfgildið festist þar (app-grunnur.js setur sama þema síðar) */var H=document.documentElement;try{if(navigator.standalone||matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches)H.classList.add("nyl-sa")}catch(e){}var t=localStorage.getItem("aera-theme");if(t!=="light"&&t!=="dark"){var R=[[11.2,16],[9.8,17.5],[8.2,19],[6.5,20.5],[4.8,22],[3.2,23.5],[3.8,23],[5.3,21.5],[6.9,19.8],[8.4,18],[9.9,16.5],[11.2,15.6]],d=new Date(),m=d.getUTCMonth(),f=Math.min(1,Math.max(0,(d.getUTCDate()-1)/30)),x=R[m],y=R[(m+1)%12],h=d.getUTCHours()+d.getUTCMinutes()/60;t=h>=x[0]+(y[0]-x[0])*f&&h<x[1]+(y[1]-x[1])*f?"light":"dark"}H.dataset.theme=t;var M=document.getElementById("themecolor");if(M)M.content=t==="light"?"#E4E4EE":"#0D0B18";/* 9.12.2026: nýja útlitið nær upp undir stöðustikuna í heimaskjásappi (iPhone) */var sb=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');if(sb)sb.content="black-translucent"}}catch(e){}})();</script>
@@ -31,20 +31,20 @@ const login=()=>{const l=document.getElementById("login"); return !!(l&&!l.hidde
 const tick=()=>{if(done)return; if(Date.now()-t0>15000||login())return end(); if(ready()&&Date.now()-t0>=MIN)return end(); setTimeout(tick,120);};
 window.atriumSplashEnd=end; setTimeout(tick,120);})();</script>
 <link rel="preload" href="fonts/web/Manrope-500.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="ut/2.350.0/app.css">
-<link rel="stylesheet" href="ut/2.350.0/brand.css">
-<link rel="stylesheet" href="ut/2.350.0/qr.css">
-<link rel="stylesheet" href="ut/2.350.0/simi-ui1.css">
-<link rel="stylesheet" href="ut/2.350.0/simi.css">
-<link rel="stylesheet" href="ut/2.350.0/simi2.css">
-<link rel="stylesheet" href="ut/2.350.0/simi/simi.css">
-<link rel="stylesheet" href="ut/2.350.0/kerfi.css">
-<link rel="stylesheet" href="ut/2.350.0/fagun.css">
-<link rel="stylesheet" href="ut/2.350.0/u2d.css">
-<link rel="stylesheet" href="ut/2.350.0/u4.css">
-<link rel="stylesheet" href="ut/2.350.0/ro.css">
-<link rel="stylesheet" href="ut/2.350.0/ro-n3.css">
-<link rel="stylesheet" href="ut/2.350.0/ro-nytt.css">
+<link rel="stylesheet" href="ut/2.352.0/app.css">
+<link rel="stylesheet" href="ut/2.352.0/brand.css">
+<link rel="stylesheet" href="ut/2.352.0/qr.css">
+<link rel="stylesheet" href="ut/2.352.0/simi-ui1.css">
+<link rel="stylesheet" href="ut/2.352.0/simi.css">
+<link rel="stylesheet" href="ut/2.352.0/simi2.css">
+<link rel="stylesheet" href="ut/2.352.0/simi/simi.css">
+<link rel="stylesheet" href="ut/2.352.0/kerfi.css">
+<link rel="stylesheet" href="ut/2.352.0/fagun.css">
+<link rel="stylesheet" href="ut/2.352.0/u2d.css">
+<link rel="stylesheet" href="ut/2.352.0/u4.css">
+<link rel="stylesheet" href="ut/2.352.0/ro.css">
+<link rel="stylesheet" href="ut/2.352.0/ro-n3.css">
+<link rel="stylesheet" href="ut/2.352.0/ro-nytt.css">
 
 <aside class="side" aria-label="Valmynd"><span class="cobrand"><img class="colog" alt=""><span class="cosep" aria-hidden="true"></span><span class="logo" role="img" aria-label="Atrium"></span></span>
 <button type="button" class="btn primary new" onclick="openFab()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>Nýtt</button>
@@ -65,113 +65,113 @@ window.atriumSplashEnd=end; setTimeout(tick,120);})();</script>
 <p>Skráðu þig inn hjá <span id="login-co">AERA Studio</span>.</p><script>document.getElementById("login-co").textContent=ORG.nafn;(function(){const l=ORG.merki||ORG.logo||{},i=document.getElementById("login-colog");if(l.dokk||l.ljos){i.src=l.dokk||l.ljos;i.alt=ORG.nafn;/* 2.93.2: merkin hlið við hlið, jafnhá – eins og á opnunarskjánum */const g=document.querySelector("#login .llogo"),w=document.createElement("div");w.className="lpair";i.before(w);if(g)w.append(g);w.insertAdjacentHTML("beforeend",'<span class="lsep" aria-hidden="true"></span>');w.append(i);}else i.remove();})();</script><div class="lval"><button type="button" class="lopt pri" id="login-ms">Starfsfólk</button><button type="button" class="lopt" id="login-gestur">Gestur</button></div><style>#login .lval{display:flex;flex-direction:column;gap:12px;width:100%;max-width:340px;margin:28px 0 0;align-self:center}@media (min-width:640px){#login .lval{flex-direction:row;width:480px;max-width:90vw!important}#login .lval .lopt{flex:1;white-space:nowrap}}#login .lopt{display:flex;align-items:center;justify-content:center;text-align:center;width:100%;min-height:56px;padding:14px 18px;border-radius:14px;border:1.5px solid currentColor;background:transparent;color:inherit;font:inherit;font-size:16px;font-weight:600;cursor:pointer;opacity:.9}#login .lopt.pri{background:var(--accent,#2a7289);border-color:transparent;color:#fff;opacity:1}#login .lopt:hover{opacity:1}</style><div id="login-msg" role="alert"></div></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="ut/2.350.0/xlsx.js"></script>
-<script src="ut/2.350.0/skjalagerd.js"></script>
-<script type="module">const ROT=f=>new URL(f,document.baseURI).href; /* full slóð: Safari tekur ekki mið af <base> í import() (2.8.2) */ if(window.AERA_DEMO) import(ROT("ut/2.350.0/demo.js")); else if(window.ORG.firebase) import(ROT("ut/2.350.0/firebase.js")); else { /* uppsetning án gagnagrunns (enn sem komið er) */ document.getElementById("login").hidden=false; document.getElementById("login-msg").textContent="Þessi uppsetning er ekki enn tengd gagnagrunni. Sýniútgáfan virkar: bættu ?demo aftan við slóðina."; document.getElementById("login-ms").disabled=true; }</script>
+<script src="ut/2.352.0/xlsx.js"></script>
+<script src="ut/2.352.0/skjalagerd.js"></script>
+<script type="module">const ROT=f=>new URL(f,document.baseURI).href; /* full slóð: Safari tekur ekki mið af <base> í import() (2.8.2) */ if(window.AERA_DEMO) import(ROT("ut/2.352.0/demo.js")); else if(window.ORG.firebase) import(ROT("ut/2.352.0/firebase.js")); else { /* uppsetning án gagnagrunns (enn sem komið er) */ document.getElementById("login").hidden=false; document.getElementById("login-msg").textContent="Þessi uppsetning er ekki enn tengd gagnagrunni. Sýniútgáfan virkar: bættu ?demo aftan við slóðina."; document.getElementById("login-ms").disabled=true; }</script>
 <script>/* 2.77.0: gluggahamur (#…&w=1) – eigin gluggi án vinstri stiku, t.d. Verkdagatal */ if(/[#&]w=1\b/.test(location.hash)) document.addEventListener("DOMContentLoaded",()=>document.body.classList.add("solowin"));</script>
-<script>const APP_VERSION="2.350.0"; // hækka hér og VERSION í sw.js (alltaf eins)</script>
-<script src="ut/2.350.0/villuvakt.js"></script>
-<script src="ut/2.350.0/audkenni.js"></script>
-<script src="ut/2.350.0/app-grunnur.js"></script>
-<script src="ut/2.350.0/app-listar.js"></script>
-<script src="ut/2.350.0/app-skyrslur.js"></script>
-<script src="ut/2.350.0/app-sidur.js"></script>
-<script src="ut/2.350.0/app-stillingar.js"></script>
-<script src="ut/2.350.0/app-form.js"></script>
-<script src="ut/2.350.0/app-breyta.js"></script>
-<script src="ut/2.350.0/ms-app.js"></script>
-<script src="ut/2.350.0/fundabod.js"></script>
-<script src="ut/2.350.0/rlinur.js"></script>
-<script src="ut/2.350.0/vettvangur.js"></script>
-<script src="ut/2.350.0/vett-ui.js"></script>
-<script src="ut/2.350.0/velja.js"></script>
-<script src="ut/2.350.0/folk.js"></script>
-<script src="ut/2.350.0/hausflipar.js"></script>
-<script src="ut/2.350.0/askrift.js"></script>
-<script src="ut/2.350.0/verdskra.js"></script>
-<script src="ut/2.350.0/spurn.js"></script>
-<script src="ut/2.350.0/reikn.js"></script>
-<script src="ut/2.350.0/sala.js"></script><script src="ut/2.350.0/bunadarlisti.js"></script><script src="ut/2.350.0/prufugogn.js"></script><script src="ut/2.350.0/deildir.js"></script>
-<script src="ut/2.350.0/heim2.js"></script>
-<script src="ut/2.350.0/skjol.js"></script>
-<script src="ut/2.350.0/postur.js"></script>
-<script src="ut/2.350.0/erindi.js"></script>
-<script src="ut/2.350.0/vidvera.js"></script>
-<script src="ut/2.350.0/batingar.js"></script>
-<script src="ut/2.350.0/pakklisti.js"></script>
-<script src="ut/2.350.0/vikutolur.js"></script>
-<script src="ut/2.350.0/lager.js"></script>
-<script src="ut/2.350.0/samantekt.js"></script>
-<script src="ut/2.350.0/vikuplan.js"></script>
-<script src="ut/2.350.0/lyklar.js"></script>
-<script src="ut/2.350.0/dagdrag.js"></script>
-<script src="ut/2.350.0/braudmolar.js"></script>
-<script src="ut/2.350.0/manadar.js"></script>
-<script src="ut/2.350.0/spjall.js"></script>
-<script src="ut/2.350.0/heim.js"></script>
-<script src="ut/2.350.0/fyrstuskref.js"></script>
-<script src="ut/2.350.0/hjalp.js"></script>
-<script src="ut/2.350.0/skjalasafn.js"></script>
-<script src="ut/2.350.0/adgangur.js"></script>
-<script src="ut/2.350.0/notendur.js"></script>
-<script src="ut/2.350.0/vista.js"></script>
-<script src="ut/2.350.0/personuvernd.js"></script>
-<script src="ut/2.350.0/utlit-i.js"></script>
-<script src="ut/2.350.0/ui1-skjair.js"></script>
-<script src="ut/2.350.0/dagteymi.js"></script>
-<script src="ut/2.350.0/qr.js"></script>
-<script src="ut/2.350.0/simi.js"></script>
-<script src="ut/2.350.0/simi2.js"></script>
-<script src="ut/2.350.0/simi/skel.js"></script>
-<script src="ut/2.350.0/simi/rammi.js"></script>
-<script src="ut/2.350.0/simi/dagatal.js"></script>
-<script src="ut/2.350.0/claude-adstod.js"></script>
-<script src="ut/2.350.0/u2fall.js"></script>
-<script src="ut/2.350.0/samraemi.js"></script>
-<script src="ut/2.350.0/u2sel.js"></script>
-<script src="ut/2.350.0/verkyfir.js"></script>
-<script src="ut/2.350.0/u2rada.js"></script>
-<script src="ut/2.350.0/u2fleiri.js"></script>
-<script src="ut/2.350.0/snjall.js"></script>
-<script src="ut/2.350.0/pantanir2.js"></script><script src="ut/2.350.0/innflutningur.js"></script>
-<script src="ut/2.350.0/lif.js"></script>
-<script src="ut/2.350.0/fagun.js"></script>
-<script src="ut/2.350.0/dagval.js"></script>
-<script src="ut/2.350.0/fjolval.js"></script>
-<script src="ut/2.350.0/snidmat.js"></script>
-<script src="ut/2.350.0/stadur.js"></script>
-<script src="ut/2.350.0/tilkynningar.js"></script>
-<script src="ut/2.350.0/verkplus.js"></script>
-<script src="ut/2.350.0/ro-timar.js"></script>
-<script src="ut/2.350.0/ro-idag.js"></script>
-<script src="ut/2.350.0/ro-idag-ny.js"></script>
-<script src="ut/2.350.0/ro-huginn.js"></script>
-<script src="ut/2.350.0/ro-skra.js"></script>
-<script src="ut/2.350.0/ro-pantanir.js"></script>
-<script src="ut/2.350.0/ro-tilbod.js"></script>
-<script src="ut/2.350.0/ro-dagatal.js"></script>
-<script src="ut/2.350.0/ro-dagatal-ny.js"></script>
-<script src="ut/2.350.0/ro-verkdagatal-ny.js"></script>
-<script src="ut/2.350.0/ro-simi-ny.js"></script>
-<script src="ut/2.350.0/ro-verkefni.js"></script>
-<script src="ut/2.350.0/ro-vorulisti.js"></script>
-<script src="ut/2.350.0/ro-stillingar.js"></script>
-<script src="ut/2.350.0/ro-reikningar.js"></script>
-<script src="ut/2.350.0/ro-vidskiptavinir.js"></script>
-<script src="ut/2.350.0/ro-meira.js"></script>
-<script src="ut/2.350.0/ro-erindi.js"></script>
-<script src="ut/2.350.0/ro-postur.js"></script>
-<script src="ut/2.350.0/ro-spjall.js"></script>
-<script src="ut/2.350.0/ro-starfsfolk.js"></script>
-<script src="ut/2.350.0/ro-skjol.js"></script>
-<script src="ut/2.350.0/ro-faerslur.js"></script>
-<script src="ut/2.350.0/ro-skyrslur.js"></script>
-<script src="ut/2.350.0/ro-yfirlit.js"></script>
-<script src="ut/2.350.0/ro-utleiga.js"></script>
-<script src="ut/2.350.0/ro-undirverk.js"></script>
-<script src="ut/2.350.0/ro-heimlistar.js"></script>
-<script src="ut/2.350.0/ro-leit.js"></script>
-<script src="ut/2.350.0/ro-listaleit.js"></script>
-<script src="ut/2.350.0/ro.js"></script>
+<script>const APP_VERSION="2.352.0"; // hækka hér og VERSION í sw.js (alltaf eins)</script>
+<script src="ut/2.352.0/villuvakt.js"></script>
+<script src="ut/2.352.0/audkenni.js"></script>
+<script src="ut/2.352.0/app-grunnur.js"></script>
+<script src="ut/2.352.0/app-listar.js"></script>
+<script src="ut/2.352.0/app-skyrslur.js"></script>
+<script src="ut/2.352.0/app-sidur.js"></script>
+<script src="ut/2.352.0/app-stillingar.js"></script>
+<script src="ut/2.352.0/app-form.js"></script>
+<script src="ut/2.352.0/app-breyta.js"></script>
+<script src="ut/2.352.0/ms-app.js"></script>
+<script src="ut/2.352.0/fundabod.js"></script>
+<script src="ut/2.352.0/rlinur.js"></script>
+<script src="ut/2.352.0/vettvangur.js"></script>
+<script src="ut/2.352.0/vett-ui.js"></script>
+<script src="ut/2.352.0/velja.js"></script>
+<script src="ut/2.352.0/folk.js"></script>
+<script src="ut/2.352.0/hausflipar.js"></script>
+<script src="ut/2.352.0/askrift.js"></script>
+<script src="ut/2.352.0/verdskra.js"></script>
+<script src="ut/2.352.0/spurn.js"></script>
+<script src="ut/2.352.0/reikn.js"></script>
+<script src="ut/2.352.0/sala.js"></script><script src="ut/2.352.0/bunadarlisti.js"></script><script src="ut/2.352.0/prufugogn.js"></script><script src="ut/2.352.0/deildir.js"></script>
+<script src="ut/2.352.0/heim2.js"></script>
+<script src="ut/2.352.0/skjol.js"></script>
+<script src="ut/2.352.0/postur.js"></script>
+<script src="ut/2.352.0/erindi.js"></script>
+<script src="ut/2.352.0/vidvera.js"></script>
+<script src="ut/2.352.0/batingar.js"></script>
+<script src="ut/2.352.0/pakklisti.js"></script>
+<script src="ut/2.352.0/vikutolur.js"></script>
+<script src="ut/2.352.0/lager.js"></script>
+<script src="ut/2.352.0/samantekt.js"></script>
+<script src="ut/2.352.0/vikuplan.js"></script>
+<script src="ut/2.352.0/lyklar.js"></script>
+<script src="ut/2.352.0/dagdrag.js"></script>
+<script src="ut/2.352.0/braudmolar.js"></script>
+<script src="ut/2.352.0/manadar.js"></script>
+<script src="ut/2.352.0/spjall.js"></script>
+<script src="ut/2.352.0/heim.js"></script>
+<script src="ut/2.352.0/fyrstuskref.js"></script>
+<script src="ut/2.352.0/hjalp.js"></script>
+<script src="ut/2.352.0/skjalasafn.js"></script>
+<script src="ut/2.352.0/adgangur.js"></script>
+<script src="ut/2.352.0/notendur.js"></script>
+<script src="ut/2.352.0/vista.js"></script>
+<script src="ut/2.352.0/personuvernd.js"></script>
+<script src="ut/2.352.0/utlit-i.js"></script>
+<script src="ut/2.352.0/ui1-skjair.js"></script>
+<script src="ut/2.352.0/dagteymi.js"></script>
+<script src="ut/2.352.0/qr.js"></script>
+<script src="ut/2.352.0/simi.js"></script>
+<script src="ut/2.352.0/simi2.js"></script>
+<script src="ut/2.352.0/simi/skel.js"></script>
+<script src="ut/2.352.0/simi/rammi.js"></script>
+<script src="ut/2.352.0/simi/dagatal.js"></script>
+<script src="ut/2.352.0/claude-adstod.js"></script>
+<script src="ut/2.352.0/u2fall.js"></script>
+<script src="ut/2.352.0/samraemi.js"></script>
+<script src="ut/2.352.0/u2sel.js"></script>
+<script src="ut/2.352.0/verkyfir.js"></script>
+<script src="ut/2.352.0/u2rada.js"></script>
+<script src="ut/2.352.0/u2fleiri.js"></script>
+<script src="ut/2.352.0/snjall.js"></script>
+<script src="ut/2.352.0/pantanir2.js"></script><script src="ut/2.352.0/innflutningur.js"></script>
+<script src="ut/2.352.0/lif.js"></script>
+<script src="ut/2.352.0/fagun.js"></script>
+<script src="ut/2.352.0/dagval.js"></script>
+<script src="ut/2.352.0/fjolval.js"></script>
+<script src="ut/2.352.0/snidmat.js"></script>
+<script src="ut/2.352.0/stadur.js"></script>
+<script src="ut/2.352.0/tilkynningar.js"></script>
+<script src="ut/2.352.0/verkplus.js"></script>
+<script src="ut/2.352.0/ro-timar.js"></script>
+<script src="ut/2.352.0/ro-idag.js"></script>
+<script src="ut/2.352.0/ro-idag-ny.js"></script>
+<script src="ut/2.352.0/ro-huginn.js"></script>
+<script src="ut/2.352.0/ro-skra.js"></script>
+<script src="ut/2.352.0/ro-pantanir.js"></script>
+<script src="ut/2.352.0/ro-tilbod.js"></script>
+<script src="ut/2.352.0/ro-dagatal.js"></script>
+<script src="ut/2.352.0/ro-dagatal-ny.js"></script>
+<script src="ut/2.352.0/ro-verkdagatal-ny.js"></script>
+<script src="ut/2.352.0/ro-simi-ny.js"></script>
+<script src="ut/2.352.0/ro-verkefni.js"></script>
+<script src="ut/2.352.0/ro-vorulisti.js"></script>
+<script src="ut/2.352.0/ro-stillingar.js"></script>
+<script src="ut/2.352.0/ro-reikningar.js"></script>
+<script src="ut/2.352.0/ro-vidskiptavinir.js"></script>
+<script src="ut/2.352.0/ro-meira.js"></script>
+<script src="ut/2.352.0/ro-erindi.js"></script>
+<script src="ut/2.352.0/ro-postur.js"></script>
+<script src="ut/2.352.0/ro-spjall.js"></script>
+<script src="ut/2.352.0/ro-starfsfolk.js"></script>
+<script src="ut/2.352.0/ro-skjol.js"></script>
+<script src="ut/2.352.0/ro-faerslur.js"></script>
+<script src="ut/2.352.0/ro-skyrslur.js"></script>
+<script src="ut/2.352.0/ro-yfirlit.js"></script>
+<script src="ut/2.352.0/ro-utleiga.js"></script>
+<script src="ut/2.352.0/ro-undirverk.js"></script>
+<script src="ut/2.352.0/ro-heimlistar.js"></script>
+<script src="ut/2.352.0/ro-leit.js"></script>
+<script src="ut/2.352.0/ro-listaleit.js"></script>
+<script src="ut/2.352.0/ro.js"></script>
 
 </body></html>

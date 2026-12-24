@@ -135,7 +135,7 @@ function drawForm(){
     <label>Lýsing<input id="f-desc" required placeholder="Hvað var gert" value="${esc(PREFILL?.desc||"")}"></label>
     ${!PREFILL?.timer&&window.taxtiSelect&&!(window.isVett&&isVett())?taxtiSelect("f-taxti",""):""}
     ${STARFS().length>1&&can("fjarmal")?`<label>Starfsmaður<select id="f-starf">${STARFS().map(x=>`<option value="${esc(x.sk)}"${x.sk===ME()?" selected":""}>${esc(x.nafn)}</option>`).join("")}</select></label>`:""}
-    ${PREFILL?.timer?"":`${dayPick}
+    ${PREFILL?.timer?`<div class="two"><label>Dagur<input id="f-date" type="date" value="${isoDay(new Date())}" max="${isoDay(new Date())}"></label><label>Byrjaði kl.<input id="f-from" type="text" inputmode="decimal" maxlength="5" placeholder="núna" autocomplete="off" data-t24 value=""></label></div>`:`${dayPick}
     <div class="two"><label>Frá<input id="f-from" type="text" inputmode="decimal" maxlength="5" placeholder="hh:mm" autocomplete="off" data-t24 value="${esc(PREFILL?.fra||"")}"></label><label>Til<input id="f-to" type="text" inputmode="decimal" maxlength="5" placeholder="hh:mm" autocomplete="off" data-t24 value="${esc(PREFILL?.til||"")}"></label></div>`}
     ${klukka()||PREFILL?.timer===false?"":`<button type="button" class="btn${PREFILL?.timer?" primary":""}" id="f-timer" style="width:100%">▶ Byrja klukku í staðinn</button>`}`;
   if(kind==="fund") f=`<label>Heiti fundar<input id="f-name" required placeholder="T.d. Fundur með verkkaupa"></label>
@@ -183,9 +183,17 @@ function drawForm(){
     dc.querySelectorAll("[data-day]").forEach(b=>b.onclick=()=>{const x=new Date(today); x.setDate(x.getDate()+(+b.dataset.day)); di.value=isoDay(x); mark();}); di.onchange=mark;
     if(PREFILL?.date) di.value=PREFILL.date; mark();}
   if(PREFILL?.timer) document.getElementById("f-save").hidden=true;
-  const tb=document.getElementById("f-timer"); if(tb) tb.onclick=async()=>{try{const pid=val("f-proj"), sid=val("f-sub"), desc=val("f-desc");
+  const tb=document.getElementById("f-timer");
+  /* 21.12.2026: klukkan getur byrjað fyrr en núna – „Frá“/„Byrjaði kl.“ (og Dagur) gefa upphafstímann, autt = núna. */
+  if(tb){const fi=document.getElementById("f-from"), di=document.getElementById("f-date"), t0=tb.textContent;
+    const lab=()=>{const t=normTime(fi?.value), dv=di?.value; tb.textContent=t?"▶ Byrja klukku frá kl. "+t+(dv&&dv!==isoDay(new Date())?" ("+fmtDate(dv)+")":""):t0;};
+    fi?.addEventListener("input",lab); fi?.addEventListener("focusout",()=>setTimeout(lab,0)); di?.addEventListener("change",lab); lab();}
+  if(tb) tb.onclick=async()=>{try{const pid=val("f-proj"), sid=val("f-sub"), desc=val("f-desc"), fr=val("f-from"); let st=new Date();
+    if(fr){const dt=val("f-date")||isoDay(new Date()), [h,m]=fr.split(":").map(Number); st=new Date(dt+"T00:00:00"); st.setHours(h,m,0,0);
+      if(isNaN(st)||st>new Date()) return msg("Upphafstíminn getur ekki verið í framtíðinni.","err");
+      if(Date.now()-st>24*36e5&&!await atrJa("Klukkan hefur þá gengið í meira en sólarhring. Halda áfram?")) return;}
     try{localStorage.setItem("aera-last",JSON.stringify({pid,sid}));}catch(e){}
-    await saveSnapshot(s=>{s.klukka={pid,sid:sid||null,desc:desc||"",sk:val("f-starf")||ME(),start:new Date().toISOString()};}); closeSheet(); toast("Klukkan er farin af stað");}catch(e){msg(esc(e?.message||"Villa"),"err");}};
+    await saveSnapshot(s=>{s.klukka={pid,sid:sid||null,desc:desc||"",sk:val("f-starf")||ME(),start:st.toISOString()};}); closeSheet(); toast(fr?"Klukkan gengur frá kl. "+fr:"Klukkan er farin af stað");}catch(e){msg(esc(e?.message||"Villa"),"err");}};
   wireVskSelects(sheet);
   if(kind==="fund"){if(window.fbWire) fbWire("f"); const st=document.getElementById("f-time"), en=document.getElementById("f-end"); if(st&&en) st.addEventListener("blur",()=>{const t=normTime(st.value); if(t&&!en.value){const [h,m]=t.split(":").map(Number); en.value=pad((h+1)%24)+":"+pad(m);}});}
   if(PREFILL?.date&&kind!=="tima"){const t={fund:"f-date",verk:"f-ps",undir:"f-date"}[kind]; const el=t&&document.getElementById(t); if(el) el.value=PREFILL.date;
