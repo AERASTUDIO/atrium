@@ -132,7 +132,7 @@
     if (!document.documentElement.classList.contains("ro")) return;
     let t = ""; try { t = tab; } catch (e) { return; }
     if (t !== "timar" && t !== "vidvera" && !SKYR.includes(t)) return;
-    const v = document.getElementById("view"); if (!v) return;
+    const v = document.getElementById("view"); if (!v || v.querySelector(".ny-tm")) return;   // nýja útlitið hefur sína flipa
     const hd = v.querySelector(".hdtabs:not([data-ro-t3])");
     if (hd) { hd.dataset.roT3 = "1"; hd.innerHTML = flipar3().map(([k, l]) => `<button type="button" role="tab" data-act="tab:${E(k === "tskyr" || !SKYR.includes(k) ? k : "tskyr")}" aria-selected="${virkur(k, t)}">${E(l)}</button>`).join(""); }
     if (SKYR.includes(t) && !v.querySelector(".ro-tundir")) {
