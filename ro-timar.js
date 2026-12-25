@@ -55,6 +55,7 @@
           <span class="ro-end ro-akt"><button type="button" class="ro-btn" data-ro-t="klukka">Byrja</button></span></div>`);
       }
     }
+    if (o0?.linur) return R.join("");   // ro-timar-ny.js: línurnar einar, í spjaldinu Núna
     return R.length ? `<div class="ro-gh"><span>Núna</span></div><div class="ro-grp">${R.join("")}</div>` : "";
   }
 
@@ -176,6 +177,8 @@
   }
   window.roSkjair = Object.assign(window.roSkjair || {}, { timar });
   window.roNuna = nuna;   // sami hópur efst á Í dag (ro-idag.js)
+  // Nýja Vikan mín (ro-timar-ny.js) notar sama ástand (vikuval) og sömu reglur
+  window.roTimarApi = { st, skrad, flipar3, markmid, vidveraOn, vikuNr, HM, meEm, nuna };
 
   /* ---------- Smellir ---------- */
   document.addEventListener("click", e => {
