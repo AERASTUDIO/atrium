@@ -1273,6 +1273,8 @@ html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g)
 /* línur */
 html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-r { display: grid; grid-template-columns: 58px minmax(0, 1fr) auto; align-items: center; gap: 14px; width: 100%; padding: 12px 6px; border: 0; border-top: 1px solid var(--ro-line); background: none; text-align: left; border-radius: 8px; cursor: pointer; font: inherit; color: inherit; }
 html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-dh + .ny-tm-r, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-dl > .ny-tm-r:first-child { border-top: 0; }
+/* Línurnar eru hnappar: border-box og −6 px til hvorrar hliðar, svo texti og tölur standist á við haus spjaldsins en hover-flöturinn hafi loft (yfirferð verkstjóra 25.12) */
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-r { box-sizing: border-box; width: calc(100% + 12px); margin-inline: -6px; }
 html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-r:hover { background: var(--ro-fill); }
 html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-kl { font: 500 13px/1.25 var(--ro-font); color: var(--ro-ink); font-variant-numeric: tabular-nums; display: flex; flex-direction: column; }
 html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-kl small { font: 400 12px/1.25 var(--ro-font); color: var(--ro-ink3); }
