@@ -27,7 +27,7 @@
     return `<div class="pkr${allt ? " ok" : ""}"><a class="pkm" href="#" data-open="tb:${E(P.id)}">${x.kl ? `<span class="pkt">${E(x.kl)}</span>` : ""}
       <span class="pkn"><b>${E((P.nr || "") + (ht ? " " + ht : ""))}</b><small>${E(s.done + " af " + s.tot + " komið" + (P.afhending === "sent" ? " · keyrt" + (P.afhStadur ? " á " + P.afhStadur : "") : P.afhending === "sott" ? " · sótt" : ""))}${vant ? " · " + E(vant) : ""}</small>
       <span class="pkbar" aria-hidden="true"><i style="width:${s.tot ? Math.round(s.done / s.tot * 100) : 0}%"></i></span></span></a>
-      ${pill}${allt ? "" : `<button type="button" class="btn sm" data-act="pakka:${E(P.id)}">Pakka</button>`}</div>`;
+      ${pill}${allt ? "" : `<button type="button" class="btn sm" data-act="pakka:${E(P.id)}">Opna pakklista</button>`}</div>`;
   }
   function spjald() {
     const L = listi(); if (!L.length) return "";
