@@ -86,14 +86,18 @@
       const helgi = i > 4, framtid = di > tIso;
       const sug = (helgi && !helg ? [] : cal.get(di) || []).filter(it => it.t === "fund")
         .filter(it => !es.some(e => skrad(e, it)));
-      if (di <= tIso) nSug += sug.length;   // fundir úr dagatali sem bíða skráningar (ekki framtíðin) – lína borðans í N3
+      // Yfirferð Tíma 14.12, atriði 4: aðeins fundir sem eru hafnir bjóða „Skrá“ og teljast í „bíða skráningar“.
+      // Fundur sem er ekki hafinn (síðar í dag eða á komandi degi) sést daufur sem „á dagskrá“, án hnapps.
+      const nu = new Date(), hafinn = it => di < tIso || (di === tIso && (!it.o?.date || !(new Date(it.o.date) > nu)));
+      if (di <= tIso) nSug += sug.filter(hafinn).length;
       if (di === tIso) idagH = tot;
       if (helgi && !es.length && !sug.length) return "";
       if (framtid && !es.length && !sug.length) return "";
       // Skjáyfirferð 5.12 A9: færslur og „Úr dagatali“-tillögur í einni tímaröð (tillagan kl. 09:00 raðaðist áður neðst, á eftir 15:30)
       const rows = es.map(e => { const p = tr(() => findProj(e.verkefniId), null), tmp = tr(() => isTmp(e.id), true);
         return `<!--${rk(e.fra)}--><div class="ro-row" ${tmp ? "" : tapAttr("time", e.id)}><span class="ro-kl${e.live ? " ro-live" : ""}">${E(e.fra || "")}</span><span><b>${E(tr(() => cleanLys(e.lysing), e.lysing) || p?.stutt || p?.nafn || "Tími")}</b><small>${E(p ? p.nr + " " + (p.stutt || "") : "Án verkefnis")}${e.til && e.fra ? " · til " + E(e.til) : ""}${e.live ? " · klukka í gangi" : ""}</small></span><span class="ro-end">${H(e.timar)} klst.</span></div>`; });
-      sug.forEach(it => { const pid = it.o?.projectId || "", h = it.o?.end && it.o?.date ? Math.max(.5, Math.round((new Date(it.o.end) - new Date(it.o.date)) / 18e5) / 2) : 1;
+      sug.forEach(it => { if (!hafinn(it)) { rows.push(`<!--${rk(it.o?.date ? HM(it.o.date) : "")}--><div class="ro-row ro-sug ro-sug-fram"><span class="ro-kl">${it.o?.date ? E(HM(it.o.date)) : ""}</span><span><b>${E(it.title || "Fundur")}</b><small>Úr dagatali · á dagskrá</small></span><span></span></div>`); return; }
+        const pid = it.o?.projectId || "", h = it.o?.end && it.o?.date ? Math.max(.5, Math.round((new Date(it.o.end) - new Date(it.o.date)) / 18e5) / 2) : 1;
         rows.push(`<!--${rk(it.o?.date ? HM(it.o.date) : "")}--><div class="ro-row ro-sug"><span class="ro-kl">${it.o?.date ? E(HM(it.o.date)) : ""}</span><span><b>${E(it.title || "Fundur")}</b><small>Úr dagatali · ekki skráð</small></span><span class="ro-end ro-akt"><button type="button" class="ro-btn" data-ro-t="skra" data-d="${E(di)}" data-p="${E(pid)}" data-desc="${E(it.title || "")}"${it.o?.date && it.o?.end ? ` data-fra="${E(HM(it.o.date))}" data-til="${E(HM(it.o.end))}"` : ""} aria-label="Skrá ${H(h)} klst. – ${E(it.title || "Fundur")}">Skrá ${H(h)} klst.</button></span></div>`); });
       // Aðeins dagurinn í dag fær línuna „Skrá tíma“ í hópnum; aðrir dagar fá lítinn „+“ í fyrirsögn,
       // og liðinn dagur án færslna er ein létt lína (ekki tómur hópur)
