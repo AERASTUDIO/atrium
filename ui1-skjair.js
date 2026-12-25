@@ -55,6 +55,7 @@
       const isT = iso === isoD(today), wk = i > 4;
       const cards = es.map(e => { const p = findProj(e.verkefniId); return `<a class="uent" ${tapAttr("time", e.id)}><span class="uer"><small>${E(p?.nr || "Án verkefnis")}</small><b>${H(e.timar)}${e.live ? " ⏱" : ""}</b></span><span class="uen">${E(e.lysing || p?.stutt || p?.nafn || "")}</span></a>`; }).join("");
       const sug = (i > 4 && !helgV ? [] : cal.get(iso) || []).filter(it => it.t === "fund").filter(it => !es.some(e => String(e.lysing || "").toLowerCase().includes(String(it.title || "").toLowerCase().slice(0, 8))))
+        .filter(it => iso < isoD(today) || (iso === isoD(today) && !(it.o?.date && new Date(it.o.date) > new Date())))   // aðeins fundir sem eru hafnir (Yfirferð Tíma 14.12, atr. 4)
         .map(it => { const pid = it.o?.projectId || ""; const h = it.o?.end && it.o?.date ? Math.max(0.5, Math.round((new Date(it.o.end) - new Date(it.o.date)) / 18e5) / 2) : 1;
           return `<div class="usug"><small>Úr dagatali</small><span>${E(it.title || "Fundur")}</span><button type="button" onclick="kind='tima';PREFILL={date:'${iso}'${pid ? `,pid:'${E(pid)}'` : ""}};openSheet()" aria-label="Skrá ${H(h)} klst. – ${E(it.title || "Fundur")}">+ <span class="usk">Skrá </span>${H(h)} klst.</button></div>`; }).join("");
       return `<div class="uday${wk ? " wk" : ""}"><div class="udh${isT ? " on" : ""}"><span>${DN[i]} <small>${x.getDate()}. ${MNs[x.getMonth()]}</small></span><span class="${tot ? "b" : "m"}">${tot ? H(tot) + " klst." : "–"}</span></div>${cards}${sug}<button type="button" class="uadd" onclick="kind='tima';PREFILL={date:'${iso}'};openSheet()" aria-label="Skrá tíma ${DN[i]}">+</button></div>`;
@@ -1827,10 +1828,18 @@
         await saveSnapshot(s => { const e = (s.timar?.faerslur || []).find(x => String(x.id) === id); if (!e) return; if (fast) { if (on === "1") e.rukka = true; else { delete e.rukka; if (!e.verkefniId) delete e.vskId; } } else { if (on === "1") delete e.ekkiRk; else e.ekkiRk = true; } }); render(); return; }
       if (k === "u1tcp") { const e = faerslur().find(x => String(x.id) === v); if (!e) return; kind = "tima"; PREFILL = { date: isoD(today), pid: e.verkefniId || "", lysing: e.lysing || "", timar: e.timar }; openSheet(); return; }
       if (k === "u1cpw") { const a = d(v), p0 = new Date(a); p0.setDate(p0.getDate() - 7); const me = ME();
-        const prev = faerslur().filter(e => (e.starfsmadur || me) === me && d(e.date) >= p0 && d(e.date) < a); if (!prev.length) return toast?.("Engir tímar í síðustu viku");
-        if (!await atrJa(`Afrita ${prev.length} færslur (${H(prev.reduce((x, e) => x + (+e.timar || 0), 0))} klst.) úr síðustu viku yfir á þessa viku?`)) return;
-        await saveSnapshot(s0 => { s0.timar = s0.timar || {}; s0.timar.faerslur = s0.timar.faerslur || []; prev.forEach(e => { const x = d(e.date); x.setDate(x.getDate() + 7); const di = isoD(x); s0.timar.faerslur.push({ ...e, id: newId(), date: di, timabil: timabilOf(di), reikningur: null, live: undefined }); }); });
-        toast?.(prev.length + " færslur afritaðar"); render(); return; }
+        /* Yfirferð Tíma 14.12, atriði 6: afritar aðeins á liðna daga og daginn í dag sem hafa engar færslur,
+           svo endurtekinn smellur tvítekur ekki og ekkert er skráð á ókomna daga. Staðfestingin nefnir dagana. */
+        const mine = faerslur().filter(e => (e.starfsmadur || me) === me), plus7 = di0 => { const x = d(di0); x.setDate(x.getDate() + 7); return isoD(x); }, tIso = isoD(today);
+        const prev = mine.filter(e => d(e.date) >= p0 && d(e.date) < a); if (!prev.length) return toast?.("Engir tímar í síðustu viku");
+        const hafa = new Set(mine.map(e => e.date)), nyjar = prev.filter(e => { const di = plus7(e.date); return di <= tIso && !hafa.has(di); });
+        if (!nyjar.length) return toast?.("Ekkert að afrita: dagarnir hafa þegar færslur eða eru ekki komnir");
+        const DLc = ["sunnudag", "mánudag", "þriðjudag", "miðvikudag", "fimmtudag", "föstudag", "laugardag"], MNc = ["jan.", "feb.", "mars", "apr.", "maí", "júní", "júlí", "ág.", "sept.", "okt.", "nóv.", "des."];
+        const dl = [...new Set(nyjar.map(e => plus7(e.date)))].sort().map(di => { const x = d(di); return DLc[x.getDay()] + " " + x.getDate() + ". " + MNc[x.getMonth()]; }), dagar = dl.length > 1 ? dl.slice(0, -1).join(", ") + " og " + dl[dl.length - 1] : dl[0];
+        const slepp = prev.length - nyjar.length;
+        if (!await atrJa(`Afrita ${nyjar.length} ${nyjar.length === 1 ? "færslu" : "færslur"} (${H(nyjar.reduce((x, e) => x + (+e.timar || 0), 0))} klst.) úr síðustu viku á ${dagar}?${slepp ? ` ${slepp} ${slepp === 1 ? "færsla er ekki afrituð" : "færslur eru ekki afritaðar"}, þar sem dagurinn hefur þegar færslur eða er ekki kominn.` : ""}`)) return;
+        await saveSnapshot(s0 => { s0.timar = s0.timar || {}; s0.timar.faerslur = s0.timar.faerslur || []; nyjar.forEach(e => { const di = plus7(e.date); s0.timar.faerslur.push({ ...e, id: newId(), date: di, timabil: timabilOf(di), reikningur: null, live: undefined }); }); });
+        toast?.(nyjar.length + (nyjar.length === 1 ? " færsla afrituð" : " færslur afritaðar")); render(); return; }
       if (k === "u1xl") { const rows = [[{ v: "Hvert fer tíminn · " + (st.hvLab || ""), s: 1 }], [], ["Flokkur", "Klst.", "%"], ...(st.hvRows || []).map(([n, h, pc]) => [n, +h, pc])];
         const b = makeXlsx({ sheet: "Hvert fer tíminn", cols: [36, 10, 8], rows }); saveDoc({ data: b, name: "Hvert fer tíminn " + (st.hvLab || "") + ".xlsx", type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", kind: "Skýrslur" }); return; }
       if (k === "u1rksv") { window.rkSaveDoc?.(v); return; }
