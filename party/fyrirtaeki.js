@@ -31,6 +31,8 @@ window.ORG = {
   personuvernd: { netfang: "aera@aerastudio.is", svaedi: "Belgíu (Google europe-west1, innan EES)" },   // persónuvernd (2.44.1): hýsingarsvæði Firestore; netfang: valfrjálst, annars admin
   pakkaval: true,
   leid: "pro", aukapakkar: ["yfirsyn"],   // verðleið (2.97.0): Pro + Yfirsýn (rekstrarlínur)
+  ro: "alltaf",                      // 28.12.2026 (Dagur): nýja útlitið (Ró) alltaf á, eins og í dev og AERA; ?ro=0 slekkur í þeirri heimsókn. Eldri útgáfur (2.167.1) hunsa þetta
+  n3: "alltaf",                      // 28.12.2026 (Dagur): nýja útlitið (N3) alltaf á, eins og í dev og AERA; ?utlit=0 slekkur í þeirri heimsókn
   // Útlit I (2.35.0, fyrst eftir Dev): dökk vinstri stika, listi og spjald hlið við hlið á tölvu. Síminn er óbreyttur.
   utlit: "I",
   einingar: { leiga: true, sala: true, deildir: true, pantanir: true, rlinur: true },
