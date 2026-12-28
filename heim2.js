@@ -60,7 +60,7 @@
 
   function spjold() {
     const T = [], tile = (src, t, v, s, act) => T.push(`<a class="card h2tile" data-act="${act}" role="button" tabindex="0"><span class="h2hd"><span class="h2tt">${esc(t)}</span>${tag(src)}</span><b class="h2v">${v}</b><small>${s}</small></a>`);
-    if (ON("timar")) { const goal = +CFG().vikumark || 40, k = klukka(), wk = weekSum(0, STARFS().length > 1 ? ME() : null, true) + (k ? liveWeekH(k.start) : 0);
+    if (ON("timar")) { const goal = (window.vikumarkOf ? vikumarkOf(ME()) : +CFG().vikumark) || 40, k = klukka(), wk = weekSum(0, STARFS().length > 1 ? ME() : null, true) + (k ? liveWeekH(k.start) : 0);
       tile(G("timar"), "Vikan þín", `${num(Math.round(wk * 10) / 10)} / ${num(goal)} klst.`, `${Math.round(Math.min(1, wk / goal) * 100)} % af markmiði`, "tab:timar"); }
     if (tilbodOn()) { const op = tbAll().filter(T => ["Drög", "Sent"].includes(T.stada));
       tile(G("tilbod"), "Tilboð í ferli", String(op.length), op.length ? kr(op.reduce((a, T) => a + net(T), 0)) + " samtals" : "engin opin tilboð", `tab:${window.ORG?.pakkaval || ON("leiga") ? "ltilbod" : "stilbod"}`); }
