@@ -1249,6 +1249,198 @@ html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g)
   html.ro.n3 .ny-vkd .ny-vk-c > b { font-size: 14px; }
 }
 
+/* ============ Tímar › Vikan mín (ro-timar-ny.js) – Yfirferð Tíma 14.12.2026, atriði 1, 2, 3 og 5 (Dagur: Já 15.12) ============
+   Tillaga: https://claude.ai/artifact/9VrLxmoyXcsq9koYd2ZgDz. Byggir á Í dag (.ny-idag, ny-d2, ny-lyk). Ný klasanöfn: ny-tm og ny-tm-* (athuguð við eldri kóða). */
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-hd { padding-right: 0; margin-bottom: 26px; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-hd .ny-seg { margin-right: 4px; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-nav { display: inline-flex; gap: 6px; margin-right: 4px; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-nav .ro-btn { height: 36px; border-radius: 999px; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-ic { width: 36px; padding: 0; justify-content: center; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-v { gap: 22px; }
+/* Í dag: stóra spjaldið */
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-idag { padding: 22px 24px 10px; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-dh { display: flex; align-items: center; gap: 14px; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-idag .ny-tm-dh { padding-bottom: 16px; border-bottom: 1px solid var(--ro-line); margin-bottom: 4px; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-dn { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: var(--ny-idag-l); color: #fff; font: 500 20px/1 var(--ro-font); font-variant-numeric: tabular-nums; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-idag .ny-tm-dh > div > b { display: block; font: 500 22px/1.15 var(--ro-font); letter-spacing: -.02em; color: var(--ro-ink); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-dh small { font: 400 13px/1.3 var(--ro-font); color: var(--ro-ink2); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-dt { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; min-width: 150px; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-dt b { font: 500 30px/1 var(--ro-font); letter-spacing: -.02em; color: var(--ro-ink); font-variant-numeric: tabular-nums; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-dt b small { margin-left: 6px; font-size: 13px; letter-spacing: 0; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-pb { display: block; width: 100%; height: 6px; border-radius: 999px; background: var(--ro-fill); overflow: hidden; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-pb i { display: block; height: 100%; border-radius: 999px; background: var(--ro-ink); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-idag .ny-tm-pb i { background: var(--ny-idag-l); }
+/* línur */
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-r { display: grid; grid-template-columns: 58px minmax(0, 1fr) auto; align-items: center; gap: 14px; width: 100%; padding: 12px 6px; border: 0; border-top: 1px solid var(--ro-line); background: none; text-align: left; border-radius: 8px; cursor: pointer; font: inherit; color: inherit; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-dh + .ny-tm-r, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-dl > .ny-tm-r:first-child { border-top: 0; }
+/* Línurnar eru hnappar: border-box og −6 px til hvorrar hliðar, svo texti og tölur standist á við haus spjaldsins en hover-flöturinn hafi loft (yfirferð verkstjóra 25.12) */
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-r { box-sizing: border-box; width: calc(100% + 12px); margin-inline: -6px; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-r:hover { background: var(--ro-fill); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-kl { font: 500 13px/1.25 var(--ro-font); color: var(--ro-ink); font-variant-numeric: tabular-nums; display: flex; flex-direction: column; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-kl small { font: 400 12px/1.25 var(--ro-font); color: var(--ro-ink3); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-t { min-width: 0; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-t b { display: block; font: 500 14px/1.3 var(--ro-font); color: var(--ro-ink); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-t small { display: flex; align-items: center; gap: 7px; margin-top: 2px; font: 400 12px/1.4 var(--ro-font); color: var(--ro-ink2); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-h { font: 500 15px/1 var(--ro-font); color: var(--ro-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-h small { margin-left: 4px; font: 400 12px/1 var(--ro-font); color: var(--ro-ink2); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-sug .ny-tm-kl, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-sug .ny-tm-t b { color: var(--ny-warn); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-sug .ro-btn { height: 32px; border-radius: 999px; font-size: 13px; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-fram { cursor: default; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-fram :is(.ny-tm-kl, .ny-tm-t b, .ny-tm-t small) { color: var(--ro-ink3); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-fram:hover { background: none; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-add .ny-tm-kl { color: var(--ro-ink2); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-add .ny-tm-t b { font-weight: 500; color: var(--ro-ink2); }
+/* liðnir dagar: léttari – fyrirsögn á bakgrunninum, línur í gleri */
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-eldri .ny-tm-dh { gap: 8px; padding: 0 6px 8px; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-eldri .ny-tm-dh > b { font: 500 14px/1.3 var(--ro-font); color: var(--ro-ink); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-ds { font: 500 13px/1 var(--ro-font); color: var(--ro-ink); font-variant-numeric: tabular-nums; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-undir, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm em.ny-tm-undir { font: 400 12px/1 var(--ro-font); font-style: normal; color: var(--ny-warn) !important; margin-right: 6px; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-plus { height: 28px; padding: 0 10px; gap: 4px; font-size: 12px; color: var(--ro-ink2); border-radius: 999px; opacity: 0; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-eldri:hover .ny-tm-plus, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-d0:hover .ny-tm-plus, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-plus:focus-visible { opacity: 1; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-dl { padding: 4px 16px; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-dl .ny-tm-r { padding: 10px 6px; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-d0 { display: flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 14px; box-shadow: inset 0 0 0 1px rgba(127,127,140,.2); font: 400 13px/1.3 var(--ro-font); color: var(--ro-ink2); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-d0 b { font-weight: 500; color: var(--ro-ink); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-d0 em { font-style: normal; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-d0.ny-tm-vantar em { color: var(--ny-warn); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-fr { display: flex; flex-direction: column; gap: 3px; padding: 14px 20px; border-radius: 14px; box-shadow: inset 0 0 0 1px rgba(127,127,140,.2); font: 400 13px/1.4 var(--ro-font); color: var(--ro-ink2); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-fr b { font-weight: 500; color: var(--ro-ink); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-fr small { font-size: 12px; color: var(--ro-ink3); margin-top: 4px; }
+/* hægri dálkur */
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-bl span { display: flex; flex-direction: column; gap: 2px; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-bl em { font: 500 12px/1 var(--ro-font); font-style: normal; font-variant-numeric: tabular-nums; opacity: .9; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-lykf { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(127,127,140,.28); font: 400 12px/1.3 var(--ro-font); color: var(--ro-ink2); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-man .ny-wh span { font: 400 12px/1 var(--ro-font); color: var(--ro-ink2); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-man .ny-tm-pb { margin-top: 14px; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-vr { padding: 9px 0; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-vr > span:first-child { display: flex; align-items: center; gap: 8px; font: 400 13px/1.3 var(--ro-font); color: var(--ro-ink); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-vr b { flex: 1; min-width: 0; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-vr em { font-style: normal; font-variant-numeric: tabular-nums; color: var(--ro-ink2); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-vb { display: block; height: 4px; margin-top: 7px; border-radius: 999px; background: var(--ro-fill); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-vb i { display: block; height: 100%; border-radius: 999px; background: var(--ro-ink); opacity: .75; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-vrest { padding-top: 8px; font: 400 12px/1.3 var(--ro-font); color: var(--ro-ink2); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-fot { display: flex; justify-content: center; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-afr { font-size: 13px; color: var(--ro-ink2); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm { max-width: none; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-eldri .ny-tm-plus { order: 5; }
+/* Núna: sömu línur og ro-timar.js › nuna(), í spjaldi */
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-nuna { padding-bottom: 12px; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-nuna .ro-row { display: flex; align-items: center; gap: 12px; min-height: 0; padding: 10px 0; margin: 0; border: 0; border-top: 1px solid var(--ro-line); border-radius: 0; background: none; box-shadow: none; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-nuna .ny-wh + .ro-row { border-top: 0; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-nuna .ro-row > span:nth-child(2) { flex: 1; min-width: 0; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-nuna .ro-row b { display: block; font: 500 14px/1.3 var(--ro-font); color: var(--ro-ink); white-space: normal; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-nuna .ro-row small { display: block; font: 400 12px/1.3 var(--ro-font); color: var(--ro-ink2); white-space: normal; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-nuna .ro-st { width: 10px; height: 10px; border-width: 1.5px; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-nuna .ro-st.ro-done, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-nuna .ro-st.ro-half { border-color: #2C7A57; background: #2C7A57; box-shadow: 0 0 0 4px rgba(44, 122, 87, .18); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-nuna .ro-end { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-nuna .ro-btn { height: 34px; border-radius: 999px; font-size: 13px; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-nuna .ro-kt { font: 500 15px/1 var(--ro-font); font-variant-numeric: tabular-nums; color: var(--ro-ink); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-live { color: #2C7A57; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-vr[role="button"] { cursor: pointer; border-radius: 8px; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-vr[role="button"]:hover b { text-decoration: underline; text-underline-offset: 3px; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-r:focus-visible, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-vr:focus-visible { outline: none; box-shadow: var(--ny-hringur); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-plus:focus-visible { opacity: 1; }
+/* Undir 1280 px: mælaborðið (Vikan þín, Núna, mánuðurinn) hlið við hlið fyrir ofan dagana; Vikan eftir verkefnum neðst */
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-v { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-bun { align-items: stretch; }
+@media (max-width: 1023px) {
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-hd { flex-wrap: wrap; row-gap: 12px; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-bun { grid-template-columns: minmax(0, 1fr); }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-hd > div:first-child p { display: block; }   /* vikan og dagsetningar sjást líka í síma */
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-hd .ny-tm-seg { display: inline-flex; flex: 1 1 100%; order: 2; }   /* Í dag felur síur í síma – flipar Tíma sjást */
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-hd .ny-tm-seg button { flex: 1; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-nav { order: 3; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-hd > div:first-child { flex: 1 1 100%; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-hd > .ny-sp { display: none; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-ny, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-hd .ny-hug { display: none; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-idag { padding: 16px 16px 6px; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-dt { min-width: 96px; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-dt b { font-size: 24px; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-r { grid-template-columns: 46px minmax(0, 1fr) auto; gap: 10px; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-dl { padding: 2px 12px; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-plus { opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) { html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-nav .ro-btn:active, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-sug .ro-btn:active { transform: scale(.97); } }
+
+/* ============ Tímar › Viðvera (ro-vidvera-ny.js) og Skýrslur (ro-skyrslur-ny.js) – Yfirferð Tíma 14.12.2026, atriði 7 og 8 (Dagur: Já 15.12) ============
+   Sami haus og Vikan mín (ny-tm-*). Ný klasanöfn: ny-vv, ny-vv-*, ny-tms, ny-tms-* (athuguð við eldri kóða). */
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-vv .ny-vv-ny { height: 36px; border-radius: 999px; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-vv .ny-tm-hd > .ro-btn { height: 36px; border-radius: 999px; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-vv .ny-wh > span:not(.ny-sp):not(.ny-chip) { font: 400 12px/1 var(--ro-font); color: var(--ro-ink2); }
+/* Starfsfólk á tímabilinu */
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-vv .ny-vv-p { display: flex; align-items: center; gap: 14px; padding: 12px 6px; border-top: 1px solid var(--ro-line); border-radius: 8px; cursor: pointer; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-vv .ny-wh + .ny-vv-p { border-top: 0; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-vv .ny-vv-p:hover { background: var(--ro-fill); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-vv .ny-vv-p:focus-visible, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-vv .ny-vv-il > div:focus-visible { outline: none; box-shadow: var(--ny-hringur); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-vv .ny-vv-av { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--ro-fill); font: 500 11px/1 var(--ro-font); color: var(--ro-ink2); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-vv .ny-vv-pn { flex: 1; min-width: 0; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-vv .ny-vv-pn b { display: block; font: 500 14px/1.3 var(--ro-font); color: var(--ro-ink); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-vv .ny-vv-pn small { font: 400 12px/1.3 var(--ro-font); color: var(--ro-ink2); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-vv .ny-vv-pb { width: 180px; flex: none; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-vv .ny-vv-ph { min-width: 130px; text-align: right; font: 500 14px/1.2 var(--ro-font); font-variant-numeric: tabular-nums; color: var(--ro-ink); white-space: nowrap; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-vv .ny-vv-tom { padding: 12px 0 4px; font: 400 13px/1.4 var(--ro-font); color: var(--ro-ink2); }
+/* Inni núna */
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-vv .ny-vv-il { margin-top: 16px; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-vv .ny-vv-il > div { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid rgba(127, 127, 140, .28); cursor: pointer; border-radius: 6px; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-vv .ny-vv-il i { width: 8px; height: 8px; border-radius: 50%; background: #2C7A57; box-shadow: 0 0 0 3px rgba(44, 122, 87, .2); flex: none; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-vv .ny-lyk .ny-vv-il i { background: #4CC38A; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-vv .ny-vv-il span { flex: 1; min-width: 0; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-vv .ny-vv-il b { display: block; font: 500 13px/1.3 var(--ro-font); color: var(--ro-ink); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-vv .ny-vv-il small { font: 400 12px/1.3 var(--ro-font); color: var(--ro-ink2); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-vv .ny-vv-il em { font: 500 14px/1 var(--ro-font); font-style: normal; font-variant-numeric: tabular-nums; color: var(--ro-ink); }
+/* Laun */
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-vv .ny-vv-ll { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0 12px; font: 400 13px/1.3 var(--ro-font); color: var(--ro-ink2); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-vv .ny-vv-sel, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tms .ny-tms-rp { height: 36px; padding: 0 30px 0 14px; border: 0; border-radius: 999px; background: var(--ro-fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23808590' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center; -webkit-appearance: none; appearance: none; font: 500 13px/1 var(--ro-font); color: var(--ro-ink); cursor: pointer; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-vv .ny-vv-lb { display: grid; gap: 8px; margin-bottom: 8px; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-vv .ny-vv-lb .ro-btn { height: 36px; border-radius: 999px; justify-content: center; font-size: 13px; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-vv .ny-vv-hj { display: block; width: 100%; font-size: 13px; color: var(--ro-ink2); }
+/* Einn starfsmaður */
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-vv .ny-vv-tilr { margin: -10px 0 0; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-vv .ny-vv-til { font-size: 13px; color: var(--ro-ink2); padding-left: 0; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-vv .ny-vv-min .vvday { padding: 10px 0; border-top: 1px solid var(--ro-line); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-vv .ny-vv-min .ny-wh + .vvday { border-top: 0; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-vv .ny-vv-min .vvdh { display: flex; justify-content: space-between; font: 500 14px/1.3 var(--ro-font); color: var(--ro-ink); margin-bottom: 4px; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-vv .ny-vv-min .vvdh span { font-weight: 500; font-variant-numeric: tabular-nums; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-vv .ny-vv-min .vvrow { display: flex; align-items: center; gap: 12px; padding: 4px 0; font: 400 13px/1.35 var(--ro-font); color: var(--ro-ink2); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-vv .ny-vv-min .vvtm { min-width: 100px; font-variant-numeric: tabular-nums; color: var(--ro-ink); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-vv .ny-vv-min .vvnote { flex: 1; min-width: 0; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-vv .ny-vv-min .vvb { height: 30px !important; padding: 0 12px !important; border-radius: 999px !important; font-size: 12px !important; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-vv .ny-vv-min .uempty { padding: 8px 0; font: 400 13px/1.4 var(--ro-font); color: var(--ro-ink2); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-vv .ny-vv-hr > * { margin: 0 !important; background: none !important; box-shadow: none !important; border: 0 !important; }
+/* Skýrslur: ein flipalína – textaflipar undir hausnum */
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tms .ny-tms-und { display: flex; align-items: center; gap: 22px; margin: -6px 0 0; border-bottom: 1px solid var(--ro-line); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tms .ny-tms-und button { border: 0; background: none; padding: 0 0 12px; margin-bottom: -1px; font: 500 14px/1 var(--ro-font); color: var(--ro-ink2); border-bottom: 2px solid transparent; cursor: pointer; border-radius: 0; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tms .ny-tms-und button[aria-pressed="true"] { color: var(--ro-ink); border-bottom-color: var(--ro-ink); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tms .ny-tms-und button:focus-visible { outline: none; box-shadow: var(--ny-hringur); border-radius: 6px; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tms .ny-tms-tl { padding-bottom: 12px; font: 400 12px/1 var(--ro-font); color: var(--ro-ink2); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tms .ny-tms-e { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+/* eldri skýrslurnar í gleri: spjöld, skýrsluval, hnappar og súlur */
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tms .ny-tms-e .card { margin: 0 !important; padding: 20px 22px !important; background: rgba(255, 255, 255, .5) !important; border: 0 !important; border-radius: 22px !important; box-shadow: inset 0 1px 0 #FFFFFF, 0 0 0 1px rgba(255, 255, 255, .8), 0 24px 40px -30px rgba(40, 30, 90, .45) !important; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h)[data-theme="dark"] .ny-tms .ny-tms-e .card { background: rgba(255, 255, 255, .06) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 0 0 1px rgba(255, 255, 255, .07) !important; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tms .ny-tms-e .utiles { margin: 0 !important; gap: 10px !important; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tms .ny-tms-e .utile { border: 0 !important; border-radius: 14px !important; background: transparent !important; box-shadow: inset 0 0 0 1px rgba(127, 127, 140, .2) !important; color: var(--ro-ink) !important; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tms .ny-tms-e .utile b { font: 500 14px/1.3 var(--ro-font) !important; color: var(--ro-ink) !important; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tms .ny-tms-e .utile small { font: 400 12px/1.35 var(--ro-font) !important; color: var(--ro-ink2) !important; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tms .ny-tms-e .utile.on { background: rgba(255, 255, 255, .8) !important; box-shadow: inset 0 1px 0 #FFFFFF, 0 0 0 1px rgba(255, 255, 255, .9), 0 14px 24px -18px rgba(40, 30, 90, .5) !important; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h)[data-theme="dark"] .ny-tms .ny-tms-e .utile.on { background: rgba(255, 255, 255, .12) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 0 0 1px rgba(255, 255, 255, .08) !important; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tms .ny-tms-e .u2 { margin: 0 !important; gap: 22px !important; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tms .ny-tms-e .uct h3 { font: 500 14px/1.3 var(--ro-font) !important; color: var(--ro-ink) !important; margin: 0; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tms .ny-tms-e .btn { border-radius: 999px !important; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tms .ny-tms-e .btn.primary, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tms .ny-tms-e .uchip.on { background: var(--ny-graf) !important; color: var(--ny-graf-t, #FFFFFF) !important; border-color: transparent !important; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tms .ny-tms-e .ubar i { background: var(--ro-ink) !important; opacity: .75; }
+@media (max-width: 1023px) {
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-vv .ny-vv-pb { display: none; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-vv .ny-vv-ph { min-width: 0; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-vv .ny-vv-ny { display: none; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tms .ny-tms-rp { order: 3; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tms .ny-tms-tl { display: none; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tms .ny-tms-e .card { padding: 16px !important; }
+}
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tm .ny-tm-seg button { white-space: nowrap; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-vv label.ny-vv-ll { display: flex !important; flex-direction: row !important; align-items: center; text-align: left; margin: 0 !important; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-vv select.ny-vv-sel, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tms select.ny-tms-rp { flex: none !important; width: auto !important; min-width: 0 !important; margin: 0 !important; box-shadow: none !important; border: 0 !important; height: 36px !important; padding: 0 30px 0 14px !important; border-radius: 999px !important; background-color: var(--ro-fill) !important; color: var(--ro-ink) !important; font: 500 13px/1 var(--ro-font) !important; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-tms .ny-tms-e .utiles { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)) !important; }
+@media (max-width: 1023px) { html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h) .ny-vv .ny-tm-hd > .ro-btn { order: 4; } }
 /* ---------- Í dag: tiltekt eftir yfirferð 23.12.2026 (síðan „Einfalda og hreinsa Í dag“, svör Dags 23.12 kl. 12:07) ----------
    1 eitt bil og leturstiginn kláraður · 2 næsta atriði í Dagskrá ber niðurtalninguna (tölva) · 5 Pakka sem lína · 7 tölur og staða
    eru texti, flokkur erindis ferhyrnt merki · 8 Sérsníða neðst · 9 gulbrúnn aðeins fyrir stöðu, punktar í Bíður mín í einum lit.
@@ -1306,3 +1498,139 @@ html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g)
 html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ubme button:hover { color: var(--ro-ink); }
 html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ubme button:focus-visible { outline: 2px solid var(--ro-ink); outline-offset: 2px; border-radius: 4px; }
 @media (max-width: 1023px) { html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ubme { font-size: 14px; line-height: 2.2; padding: 0 4px; } html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) }
+
+/* ============ Pantanir (ro-pantanir-ny.js) – Yfirferð Pantana 15.12.2026, atriði 1–7 (Dagur: Já 28.12) ============
+   Tillaga: https://claude.ai/artifact/D5RyGo3WcaSXRpcLzasiwj. Byggir á Í dag (.ny-idag, ny-w, ny-lyk, ny-seg). Ný klasanöfn: ny-pan og ny-pan-*. */
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan { max-width: none; gap: 0 !important; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan-y { display: grid; grid-template-columns: 216px minmax(0, 1fr); gap: 28px; align-items: start; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-hd { flex-wrap: nowrap; padding-right: 0; margin-bottom: 24px; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-hd .ro-btn { height: 36px; border-radius: 999px; white-space: nowrap; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-seg { flex: none; margin-right: 4px; }
+/* Síuspjald */
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan-p { display: flex; flex-direction: column; gap: 2px; padding: 14px 10px 16px; border-radius: 22px; background: rgba(255, 255, 255, .28); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .5); position: sticky; top: 20px; font-family: var(--ro-font); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j)[data-theme="dark"] .ny-pan-p { background: rgba(255, 255, 255, .025); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan-ph { padding: 14px 12px 6px; font: 400 12px/1 var(--ro-font); color: var(--ro-ink2); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan-ph:first-child { padding-top: 4px; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan-f { display: flex; align-items: center; gap: 10px; height: 38px; padding: 0 12px; border: 0; border-radius: 12px; background: none; font: 500 14px/1 var(--ro-font); color: var(--ro-ink2); cursor: pointer; text-align: left; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan-f > span { flex: 1; min-width: 0; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan-f em { font: 400 12px/1 var(--ro-font); font-variant-numeric: tabular-nums; color: var(--ro-ink2); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan-f i { width: 8px; height: 8px; border-radius: 50%; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan-f:hover { color: var(--ro-ink); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan-f[aria-pressed="true"] { background: var(--ro-card, #fff); color: var(--ro-ink); box-shadow: 0 6px 14px -10px rgba(40, 30, 90, .5), inset 0 1px 0 #fff; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j)[data-theme="dark"] .ny-pan-f[aria-pressed="true"] { background: rgba(255, 255, 255, .1); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) :is(.ny-pan-f, .ny-pan-sk, .ny-pan-7d, .ny-pan-oll):focus-visible { outline: none; box-shadow: var(--ny-hringur); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan-av { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--ro-fill); font: 500 10px/1 var(--ro-font); color: var(--ro-ink2); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan-f .ny-pan-av { width: 22px; height: 22px; margin-left: -4px; font-size: 9px; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan-p .ro-pnsvid select { width: calc(100% - 16px); margin: 0 8px; height: 34px; border-radius: 12px; }
+/* Síur í röð (undir 1280 px, sími, opin pöntun) */
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-rod { flex-wrap: wrap; gap: 8px 12px; margin: 0 0 18px; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-rod .ro-chip { border-radius: 999px; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-rod .ro-chip[aria-pressed="true"] { background: var(--ny-graf); color: var(--ny-graf-t, #fff); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-val { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) body.kerfi #view .ny-pan .ny-pan-val select, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) body.kerfi #view .ny-pan-p select { height: 36px !important; min-height: 36px !important; max-width: 100%; padding: 0 30px 0 14px !important; border: 0 !important; border-radius: 999px !important; box-shadow: none !important; background-color: var(--ro-fill) !important; color: var(--ro-ink) !important; font: 500 13px/1 var(--ro-font) !important; }
+/* Þarf aðgerð og Næstu 7 dagar */
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-top { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 18px; margin-bottom: 22px; align-items: stretch; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-al { margin-top: 12px; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-al > div { display: flex; align-items: center; gap: 10px; box-sizing: border-box; min-height: 54px; padding: 8px 0; border-top: 1px solid rgba(127, 127, 140, .28); cursor: pointer; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-al > div > span { flex: 1; min-width: 0; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-al b { display: block; font: 500 14px/1.3 var(--ro-font); color: var(--ro-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-al small { display: block; font: 400 12px/1.35 var(--ro-font); color: var(--ro-ink2); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-sk { flex: none; height: 30px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--ny-graf); color: var(--ny-graf-t, #fff); font: 500 12px/1 var(--ro-font); cursor: pointer; white-space: nowrap; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-lyk .ny-pan-sk { background: color-mix(in srgb, var(--ro-ink) 14%, transparent); color: var(--ro-ink); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-lyk .ny-pan-sk:hover { background: color-mix(in srgb, var(--ro-ink) 24%, transparent); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-sk.ny-pan-aft { background: none; box-shadow: inset 0 0 0 1px currentColor; color: var(--ro-ink); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-oll { width: 100%; height: 36px; margin-top: 2px; border: 0; background: none; font: 400 13px/1 var(--ro-font); color: var(--ro-ink2); text-align: left; padding: 0; cursor: pointer; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-7 { display: flex; flex-direction: column; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-7g { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin-top: 4px; flex: 1; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-7d { display: flex; flex-direction: column; align-items: stretch; gap: 10px; min-width: 0; padding: 12px 10px; border: 0; border-radius: 14px; background: var(--ro-fill); text-align: left; cursor: pointer; font-family: var(--ro-font); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-7d > i { font: 400 12px/1 var(--ro-font); color: var(--ro-ink2); white-space: nowrap; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-7n { display: block; min-width: 0; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-7n b { display: block; font: 500 22px/1 var(--ro-font); letter-spacing: -.02em; color: var(--ro-ink); font-variant-numeric: tabular-nums; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-7n em { margin-left: 5px; font: 400 12px/1 var(--ro-font); letter-spacing: 0; color: var(--ro-ink2); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-7n small { margin-top: 5px; font: 400 12px/1.3 var(--ro-font); color: var(--ro-ink2); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-70 .ny-pan-7n b { color: var(--ro-ink3); opacity: .6; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-7i { background: none; box-shadow: inset 0 0 0 1.5px var(--ny-idag-l); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-7i > i { color: var(--ny-idag-l); font-weight: 500; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-7f { display: flex; align-items: center; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--ro-line); font: 400 13px/1.3 var(--ro-font); color: var(--ro-ink2); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-7f b { font-weight: 500; color: var(--ro-ink); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-7f .ro-btn { gap: 4px; }
+/* Taflan: bil vinstra megin fyrir gátreit og hægra megin fyrir ruslafötu (fjolval.js) */
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-tb { padding: 8px 8px 12px; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) body.kerfi #view .ny-pan .ny-pan-r { display: grid; grid-template-columns: 76px minmax(0, 1fr) 176px 136px 124px 28px; align-items: center; gap: 16px; box-sizing: border-box; min-height: 58px; margin: 0; padding: 9px 46px 9px 40px !important; border: 0; border-top: 1px solid var(--ro-line); border-radius: 0; background: none; position: relative; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-r > span { min-width: 0; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) body.kerfi #view .ny-pan .ro-row.ny-pan-r:hover { background: var(--ro-fill); border-radius: 12px; border-top-color: transparent; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) body.kerfi #view .ny-pan .ny-pan-h { min-height: 38px; border-top: 0; font: 400 12px/1 var(--ro-font); color: var(--ro-ink2); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-g { display: flex; align-items: center; gap: 8px; padding: 18px 40px 8px; font: 500 13px/1 var(--ro-font); color: var(--ro-ink); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-h + .ny-pan-g { padding-top: 10px; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-g em { font: 400 12px/1 var(--ro-font); color: var(--ro-ink2); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-gi { color: var(--ny-idag-l); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-gr, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-d.ro-late { color: var(--ro-late); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) body.kerfi #view .ny-pan .ny-pan-g + .ny-pan-r { border-top-color: transparent; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-nr { font: 400 13px/1.2 var(--ro-font); color: var(--ro-ink2); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-t b { font: 500 14px/1.3 var(--ro-font); color: var(--ro-ink); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-t small { font: 400 12px/1.4 var(--ro-font); color: var(--ro-ink2); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-d { font: 400 13px/1.3 var(--ro-font); color: var(--ro-ink); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-kr { text-align: right; font: 500 14px/1.2 var(--ro-font); font-variant-numeric: tabular-nums; color: var(--ro-ink); white-space: nowrap; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-h .ny-pan-kr { font: inherit; color: inherit; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ro-pnbg { height: 24px; padding: 0 10px; border-radius: 8px; }
+/* Næsta skref kemur í stað stöðumerkis við bendil eða fókus; á snertiskjá er það í Þarf aðgerð og í pöntuninni */
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-s { display: flex; align-items: center; height: 30px; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-s > .ny-pan-sk { position: absolute; opacity: 0; pointer-events: none; }
+@media (hover: hover) { html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-r:hover .ny-pan-sm > .ro-pnbg { visibility: hidden; } html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-r:hover .ny-pan-s > .ny-pan-sk { opacity: 1; pointer-events: auto; } }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-s:focus-within > .ro-pnbg, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-bid .ny-pan-s > .ro-pnbg { visibility: hidden; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-s:focus-within > .ny-pan-sk, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-bid .ny-pan-s > .ny-pan-sk { opacity: 1; pointer-events: auto; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-0 { display: grid; gap: 4px; padding: 28px 24px; font: 400 13px/1.4 var(--ro-font); color: var(--ro-ink2); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-0 b { font: 500 14px/1.3 var(--ro-font); color: var(--ro-ink); }
+/* Yfirlit */
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-yf { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 18px; align-items: stretch; margin-bottom: 18px; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-yh { display: grid; gap: 18px; align-content: start; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-yh .ny-big { font-size: 40px; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-yh .ny-big small { flex: 1 1 100%; margin: 8px 0 0; font-size: 13px; line-height: 1.3; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) body.kerfi #view .ny-pan :is(.vkcard, .pfferd, .ikstrip) { margin: 0 !important; padding: 20px 22px !important; border: 0 !important; border-radius: 22px !important; background: rgba(255, 255, 255, .5) !important; box-shadow: inset 0 1px 0 #FFFFFF, 0 0 0 1px rgba(255, 255, 255, .8), 0 24px 40px -30px rgba(40, 30, 90, .45) !important; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j)[data-theme="dark"] body.kerfi #view .ny-pan :is(.vkcard, .pfferd, .ikstrip) { background: rgba(255, 255, 255, .06) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 0 0 1px rgba(255, 255, 255, .07) !important; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) body.kerfi #view .ny-pan .vkcard { height: 100%; box-sizing: border-box; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) body.kerfi #view .ny-pan :is(.vkcard, .pfferd) h3 { font: 500 14px/1.3 var(--ro-font) !important; color: var(--ro-ink) !important; margin: 0; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) body.kerfi #view .ny-pan .vkcard .uhch .m { font: 400 12px/1.3 var(--ro-font) !important; color: var(--ro-ink2) !important; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan rect.vkL, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .vklg i.vkL { fill: #5682BB; background: #5682BB; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan rect.vkS, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .vklg i.vkS { fill: #AB723C; background: #AB723C; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan rect.vkV, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .vklg i.vkV { fill: #519160; background: #519160; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) body.kerfi #view .ny-pan .vkbig b { font: 300 40px/1.05 var(--ro-font) !important; letter-spacing: -.03em; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) body.kerfi #view .ny-pan .vkbig .dn { color: var(--ro-late) !important; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-ink { margin-bottom: 18px; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-ink .ikstrip b { font: 500 14px/1.3 var(--ro-font); color: var(--ro-ink); }
+/* Dálkar í sama búningi og spjöldin */
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ro-pndlk { margin-top: 0; }
+@media (min-width: 1024px) and (max-width: 1439px) {
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-top { grid-template-columns: 310px minmax(0, 1fr); }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-yf { grid-template-columns: minmax(0, 1fr) 290px; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) body.kerfi #view .ny-pan .ny-pan-r { grid-template-columns: 62px minmax(0, 1fr) 150px 116px 104px 28px; gap: 12px; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-7d { padding: 12px 8px; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-7g { gap: 6px; }
+}
+@media (min-width: 1280px) and (max-width: 1439px) { html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-7n small { display: none; } }   /* reiturinn of mjór fyrir heiti; þau eru í title */
+/* Pöntun opin við hliðina: mjór listi */
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan-mjo .ny-pan-hd { margin-bottom: 14px; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan-mjo .ny-pan-hd .ny-h1 { font-size: 24px; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan-mjo .ny-pan-rod .ro-chips { flex: 1 1 100%; }
+@media (max-width: 1023px) {
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-hd { flex-wrap: wrap; row-gap: 14px; margin-bottom: 16px; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-hd > div:first-child p { display: block; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-hd > .ny-pan-seg { display: inline-flex; order: 5; margin: 0; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-hd > .ny-pan-post { display: inline-flex; order: 6; margin-left: auto; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-hd > .ny-pan-ny { display: none; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-top, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-yf { grid-template-columns: minmax(0, 1fr); gap: 14px; margin-bottom: 18px; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-rod .ro-chips { flex: 1 1 100%; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) body.kerfi #view .ny-pan .ny-pan-val select { height: 40px !important; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-hd .ny-h1 .ny-kv { margin: 0; font: 400 24px/1.2 var(--ro-font); letter-spacing: -.02em; color: var(--ro-ink); }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-hd > div:first-child { flex: 1 1 calc(100% - 60px); min-width: 0; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-hd::after { content: ""; order: 4; flex: 0 0 100%; height: 0; margin-top: -14px; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-sk { height: 44px; padding: 0 16px; font-size: 13px; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-oll { height: 44px; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-7g { gap: 4px; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-7d { gap: 8px; padding: 10px 4px; border-radius: 10px; text-align: center; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-7d > i { white-space: normal; word-spacing: 100vw; line-height: 1.25; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-7n b { font-size: 16px; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-7n em { margin-left: 2px; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-7n small { display: none; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-yh { gap: 14px; }
+}

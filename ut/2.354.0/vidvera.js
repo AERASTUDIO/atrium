@@ -118,7 +118,7 @@
       <line x1="${nx.toFixed(1)}" y1="${ny.toFixed(1)}" x2="${nx2.toFixed(1)}" y2="${ny2.toFixed(1)}" class="vvr-nu"/>
       <g class="vvr-t">${tal}</g><text x="${cx}" y="${cy - 2}" text-anchor="middle" class="vvr-c">${E((() => { const m = Math.round(inniH * 60); return Math.floor(m / 60) + ":" + String(m % 60).padStart(2, "0"); })())}</text>
       <text x="${cx}" y="${cy + 17}" text-anchor="middle" class="vvr-s">${E(o ? "inni síðan " + HM(o.inn) : "út " + HM(V.slice().sort((p, q) => String(q.ut).localeCompare(String(p.ut)))[0].ut))}</text></svg>
-      <div class="vvrl"><span><i class="in"></i>Viðvera · ${E(fH(inniH))}</span><span><i class="vk"></i>Á verkum · ${E(fD(verkH))} klst.</span>${inniH - verkH >= .25 ? `<span><i></i>Óskráð · ${E(fD(Math.max(0, inniH - verkH)))} klst.</span>` : ""}
+      <div class="vvrl"><span><i class="in"></i>Viðvera · ${E(fH(inniH))}</span><span><i class="vk"></i>Á verkum · ${E(fH(verkH))}</span>${inniH - verkH >= .25 ? `<span><i></i>Óskráð · ${E(fH(Math.max(0, inniH - verkH)))}</span>` : ""}
       ${innri.length < es.length ? `<small>Verktímar án klukkutíma sjást í samtölunni en ekki á hringnum.</small>` : ""}</div></section>`;
   }
   /* 2.236.0 (F12): Launadagur með einum takka – farið yfir tímabilið (opnar stimplanir, leiðréttingar, virkir dagar án viðveru),
@@ -171,6 +171,8 @@
     return h;
   }
   Object.assign(window.VIEWS_EXT = window.VIEWS_EXT || {}, { vidvera: vVidvera });
+  // Nýja útlitið (ro-vidvera-ny.js, Yfirferð Tíma 14.12 atriði 7) teiknar sama skjá úr sömu gögnum og reglum
+  window.vvApi = { on, F, VV, klst, fH, notendur, nafnAf, opin, isAdm, meEm, timabil, nuM, iTimabili, lokad, upphaf, rowsHTML, dagshringur, HM, dTxt, dISO };
   // Tölva: teiknað eins og aðrir Tíma-skjáir (UI1V) – flipar Tíma eru þá aðeins í hausnum, ekki tvisvar
   Object.assign(window.UI1V = window.UI1V || {}, { vidvera: () => `<div class="uhead"><div><div class="spsup">Tímar</div><h2 class="ptitle">Viðvera</h2></div><div class="uhr"></div></div>` + vVidvera() });
   // 2.218.0: + í síma og „Nýtt“ á Viðveru opnar Skrá viðveru

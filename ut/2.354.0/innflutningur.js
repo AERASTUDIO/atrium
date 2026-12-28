@@ -580,6 +580,7 @@
     const ekki = L.filter(x => !x.s.stada).length, leid = L.filter(x => x.s.stada === "pantad").length, vant = L.filter(x => x.s.stada === "komid" && !x.s.ts).length, m = L.filter(x => x.raun != null), frav = m.reduce((a, x) => a + x.raun - x.aetl, 0);
     return `<div class="ikstrip" data-ikp="ikyf:${E(L[0].P.id)}" role="button" tabindex="0"><b>Innkaup frá birgjum</b><span>${ekki} ekki pantað</span><span>${leid} á leiðinni</span><span>${vant} vantar tollskýrslu</span>${m.length && tr(() => can("fjarmal"), false) ? `<span>Frávik frá áætlun: <b class="${frav > 0 ? "neg" : "pos"}">${frav > 0 ? "+" : ""}${E(kr(frav))}</b> (${m.length} ${m.length === 1 ? "sending" : "sendingar"})</span>` : ""}<span style="margin-left:auto">Opna →</span></div>`;
   }
+  window.ikStrip = () => on() && !vett() ? stripHTML() : "";   // ro-pantanir-ny.js (Yfirlit í nýja útlitinu)
   function yfirlitModal() {
     const fj = tr(() => can("fjarmal"), false);   // áætlaður og raunkostnaður: aðeins admin
     const L = allSend().sort((a, b) => (a.s.stada === "komid" && a.s.ts ? 1 : 0) - (b.s.stada === "komid" && b.s.ts ? 1 : 0) || String(a.P.fra || "").localeCompare(String(b.P.fra || "")));
