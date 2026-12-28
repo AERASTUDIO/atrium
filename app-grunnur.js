@@ -145,8 +145,9 @@ const VFL=()=>window.ORG?.utlit==="I"?"Verkflokkur":"Þjónusta";
 const THJ=()=>CFG().thjonusta?.length?CFG().thjonusta:(window.ORG?.thjonusta?.length?ORG.thjonusta:DEF_THJ);
 const STARFS=()=>CFG().starfsmenn?.length?CFG().starfsmenn:DEF_STARF;
 /* Vinnuskylda á viku fyrir starfsmann (Yfirferð Tíma 14.12, atriði 9): vikumark fyrirtækisins × starfshlutfall hans
-   (stillingar.starfsmenn[].hlutfall, 1–100, sjálfgefið 100). Án skammstöfunar: vikumark fyrirtækisins. */
-const vikumarkOf=sk=>{const g=+CFG().vikumark||40, h=+(sk?STARFS().find(x=>x.sk===sk)?.hlutfall:0); return h>0&&h<100?g*h/100:g;};
+   (stillingar.starfshlutfall = { <sk>: 1–100 }, sjálfgefið 100). Sér lykill svo Firestore-reglurnar geti læst honum við admin
+   án þess að loka á stillingar.starfsmenn (Dagur 28.12). Án skammstöfunar: vikumark fyrirtækisins. */
+const vikumarkOf=sk=>{const g=+CFG().vikumark||40, h=+(sk?(CFG().starfshlutfall||{})[sk]:0); return h>0&&h<100?g*h/100:g;};
 window.vikumarkOf=vikumarkOf;
 // Innskráður notandi skráir á sig (skammstöfun úr notendaskrá); annars sá sem merktur er „ég“ í Starfsmönnum.
 const ME=()=>window.VIEWAS?.sk||window.USER?.sk||(STARFS().find(x=>x.eg)||STARFS()[0]).sk;

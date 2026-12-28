@@ -49,7 +49,7 @@
       if (k) {
         const p = tr(() => findProj(k.pid), null), u = k.sid ? tr(() => findSub(k.sid)?.u, null) : null, h = (Date.now() - new Date(k.start)) / 36e5;
         R.push(`<div class="ro-row ro-nu"><span class="ro-st ${h > 12 ? "ro-bad" : "ro-half"}"></span><span><b>${E(p?.stutt || p?.nafn || "Verkefni")}${u ? " · " + E(tr(() => subName(u), "")) : ""}</b><small>Klukka á verkefni · frá kl. ${E(HM(k.start))}${k.desc ? " · " + E(k.desc) : ""}</small></span>
-          <span class="ro-end ro-akt"><span class="ro-kt" data-start="${E(k.start)}">${E(HMs(h))}</span>${h > 12 ? `<button type="button" class="ro-btn" data-act="kedit">Leiðrétta</button>` : ""}<button type="button" class="ro-btn ro-p" data-act="kstop">Stoppa og skrá</button><button type="button" class="ro-btn ro-t" data-act="kcancel" aria-label="Hætta við klukku">Hætta við</button></span></div>`);
+          <span class="ro-end ro-akt"><span class="ro-kt" data-start="${E(k.start)}">${E(HMs(h))}</span><button type="button" class="ro-btn" data-act="kedit" title="Breyta upphafstíma, verkefni eða lýsingu">${h > 12 ? "Leiðrétta" : "Breyta"}</button><button type="button" class="ro-btn ro-p" data-act="kstop">Stoppa og skrá</button><button type="button" class="ro-btn ro-t" data-act="kcancel" aria-label="Hætta við klukku">Hætta við</button></span></div>`);
       } else if (!(o0?.idag && vidveraOn())) {
         R.push(`<div class="ro-row ro-nu"><span class="ro-st"></span><span><b>Klukka á verkefni</b><small>Tímataka sem skráist á verkefni</small></span>
           <span class="ro-end ro-akt"><button type="button" class="ro-btn" data-ro-t="klukka">Byrja</button></span></div>`);

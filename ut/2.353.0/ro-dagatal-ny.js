@@ -60,6 +60,8 @@
     // Verk á vikuplani (dagteymi.js): mín verk, eða allra þegar „Allir“ er valið
     tr(() => (S.dagsverk || []).filter(Dv => !Dv.lokid && (sk === "*" || (Dv.menn || []).map(x => String(x).toUpperCase()).includes(String(sk).toUpperCase()))).forEach(Dv => {
       const proj = Dv.verkefniId ? tr(() => findProj(Dv.verkefniId), null) : null;
+      // Rýni 5 (Dagur 11.12): verk yfir marga daga er ein stika, eins og í Verkdagatali
+      if (Dv.til && Dv.til > Dv.dagur) { if (Dv.dagur <= iso(dagar[dagar.length - 1]) && Dv.til >= iso(dagar[0])) span.push({ t: "dv", kind: "Verk", title: Dv.heiti || "Verk", nr: proj?.nr || "", act: "dvopn:" + Dv.id, proj, menn: Dv.menn || [], o: { timabilFra: Dv.dagur, timabilTil: Dv.til } }); return; }
       dagar.forEach(x => { const k = iso(x); if (!(Dv.dagur <= k && (Dv.til || Dv.dagur) >= k)) return; const m = HM(Dv.kl), en = HM(Dv.klTil || Dv.klTil);
         const it = { t: "dv", kind: "Verk", title: Dv.heiti || "Verk", nr: proj?.nr || "", act: "dvopn:" + Dv.id, proj, menn: Dv.menn || [] };
         if (m == null) D.get(k).heill.push(it); else D.get(k).timi.push(Object.assign(it, { st: m, en: en && en > m ? en : m + 60 })); });
@@ -67,8 +69,8 @@
     // Pantanir: afhending og skil (sömu reglur og síminn, simi2.js)
     tr(() => salaAPI.PN().filter(P => !window.tbMine || sk === "*" || tbMine(P)).forEach(P => {
       const f = String(P.fra || "").slice(0, 10), t = String(P.til || "").slice(0, 10);
-      if (D.has(f) && !["Skilað", "Lokið", "Hætt við"].includes(P.stada)) D.get(f).heill.push({ t: "pn", kind: "Afhending", title: [P.nr, P.heiti].filter(Boolean).join(" "), sub: P.vidskiptavinur || P.tengilidur || "", open: "tb:" + P.id });
-      if (D.has(t) && t !== f && P.stada === "Afhent") D.get(t).heill.push({ t: "pn", kind: "Skil", title: [P.nr, P.heiti].filter(Boolean).join(" "), sub: P.vidskiptavinur || P.tengilidur || "", open: "tb:" + P.id });
+      if (D.has(f) && !["Skilað", "Lokið", "Hætt við"].includes(P.stada)) D.get(f).heill.push({ t: "pn", kind: "Afhending", title: [P.nr, P.heiti].filter(Boolean).join(" "), sub: P.vidskiptavinur || P.tengilidur || "", open: "tb:" + P.id, menn: P.starfsmenn || [] });
+      if (D.has(t) && t !== f && P.stada === "Afhent") D.get(t).heill.push({ t: "pn", kind: "Skil", title: [P.nr, P.heiti].filter(Boolean).join(" "), sub: P.vidskiptavinur || P.tengilidur || "", open: "tb:" + P.id, menn: P.starfsmenn || [] });
     }), 0);
     // Skráðir tímar (með klukku): aðeins þess sem dagatalið sýnir
     const em = w && w !== "*" ? w : tr(() => fbMe(), "");
@@ -80,31 +82,68 @@
   }
 
   /* ---------- Hliðarspjald ---------- */
-  function hlidar(valinn) {
+  function hlidar(valinn, opt) {
+    opt = opt || {};
     const me = tr(() => fbMe(), ""), w = hver(), us = tr(() => (nuUsers() || []).filter(u => u.email && u.virkur !== false), []);
     const ini = n => String(n || "?").split(/\s+/).map(x => x[0]).join("").slice(0, 2).toUpperCase();
-    const folk = us.length > 1 ? `<div class="ny-dgp-h">Fólk</div>
+    const folk = opt.mid != null ? opt.mid : us.length > 1 ? `<div class="ny-dgp-h">Fólk</div>
       ${[{ email: "", nafn: "Ég", sk: tr(() => ME(), "") }, ...us.filter(u => String(u.email).toLowerCase() !== me)].map(u => { const v = String(u.email || "").toLowerCase(), on = w === v;
         return `<button type="button" class="ny-dgp-r" data-ny-who="${E(v)}" aria-pressed="${on}"><span class="ny-av${!v ? " ny-me" : ""}">${E(u.sk || ini(u.nafn))}</span><span>${E(!v ? "Ég" : String(u.nafn || u.email).split(" ")[0])}</span><i class="ny-chk" aria-hidden="true"></i></button>`; }).join("")}
       <button type="button" class="ny-dgp-r" data-ny-who="*" aria-pressed="${w === "*"}"><span class="ny-av">∗</span><span>Allir</span><i class="ny-chk" aria-hidden="true"></i></button>` : "";
     const RLs = tr(() => (window.RL ? RL() : []).filter(r => r.litur), []);
-    const flokkar = [["Fundir", LIT.fund], ...RLs.map(r => [r.heiti, r.litur]), ...(RLs.length ? [] : [["Verk og skil", LIT.vk]]), ["Pantanir", LIT.pn], ["Persónulegt", LIT.pers], ["Skráðir tímar", ""]];
+    const flokkar = opt.flokkar || [["Fundir", LIT.fund], ...RLs.map(r => [r.heiti, r.litur]), ...(RLs.length ? [] : [["Verk og skil", LIT.vk]]), ["Pantanir", LIT.pn], ["Persónulegt", LIT.pers], ["Skráðir tímar", ""]];
     // Lítill mánuður
     const a = new Date(valinn.getFullYear(), valinn.getMonth(), 1), off = (a.getDay() + 6) % 7, s = new Date(a); s.setDate(1 - off);
-    const vA = tr(() => mondayOf(valinn), valinn), vB = new Date(vA); vB.setDate(vA.getDate() + 6);
+    const vA = opt.manudur ? new Date(a) : tr(() => mondayOf(valinn), valinn), vB = opt.manudur ? new Date(a.getFullYear(), a.getMonth() + 1, 0) : new Date(vA); if (!opt.manudur) vB.setDate(vA.getDate() + 6);
+    const manA = k => opt.dagAct ? `data-act="${E(opt.dagAct(k))}"` : `data-ny-dag="${k}"`;
+    const manN = n => { if (!opt.dagAct) return `data-ny-man="${n}"`; const x = new Date(a); x.setMonth(x.getMonth() + n); return `data-act="${E(opt.dagAct(iso(x)))}"`; };
     const cells = [...Array(42)].map((_, k) => { const x = new Date(s); x.setDate(s.getDate() + k); return x; });
     const rows = cells[35].getMonth() !== a.getMonth() ? 35 : 42;
     const mini = `<div class="ny-mini"><div class="ny-mini-h"><b>${E(MNL[a.getMonth()][0].toUpperCase() + MNL[a.getMonth()].slice(1))} ${a.getFullYear()}</b><span class="ny-sp"></span>
-        <button type="button" data-ny-man="-1" aria-label="Fyrri mánuður">${CHL}</button><button type="button" data-ny-man="1" aria-label="Næsti mánuður">${CHR}</button></div>
+        <button type="button" ${manN(-1)} aria-label="Fyrri mánuður">${CHL}</button><button type="button" ${manN(1)} aria-label="Næsti mánuður">${CHR}</button></div>
       <div class="ny-mini-g">${["M", "Þ", "M", "F", "F", "L", "S"].map(l => `<span>${l}</span>`).join("")}${cells.slice(0, rows).map(x => { const k = iso(x), iv = x >= vA && x <= vB;
-        return `<button type="button" data-ny-dag="${k}" class="${x.getMonth() !== a.getMonth() ? "ny-ut " : ""}${iv ? "ny-iv " : ""}${k === iso(today) ? "ny-td" : ""}" aria-label="${x.getDate()}. ${MNL[x.getMonth()]}">${x.getDate()}</button>`; }).join("")}</div></div>`;
+        return `<button type="button" ${manA(k)} class="${x.getMonth() !== a.getMonth() ? "ny-ut " : ""}${iv ? "ny-iv " : ""}${k === iso(today) ? "ny-td" : ""}" aria-label="${x.getDate()}. ${MNL[x.getMonth()]}">${x.getDate()}</button>`; }).join("")}</div></div>`;
     return `<aside class="ny-dgp" aria-label="Dagatöl"><div class="ny-dgp-t">Dagatal</div>
-      <button type="button" class="ny-dgp-n" aria-current="page">${IC_CAL}<span>Mitt dagatal</span></button>
-      ${tr(() => secOf("dagatal").tabs.some(x => x[0] === "pndag") && (!window.tabOn || tabOn("pndag")), false) ? `<button type="button" class="ny-dgp-n" data-act="tab:pndag">${IC_VK}<span>Verkdagatal</span></button>` : ""}
+      <button type="button" class="ny-dgp-n"${opt.vk ? ' data-act="tab:dagatal"' : ' aria-current="page"'}>${IC_CAL}<span>Mitt dagatal</span></button>
+      ${tr(() => secOf("dagatal").tabs.some(x => x[0] === "pndag") && (!window.tabOn || tabOn("pndag")), false) ? `<button type="button" class="ny-dgp-n"${opt.vk ? ' aria-current="page"' : ' data-act="tab:pndag"'}>${IC_VK}<span>Verkdagatal</span></button>` : ""}
       ${folk}
-      <div class="ny-dgp-h">Flokkar</div>${flokkar.map(([l, c]) => `<div class="ny-dgp-f"><i class="ny-dot${c ? "" : " ny-dot-sk"}" style="${c ? "--c:" + E(c) : ""}"></i><span>${E(l)}</span></div>`).join("")}
+      <div class="ny-dgp-h">${opt.vk ? "Litir" : "Flokkar"}</div>${flokkar.map(([l, c]) => `<div class="ny-dgp-f"><i class="ny-dot${c ? "" : " ny-dot-sk"}" style="${c ? "--c:" + E(c) : ""}"></i><span>${E(l)}</span></div>`).join("")}
       ${mini}</aside>`;
   }
+
+  /* ---------- Mánuður (tillaga 9.12.2026): sameiginleg mánaðargrind fyrir Mitt dagatal og Verkdagatal ----------
+     linur(iso) → [{c, t, txt, attr, lok}]; dagAct(iso) → aðgerð þegar smellt er á dagsetningu; helgin mjórri. */
+  function manGrind(anker, linur, dagAct, opt) {
+    opt = opt || {};
+    const a = new Date(anker.getFullYear(), anker.getMonth(), 1), off = (a.getDay() + 6) % 7, s0 = new Date(a); s0.setDate(1 - off);
+    const n = (() => { const x = new Date(s0); x.setDate(s0.getDate() + 35); return x.getMonth() === a.getMonth() ? 42 : 35; })();
+    const tdk = iso(today), MAX = opt.max || 4;
+    const cells = [...Array(n)].map((_, k) => { const x = new Date(s0); x.setDate(s0.getDate() + k); const kk = iso(x), L = linur(kk) || [], ut = x.getMonth() !== a.getMonth(), helgi = k % 7 >= 5;
+      const syn = L.length > MAX ? L.slice(0, MAX - 1) : L;
+      return `<div class="ny-mg-c${ut ? " ny-ut" : ""}${helgi ? " ny-helg" : ""}${kk === tdk ? " ny-td" : ""}${opt.val === kk ? " ny-val" : ""}">
+        <button type="button" class="ny-mg-d" data-act="${E(dagAct(kk))}" aria-label="${x.getDate()}. ${MNL[x.getMonth()]}"><b>${x.getDate()}</b></button>
+        ${syn.map(l => `<div class="ny-mg-l${l.lok ? " ny-lok" : ""}" style="--c:${l.c}" ${l.attr || ""}${/title=/.test(l.attr || "") ? "" : ` title="${E((l.t ? l.t + " " : "") + l.txt)}"`}><i class="ny-dot"></i><span>${l.t ? `<em>${E(l.t)}</em> ` : ""}${E(l.txt)}</span></div>`).join("")}
+        ${L.length > MAX ? `<button type="button" class="ny-mg-m" data-act="${E(dagAct(kk))}">${L.length - syn.length} í viðbót</button>` : ""}</div>`; }).join("");
+    return `<div class="ny-mg"><div class="ny-mg-h">${DS.map((l, k) => `<span class="${k >= 5 ? "ny-helg" : ""}">${l}</span>`).join("")}</div><div class="ny-mg-g">${cells}</div></div>`;
+  }
+  // Sími: mánuður sem punktar (litir þess sem er á deginum), valinn dagur upplýstur
+  function manPunktar(anker, litir, val, dagAttr) {
+    const a = new Date(anker.getFullYear(), anker.getMonth(), 1), off = (a.getDay() + 6) % 7, s0 = new Date(a); s0.setDate(1 - off);
+    const n = (() => { const x = new Date(s0); x.setDate(s0.getDate() + 35); return x.getMonth() === a.getMonth() ? 42 : 35; })(), tdk = iso(today);
+    return `<div class="ny-mp"><div class="ny-mp-h">${["M", "Þ", "M", "F", "F", "L", "S"].map(l => `<span>${l}</span>`).join("")}</div><div class="ny-mp-g">${[...Array(n)].map((_, k) => { const x = new Date(s0); x.setDate(s0.getDate() + k); const kk = iso(x), C = (litir(kk) || []).slice(0, 3);
+      return `<button type="button" ${dagAttr(kk)} class="${x.getMonth() !== a.getMonth() ? "ny-ut " : ""}${kk === tdk ? "ny-td " : ""}${kk === val ? "ny-val" : ""}" aria-pressed="${kk === val}" aria-label="${x.getDate()}. ${MNL[x.getMonth()]}"><b>${x.getDate()}</b><span>${C.map(c => `<i style="--c:${c}"></i>`).join("")}</span></button>`; }).join("")}</div></div>`;
+  }
+
+  /* ---------- Hver á atburðinn (rýni 5): upphafsstafir þegar dagatal allra er sýnt ---------- */
+  const lcE = x => String(x || "").trim().toLowerCase();
+  function eigendur(i) {
+    if (Array.isArray(i.menn) && i.menn.length) return i.menn;
+    const o = i.o || {}, us = tr(() => nuUsers() || [], []), skOf = em => tr(() => us.find(u => lcE(u.email) === lcE(em))?.sk, "") || "";
+    if (i.t === "fund") { const att = tr(() => window.fbAtt ? fbAtt(o) : [], []).filter(a => a.svar !== "nei").map(a => skOf(a.netfang) || tr(() => us.find(u => lcE(u.nafn) === lcE(a.nafn))?.sk, "")); return [...new Set([skOf(o.stofnandi), ...att].filter(Boolean))]; }
+    if (i.t === "undir") return [...new Set([o.abyrgd, ...(o.starfsmenn || [])].filter(Boolean))];
+    return o.starfsmenn || [];
+  }
+  const upph = i => { if (hver() !== "*") return ""; const M = eigendur(i); return M.length ? `<span class="ny-ev-av">${M.slice(0, 3).map(x => E(String(x).slice(0, 2).toUpperCase())).join(" ")}${M.length > 3 ? " +" + (M.length - 3) : ""}</span>` : ""; };
 
   /* ---------- Grindin ---------- */
   const flis = (i, cls, stil) => {
@@ -112,7 +151,7 @@
     const tm = i.st != null ? (i.en - i.st > 45 || i.t === "skrad" ? kl(i.st) + "–" + kl(i.en) : kl(i.st)) : (i.kind || "");
     const aukalina = i.t === "skrad" ? ["Skráð", i.nr].filter(Boolean).join(" · ") : i.sub || i.nr || "";
     return `<div class="ny-ev ${cls || ""}${i.t === "skrad" ? " ny-ev-sk" : ""}${i.done ? " ny-ev-lok" : ""}" style="--c:${i.t === "skrad" ? LIT.gr : litur(i)};${stil || ""}" ${opn}>
-      <small><i class="ny-dot"></i>${E(tm)}${i.st == null && i.nr ? " · " + E(i.nr) : ""}</small><b>${E(i.title)}</b>${aukalina && !(i.st == null && i.nr && !i.sub) ? `<span>${E(aukalina)}</span>` : ""}${i.t === "skrad" && i.timar ? `<span>${E(H(i.timar))} klst.</span>` : ""}</div>`;
+      <small><i class="ny-dot"></i>${E(tm)}${i.st == null && i.nr ? " · " + E(i.nr) : ""}${i.t === "skrad" ? "" : upph(i)}</small><b>${E(i.title)}</b>${aukalina && !(i.st == null && i.nr && !i.sub) ? `<span>${E(aukalina)}</span>` : ""}${i.t === "skrad" && i.timar ? `<span>${E(H(i.timar))} klst.</span>` : ""}</div>`;
   };
   // Atburðir sem skarast fá hver sína braut (einfaldur dálkaskiptir)
   function brautir(L) {
@@ -136,9 +175,9 @@
     const stikur = span.map(i => { const a = String(i.o?.timabilFra || "").slice(0, 10), b = String(i.o?.timabilTil || i.o?.timabilFra || "").slice(0, 10);
       const s0 = Math.max(0, dagar.findIndex(x => iso(x) >= a)), e0 = (() => { let k = dagar.length - 1; while (k > 0 && iso(dagar[k]) > b) k--; return k; })();
       if (a > sidasti || b < fyrsti) return "";
-      return `<div class="ny-stika" style="grid-column:${s0 + 2} / ${e0 + 3};--c:${litur(i)}" ${i.open ? `data-open="${E(i.open)}" role="button" tabindex="0"` : ""}><i class="ny-dot"></i><b>${E(i.title)}</b>${i.nr ? `<span>${E(i.nr)}</span>` : ""}</div>`; }).join("");
+      return `<div class="ny-stika" style="grid-column:${s0 + 2} / ${e0 + 3};--c:${litur(i)}" ${i.open ? `data-open="${E(i.open)}" role="button" tabindex="0"` : i.act ? `data-act="${E(i.act)}" role="button" tabindex="0"` : ""}><i class="ny-dot"></i><b>${E(i.title)}</b>${i.nr ? `<span>${E(i.nr)}</span>` : ""}${upph(i)}</div>`; }).join("");
     const heill = dagar.map((x, k) => { const b = D.get(iso(x)), mjo = !einnDagur && k >= 5 && !helgiOpin;
-      const MAX = 3, umfram = mjo ? 0 : Math.max(0, b.heill.length - MAX), syn = mjo ? b.heill : b.heill.slice(0, umfram ? MAX - 1 : MAX);
+      const MAX = 2, umfram = mjo ? 0 : Math.max(0, b.heill.length - MAX), syn = mjo ? b.heill : b.heill.slice(0, umfram ? MAX - 1 : MAX);
       return `<div class="ny-hd-c${mjo ? " ny-mjo" : ""}" style="grid-column:${k + 2}">${umfram ? "" : ""}${syn.map(i => mjo ? `<i class="ny-bar" style="--c:${litur(i)}" title="${E((i.kind ? i.kind + ": " : "") + i.title)}"></i>` : flis(Object.assign({}, i, { st: null, sub: "", kind: ({ skil: "Skil", undir: "Skil", vidb: "Viðburður", pn: i.kind, dv: "Verk" })[i.t] || i.kind }), "ny-ev-hd")).join("")}${umfram ? `<button type="button" class="ny-fleiri" data-act="calday:${iso(x)}">${umfram + 1} í viðbót</button>` : ""}</div>`; }).join("");
     const erHeill = span.length || [...D.values()].some(b => b.heill.length);
     const timar = [...Array(h1 - h0)].map((_, k) => `<span class="ny-kl" style="top:${k * PX}px">${P2(h0 + k)}:00</span>`).join("");
@@ -160,7 +199,16 @@
   }
 
   /* ---------- Skjárinn ---------- */
+  function manLinur(dagar) {
+    const g = atridi(dagar), M = new Map();
+    g.D.forEach((b, k) => M.set(k, [...b.heill.map(i => Object.assign({}, i, { st: null })), ...b.timi.slice().sort((x, y) => x.st - y.st)].map(i => ({ c: litur(i), t: i.st != null ? kl(i.st) : "", txt: i.title,
+      attr: i.open ? `data-open="${E(i.open)}" role="button" tabindex="0"` : i.act ? `data-act="${E(i.act)}" role="button" tabindex="0"` : "" }))));
+    g.span.forEach(i => { const a = String(i.o?.timabilFra || "").slice(0, 10), b = String(i.o?.timabilTil || a).slice(0, 10); M.forEach((L, k) => { if (k >= a && k <= b) L.unshift({ c: litur(i), t: "", txt: i.title, attr: i.open ? `data-open="${E(i.open)}" role="button" tabindex="0"` : i.act ? `data-act="${E(i.act)}" role="button" tabindex="0"` : "" }); }); });
+    return M;
+  }
+  const manDagar = sel => { const a = new Date(sel.getFullYear(), sel.getMonth(), 1), s0 = new Date(a); s0.setDate(1 - (a.getDay() + 6) % 7); return [...Array(42)].map((_, k) => { const x = new Date(s0); x.setDate(s0.getDate() + k); return x; }); };
   function dagatal() {
+    if (tr(() => calMode, "v") === "m") return manudurT();
     const vika = tr(() => calMode, "v") !== "d", sel = tr(() => d(calSel), null) || new Date(today);
     const a = vika ? tr(() => mondayOf(sel), sel) : sel, dagar = vika ? [...Array(7)].map((_, k) => { const x = new Date(a); x.setDate(a.getDate() + k); return x; }) : [new Date(sel)];
     const g = atridi(dagar), e = dagar[dagar.length - 1];
@@ -182,15 +230,30 @@
       </section>
     </div>`;
   }
+  function manudurT() {
+    const sel = tr(() => d(calSel), null) || new Date(today), M = manLinur(manDagar(sel));
+    const nFund = [...M.entries()].filter(([k]) => k.slice(0, 7) === iso(sel).slice(0, 7)).reduce((s, [, L]) => s + L.length, 0);
+    const sjon = `<span class="ny-seg ny-seg-dg" role="group" aria-label="Sýn">${[["d", "Dagur"], ["v", "Vika"], ["m", "Mánuður"]].map(([k, l]) => `<button type="button" data-act="calmode:${k}" aria-pressed="${k === "m"}">${l}</button>`).join("")}</span>`;
+    const nav = `<button type="button" class="ro-btn ny-ic" data-act="calnav:-1" aria-label="Fyrri mánuður">${CHL}</button><button type="button" class="ro-btn" data-act="calnav:0">Í dag</button><button type="button" class="ro-btn ny-ic" data-act="calnav:1" aria-label="Næsti mánuður">${CHR}</button>`;
+    return `<div class="ro-skjar ny-dg">
+      ${hlidar(sel, { manudur: true })}
+      <section class="ny-dgm">
+        <div class="ny-hd ny-dg-hd"><div><h1 class="ny-h1">${E(MNL[sel.getMonth()][0].toUpperCase() + MNL[sel.getMonth()].slice(1))} ${sel.getFullYear()}</h1><p>${E(["Mitt dagatal", hver() === "*" ? "allir" : hver() ? String(tr(() => (nuUsers() || []).find(u => lcE(u.email) === hver())?.nafn, hver())).split(" ")[0] : "", nFund ? nFund + " atriði" : "ekkert á dagskrá"].filter(Boolean).join(" · "))}</p></div><span class="ny-sp"></span>
+          ${sjon}<span class="ny-nav">${nav}</span><button type="button" class="ro-btn ro-p" data-ro-t="nytt" aria-label="Nýtt">+ Nýtt</button></div>
+        ${manGrind(sel, k => M.get(k), k => "calday:" + k)}
+      </section>
+    </div>`;
+  }
   /* ---------- Sími (tillaga 9.12.2026): dagaræma sem pillur, tímalína dagsins með fljótandi spjöldum og núna-línu ---------- */
   function simi() {
     const sel = tr(() => d(calSel), null) || new Date(today), a = tr(() => mondayOf(sel), sel), tdk = iso(today), sk = iso(sel);
     const vika = [...Array(7)].map((_, k) => { const x = new Date(a); x.setDate(a.getDate() + k); return x; });
     const gv = atridi(vika), fj = k => { const b = gv.D.get(k); return b ? b.heill.length + b.timi.length : 0; };
+    const punktar = k => { const b = gv.D.get(k); if (!b) return ""; const C = [...new Set([...b.heill, ...b.timi].map(litur))].slice(0, 3); return C.map(c => `<i style="--c:${c}"></i>`).join(""); };
     // Helgin aðeins ef eitthvað er á henni eða hún er valin (eins og í tölvu)
-    const syn = vika.filter((x, k) => k < 5 || fj(iso(x)) || iso(x) === sk);
+    const syn = vika.filter((x, k) => k < 5 || fj(iso(x)) || iso(x) === sk), man = tr(() => calMode, "v") === "m";
     const pillur = syn.map(x => { const k = iso(x), n = fj(k);
-      return `<button type="button" class="ny-pil${k === sk ? " ny-val" : ""}${k === tdk ? " ny-td" : ""}" data-ny-dag="${k}" aria-pressed="${k === sk}" aria-label="${DS[(x.getDay() + 6) % 7]} ${x.getDate()}.${n ? " " + n + " atriði" : ""}"><span>${DS[(x.getDay() + 6) % 7]}</span><b>${x.getDate()}</b><i class="${n ? "ny-hef" : ""}"></i></button>`; }).join("");
+      return `<button type="button" class="ny-pil${k === sk ? " ny-val" : ""}${k === tdk ? " ny-td" : ""}" data-ny-dag="${k}" aria-pressed="${k === sk}" aria-label="${DS[(x.getDay() + 6) % 7]} ${x.getDate()}.${n ? " " + n + " atriði" : ""}"><span>${DS[(x.getDay() + 6) % 7]}</span><b>${x.getDate()}</b><span class="ny-pp">${punktar(k)}</span></button>`; }).join("");
     const g = atridi([sel]), b = g.D.get(sk), n = b.heill.length + b.timi.length;
     const klst = b.skrad.reduce((t, x) => t + (+x.timar || (x.en - x.st) / 60), 0);
     const us = tr(() => (nuUsers() || []).filter(u => u.email && u.virkur !== false), []), me = tr(() => fbMe(), ""), w = hver();
@@ -199,7 +262,9 @@
     const dl = ["Sunnudagur", "Mánudagur", "Þriðjudagur", "Miðvikudagur", "Fimmtudagur", "Föstudagur", "Laugardagur"][sel.getDay()];
     return `<div class="ro-skjar ny-dg ny-dgs">
       <div class="ny-hd ny-dg-hd"><div><p>${E(MNL[a.getMonth()][0].toUpperCase() + MNL[a.getMonth()].slice(1))} ${a.getFullYear()} · vika ${vikuNr(a)}</p><h1 class="ny-h1">Dagatal</h1></div>${hver_}${vk}</div>
-      <div class="ny-pillur"><button type="button" class="ny-pil-n" data-ny-vika="-1" aria-label="Fyrri vika">${CHL}</button><div class="ny-pil-r">${pillur}</div><button type="button" class="ny-pil-n" data-ny-vika="1" aria-label="Næsta vika">${CHR}</button></div>
+      <div class="ny-sm-seg"><span class="ny-seg" role="group" aria-label="Sýn"><button type="button" data-act="calmode:v" aria-pressed="${!man}">Vika</button><button type="button" data-act="calmode:m" aria-pressed="${man}">Mánuður</button></span>${man ? `<span class="ny-sp"></span><button type="button" class="ny-pil-n" data-ny-man="-1" aria-label="Fyrri mánuður">${CHL}</button><b class="ny-sm-man">${E(MNL[sel.getMonth()][0].toUpperCase() + MNL[sel.getMonth()].slice(1))}</b><button type="button" class="ny-pil-n" data-ny-man="1" aria-label="Næsti mánuður">${CHR}</button>` : ""}</div>
+      ${man ? (() => { const M = manLinur(manDagar(sel)); return manPunktar(sel, k => (M.get(k) || []).map(l => l.c), sk, k => `data-ny-dag="${k}"`); })()
+      : `<div class="ny-pillur"><button type="button" class="ny-pil-n" data-ny-vika="-1" aria-label="Fyrri vika">${CHL}</button><div class="ny-pil-r">${pillur}</div><button type="button" class="ny-pil-n" data-ny-vika="1" aria-label="Næsta vika">${CHR}</button></div>`}
       <div class="ny-dgs-t"><b>${E(dl)} ${sel.getDate()}. ${MNS[sel.getMonth()]}</b><span>${[n ? n + (n === 1 ? " atriði" : " atriði") : "Ekkert á dagskrá", klst ? H(klst) + " klst. skráðar" : ""].filter(Boolean).join(" · ")}</span>${sk !== tdk ? `<button type="button" class="ro-btn" data-ny-dag="${tdk}">Í dag</button>` : ""}</div>
       ${grind([sel], g, true)}
     </div>`;
@@ -207,9 +272,15 @@
   const simiNu = () => { try { return !matchMedia("(min-width:1024px)").matches; } catch (e) { return false; } };
   const tolva = dagatal;
   const dagatalS = () => simiNu() ? simi() : tolva();
-  dagatalS.nota = () => { try { return N3() && (simiNu() || calMode !== "m"); } catch (e) { return false; } };
+  dagatalS.nota = () => N3();
+  window.nyDg = { eigendur, hlidar, manGrind, manPunktar, litur, LIT, flokkLitur, IC_CAL, IC_VK, CHL, CHR, vikuNr, simiNu };
   const dagatal_ = dagatalS;
-  window.roSkjair = Object.assign(window.roSkjair || {}, { dagatal: dagatal_ });
+  // Tvö dagatöl (Dagur 14.12): í nýja útlitinu eru aðeins Mitt dagatal og Verkdagatal. Gamli Fólk-skjárinn (dteymi) og
+  // fundalistinn (fundir) vísa á Mitt dagatal – gamlir tenglar („Dagatal →“, „Fundalisti →“) og vistaður flipi lenda þar líka.
+  // Gögnum og eldra útliti er ekki breytt; utan nýja útlitsins eru skjáirnir óbreyttir.
+  const tilMitt = () => { try { tab = "dagatal"; localStorage.setItem("aera-tab", "dagatal"); } catch (e) {} return dagatalS(); };
+  tilMitt.nota = () => N3();
+  window.roSkjair = Object.assign(window.roSkjair || {}, { dagatal: dagatal_, dteymi: tilMitt, fundir: tilMitt });
 
   /* ---------- Smellir ---------- */
   document.addEventListener("click", e => {

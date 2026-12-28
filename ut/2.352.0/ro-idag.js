@@ -119,7 +119,7 @@
     // Nýtt útlit (umferð 2, 8.12.2026): Í dag teiknað eftir tillögunni (ro-idag-ny.js). Einingar utan tillögunnar birtast fyrir neðan.
     if (N3() && window.roIdagNy) {
       const eldri = mods.filter(m => !RO.has(m[0])).map(([, h]) => `<div class="ro-eldra">${h}</div>`).join("");
-      return roIdagNy({ kv, nafn, haus: `${bell}${sersn}<button type="button" class="ro-btn ro-p" data-ro-t="nytt" aria-label="Nýtt">+ Nýtt</button>`, eldri });
+      return roIdagNy({ kv, nafn, haus: `${bell}<button type="button" class="ro-btn ro-p" data-ro-t="nytt" aria-label="Nýtt">+ Nýtt</button>`, eldri });
     }
     const n3 = N3(), TEIKNA = { bidur, dagurinn, vikan: n3 ? () => "" : vikan };   // N3: tölur Vikunnar eru í borðanum
     const nBm = () => new Set((window.__roBM || []).map(it => it.at || it.title)).size;   // sama talning og Bíður mín (ein lína á áfangastað)

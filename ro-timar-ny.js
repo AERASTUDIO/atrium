@@ -137,7 +137,9 @@
     const breitt = !!BREITT?.matches;
     const meginmal = breitt
       ? `<div class="ny-d2"><div class="ny-d2v ny-tm-v">${dagar}</div><aside class="ny-d2h" aria-label="Staðan">${kVikan(g, 1)}${kNuna(g)}${kManudur(g)}${kVerk(g)}${afrita}</aside></div>`
-      : (() => { const bun = [kVikan(g, 0), kNuna(g), kManudur(g)].filter(Boolean); return `<div class="ny-bun ny-tm-bun" style="--n:${bun.length}">${bun.join("")}</div><div class="ny-tm-v">${dagar}${kVerk(g)}${afrita}</div>`; })();
+      : (() => { const bun = [kVikan(g, 0), kNuna(g), kManudur(g)].filter(Boolean); // Undir 1280 px (sími, iPad): dagurinn í dag efst, svo staðan, svo hinir dagarnir (Yfirferð 24.12)
+        const efst = idag ? `<div class="ny-tm-v ny-tm-v1">${dagur(idag)}</div>` : "", hinir = idag ? `${lidnir.map(dagur).join("")}${framundan(g)}` : dagar;
+        return `${efst}<div class="ny-bun ny-tm-bun" style="--n:${bun.length}">${bun.join("")}</div><div class="ny-tm-v">${hinir}${kVerk(g)}${afrita}</div>`; })();
     return `<div class="ro-skjar ny-idag ny-tm">
       <div class="ny-hd ny-tm-hd"><div><h1 class="ny-h1">Tímar</h1><p>${E(undir)}</p></div><span class="ny-sp"></span>
         ${seg}${nav}<button type="button" class="ro-btn ro-p ny-tm-ny" data-ro-t="skra">+ Skrá tíma</button>${hug}</div>

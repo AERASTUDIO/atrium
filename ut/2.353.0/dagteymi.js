@@ -272,7 +272,8 @@
     R.forEach(xs => xs.sort((a, b) => String(a.t || "99").localeCompare(String(b.t || "99"))));
     return R;
   }
-  window.dtVerkItems = verkItems; window.dtVT = VT; // 2.139.0: Í dag › Vikan framundan
+  window.dtVerkItems = verkItems; window.dtVT = VT;
+  window.dtVerkSt = () => ({ m: VMODE, a: VA, f: VF, q: VQ, nd: ND, span, VGRP });   // nýja útlitið les stöðuna (aðeins lesið) // 2.139.0: Í dag › Vikan framundan
   function verkView() {
     const tl = VMODE === "tl", days = tl ? [] : span(VMODE, VA), ti = today();
     document.documentElement.style.setProperty("--dtn", VMODE === "m" || tl ? 7 : days.length);
@@ -385,6 +386,7 @@
     if (k === "dtsyn") { const m = r[1]; if (r[0] === "v") VMODE = m; else FM = m; if (m !== "tl") try { localStorage.setItem("aera-dtsyn", m); } catch (e) {} render(); return; }
     if (k === "dtday") { if (r[0] === "v") { VMODE = "d"; VA = r[1]; } else { FM = "d"; FA = r[1]; } render(); return; }
     if (k === "dverkf") { VF = r[0] || ""; render(); return; }
+    if (k === "dverka") { VA = r[0] || today(); render(); return; }   // nýja útlitið (ro-verkdagatal-ny.js): velja dag/viku án þess að skipta um sýn
     if (k === "dvny2") { dvForm(r[0] || today()); return; }
     if (k === "dvopn") { dvForm(null, r.join(":")); return; }
     if (k === "dvny3") { dvForm(today(), null, { verkefniId: r.join(":") }); return; }
@@ -393,7 +395,7 @@
     if (k === "dteymi") { FA = shift(FM, FA, +r[0]); render(); return; }
     if (k === "dtbok") { const [d, em] = r; bokForm(d, "09:00", em || ""); return; }
   }
-  Object.assign(window.ACT_EXT = window.ACT_EXT || {}, { dteymi: act, dtbok: act, dverkf: act, dverkm: act, dverk: act, dtwho: act, dtdagar: act, dvny: act, dvny2: act, dvny3: act, dvopn: act, dvlok: act, dvid: act, dtsyn: act, dtday: act });
+  Object.assign(window.ACT_EXT = window.ACT_EXT || {}, { dteymi: act, dtbok: act, dverkf: act, dverkm: act, dverk: act, dtwho: act, dtdagar: act, dvny: act, dvny2: act, dvny3: act, dvopn: act, dvlok: act, dvid: act, dtsyn: act, dtday: act, dverka: act });
   Object.assign(window.VIEWS_EXT = window.VIEWS_EXT || {}, { dteymi: view });
   const reg = () => { if (window.UI1V && !UI1V.dteymi) { UI1V.dteymi = view; UI1V.pndag = verkView; } };
   reg(); document.addEventListener("DOMContentLoaded", reg); setTimeout(reg, 0);
