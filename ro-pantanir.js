@@ -155,5 +155,8 @@
       ${dk ? "" : haus + (listi || tomt)}
     </div>`;
   }
+  // Notað af ro-pantanir-ny.js (nýja útlitið): sama flokkun, staða, símalínur og dálkar – ein útfærsla
+  window.roPantanirApi = { gogn, flokka, seint, yfir, merki, simaRod, stutt, dagar, lykill, titill, dalkaSyn, syn: () => SYN,
+    setSyn: v => { SYN = v; try { localStorage.setItem("ro-pnsyn", v); } catch (e) {} } };
   window.roSkjair = Object.assign(window.roSkjair || {}, { pantanir, pnl: pantanir, pns: pantanir, pnt: pantanir });
 })();
