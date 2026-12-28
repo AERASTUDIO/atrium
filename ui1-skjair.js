@@ -1837,7 +1837,9 @@
         const DLc = ["sunnudag", "mánudag", "þriðjudag", "miðvikudag", "fimmtudag", "föstudag", "laugardag"], MNc = ["jan.", "feb.", "mars", "apr.", "maí", "júní", "júlí", "ág.", "sept.", "okt.", "nóv.", "des."];
         const dl = [...new Set(nyjar.map(e => plus7(e.date)))].sort().map(di => { const x = d(di); return DLc[x.getDay()] + " " + x.getDate() + ". " + MNc[x.getMonth()]; }), dagar = dl.length > 1 ? dl.slice(0, -1).join(", ") + " og " + dl[dl.length - 1] : dl[0];
         const slepp = prev.length - nyjar.length;
-        if (!await atrJa(`Afrita ${nyjar.length} ${nyjar.length === 1 ? "færslu" : "færslur"} (${H(nyjar.reduce((x, e) => x + (+e.timar || 0), 0))} klst.) úr síðustu viku á ${dagar}?${slepp ? ` ${slepp} ${slepp === 1 ? "færsla er ekki afrituð" : "færslur eru ekki afritaðar"}, þar sem dagurinn hefur þegar færslur eða er ekki kominn.` : ""}`)) return;
+        const einn = nyjar.length === 1, klst = H(nyjar.reduce((x, e) => x + (+e.timar || 0), 0)), hvenaer = dagar.replace(/(\d)\. /g, "$1.\u00a0").replace(/\.$/, "");  // fast bil: „15. des.“ slitnar ekki milli lína
+        // „\n\n“ skilur fyrirsögn frá texta í atrJa; án þess klofnar fyrirsögnin við fyrsta punkt í dagsetningu
+        if (!await atrJa(`Afrita ${nyjar.length} ${einn ? "færslu" : "færslur"} (${klst} klst.) úr síðustu viku?\n\n${einn ? "Færslan fer" : "Færslurnar fara"} á ${hvenaer}.${slepp ? `\n\n${slepp} ${slepp === 1 ? "færsla er ekki afrituð" : "færslur eru ekki afritaðar"}, þar sem dagurinn hefur þegar færslur eða er ekki kominn.` : ""}`)) return;
         await saveSnapshot(s0 => { s0.timar = s0.timar || {}; s0.timar.faerslur = s0.timar.faerslur || []; nyjar.forEach(e => { const di = plus7(e.date); s0.timar.faerslur.push({ ...e, id: newId(), date: di, timabil: timabilOf(di), reikningur: null, live: undefined }); }); });
         toast?.(nyjar.length + (nyjar.length === 1 ? " færsla afrituð" : " færslur afritaðar")); render(); return; }
       if (k === "u1xl") { const rows = [[{ v: "Hvert fer tíminn · " + (st.hvLab || ""), s: 1 }], [], ["Flokkur", "Klst.", "%"], ...(st.hvRows || []).map(([n, h, pc]) => [n, +h, pc])];
