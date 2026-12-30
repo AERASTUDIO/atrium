@@ -4,8 +4,8 @@
    skilar öllum atriðum), og línurnar síaðar eftir texta. Leitin hreinsast þegar farið er á annan skjá (utlit-i.js › fltTab).
    ro.js › skjar() kallar á window.roListaleit(v, tab) eftir hverja teikningu. Engin ný gögn. */
 (function () {
-  const LISTAR = new Set(["pantanir", "pnl", "pns", "pnt", "ltilbod", "tbl", "tbs", "tbt", "verk", "lverk", "sverk", "tverk", "vsk", "vskl", "vsks", "vskt", "lvorur", "svorur", "vvinna", "trk"]);
-  const NAFN = { pantanir: "pantanir", ltilbod: "tilboð", verk: "verkefni", vsk: "viðskiptavini", lvorur: "vörur", trk: "reikninga" };
+  const LISTAR = new Set(["pantanir", "pnl", "pns", "pnt", "ltilbod", "tbl", "tbs", "tbt", "verk", "lverk", "sverk", "tverk", "undir", "vsk", "vskl", "vsks", "vskt", "lvorur", "svorur", "vvinna", "trk"]);
+  const NAFN = { pantanir: "pantanir", ltilbod: "tilboð", verk: "verkefni", undir: "undirverk", vsk: "viðskiptavini", lvorur: "vörur", trk: "reikninga" };
   const HOPUR = { pnl: "pantanir", pns: "pantanir", pnt: "pantanir", tbl: "ltilbod", tbs: "ltilbod", tbt: "ltilbod", lverk: "verk", sverk: "verk", tverk: "verk", vskl: "vsk", vsks: "vsk", vskt: "vsk", svorur: "lvorur", vvinna: "lvorur" };
   const simi = matchMedia("(max-width:1023px)");
   const E = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
