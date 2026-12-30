@@ -22,12 +22,13 @@
 
   // Litur eftir hópi (palletta A · Fjörður, ákvörðun Dags 4.12.2026): Mitt · Sala/Vinna · Skrár; annað (Meira) grátt
   const HOPLIT = ["var(--ro-g1)", "var(--ro-g2)", "var(--ro-g3)"];
-  const litur = k => { try { const i = skipan().hopar.findIndex(([, xs]) => xs.some(x => x.k === k)); return HOPLIT[i] || "var(--ro-ink3)"; } catch (e) { return "var(--ro-ink3)"; } };
+  const litur = k => { try { const i = skipan(matchMedia("(max-width:1023px)").matches).hopar.findIndex(([, xs]) => xs.some(x => x.k === k)); return HOPLIT[i] || "var(--ro-ink3)"; } catch (e) { return "var(--ro-ink3)"; } };
   const SECS = () => { try { return SECTIONS; } catch (e) { return []; } };
   const by = k => SECS().find(x => x.k === k);
-  function skipan() {
+  function skipan(simi0) {   // simi0: skipan símans, þar sem Verkefni víkur enn fyrir Pöntunum (síminn er óbreyttur, 30.12.2026)
     const pn = !!by("pantanir");
-    const hopar = [["Mitt", ["heim", "timar", "dagatal"]], [pn ? "Sala" : "Vinna", [pn ? "pantanir" : "verkefni", "tilbod", "fjarmal"]], ["Skrár", ["vidsk", "bunadur"]]]
+    // Tölva (30.12.2026, Dagur): Verkefni er alltaf í stikunni, á undan Pöntunum – ekki lengur undir Meira þegar Pantanir eru virkar
+    const hopar = [["Mitt", ["heim", "timar", "dagatal"]], [pn ? "Sala" : "Vinna", simi0 ? [pn ? "pantanir" : "verkefni", "tilbod", "fjarmal"] : ["verkefni", "pantanir", "tilbod", "fjarmal"]], ["Skrár", ["vidsk", "bunadur"]]]
       .map(([l, ks]) => [l, ks.map(by).filter(Boolean)]).filter(([, xs]) => xs.length);
     const inni = new Set(hopar.flatMap(([, xs]) => xs.map(x => x.k)));
     const meira = SECS().filter(x => !inni.has(x.k) && x.k !== "meira" && !x.nobar);
@@ -92,7 +93,7 @@
   function teiknaSima() {
     let b = document.querySelector(".ro-tabbar");
     if (!b) { b = document.createElement("nav"); b.className = "ro-tabbar"; b.setAttribute("aria-label", "Valmynd"); document.body.appendChild(b); }
-    const { simi, meira, hopar } = skipan(), cur = virkur(), B = tolur(), iBar = simi.includes(cur);
+    const { simi, meira, hopar } = skipan(true), cur = virkur(), B = tolur(), iBar = simi.includes(cur);
     const restin = [...hopar.flatMap(([, xs]) => xs).filter(x => !simi.includes(x)), ...meira];
     const tab = x => `<button type="button" class="ro-tab" data-ro-k="${E(x.k)}" data-ro-tab="${E(fyrsti(x))}"${x === cur ? ' aria-current="page"' : ""}>${x.ic || ""}<span>${E(x.l)}</span>${B[x.k] ? `<span class="ro-badge">${E(B[x.k])}</span>` : ""}</button>`;
     // Nýtt útlit (tillaga 9.12.2026): glóandi miðjuhnappur (ro-simi-ny.js) milli 2. og 3. liðar
@@ -104,14 +105,24 @@
   /* ---------- Meira-blað ---------- */
   function opnaMeira() {
     lokaMeira();
-    const { meira, simi, hopar } = skipan(), cur = virkur(), B = tolur(), sm = matchMedia("(max-width:1023px)").matches;
+    const sm = matchMedia("(max-width:1023px)").matches, { meira, simi, hopar } = skipan(sm), cur = virkur(), B = tolur();
     const hp = sm ? [...hopar.map(([l, x]) => [l, x.filter(y => !simi.includes(y))]), ["Meira", meira]] : [["", meira]];
-    const sc = document.createElement("div"); sc.className = "ro-scrim"; sc.dataset.roLoka = "";
-    const sh = document.createElement("div"); sh.className = "ro-sheet"; sh.setAttribute("role", "dialog"); sh.setAttribute("aria-label", "Meira");
-    sh.innerHTML = hp.filter(([, x]) => x.length).map(([l, x]) => (l ? `<div class="ro-nav-grp">${E(l)}</div>` : "") + x.map(y => lidur(y, cur, B[y.k])).join("")).join("") + (by("meira") ? `<div class="ro-nav-grp"></div>` + lidur({ ...by("meira"), l: "Ég og stillingar" }, cur, "") : "");
-    document.body.append(sc, sh); sh.querySelector("button")?.focus();
+    const pop = !sm && document.documentElement.classList.contains("n3");   // tölva í nýja útlitinu: svifvalmynd við hnappinn í stað símablaðs (30.12.2026)
+    const sc = document.createElement("div"); sc.className = "ro-scrim" + (pop ? " ny-mpop-sc" : ""); sc.dataset.roLoka = "";
+    const sh = document.createElement("div"); sh.className = "ro-sheet" + (pop ? " ny-mpop" : ""); sh.setAttribute("role", "dialog"); sh.setAttribute("aria-label", "Meira");
+    sh.innerHTML = hp.filter(([, x]) => x.length).map(([l, x]) => (l ? `<div class="ro-nav-grp">${E(l)}</div>` : "") + x.map(y => lidur(y, cur, B[y.k])).join("")).join("") + (by("meira") && (!pop || !meira.length) ? `<div class="ro-nav-grp"></div>` + lidur({ ...by("meira"), l: "Ég og stillingar" }, cur, "") : "");   // í svifvalmyndinni sleppt: notandamerkið neðst í stikunni opnar sama skjá
+    document.body.append(sc, sh);
+    if (pop) {   // staðsett hægra megin við „…“, miðjuð á hnappinn og haldið innan skjásins
+      const b = document.querySelector(".ro-side [data-ro-meira]"), s = document.querySelector(".ro-side");
+      if (b && s) { const r = b.getBoundingClientRect(), h = sh.offsetHeight;
+        sh.style.left = Math.round(s.getBoundingClientRect().right + 10) + "px"; sh.style.bottom = "auto";
+        sh.style.top = Math.round(Math.max(14, Math.min(window.innerHeight - 14 - h, r.top + r.height / 2 - h / 2))) + "px";
+        b.setAttribute("aria-expanded", "true"); }
+    }
+    sh.querySelector("button")?.focus();
   }
-  function lokaMeira() { document.querySelectorAll(".ro-scrim,.ro-sheet").forEach(e => e.remove()); }
+  function lokaMeira() { document.querySelectorAll(".ro-scrim,.ro-sheet").forEach(e => e.remove()); document.querySelectorAll("[data-ro-meira][aria-expanded]").forEach(e => e.removeAttribute("aria-expanded")); }
+  window.addEventListener("resize", () => { if (document.querySelector(".ny-mpop")) lokaMeira(); });
 
   /* ---------- Sviðaflipar í haus merktir svo ro.css feli þá ---------- */
   function svidaflipar() {
