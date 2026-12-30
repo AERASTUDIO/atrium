@@ -1095,15 +1095,18 @@
   }
   // 30.12.2026: eldri afrit geta átt sama tengil og frumritið. Frumritið (lægsta númerið) á tengilinn; afritið fær nýjan þegar því er deilt og birtir aldrei á þeim gamla
   const nrN = x => +String(x?.nr || "").replace(/\D/g, "") || Infinity;
+  const eigI = t => eigT(t)?.id || null;
   const eigT = t => { const L = TB().filter(x => x.opinber === t); return L.length < 2 ? L[0] || null : L.slice().sort((a, b) => nrN(a) - nrN(b) || String(a.stofnad_t || "~").localeCompare(String(b.stofnad_t || "~")))[0]; };
   async function tbLink(T) {
     const P = window.atrPub; if (!P || isP(T) || laest(T)) return null;
-    if (T.opinber && eigT(T.opinber) !== T) { const t1 = P.tok(); await saveT(T.id, q => { q.opinber = t1; }); T = findT(T.id) || { ...T, opinber: t1 }; }
+    if (T.opinber && eigI(T.opinber) !== T.id) { const t1 = P.tok(); await saveT(T.id, q => { q.opinber = t1; }); T = findT(T.id) || { ...T, opinber: t1 }; }
     try { const t = T.opinber || P.tok(); await pubPut(t, tbSnap(T)); PUBT[t] = JSON.stringify(tbSnap(T)); if (!T.opinber) await saveT(T.id, q => { q.opinber = t; }); return P.url(t); }
     catch (e) { console.warn("tilboðstengill", e); return null; }
   }
   async function tbUnlink(T) {
     const t = T.opinber; if (!t) return;
+    // 30.12.2026: afrit sem deilir tengli með frumritinu sleppir aðeins reitnum – skjalið er frumritsins og helst opið
+    if (eigI(t) !== T.id) { await saveT(T.id, q => { delete q.opinber; }); return; }
     try { if (window.atrPub?.demo()) window.atrPub.ls().removeItem(window.atrPub.lsKey(t)); else await window.__DB?.commit?.([{ path: "opinber/" + t, del: true }]); } catch (e) {}
     await saveT(T.id, q => { delete q.opinber; });
   }
@@ -1111,7 +1114,7 @@
   const TW = new Set();
   function tbWatch() {
     if (!window.atrPub || !MCP) return;
-    TB().forEach(T => { const t = T.opinber; if (!t || laest(T) || T.stada === "Hafnað" || eigT(t) !== T) return;
+    TB().forEach(T => { const t = T.opinber; if (!t || laest(T) || T.stada === "Hafnað" || eigI(t) !== T.id) return;
       if (!T.bidur) { const j = JSON.stringify(tbSnap(T)); if (PUBT[t] && PUBT[t] !== j) { PUBT[t] = j; pubPut(t, JSON.parse(j)).catch(() => {}); } }
       if (TW.has(t) || T.bidur) return; TW.add(t);
       const got = d => { if (!d) return; if (!PUBT[t]) { const T0 = eigT(t); if (T0) PUBT[t] = JSON.stringify(tbSnap(T0)); }
