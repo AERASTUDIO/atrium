@@ -11,16 +11,18 @@
   const kom = n => String(n).replace(".", ",");
   const mkr = n => n >= 1e6 ? kom((Math.round(n / 1e5) / 10).toFixed(1)) + " m.kr." : Math.round(n / 1e3).toLocaleString("de-DE") + " þ.kr.";
   const ok = () => !!window.salaAPI && tr(() => !window.can || can("fjarmal"), false);
-  function gogn() {
+  // sia (valkvætt): { k: "L"|"S"|"V", f: T => bool } – svið og stofnandi á Pantanir › Yfirlit (ro-pantanir-ny.js)
+  function gogn(sia) {
     const A = salaAPI, m0 = man(new Date()), W = [];
     for (let i = 7; i >= 0; i--) { const a = new Date(m0); a.setDate(a.getDate() - i * 7); const b = new Date(a); b.setDate(b.getDate() + 6); W.push({ a: iso(a), b: iso(b), nr: vnr(a), L: 0, S: 0, V: 0 }); }
-    tr(() => A.seld(), []).forEach(T => { const d = String(T.fra || T.dags || "").slice(0, 10), w = W.find(x => d >= x.a && d <= x.b); if (!w) return; const af = 1 - (+T.afsl || 0) / 100;
+    tr(() => A.seld(), []).forEach(T => { if (sia?.f && !sia.f(T)) return; const d = String(T.fra || T.dags || "").slice(0, 10), w = W.find(x => d >= x.a && d <= x.b); if (!w) return; const af = 1 - (+T.afsl || 0) / 100;
       (T.linur || []).forEach(l => { const v = (tr(() => A.lSum(l, T), 0) || 0) * af; if (l.teg === "leiga" || l.teg === "pakki") w.L += v; else if (l.teg === "sala") w.S += v; else w.V += v; }); });
+    if (sia?.k) W.forEach(w => ["L", "S", "V"].forEach(k => { if (k !== sia.k) w[k] = 0; }));
     W.forEach(w => w.t = w.L + w.S + w.V); return W;
   }
-  function spjald() {
+  function spjald(sia) {
     if (!ok()) return "";
-    const W = gogn(), nu = W[7], fyrir = W[6]; if (!W.some(w => w.t)) return "";
+    const W = gogn(sia), nu = W[7], fyrir = W[6]; if (!W.some(w => w.t)) return "";
     const br = fyrir.t ? Math.round((nu.t - fyrir.t) / fyrir.t * 100) : null, mx = Math.max(1, ...W.map(w => w.t));
     // Í síma (< 600 px) er teiknað á mjórri flöt (320 í stað 590) svo ásletrið minnki ekki niður í ~5 px þegar myndin skalast (7.12.2026)
     const sm = matchMedia("(max-width:599px)").matches, VW = sm ? 320 : 590, FS = sm ? ' style="font-size:12px"' : "";
@@ -34,6 +36,6 @@
       <div class="vkbig"><b style="font-size:32px;font-weight:500;line-height:1.1">${E(mkr(nu.t))}</b>${br == null ? "" : `<span class="${br >= 0 ? "up" : "dn"}">${br >= 0 ? "+" : "−"}${Math.abs(br)} % frá v${fyrir.nr}</span>`}</div>
       <svg viewBox="0 0 ${VW} ${H + 34}" role="img" aria-label="${E("Velta síðustu 8 vikna eftir sviðum")}">${grid}${bars}</svg><div class="vklg">${lg}</div></section>`;
   }
-  window.vikuTolur = spjald;
-  Object.assign(window.IDAG_EXT = window.IDAG_EXT || {}, { vikutolur: ["Vikan í tölum", "Velta síðustu 8 vikna eftir sviðum (aðeins admin)", 3, spjald, 0] });
+  window.vikuTolur = sia => spjald(sia);
+  Object.assign(window.IDAG_EXT = window.IDAG_EXT || {}, { vikutolur: ["Vikan í tölum", "Velta síðustu 8 vikna eftir sviðum (aðeins admin)", 3, () => spjald(), 0] });
 })();

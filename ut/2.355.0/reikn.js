@@ -186,7 +186,7 @@
      Keyrir í appi fjármálanotanda (reglur: aðeins admin skrifar reikninga); auðkenni draga = "pn" + id pöntunar svo tveir
      notendur búi ekki til tvenn drög. R.sjalf, R.lifandi, R.tilbuid. */
   const AUTO_ST = ["Staðfest", "Afhent", "Skilað", "Lokið"];
-  const autoOn = () => RK().sjalfvirkt !== false && !!(window.ON && ON("pantanir"));
+  const autoOn = () => RK().sjalfvirkt !== false && !!(window.ON && ON("pantanir") && ON("reikningar"));   // slökkt á Reikningum → engin drög, því rofinn og drögin sjást þá ekki
   window.rkAutoOn = autoOn;
   const pnDone = P => P.stada === "Skilað" || P.stada === "Lokið" || (P.stada === "Afhent" && !!window.pnSkil && !pnSkil(P));
   const autoWant = (P, fra) => P && !P.rkEytt && P.pontun !== false && (P.linur || []).length && P.stada !== "Hafnað" && String(P.dags || P.fra || "") >= fra

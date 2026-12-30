@@ -181,7 +181,7 @@
   const firstTab = x => (x.tabs.find(t => !YF[t[0]] && ok(t[0])) || x.tabs[0])[0];
   const N = n => tr(() => num(n), String(n));
   const myWeek = () => tr(() => { const k = kl(); return weekSum(0, STARFS().length > 1 ? me() : null, true) + (k ? liveWeekH(k.start) : 0); }, 0);
-  const goalH = () => tr(() => +CFG().vikumark || 40, 40);
+  const goalH = () => tr(() => (window.vikumarkOf ? vikumarkOf(me()) : +CFG().vikumark) || 40, 40);
   // Tóm virk dagsetning í vikunni (mán til gær) – „Ekkert skráð á mið“
   const gapDays = () => tr(() => { const a = mondayOf(new Date()), t = isoT(), mine = new Set(faerslur().filter(e => (e.starfsmadur || me()) === me()).map(e => String(e.date).slice(0, 10))), out = [];
     for (let i = 0; i < 5; i++) { const x = new Date(a); x.setDate(x.getDate() + i); const k = isoDay(x); if (k >= t) break; if (!mine.has(k)) out.push(["mán", "þri", "mið", "fim", "fös"][i]); } return out; }, []);

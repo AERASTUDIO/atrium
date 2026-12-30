@@ -479,6 +479,7 @@
   function dayDlg(vid, x) { const v = findV(vid); if (!v) return; const u = tr(() => A().upptekid(String(v.id), x, x, null), { bs: [] }); const docs = [...new Map(u.bs.filter(z => z.fra <= x && z.til >= x).map(z => [z.T.id, z])).values()];
     const { w, close } = modal(v.heiti + " · " + dfmt(x), `<div class="pfml">${docs.map(z => `<a class="pfmlr pdlink" href="#" data-id="${E(z.T.id)}"><span><b>${E(z.T.nr)}</b> ${E(z.T.heiti || "")}<small>${E(z.T.vidskiptavinur || z.T.tengilidur || "")}</small></span><b>${z.m} stk.</b></a>`).join("")}</div>`);
     w.addEventListener("click", e => { const a = e.target.closest(".pdlink"); if (!a) return; e.preventDefault(); e.stopPropagation(); close(); tab = "pantanir"; DETAIL = "tb:" + a.dataset.id; window.STSUB = null; render(); }); }
+  window.pnFerd = () => on() && FERD() ? ferdHTML() : "";   // ro-pantanir-ny.js (Yfirlit í nýja útlitinu)
   // „Næstu 7 dagar“ á Pantanir › Yfirlit
   function stripHTML() { const t = T0(), days = [...Array(7)].map((_, i) => addD(t, i));
     const P = PN().filter(x => !["Lokið"].includes(x.stada));
@@ -807,7 +808,7 @@
         else if (!mm) host.querySelector(".pfwrap")?.insertAdjacentHTML("beforeend", moreHTML(P)); }   // skönnun er hluti af „Afhenda“ / „Taka á móti“
       document.querySelectorAll('#view button[data-act^="tbst:' + P.id + ':Afhent"], #view button[data-act^="tbst:' + P.id + ':Skilað"]').forEach(b => { if (b.closest(".fsels")) return; b.textContent = b.dataset.act.endsWith("Afhent") ? (AFH(P) === "sott" ? "Afhenda (sótt)" : "Afhenda") : "Taka á móti"; });
       return; }
-    if (!D && /^(pnyf|pantanir|pnl|pns|pnt)$/.test(t)) {
+    if (!D && /^(pnyf|pantanir|pnl|pns|pnt)$/.test(t) && !root.querySelector(".ny-pan")) {   // nýja útlitið (ro-pantanir-ny.js) hefur þetta sjálft
       const ph = root.querySelector(".phead .phrow, .uhead"), nb = ph && (ph.querySelector('[data-act^="fabnew"]') || ph.querySelector(".btn.primary"));
       if (nb && ed() && !root.querySelector('[data-pf="mail"]')) nb.insertAdjacentHTML("beforebegin", `<button type="button" class="btn pfmailb" data-pf="mail:" title="Ný pöntun úr pósti eða sniðmáti">Úr pósti / sniðmáti</button>`);
       if (t === "pnyf" && !root.querySelector(".pdstrip")) { const k = root.querySelector(".yfk, .ukps"); if (k) k.insertAdjacentHTML("afterend", stripHTML()); else { const h = root.querySelector(".uhead"); h ? h.insertAdjacentHTML("afterend", stripHTML()) : root.insertAdjacentHTML("afterbegin", stripHTML()); } }
