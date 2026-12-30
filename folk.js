@@ -28,7 +28,7 @@
     const til = (() => { const x = new Date(ti + "T12:00"); x.setDate(x.getDate() + 14); return x.toISOString().slice(0, 10); })();
     const PN = tr(() => window.salaAPI ? salaAPI.PN() : (S.pantanir || []), []);
     const mine = P => tr(() => window.tbMenn(P).has(em), false) || (P.starfsmenn || []).includes(sk);
-    const opnar = PN.filter(P => mine(P) && !["Lokið", "Hætt við", "Skilað", "Hafnað"].includes(P.stada)).sort((a, b) => String(a.fra || "9").localeCompare(String(b.fra || "9")));
+    const opnar = PN.filter(P => mine(P) && !["Lokið", "Afpöntuð", "Skilað", "Hafnað"].includes(P.stada)).sort((a, b) => String(a.fra || "9").localeCompare(String(b.fra || "9")));
     // Dagskrá: afhendingar og skil pantana, verkefni sem byrja/enda og fundir þar sem viðkomandi er þátttakandi
     const D = [];
     opnar.forEach(P => { const f = day(P.fra), t = day(P.til || P.fra);

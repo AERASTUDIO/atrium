@@ -351,11 +351,13 @@ exports.tvibokun = onDocumentWritten("pantanir/{id}", async ev => {
   if (!b || b.prufa || !b.fra || !["Ný", "Staðfest", "Afhent"].includes(b.stada)) return;
   const J = x => JSON.stringify(x || null); if (a && J(a.linur) === J(b.linur) && a.fra === b.fra && a.til === b.til && a.stada === b.stada) return;
   const [V, P, T] = await Promise.all([loadCol("vorur"), loadCol("pantanir"), loadCol("tilbod")]), VM = new Map(V.map(v => [String(v.id), v]));
-  const tilOf = X => X.til && X.til >= X.fra ? d10(X.til) : d10(X.fra);
+  const tilA = X => X.til && X.til >= X.fra ? d10(X.til) : d10(X.fra), iDag = nowTZ().iso;
+  // Sein skil: búnaður sem er enn úti telst frátekinn út morgundaginn (sama regla og utTil í sala.js)
+  const tilOf = X => X.stada === "Afhent" && pnSkil(X) && tilA(X) < iDag ? addDays(iDag, 1) : tilA(X);
   const tharf = X => { const o = {}; (X.linur || []).forEach(l => { if (l.teg !== "leiga" || !l.v) return; const v = VM.get(String(l.v)); if (!v) return; const m = +l.magn || 0;
     if (v.tegund === "pakki") (v.innihald || []).forEach(i => { if (i.v) o[i.v] = (o[i.v] || 0) + m * (+i.m || 1); }); else if (v.tegund !== "vinna") o[v.id] = (o[v.id] || 0) + m; }); return o; };
   const blokk = [...P.filter(x => ["Ný", "Staðfest", "Afhent"].includes(x.stada)), ...T.filter(x => x.stada === "Samþykkt" && !P.some(p => p.tilbodId === x.id))].filter(x => x.fra && String(x.id) !== String(b.id || ev.params.id));
-  const fra = d10(b.fra), til = tilOf(b), need = tharf(b), out = [];
+  const fra = d10(b.fra), til = tilA(b), need = tharf(b), out = [];
   for (const [vId, m] of Object.entries(need)) {
     const v = VM.get(String(vId)), fj = +(v && v.fjoldi) || 0; if (!v || !fj) continue;
     const bs = blokk.filter(x => d10(x.fra) <= til && tilOf(x) >= fra).map(x => ({ x, m: tharf(x)[vId] || 0 })).filter(y => y.m > 0); if (!bs.length) continue;
