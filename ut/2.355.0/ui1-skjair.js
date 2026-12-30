@@ -23,6 +23,7 @@
   const isoD = x => isoDay(x);
   const workdays = (a, b) => { let n = 0; for (let x = new Date(a); x <= b; x.setDate(x.getDate() + 1)) if (x.getDay() % 6) n++; return n; };
   const goal = () => +CFG().vikumark || 40;
+  const goalOf = sk => (window.vikumarkOf ? vikumarkOf(sk) : goal()) || goal();   // starfshlutfall (Yfirferð Tíma 14.12, atr. 9)
   const meSk = () => ME();
   const mine = sk => faerslur().filter(e => (e.starfsmadur || ME()) === sk);
   /* 8.12.2026 (Dagur): starfsmaður sér aðeins eigin tíma í Færslum, Skýrslum og Yfirliti tíma – líka „Hver vann hvað“.
@@ -113,9 +114,9 @@
     }
     if (k === "skylda") {
       const [a, b] = range(), wd = workdays(a, b);
-      const rows = stS().map(s => { const u = es.filter(e => (e.starfsmadur || ME()) === s.sk).reduce((x, e) => x + (+e.timar || 0), 0), sk = goal() / 5 * wd, df = u - sk;
+      const rows = stS().map(s => { const u = es.filter(e => (e.starfsmadur || ME()) === s.sk).reduce((x, e) => x + (+e.timar || 0), 0), sk = goalOf(s.sk) / 5 * wd, df = u - sk;
         return `<div class="uvs"><span>${E(s.nafn || s.sk)}</span><span class="m">${H(u)}</span><span class="m">${H(sk)}</span><span class="b${df <= -.05 ? " red" : ""}">${Math.abs(df) < .05 ? "0" : (df > 0 ? "+" : "−") + H(Math.abs(df))}</span></div>`; }).join("");
-      return `<div class="uct"><h3>Vinnuskylda · ${E(lab)}</h3></div><div class="uvs h"><span>Starfsmaður</span><span>Unnið</span><span>Skylda</span><span>Tímabanki</span></div>${rows}<div class="unote">Skylda miðast við ${H(goal())} klst. á viku (Stillingar › Tímar) og virka daga á tímabilinu.</div>`;
+      return `<div class="uct"><h3>Vinnuskylda · ${E(lab)}</h3></div><div class="uvs h"><span>Starfsmaður</span><span>Unnið</span><span>Skylda</span><span>Tímabanki</span></div>${rows}<div class="unote">Skylda miðast við ${H(goal())} klst. á viku (Stillingar › Vinnuvika) × starfshlutfall hvers starfsmanns (Stillingar › Fólk) og virka daga á tímabilinu.</div>`;
     }
     if (k === "starf") {
       const g = {}; es.forEach(e => { const s = e.starfsmadur || ME(); g[s] = (g[s] || 0) + (+e.timar || 0); });
@@ -127,8 +128,8 @@
     }
     if (k === "teymi") {   // Yfirferð Tíma 14.12, atriði 8: úr Yfirliti tíma – líðandi vika, óháð tímabilsvali
       const a = mondayOf(today), wk = fsS().filter(e => { const x = d(e.date); return x && x >= a && !e.live; }), g = goal();
-      const L = stS().map(s => [s, wk.filter(e => (e.starfsmadur || ME()) === s.sk).reduce((x, e) => x + (+e.timar || 0), 0)]).sort((x, y) => y[1] - x[1]);
-      return `<div class="uct"><h3>Vikan hjá teyminu · vika frá ${a.getDate()}. ${MNs[a.getMonth()]}</h3></div>` + (L.map(([s, h]) => hbar(E(s.nafn || s.sk), h, h / g * 100, "", `${Math.round(h / g * 100)} %`)).join("") || `<div class="uempty">Engir tímar skráðir í vikunni.</div>`) + `<div class="unote">Hlutfall af ${H(g)} klst. vikumarki (Stillingar › Tímar).</div>`;
+      const L = stS().map(s => [s, wk.filter(e => (e.starfsmadur || ME()) === s.sk).reduce((x, e) => x + (+e.timar || 0), 0), goalOf(s.sk)]).sort((x, y) => y[1] - x[1]);
+      return `<div class="uct"><h3>Vikan hjá teyminu · vika frá ${a.getDate()}. ${MNs[a.getMonth()]}</h3></div>` + (L.map(([s, h, gs]) => hbar(E(s.nafn || s.sk) + (gs < g ? ` <span class="m">${Math.round(gs / g * 100)} %</span>` : ""), h, h / gs * 100, "", `${Math.round(h / gs * 100)} %`)).join("") || `<div class="uempty">Engir tímar skráðir í vikunni.</div>`) + `<div class="unote">Hlutfall af vikumarki hvers starfsmanns: ${H(g)} klst. × starfshlutfall (Stillingar › Fólk).</div>`;
     }
     if (k === "aaetl") {
       const ps = verkefni().filter(p => !isDone(p) && +p.aklst > 0);
@@ -281,7 +282,7 @@
   U.tbt = () => tlist("tbt", "Þjónusta", "vinna");
   const pnList = (title, teg) => function () {
     const api = window.salaAPI; if (!api) return "";
-    const SVL = { leiga: "Leiga", sala: "Sala", vinna: "Þjónusta" }, all = api.PN().filter(P => (!teg || (P.linur || []).some(l => l.teg === teg) || (P.svid || []).includes(SVL[teg])) && (!window.rlMatch || rlMatch(P))), f = st.vf.pn || "opnar", OP = ["Ný", "Staðfest"];
+    const SVL = { leiga: "Leiga", sala: "Sala", vinna: "Þjónusta" }, all = api.PN().filter(P => (!teg || (P.linur || []).some(l => l.teg === teg) || (P.svid || []).includes(SVL[teg])) && (!window.rlMatch || rlMatch(P)) && (!window.roPnSt || roPnSt(P))), f = st.vf.pn || "opnar", OP = ["Ný", "Staðfest"];
     // Síur (2.63.1): Opnar · Nýjar · Staðfestar · Afhentar · Seint · Lokið – lykiltölurnar á Pantanir › Yfirliti opna listann með réttri síu
     const ti = isoD(today), seint = P => P.stada === "Afhent" && (!window.pnSkil || pnSkil(P)) && String(P.til || P.fra || "").slice(0, 10) < ti;
     const sk = P => !window.pnSkil || pnSkil(P), FL = { opnar: P => window.pnOpin ? pnOpin(P) : OP.includes(P.stada) || (P.stada === "Afhent" && sk(P)), ny: P => P.stada === "Ný", stf: P => P.stada === "Staðfest", afh: P => P.stada === "Afhent" && sk(P), seint, lokid: P => ["Skilað", "Lokið"].includes(P.stada),
@@ -291,7 +292,7 @@
     const top = lhead("Pantanir", title, nbtn("Pöntun")) + `<div class="ulbar">${chips([["opnar", "Opnar · " + all.filter(FL.opnar).length], ...(all.some(FL.idag) || f === "idag" ? [["idag", "Í dag · " + all.filter(FL.idag).length]] : []), ["ny", "Nýjar · " + all.filter(FL.ny).length], ["stf", "Staðfestar · " + all.filter(FL.stf).length], ["afh", "Afhentar · " + all.filter(FL.afh).length], ...(nL || f === "seint" ? [["seint", "Seint · " + nL]] : []), ["lokid", "Lokið"]], f, "u1vf:pn")}</div>`;
     const SF = T => window.tbStofnandi ? tbStofnandi(T) : ""; // 2.88.0: stofnandi
     // Ró (ro-pantanir.js): sömu síur, sama röð og sömu áfangastaðir – teiknað í nýju útliti
-    if (document.documentElement.classList.contains("ro")) window.__roPN = { teg, title, f, sq: SQ(), wide: WIDE(), sia: [["opnar", "Opnar", all.filter(FL.opnar).length], ...(all.some(FL.idag) || f === "idag" ? [["idag", "Í dag", all.filter(FL.idag).length]] : []), ["ny", "Nýjar", all.filter(FL.ny).length], ["stf", "Staðfestar", all.filter(FL.stf).length], ["afh", "Afhentar", all.filter(FL.afh).length], ...(nL || f === "seint" ? [["seint", "Seint", nL]] : []), ["lokid", "Lokið", null]],
+    if (document.documentElement.classList.contains("ro")) window.__roPN = { teg, title, f, fn, sq: SQ(), wide: WIDE(), sia: [["opnar", "Opnar", all.filter(FL.opnar).length], ...(all.some(FL.idag) || f === "idag" ? [["idag", "Í dag", all.filter(FL.idag).length]] : []), ["ny", "Nýjar", all.filter(FL.ny).length], ["stf", "Staðfestar", all.filter(FL.stf).length], ["afh", "Afhentar", all.filter(FL.afh).length], ...(nL || f === "seint" ? [["seint", "Seint", nL]] : []), ["lokid", "Lokið", null]],
       xs: xs.map(P => ({ id: P.id, at: tapAttr("tb", P.id), rl: tr0(() => rlOf(P)) || "", nr: P.nr || "", heiti: P.heiti && P.heiti !== "Pöntun" ? P.heiti : "", who: P.vidskiptavinur || P.tengilidur || "", linur: fjL(P), fra: String(P.fra || "").slice(0, 10), til: String(P.til || "").slice(0, 10), stada: P.stada || "", skil: sk(P), upph: totK(P), verk: pnr(P.verkefniId), sf: tr0(() => tbStofnandi(P, true)) || SF(P) || "" })) };
     if (WIDE()) { const ti = isoD(today), vkO = xs.some(P => pnr(P.verkefniId)), sfO = xs.some(P => tr0(() => tbStofnandi(P, true)) || SF(P));   // 2.213.0
       return top + wl("76px minmax(0,1.9fr)" + (vkO ? " 96px" : "") + " 110px 110px" + (sfO ? " 76px" : "") + " 140px 120px", wcols(["Nr.", "Heiti", ...(vkO ? ["Verkefni"] : []), "Afhending", "Skil", ...(sfO ? ["Stofnandi"] : []), "Upphæð án VSK", "Staða"])
@@ -1837,7 +1838,9 @@
         const DLc = ["sunnudag", "mánudag", "þriðjudag", "miðvikudag", "fimmtudag", "föstudag", "laugardag"], MNc = ["jan.", "feb.", "mars", "apr.", "maí", "júní", "júlí", "ág.", "sept.", "okt.", "nóv.", "des."];
         const dl = [...new Set(nyjar.map(e => plus7(e.date)))].sort().map(di => { const x = d(di); return DLc[x.getDay()] + " " + x.getDate() + ". " + MNc[x.getMonth()]; }), dagar = dl.length > 1 ? dl.slice(0, -1).join(", ") + " og " + dl[dl.length - 1] : dl[0];
         const slepp = prev.length - nyjar.length;
-        if (!await atrJa(`Afrita ${nyjar.length} ${nyjar.length === 1 ? "færslu" : "færslur"} (${H(nyjar.reduce((x, e) => x + (+e.timar || 0), 0))} klst.) úr síðustu viku á ${dagar}?${slepp ? ` ${slepp} ${slepp === 1 ? "færsla er ekki afrituð" : "færslur eru ekki afritaðar"}, þar sem dagurinn hefur þegar færslur eða er ekki kominn.` : ""}`)) return;
+        const einn = nyjar.length === 1, klst = H(nyjar.reduce((x, e) => x + (+e.timar || 0), 0)), hvenaer = dagar.replace(/(\d)\. /g, "$1.\u00a0").replace(/\.$/, "");  // fast bil: „15. des.“ slitnar ekki milli lína
+        // „\n\n“ skilur fyrirsögn frá texta í atrJa; án þess klofnar fyrirsögnin við fyrsta punkt í dagsetningu
+        if (!await atrJa(`Afrita ${nyjar.length} ${einn ? "færslu" : "færslur"} (${klst} klst.) úr síðustu viku?\n\n${einn ? "Færslan fer" : "Færslurnar fara"} á ${hvenaer}.${slepp ? `\n\n${slepp} ${slepp === 1 ? "færsla er ekki afrituð" : "færslur eru ekki afritaðar"}, þar sem dagurinn hefur þegar færslur eða er ekki kominn.` : ""}`)) return;
         await saveSnapshot(s0 => { s0.timar = s0.timar || {}; s0.timar.faerslur = s0.timar.faerslur || []; nyjar.forEach(e => { const di = plus7(e.date); s0.timar.faerslur.push({ ...e, id: newId(), date: di, timabil: timabilOf(di), reikningur: null, live: undefined }); }); });
         toast?.(nyjar.length + (nyjar.length === 1 ? " færsla afrituð" : " færslur afritaðar")); render(); return; }
       if (k === "u1xl") { const rows = [[{ v: "Hvert fer tíminn · " + (st.hvLab || ""), s: 1 }], [], ["Flokkur", "Klst.", "%"], ...(st.hvRows || []).map(([n, h, pc]) => [n, +h, pc])];

@@ -55,9 +55,9 @@
   /* ---------- Á pöntuninni ---------- */
   function spjald(P) {
     if (P.stada === "Afpöntuð") { const a = P.afpontun || {};
-      return `<div class="card afp-k"><b>Afpöntuð${a.dags ? " " + E(dagur(a.dags)) : ""}</b><span>${E([a.astaeda, a.nafn ? "Skráð af " + a.nafn : ""].filter(Boolean).join(" · ") || "Engin ástæða skráð")}</span></div>`; }
+      return `<div class="card afp-k"><strong>Afpöntuð${a.dags ? " " + E(dagur(a.dags)) : ""}</strong><span>${E([a.astaeda, a.nafn ? a.nafn + " skráði" : ""].filter(Boolean).join(" · ") || "Engin ástæða skráð")}</span></div>`; }
     const H = tr(() => window.salaAPI.seinHefta(P), []); if (!H.length) return "";
-    return `<div class="card afp-k afp-s"><b>Búnaðurinn er enn úti og ${H.length === 1 ? "önnur pöntun bíður" : H.length + " aðrar bíða"} eftir honum</b>${H.map(T => `<span><a class="plink" data-open="tb:${E(T.id)}">${E(T.nr)}</a> ${E([T.heiti && T.heiti !== "Pöntun" ? T.heiti : T.vidskiptavinur || T.tengilidur || "", "afhending " + dagur(T.fra)].filter(Boolean).join(" · "))}</span>`).join("")}</div>`;
+    return `<div class="card afp-k afp-s"><strong>Búnaðurinn er enn úti og ${H.length === 1 ? "önnur pöntun bíður" : H.length + " aðrar bíða"} eftir honum</strong>${H.map(T => `<span><a class="plink" data-open="tb:${E(T.id)}">${E(T.nr)}</a> ${E([T.heiti && T.heiti !== "Pöntun" ? T.heiti : T.vidskiptavinur || T.tengilidur || "", "afhending " + dagur(T.fra)].filter(Boolean).join(" · "))}</span>`).join("")}</div>`;
   }
   function skreyta() {
     const D = tr(() => DETAIL, ""); if (!D || !String(D).startsWith("tb:")) return;

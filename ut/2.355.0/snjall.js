@@ -123,7 +123,7 @@
     const o = tr(() => rkOinnheimt(), null), F = tr(() => faerslur(), []), now = new Date(), t = T();
     const mon = tr(() => mondayOf(now), now), m0 = iso(mon), lm = new Date(mon); lm.setDate(lm.getDate() - 7);
     const dow = Math.min(5, ((now.getDay() + 6) % 7) + 1), sameLast = new Date(lm); sameLast.setDate(lm.getDate() + dow - 1);
-    const staff = Math.max(1, tr(() => STARFS().length, 1)), goal = +tr(() => CFG().vikumark, 40) || 40;
+    const staff = Math.max(1, tr(() => STARFS().length, 1)), goal = +tr(() => (window.vikumarkOf ? STARFS().reduce((s, x) => s + vikumarkOf(x.sk), 0) / staff : CFG().vikumark), 40) || 40;   // meðaltal með starfshlutfalli
     const hW = F.filter(e => e.date >= m0 && e.date <= t).reduce((a, e) => a + (+e.timar || 0), 0);
     const hL = F.filter(e => e.date >= iso(lm) && e.date <= iso(sameLast)).reduce((a, e) => a + (+e.timar || 0), 0);
     const cap = goal * staff * dow / 5, nyt = cap ? hW / cap : 0, nytL = cap ? hL / cap : 0;
