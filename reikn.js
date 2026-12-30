@@ -542,8 +542,13 @@
      Sameiginlegt snið sem tenging við Payday eða DK (síðar, um Cloud Function) þýðir yfir á sitt API. Þangað til má sækja hann sem CSV. */
   function pakki(R) {
     const s = R.seljandi || RK(), b = R.kaupandi || {}, c = R.vskId ? findVsk(R.vskId) : null, dflt = +R.vskP || 0;
-    const linur = (R.linur || []).filter(l => !l.haus).map(l => { const f = l.flokkur ? flk(l.flokkur) : null, vsk = l.vsk ?? dflt, net = lUpph(l);
-      return { lysing: l.lysing, magn: l.magn, eining: l.eining || "", einingaverd: l.verd, upphaed: net, vsk, vskUpphaed: Math.round(net * vsk / 100), flokkur: l.flokkur || "", lykill: l.lykill || f?.lykill || "" }; });
+    /* Línur með upph (ORG.vefverd): VSK línanna er uppsafnaður svo summan stemmi við vskSund */
+    const L0 = (R.linur || []).filter(l => !l.haus), VS = new Map();
+    L0.forEach(l => { const p = l.vsk ?? dflt, m = VS.get(p) || { s: 0, x: 0, buid: 0, aur: false }; m.s += l.magn * l.verd; if (l.upph != null) m.aur = true; VS.set(p, m); });
+    const lVsk = (l, p, net) => { const m = VS.get(p), h = m.aur && m.s ? vskRows(R).find(v => v.p === p) : null; if (!h) return Math.round(net * p / 100);
+      m.x += l.magn * l.verd; const n = Math.round(h.vsk * m.x / m.s), ut = n - m.buid; m.buid = n; return ut; };
+    const linur = L0.map(l => { const f = l.flokkur ? flk(l.flokkur) : null, vsk = l.vsk ?? dflt, net = lUpph(l);
+      return { lysing: l.lysing, magn: l.magn, eining: l.eining || "", einingaverd: l.verd, upphaed: net, vsk, vskUpphaed: lVsk(l, vsk, net), flokkur: l.flokkur || "", lykill: l.lykill || f?.lykill || "" }; });
     return { utgefandi: { nafn: s.nafn, kt: s.kt, vsknr: s.vsknr }, kaupandi: { kt: b.kennitala || c?.kennitala || "", nafn: b.name || "", heimilisfang: b.heimilisfang || "", postnumer: b.postnumer || "", stadur: b.stadur || "", netfang: b.netfang || c?.netfang || "" },
       atriumNr: R.nr, dags: R.dags, gjalddagi: R.gjalddagi, tilvisun: [...pidsOf(R).map(findProj).filter(Boolean).map(p => p.nr), ...(R.pontunIds || []).map(i => PNs().find(x => x.id === i)?.nr).filter(Boolean)].join(", "),
       linur, samtals: { net: R.net, vsk: R.vsk, tot: R.tot, vskSund: vskRows(R) } };
