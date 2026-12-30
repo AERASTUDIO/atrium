@@ -78,12 +78,13 @@ window.aeraSignOut = async () => {
 
 // Les notendaskrána (app/notendur). Skilar null ef aðgangur fæst ekki.
 async function readUsers() {
-  // 30.12.2026: getDocFromServer getur beðið endalaust ef samband við Firestore næst ekki (engin villa) – eftir 10 s er afritið á tækinu notað
-  try { const s = await Promise.race([getDocFromServer(ref("app/notendur")), new Promise((_, nei) => setTimeout(() => nei(Object.assign(new Error("Tímamörk"), { code: "timeout" })), 10000))]);
-    return { ok: true, exists: s.exists(), data: s.exists() ? s.data() : null }; }
+  // 30.12.2026 (2.364.0): engin tímamörk hér. Í 2.362.0 gáfust 10 s + 5 s tímamörk upp og stöðvuðu ræsinguna, þótt Firestore svari oft seint
+  // (fellur í afritið á tækinu eftir ~10 s sambandsleysi, eða lengur). Nú er beðið eftir svarinu; opnunarskjárinn (app.html) sýnir skýringu
+  // og „Reyna aftur“ eftir 15 s og hún hverfur sjálfkrafa þegar svarið kemur og appið opnast.
+  try { const s = await getDocFromServer(ref("app/notendur")); return { ok: true, exists: s.exists(), data: s.exists() ? s.data() : null }; }
   catch (e) {
     if (e.code === "permission-denied") return { ok: false, denied: true };
-    try { const s = await Promise.race([getDoc(ref("app/notendur")), new Promise((_, nei) => setTimeout(() => nei(Object.assign(new Error("Tímamörk"), { code: "timeout" })), 5000))]); return { ok: true, exists: s.exists(), data: s.exists() ? s.data() : null, cached: true }; }
+    try { const s = await getDoc(ref("app/notendur")); return { ok: true, exists: s.exists(), data: s.exists() ? s.data() : null, cached: true }; }
     catch (e2) { return { ok: false, error: e2 }; }
   }
 }
@@ -113,8 +114,6 @@ onAuthStateChanged(auth, async user => {
     const data = { notendur: { [lc(ADMIN.email)]: { nafn: ADMIN.nafn, sk: ADMIN.sk, hlutverk: "admin", virkur: true, stofnad: now, breytt: now } }, uppfaert: now };
     try { await setDoc(ref("app/notendur"), data); r = { ok: true, exists: true, data }; } catch (e) { console.warn("Gat ekki stofnað notendaskrá", e); }
   }
-  // 30.12.2026: tímamörk eru ekki höfnun – notandinn er ekki skráður út, heldur fær skýringu og „Reyna aftur“. Engum gögnum á tækinu er eytt.
-  if (!r.ok && r.error?.code === "timeout") { window.atriumRasVilla?.("Náði ekki að lesa notendaskrána úr gagnagrunninum. Athugaðu nettenginguna, lokaðu öðrum gluggum með Atrium og reyndu aftur. (Stöðvaðist á þrepi: notendur)"); return; }
   if (!r.ok && !legacy) {
     return deny(r.denied ? `${email} hefur ekki aðgang að appinu. Biddu admin um að bæta þér við í Stillingum › Notendur.` : "Gat ekki athugað aðgang (ekkert net?). Reyndu aftur.");
   }

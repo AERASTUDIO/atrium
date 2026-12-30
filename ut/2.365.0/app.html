@@ -30,7 +30,7 @@ setTimeout(()=>{/* 10.12.2026: heimaskjásapp í nýja útlitinu – opnunarskj�
 const login=()=>{const l=document.getElementById("login"); return !!(l&&!l.hidden);};
 /* 30.12.2026: ef hvorki gögn né innskráning eru komin eftir 15 s (Firebase hlóðst ekki, innskráning eða gagnagrunnur svarar ekki) birtist innskráningarspjaldið með skýringu og „Reyna aftur“ – áður sást aðeins auður rammi */
 window.atriumRasVilla=m=>{try{if(ready())return;const l=document.getElementById("login");if(!l)return;l.hidden=false;const g=document.getElementById("login-msg");if(g)g.textContent=m||"Appið náði ekki sambandi við gagnagrunninn. Athugaðu nettenginguna og reyndu aftur.";if(!document.getElementById("login-aftur")){const b=document.createElement("button");b.type="button";b.id="login-aftur";b.className="btn";b.textContent="Reyna aftur";b.style.marginTop="12px";b.style.order="4";/* í síma raðar innskráningin með order: hnappurinn alltaf undir villutextanum (order 3) */b.onclick=()=>location.reload();(g&&g.parentNode||l).insertBefore(b,g?g.nextSibling:null);}/* á þrepinu firebase gerir Microsoft-hnappurinn ekkert (firebase.js ekki hlaðin) – falinn */if((window.atrStig||"firebase")==="firebase")document.querySelectorAll("#login-ms, #login-gestur").forEach(x=>{x.style.setProperty("display","none","important");x.dataset.rasFalid="1";});console.warn("Atrium: ræsing stöðvaðist –",m||"tímamörk");/* ef svarið kemur seint (hægt net, stórt safn í fyrstu opnun) hverfa skilaboðin sjálfkrafa: gögnin komin → spjaldið falið; innskráningin falin af firebase.js → hreinsað */clearInterval(window.__atrRasT);window.__atrRasT=setInterval(()=>{let g=false;try{g=typeof S!=="undefined"&&!!S}catch(e){}const L=document.getElementById("login");if(g||(L&&L.hidden)){if(g&&L)L.hidden=true;window.atriumRasHreinsa();}},400);}catch(e){}};window.atriumRasHreinsa=()=>{clearInterval(window.__atrRasT);document.querySelectorAll("[data-ras-falid]").forEach(x=>{x.style.removeProperty("display");delete x.dataset.rasFalid;});const b=document.getElementById("login-aftur");if(b){b.remove();const g=document.getElementById("login-msg");if(g&&/Stöðvaðist á þrepi|hlóðst ekki|hefur ekki hlaðist/.test(g.textContent))g.textContent="";}};
-window.atrStig="firebase"; const tick=()=>{if(done)return; if(Date.now()-t0>15000&&!ready())window.atriumRasVilla(({firebase:"Hluti appsins (Firebase) hefur ekki hlaðist. Athugaðu nettenginguna, eða hvort eldveggur eða vírusvörn loki á www.gstatic.com, og reyndu aftur.",auth:"Innskráningin svarar ekki. Lokaðu öðrum gluggum með Atrium (líka öðrum uppsetningum) og reyndu aftur.",notendur:"Náði ekki að lesa notendaskrána úr gagnagrunninum. Athugaðu nettenginguna, lokaðu öðrum gluggum með Atrium og reyndu aftur.",gogn:"Gögnin hafa ekki hlaðist. Athugaðu nettenginguna og reyndu aftur."})[window.atrStig||"firebase"]+" (Stöðvaðist á þrepi: "+(window.atrStig||"firebase")+")"); if(Date.now()-t0>15000||login())return end(); if(ready()&&Date.now()-t0>=MIN)return end(); setTimeout(tick,120);};
+window.atrStig="firebase"; const tick=()=>{if(done)return; if(Date.now()-t0>15000&&!ready())window.atriumRasVilla(({firebase:"Hluti appsins (Firebase) hefur ekki hlaðist. Athugaðu nettenginguna, eða hvort eldveggur eða vírusvörn loki á www.gstatic.com, og reyndu aftur.",auth:"Innskráningin svarar ekki. Lokaðu öðrum gluggum með Atrium (líka öðrum uppsetningum) og reyndu aftur.",notendur:"Gagnagrunnurinn er lengi að svara. Appið opnast um leið og svarið kemur. Ef ekkert gerist: lokaðu öðrum gluggum með þessari uppsetningu og ýttu á „Reyna aftur“.",gogn:"Gögnin hafa ekki hlaðist. Athugaðu nettenginguna og reyndu aftur."})[window.atrStig||"firebase"]+" (Stöðvaðist á þrepi: "+(window.atrStig||"firebase")+")"); if(Date.now()-t0>15000||login())return end(); if(ready()&&Date.now()-t0>=MIN)return end(); setTimeout(tick,120);};
 window.atriumSplashEnd=end; setTimeout(tick,120);})();</script>
 <link rel="preload" href="fonts/web/Manrope-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="app.css">
@@ -71,7 +71,7 @@ window.atriumSplashEnd=end; setTimeout(tick,120);})();</script>
 <script src="skjalagerd.js"></script>
 <script type="module">const ROT=f=>new URL(f,document.baseURI).href; /* full slóð: Safari tekur ekki mið af <base> í import() (2.8.2) */ if(window.AERA_DEMO) import(ROT("demo.js")); else if(window.ORG.firebase) import(ROT("firebase.js")).catch(e=>{console.error("firebase.js",e); window.atriumRasVilla?.("Hluti appsins (Firebase) hlóðst ekki. Athugaðu nettenginguna, eða hvort eldveggur eða vírusvörn loki á www.gstatic.com, og reyndu aftur.");}); else { /* uppsetning án gagnagrunns (enn sem komið er) */ document.getElementById("login").hidden=false; document.getElementById("login-msg").textContent="Þessi uppsetning er ekki enn tengd gagnagrunni. Sýniútgáfan virkar: bættu ?demo aftan við slóðina."; document.getElementById("login-ms").disabled=true; }</script>
 <script>/* 2.77.0: gluggahamur (#…&w=1) – eigin gluggi án vinstri stiku, t.d. Verkdagatal */ if(/[#&]w=1\b/.test(location.hash)) document.addEventListener("DOMContentLoaded",()=>document.body.classList.add("solowin"));</script>
-<script>const APP_VERSION="2.363.0"; // hækka hér og VERSION í sw.js (alltaf eins)</script>
+<script>const APP_VERSION="2.365.0"; // hækka hér og VERSION í sw.js (alltaf eins)</script>
 <script src="villuvakt.js"></script>
 <script src="audkenni.js"></script>
 <script src="app-grunnur.js"></script>
@@ -168,6 +168,7 @@ window.atriumSplashEnd=end; setTimeout(tick,120);})();</script>
 <script src="ro-reikningar.js"></script>
 <script src="ro-vidskiptavinir.js"></script>
 <script src="ro-vidskiptavinir-ny.js"></script>
+<script src="ro-vidskiptavinur-ny.js"></script>
 <script src="ro-meira.js"></script>
 <script src="ro-erindi.js"></script>
 <script src="ro-postur.js"></script>
@@ -178,6 +179,7 @@ window.atriumSplashEnd=end; setTimeout(tick,120);})();</script>
 <script src="ro-skyrslur.js"></script>
 <script src="ro-yfirlit.js"></script>
 <script src="ro-utleiga.js"></script>
+<script src="ro-vorulisti-ny.js"></script>
 <script src="ro-undirverk.js"></script>
 <script src="ro-heimlistar.js"></script>
 <script src="ro-leit.js"></script>
