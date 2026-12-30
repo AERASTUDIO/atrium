@@ -1023,6 +1023,7 @@
     verkefni().filter(p => String(p.vskId || "") === String(c.id) || p.vidskiptavinur === c.name).forEach(p => svidOf(p).forEach(x => out.add(x)));
     if (api) [...api.TB(), ...api.PN()].filter(mine).forEach(T => SV.forEach(x => { if (hasTeg(T, x)) out.add(x); }));
     return out; };
+  window.u1Vsk = { par: vskPar, svid: vskSvid };   // ro-vidskiptavinir-ny.js: sömu reglur, ein útfærsla
   const vskList = (key, x) => function () {
     const all = (S?.vidskiptavinir || []).filter(c => vskSvid(c).has(x)).sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "is"));
     const cnt = c => verkefni().filter(p => p.vskId === c.id && iGangi(p)).length, f = st.vf[key] || "", xs = all.filter(c => SQ() || (f === "opin" ? cnt(c) : true));
