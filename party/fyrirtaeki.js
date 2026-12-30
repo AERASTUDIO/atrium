@@ -35,6 +35,7 @@ window.ORG = {
   n3: "alltaf",                      // 28.12.2026 (Dagur): nýja útlitið (N3) alltaf á, eins og í dev og AERA; ?utlit=0 slekkur í þeirri heimsókn
   // Útlit I (2.35.0, fyrst eftir Dev): dökk vinstri stika, listi og spjald hlið við hlið á tölvu. Síminn er óbreyttur.
   utlit: "I",
+  vefverd: true,                     // 30.12.2026 (Dagur): leiguverð eins og í vefversluninni: skiladagur ekki talinn, fullt verð hvern dag, verð án VSK mega hafa aura (sala.js)
   einingar: { leiga: true, sala: true, deildir: true, pantanir: true, rlinur: true },
   // Hönnunarkerfi (2.49.0, kerfi.css): ein leturstærðaröð, hnappar og reitir í tölvu og síma.
   kerfi: true,
