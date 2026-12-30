@@ -1093,8 +1093,12 @@
     if (P.demo()) { const k = P.lsKey(t), c = JSON.parse(P.ls().getItem(k) || "null"); P.ls().setItem(k, JSON.stringify(keep(c))); return; }
     if (!window.__DB) throw new Error("Ekki tengt gagnagrunni"); await window.__DB.tx("opinber/" + t, c => keep(c && Object.keys(c).length ? c : null));
   }
+  // 30.12.2026: eldri afrit geta átt sama tengil og frumritið. Frumritið (lægsta númerið) á tengilinn; afritið fær nýjan þegar því er deilt og birtir aldrei á þeim gamla
+  const nrN = x => +String(x?.nr || "").replace(/\D/g, "") || Infinity;
+  const eigT = t => { const L = TB().filter(x => x.opinber === t); return L.length < 2 ? L[0] || null : L.slice().sort((a, b) => nrN(a) - nrN(b) || String(a.stofnad_t || "~").localeCompare(String(b.stofnad_t || "~")))[0]; };
   async function tbLink(T) {
     const P = window.atrPub; if (!P || isP(T) || laest(T)) return null;
+    if (T.opinber && eigT(T.opinber) !== T) { const t1 = P.tok(); await saveT(T.id, q => { q.opinber = t1; }); T = findT(T.id) || { ...T, opinber: t1 }; }
     try { const t = T.opinber || P.tok(); await pubPut(t, tbSnap(T)); PUBT[t] = JSON.stringify(tbSnap(T)); if (!T.opinber) await saveT(T.id, q => { q.opinber = t; }); return P.url(t); }
     catch (e) { console.warn("tilboðstengill", e); return null; }
   }
@@ -1107,15 +1111,15 @@
   const TW = new Set();
   function tbWatch() {
     if (!window.atrPub || !MCP) return;
-    TB().forEach(T => { const t = T.opinber; if (!t || laest(T) || T.stada === "Hafnað") return;
+    TB().forEach(T => { const t = T.opinber; if (!t || laest(T) || T.stada === "Hafnað" || eigT(t) !== T) return;
       if (!T.bidur) { const j = JSON.stringify(tbSnap(T)); if (PUBT[t] && PUBT[t] !== j) { PUBT[t] = j; pubPut(t, JSON.parse(j)).catch(() => {}); } }
       if (TW.has(t) || T.bidur) return; TW.add(t);
-      const got = d => { if (!d) return; if (!PUBT[t]) { const T0 = TB().find(x => x.opinber === t); if (T0) PUBT[t] = JSON.stringify(tbSnap(T0)); }
+      const got = d => { if (!d) return; if (!PUBT[t]) { const T0 = eigT(t); if (T0) PUBT[t] = JSON.stringify(tbSnap(T0)); }
         // 2.72.0: höfnun eða spurningar af tilboðssíðunni → á tilboðið (vidskHafnad, vidskSvor)
-        { const T2 = TB().find(x => x.opinber === t); if (T2 && !laest(T2)) { const sv = d.svor || [], hf = d.hafnad || null;
+        { const T2 = eigT(t); if (T2 && !laest(T2)) { const sv = d.svor || [], hf = d.hafnad || null;
           if (sv.length !== (T2.vidskSvor || []).length || (hf && !T2.vidskHafnad)) saveT(T2.id, q => { q.vidskSvor = sv; if (hf) q.vidskHafnad = hf; })
             .then(() => { toast(hf && !T2.vidskHafnad ? `${hf.nafn || "Viðskiptavinur"} hafnaði ${T2.nr}` : `Ný spurning frá viðskiptavini um ${T2.nr}`); render(); }).catch(() => {}); } }
-        const s = d.stadfest, T1 = TB().find(x => x.opinber === t); if (!s || !T1 || T1.bidur || laest(T1)) return;
+        const s = d.stadfest, T1 = eigT(t); if (!s || !T1 || T1.bidur || laest(T1)) return;
         saveT(T1.id, q => { if (q.bidur || q.stada === "Samþykkt") return; q.bidur = { nafn: s.nafn || "", dags: s.dags || new Date().toISOString(), athugasemd: s.athugasemd || null, utgafa: d.utgafa || null }; })
           .then(() => autoPontun(T1.id)).then(ok => { toast(ok ? `${T1.nr} samþykkt af ${s.nafn || "viðskiptavini"} – pöntun búin til` : `${T1.nr} samþykkt af ${s.nafn || "viðskiptavini"} – bíður staðfestingar`); render(); }).catch(() => {}); };
       if (window.atrPub.demo()) { const rd = () => { try { got(JSON.parse(window.atrPub.ls().getItem(window.atrPub.lsKey(t)) || "null")); } catch (e) {} }; rd(); window.addEventListener("storage", e => { if (e.key === window.atrPub.lsKey(t)) rd(); }); setInterval(rd, 4000); return; }
@@ -1258,6 +1262,9 @@ toast("Staða: " + st + (isP(T0) && LDELIV.includes(st) && L?.linur?.length ? " 
     if (k === "tbcopy") { const T = findT(a); if (!T) return; const D = DK(T), c = CF(), id = gid(), n = +c[nK(D)] || 1001, nr = DL[D].pre + n;
       const N = { ...structuredClone(T), id, nr, deild: D, stada: "Drög", utgafa: 1, eldri: [], dags: isoDay(new Date()), verkefniId: null, sent: null, prufa: false, linur: (T.linur || []).map(l => ({ ...l, id: gid() })) };
       delete N.stofnad_af; delete N.stofnad_t; delete N.breytt_af; delete N.breytt_t; delete N._o;
+      // 30.12.2026: afrit byrjar hreint – eigin tengill (enginn sameiginlegur við frumritið), ekkert svar, samþykki, póstþráður eða tenging við pöntun/erindi
+      ["opinber", "sentTil", "samthykkt", "bidur", "stadfestAf", "vidskSvor", "vidskSvorSvar", "vidskHafnad", "postConv", "postBox", "svarDrog", "erindiId", "erindi", "mottekid", "afhent", "afpontun", "lager", "tilbodId", "undirskrift", "undirverkId"].forEach(f => delete N[f]);
+      N.afrit = { ur: T.id, nr: T.nr || "" };
       saveSnapshot(s => { (s.tilbod = s.tilbod || []).push(N); s.stillingar = s.stillingar || {}; s.stillingar.tilbod = { ...(s.stillingar.tilbod || {}), [nK(D)]: n + 1 }; })
         .then(() => { toast("Afritað sem " + nr); EDT = structuredClone(N); openDetail("tb:" + id); }); return; }
     // 2.83.1: svar við spurningu af tilboðssíðunni – skrifað í appinu (Microsoft 365), annars póstforrit tölvunnar
