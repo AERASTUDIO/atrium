@@ -133,7 +133,7 @@
   function vVett() {
     const U = window.VIEWAS || window.USER || {}, now = new Date(), k = tr(() => klukka(), null), kp = k ? findProj(k.pid) : null;
     const verk = tr(() => verkefni(), []).filter(p => window.vettVerk(p) && !tr(() => isDone(p), false)).sort((a, b) => String(b.nr || "").localeCompare(String(a.nr || "")));
-    const pant = minarP().filter(P => !["Lokið", "Hætt við", "Skilað", "Hafnað"].includes(P.stada)).sort((a, b) => String(a.fra || "9").localeCompare(String(b.fra || "9")));
+    const pant = minarP().filter(P => !["Lokið", "Afpöntuð", "Skilað", "Hafnað"].includes(P.stada)).sort((a, b) => String(a.fra || "9").localeCompare(String(b.fra || "9")));
     const fn = String(U.nafn || "").split(" ")[0], ini = String(U.nafn || "?").split(" ").map(x => x[0]).slice(0, 2).join("");
     const hdr = `<div class="vth" style="position:relative"><div><div class="vtl">${DN[now.getDay()]} ${now.getDate()}. ${MN[now.getMonth()]}</div><h1>${now.getHours() < 12 ? "Góðan daginn" : now.getHours() < 18 ? "Góðan dag" : "Gott kvöld"}${fn ? ", " + E(fn) : ""}</h1></div>
       <button type="button" class="vtav" data-vtu="menu" aria-haspopup="true" aria-expanded="false" aria-label="Aðgangur">${E(ini.toUpperCase())}</button>
@@ -218,7 +218,7 @@
   // ---------- Pöntun hjá vettvangsnotanda (2.103.1): aðeins skoða og afhenda / taka á móti ----------
   // Falið: breyta, eyða, gera að verkefni, staða, staðfesting (handvirk, tengill, pöntunarsíða, staðfestingarpóstur),
   // breyta greiðslumáta, starfsfólk, panta aftur og sniðmát. Firestore-reglurnar leyfa honum aðeins að uppfæra sínar pantanir.
-  const BANN = ['[data-act^="tbverk:"]', '[data-act^="tbdel:"]', '[data-act^="tbed:"]', '[data-act^="tbutg:"]', '[data-act^="u1pnconf:"]', '[data-act^="tbmenn:"]', '.tbmenn select', '.fsels', '[data-act$=":Staðfest"]', '[data-act$=":Lokið"]', '[data-act$=":Hætt við"]',
+  const BANN = ['[data-act^="tbverk:"]', '[data-act^="tbdel:"]', '[data-act^="tbed:"]', '[data-act^="tbutg:"]', '[data-act^="u1pnconf:"]', '[data-act^="tbmenn:"]', '.tbmenn select', '.fsels', '[data-act$=":Staðfest"]', '[data-act$=":Lokið"]', '[data-act$=":Afpöntuð"]',
     '[data-pf^="handv:"]', '[data-pf^="pub:"]', '[data-pf^="pubsend:"]', '[data-pf^="pubcopy:"]', '[data-pf^="pubrev:"]', '[data-pf^="pubmail:"]', '[data-pf^="payh:"]', '[data-pf^="payx:"]', '[data-pf^="rkut"]', '[data-pf^="again:"]', '[data-pf^="tpl:"]', '.pfmore', '.pfpub a.btn[href]', '.umore'];
   const hreinsa = () => {
     if (!VT() || !DETAIL || !String(DETAIL).startsWith("tb:")) return;

@@ -2,7 +2,7 @@
    Tillaga: https://claude.ai/artifact/D5RyGo3WcaSXRpcLzasiwj (skissa sk6.js). Aðeins þegar html hefur .n3; annars teiknar ro-pantanir.js eins og áður.
    1 Haus eins og Í dag, Dagatal og Tímar (Listi · Dálkar · Yfirlit, „+ Pöntun“, „Úr pósti / sniðmáti“). Dökki borðinn fer.
    2 Síur (Staða · Svið · Stofnandi) í spjaldi vinstra megin frá 1280 px. Undir því, í síma og þegar pöntun er opin við hliðina: röð ofan við listann.
-   3 „Þarf aðgerð“ (lykilspjald) og „Næstu 7 dagar“. Opið virði og afhentar án reiknings í hljóðri línu, aðeins admin.
+   3 „Þarf aðgerð“ (lykilspjald) og „Næstu 7 dagar“ (vikurönd og valinn dagur frá 30.12.2026). Opið virði og afhentar án reiknings eru á Yfirliti.
    4 Taflan í einu spjaldi með hópheitum inni í; tímabil í einum dálki; stofnandi sem upphafsstafir.
    5 Næsta skref úr listanum: Ný → Staðfesta, Staðfest → Afhenda, Úti → Skrá skil.
      - Ekkert er skráð fyrr en BID ms eftir smellinn; hnappurinn er „Afturkalla“ á meðan. Þá þarf ekkert að bakfæra (lager, reikningsdrög).
@@ -95,6 +95,8 @@
     if (op === "sv") return svid(a);
     if (op === "st") return stofnandi(a);
     if (op === "oll") { OLL = !OLL; render(); return; }
+    if (op === "dagur") return veljaDag(a);
+    if (op === "dagoll") { V7O = !V7O; render(); document.querySelector('#view [data-ny-pan="dagoll"]')?.focus({ preventScroll: true }); return; }
     if (op === "rk") { doAct("u1vf:trk:pnr"); doAct("tab:trk"); }
   }, true);
   document.addEventListener("change", e => { const s = e.target.closest?.("[data-ny-pan-val]"); if (!s) return; s.dataset.nyPanVal === "sv" ? svid(s.value) : stofnandi(s.value); });
@@ -141,10 +143,12 @@
   }
 
   /* ---------- 3 · Þarf aðgerð og Næstu 7 dagar ---------- */
+  // Sein skil sem aðrir bíða eftir: „· P-0912 þarf búnaðinn“
+  const vantar = P => { const L = tr(() => window.salaAPI.seinHefta(P), []); return L.length ? " · " + L[0].nr + (L.length > 1 ? " +" + (L.length - 1) : "") + (L.length > 1 ? " þurfa búnaðinn" : " þarf búnaðinn") : ""; };
   function adgerdir(xs) {
     const n = P => A().dagar(d10(uti(P) ? P.til || P.fra : P.fra)), nær = P => A().stutt(d10(P.fra)).toLowerCase();
     const L = xs.map(P => { const x = n(P);
-      if (uti(P)) return x < 0 ? [0, x, P, "skil komin fram yfir"] : x === 0 ? [2, x, P, "skil í dag"] : null;
+      if (uti(P)) return x < 0 ? [0, x, P, "skil komin fram yfir" + vantar(P)] : x === 0 ? [2, x, P, "skil í dag"] : null;
       if (P.stada === "Staðfest") return x == null ? null : x < 0 ? [1, x, P, "afhending liðin"] : x === 0 ? [3, x, P, "afhending í dag"] : null;
       if (P.stada === "Ný") return [4, x ?? 9999, P, x == null ? "ný" : x < 0 ? "ný · afhending liðin" : "ný · afhending " + nær(P)];
       return null; }).filter(Boolean);
@@ -158,19 +162,40 @@
       ${L.length > mx ? `<button type="button" class="ny-pan-oll" data-ny-pan="oll">${OLL ? "Sýna færri" : `${L.length - mx} til viðbótar`}</button>` : ""}`
       : `<div class="ny-big ny-txt">Ekkert sem bíður</div>`}</div>`;
   }
-  function vika(xs, sv) {
-    const t0 = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 12), iso = x => isoDay(x), dagatal = tr(() => !!window.UI1V?.pndag || !!secOf("pndag"), false);
-    const n = (L, l) => `<span class="ny-pan-7n"><b>${L.length}<em>${l}</em></b>${L.length ? `<small>${E(nafn(L[0]))}${L.length > 1 ? ` +${L.length - 1}` : ""}</small>` : ""}</span>`;
-    const dagar = [...Array(7)].map((_, i) => { const x = new Date(t0); x.setDate(x.getDate() + i); const k = iso(x);
-      const ut = xs.filter(P => ["Ný", "Staðfest"].includes(P.stada) && d10(P.fra) === k);
-      const inn = xs.filter(P => skil(P) && ["Ný", "Staðfest", "Afhent"].includes(P.stada) && d10(P.til || P.fra) === k);   // sama regla og Verkdagatalið: líka skil pantana sem eru ekki farnar út
-      const heiti = [...ut.map(P => "Út: " + P.nr + " " + nafn(P)), ...inn.map(P => "Inn: " + P.nr + " " + nafn(P))].join("\n");
-      return `<button type="button" class="ny-pan-7d${i ? "" : " ny-pan-7i"}${ut.length + inn.length ? "" : " ny-pan-70"}" data-pdc="goto:${k}"${heiti ? ` title="${E(heiti)}"` : ""} aria-label="${E((i ? DS[x.getDay()] + " " + x.getDate() + "." : "Í dag") + ": " + ut.length + " út, " + inn.length + " inn. Opna Verkdagatal")}"><i>${i ? `${DS[x.getDay()].replace(".", "")} ${x.getDate()}.` : "Í dag"}</i>${n(ut, "út")}${n(inn, "inn")}</button>`; }).join("");
-    const anR = fjarmal() ? anReiknings(sv, ST).length : 0;
-    return `<div class="ro-grp ny-w ny-pan-7"><div class="ny-wh"><b>Næstu 7 dagar</b><span class="ny-sp"></span>${dagatal ? `<button type="button" class="ro-btn ro-t ny-lnk" data-act="tab:pndag">Verkdagatal</button>` : ""}</div>
-      <div class="ny-pan-7g">${dagar}</div>
-      ${fjarmal() ? `<div class="ny-pan-7f"><span><b>${E(kr(xs.filter(opin).reduce((a, P) => a + net(P), 0)))}</b> opið virði án VSK</span><span class="ny-sp"></span>${anR ? `<button type="button" class="ro-btn ro-t ny-lnk" data-ny-pan="rk">${anR} ${anR === 1 ? "afhent" : "afhentar"} án reiknings ${ORN}</button>` : ""}</div>` : ""}</div>`;
+  // Næstu 7 dagar (30.12.2026, Dagur valdi „C · Vikurönd og dagur“: https://claude.ai/artifact/R8at2XMcrzqr477bzL5xFP).
+  // Lág rönd með sjö dögum og teljurum; valinn dagur fyrir neðan með fullum heitum. Ekkert er klippt þótt margar pantanir séu sama dag.
+  let V7D = "", V7O = false;   // valinn dagur (iso) og hvort allar línur hans eru sýndar (ekki vistað)
+  const UT = IC('<path d="M7 17L17 7M9 7h8v8"/>', 13), INN = IC('<path d="M17 7L7 17M15 17H7V9"/>', 13);
+  const VD = ["Sunnudagur", "Mánudagur", "Þriðjudagur", "Miðvikudagur", "Fimmtudagur", "Föstudagur", "Laugardagur"];
+  const hver = P => (P.heiti && P.heiti !== "Pöntun" ? P.vidskiptavinur || P.tengilidur || tr(() => findVsk(P.vskId)?.nafn, "") : "") || "";
+  // „Fer út“ er búnaður og vörur: leigu- eða sölulínur. Hrein þjónusta (hljóðmaður, forritun) fer ekki út; hún er áfram í listanum og Verkdagatalinu.
+  const buid = P => { const L = P.linur || []; return L.length ? L.some(l => l.teg === "leiga" || l.teg === "sala") : !(P.svid || []).length || (P.svid || []).some(x => x === "Leiga" || x === "Sala"); };
+  function vikuDagar(xs) {
+    const t0 = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 12);
+    return [...Array(7)].map((_, i) => { const x = new Date(t0); x.setDate(x.getDate() + i); const k = isoDay(x);
+      return { i, k, l: i ? `${DS[x.getDay()].replace(".", "")} ${x.getDate()}.` : "Í dag", langt: i === 0 ? "Í dag" : i === 1 ? "Á morgun" : `${VD[x.getDay()]} ${x.getDate()}. ${MN[x.getMonth()]}`,
+        ut: xs.filter(P => ["Ný", "Staðfest"].includes(P.stada) && buid(P) && d10(P.fra) === k),
+        inn: xs.filter(P => skil(P) && ["Ný", "Staðfest", "Afhent"].includes(P.stada) && d10(P.til || P.fra) === k) }; });   // sama regla og Verkdagatalið: líka skil pantana sem eru ekki farnar út
   }
+  function vika(xs) {
+    const D = vikuDagar(xs), val = D.find(d => d.k === V7D) || D[0], mx = 4, dagatal = tr(() => !!window.UI1V?.pndag || !!secOf("pndag"), false);
+    const nUt = D.reduce((a, d) => a + d.ut.length, 0), nInn = D.reduce((a, d) => a + d.inn.length, 0);
+    const rond = D.map(d => `<button type="button" role="tab" id="ny-pan-7-${d.k}" class="${d.i ? "" : "ny-pan-7i"}" aria-selected="${d === val}" aria-controls="ny-pan-7-dagur" tabindex="${d === val ? 0 : -1}" data-ny-pan="dagur:${d.k}" aria-label="${E(d.langt + ": " + d.ut.length + " út, " + d.inn.length + " inn")}"><i>${d.l}</i><span>${d.ut.length ? `<b>${UT}${d.ut.length}</b>` : ""}${d.inn.length ? `<b>${INN}${d.inn.length}</b>` : ""}</span></button>`).join("");
+    const lina = P => `<div class="ny-pan-7r" ${tapAttr("tb", P.id)}><b>${E(nafn(P))}</b>${hver(P) ? `<small>${E(hver(P))}</small>` : ""}${P.stada === "Ný" ? `<span class="ro-pnbg ro-pnbg-n">Óstaðfest</span>` : ""}<span class="ny-sp"></span><em>${E(P.nr || "")}</em></div>`;
+    const dalkur = (h, ic, L, tomt) => { const syna = V7O ? L : L.slice(0, mx);
+      return `<div class="ny-pan-7k"><div class="ny-pan-7h">${ic}<span>${h}</span><em>${L.length}</em></div>${L.length ? syna.map(lina).join("") : `<div class="ny-pan-7e">${tomt}</div>`}</div>`; };
+    const fleiri = Math.max(val.ut.length, val.inn.length) > mx;
+    return `<div class="ro-grp ny-w ny-pan-7"><div class="ny-wh"><b>Næstu 7 dagar</b><span class="ny-pan-7m">${nUt} út · ${nInn} inn</span><span class="ny-sp"></span>${dagatal ? `<button type="button" class="ro-btn ro-t ny-lnk" data-pdc="goto:${val.k}">Verkdagatal</button>` : ""}</div>
+      <div class="ny-pan-7s" role="tablist" aria-label="Næstu 7 dagar">${rond}</div>
+      <div class="ny-pan-7v" role="tabpanel" id="ny-pan-7-dagur" aria-labelledby="ny-pan-7-${val.k}"><div class="ny-pan-7t">${val.langt}</div>
+        <div class="ny-pan-7l">${dalkur("Fer út", UT, val.ut, "Ekkert fer út")}${dalkur("Kemur inn", INN, val.inn, "Ekkert kemur inn")}</div>
+        ${fleiri ? `<button type="button" class="ny-pan-oll" data-ny-pan="dagoll" aria-expanded="${V7O}">${V7O ? "Sýna færri" : `Sýna allar · ${val.ut.length + val.inn.length}`}</button>` : ""}</div></div>`;
+  }
+  const veljaDag = k => { V7D = k; V7O = false; render(); document.getElementById("ny-pan-7-" + k)?.focus({ preventScroll: true }); };
+  // Örvar, Home og End færa valið á röndinni (tablist)
+  document.addEventListener("keydown", e => { const b = e.target.closest?.(".ny-pan-7s > button"); if (!b || e.altKey || e.ctrlKey || e.metaKey) return;
+    const L = [...b.parentNode.children], i = L.indexOf(b), n = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : e.key === "Home" ? 0 : e.key === "End" ? L.length - 1 : -1;
+    if (n < 0 || n >= L.length || n === i) return; e.preventDefault(); veljaDag(L[n].dataset.nyPan.split(":")[1]); });
 
   /* ---------- 4 · Taflan ---------- */
   function timabil(it) {

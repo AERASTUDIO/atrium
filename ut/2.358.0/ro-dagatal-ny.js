@@ -69,7 +69,7 @@
     // Pantanir: afhending og skil (sömu reglur og síminn, simi2.js)
     tr(() => salaAPI.PN().filter(P => !window.tbMine || sk === "*" || tbMine(P)).forEach(P => {
       const f = String(P.fra || "").slice(0, 10), t = String(P.til || "").slice(0, 10);
-      if (D.has(f) && !["Skilað", "Lokið", "Hætt við"].includes(P.stada)) D.get(f).heill.push({ t: "pn", kind: "Afhending", title: [P.nr, P.heiti].filter(Boolean).join(" "), sub: P.vidskiptavinur || P.tengilidur || "", open: "tb:" + P.id, menn: P.starfsmenn || [] });
+      if (D.has(f) && !["Skilað", "Lokið", "Afpöntuð"].includes(P.stada)) D.get(f).heill.push({ t: "pn", kind: "Afhending", title: [P.nr, P.heiti].filter(Boolean).join(" "), sub: P.vidskiptavinur || P.tengilidur || "", open: "tb:" + P.id, menn: P.starfsmenn || [] });
       if (D.has(t) && t !== f && P.stada === "Afhent") D.get(t).heill.push({ t: "pn", kind: "Skil", title: [P.nr, P.heiti].filter(Boolean).join(" "), sub: P.vidskiptavinur || P.tengilidur || "", open: "tb:" + P.id, menn: P.starfsmenn || [] });
     }), 0);
     // Skráðir tímar (með klukku): aðeins þess sem dagatalið sýnir

@@ -113,7 +113,7 @@
   const hattur = P => { const c = P.vskId ? findVsk(P.vskId) : null; return P.greidsluhattur || (c ? (c.greidsla || "reikningur") : "stadgreitt"); };
   // Í reikningi: afhent og ógreitt. Staðgreitt (2.91.0): greitt á pöntun – reikningur (kvittun) þarf samt að fara í bókhald.
   const pnStadg = P => !!P?.greitt && hattur(P) === "stadgreitt";
-  const pnBillable = P => P && P.pontun !== false && !P.reikningur && (P.linur || []).length && P.stada !== "Hafnað" && (pnStadg(P) || (!P.greitt && hattur(P) === "reikningur" && ["Afhent", "Skilað", "Lokið"].includes(P.stada)));
+  const pnBillable = P => P && P.pontun !== false && !P.reikningur && (P.linur || []).length && !["Hafnað", "Afpöntuð"].includes(P.stada) && (pnStadg(P) || (!P.greitt && hattur(P) === "reikningur" && ["Afhent", "Skilað", "Lokið"].includes(P.stada)));
   const ordersToBill = () => PNs().filter(pnBillable).sort((a, b) => String(a.fra || a.dags || "").localeCompare(String(b.fra || b.dags || "")));
   const pnNet = P => { try { return window.salaAPI.totals(P).net; } catch (e) { return 0; } };
   window.rkOrders = ordersToBill; window.rkPnBillable = pnBillable; window.rkPnStadg = pnStadg;
@@ -189,7 +189,7 @@
   const autoOn = () => RK().sjalfvirkt !== false && !!(window.ON && ON("pantanir") && ON("reikningar"));   // slökkt á Reikningum → engin drög, því rofinn og drögin sjást þá ekki
   window.rkAutoOn = autoOn;
   const pnDone = P => P.stada === "Skilað" || P.stada === "Lokið" || (P.stada === "Afhent" && !!window.pnSkil && !pnSkil(P));
-  const autoWant = (P, fra) => P && !P.rkEytt && P.pontun !== false && (P.linur || []).length && P.stada !== "Hafnað" && String(P.dags || P.fra || "") >= fra
+  const autoWant = (P, fra) => P && !P.rkEytt && P.pontun !== false && (P.linur || []).length && !["Hafnað", "Afpöntuð"].includes(P.stada) && String(P.dags || P.fra || "") >= fra
     && (pnStadg(P) || (!P.greitt && hattur(P) === "reikningur" && !!P.vskId && AUTO_ST.includes(P.stada)));
   const mkAuto = (P, nr, rk) => { const c = P.vskId ? findVsk(P.vskId) : null, L = orderLines([P]), vskP = +rk.vsk || 0, sl = { ...rk }, d0 = isoDay(new Date());
     ["nastaNr", "timagjald", "sjalfvirkt", "sjalfFra", "dkSjalf", "flokkar", "dk", "payday", "bokhald"].forEach(k => delete sl[k]);
@@ -212,7 +212,9 @@
     Ps.forEach(P => { if (!P.reikningur || P.reikningur === "utan") return; const R = Rs.find(r => r.id === P.reikningur);
       if (!R || !R.sjalf || !R.lifandi || R.bokhald || OGILT(R) || (R.pontunIds || []).length !== 1) return;
       const L = orderLines([P]); if (JSON.stringify(L) !== JSON.stringify(R.linur) || pnDone(P) || R.vskId !== (P.vskId || null)) upd.push([P, L]); });
-    if (!nyjar.length && !upd.length) { autoSig = sig; return; }
+    // Afpöntuð pöntun: lifandi drög hennar (aldrei send í bókhald) falla niður. Hér, ekki við afpöntunina sjálfa, því aðeins admin má skrifa reikninga.
+    const nidur = Ps.filter(P => P.stada === "Afpöntuð" && window.pnAfpDrog && pnAfpDrog(P, Rs));
+    if (!nyjar.length && !upd.length && !nidur.length) { autoSig = sig; return; }
     autoBusy = true; const made = [];
     try {
       await (window.saveHljodlaust || saveSnapshot)(st => { st.reikningar = st.reikningar || []; st.stillingar = st.stillingar || {}; const r0 = { ...RK(), ...(st.stillingar.reikn || {}) }; let nr = +r0.nastaNr || 1001;
@@ -224,6 +226,8 @@
         upd.forEach(([P, L]) => { const R = st.reikningar.find(r => r.id === P.reikningur); if (!R || !R.lifandi || R.bokhald) return;
           R.linur = L; Object.assign(R, totals(L, +R.vskP || 0)); R.vskId = P.vskId || null; { const c = P.vskId ? findVsk(P.vskId) : null; if (c) R.kaupandi = buyerOf(c); }
           if (pnDone(P)) { R.lifandi = false; R.tilbuid = new Date().toISOString(); R.dags = isoDay(new Date()); R.gjalddagi = addDays(R.dags, +r0.frestur || 14); dkAuto(R, r0); } });
+        nidur.forEach(P0 => { const q = (st.pantanir || []).find(x => x.id === P0.id); if (!q || q.stada !== "Afpöntuð" || !pnAfpDrog(q, st.reikningar)) return;
+          const rid = q.reikningur; st.reikningar = st.reikningar.filter(r => r.id !== rid); delete q.reikningur; });
       });
       if (made.length) toast(`${made.length === 1 ? "Reikningsdrög" : made.length + " reikningsdrög"} ${made.length === 1 ? "búin til" : "búin til"} úr pöntun: ${made.slice(0, 3).join(", ")}${made.length > 3 ? " …" : ""}`);
       autoSig = "";

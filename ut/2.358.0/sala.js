@@ -12,7 +12,7 @@
    Prufugögn (prufa: true) má hlaða inn og eyða í einu lagi (vörulisti, admin).
    - pantanir/{id} (2.20.0, eining „pantanir“): { pontun: true, nr (P-…), deild: "blandad", heiti, vskId, vidskiptavinur, tengilidur, simi, netfang,
                     uppruni: simi|postur|shopify|vefur|stadur|tilbod|annad, ytriNr (t.d. Shopify-pöntunarnúmer), fra (afhending), til (skil),
-                    stada: Ný|Staðfest|Afhent|Skilað|Lokið, afsl, athugasemd, linur (sama snið og tilboð), verkefniId, tilbodId, dags, prufa }
+                    stada: Ný|Staðfest|Afhent|Skilað|Lokið|Afpöntuð, afpontun: { dags, af, nafn, astaeda, ur (fyrri staða) }, afsl, athugasemd, linur (sama snið og tilboð), verkefniId, tilbodId, dags, prufa }
      Sama ritill og línur og blandað tilboð. Shopify síðar: milliliður (t.d. Cloud Function) skrifar pantanir/{shopify-<id>} með uppruni "shopify" og ytriNr.
    Frátekning (2.20.0): samþykkt tilboð og opnar pantanir (Ný, Staðfest, Afhent) taka frá leigubúnað frá–til (pakkar leystir upp í innihald);
    tilboð sem pöntun hefur verið stofnuð úr telst ekki aftur. Árekstur = þörf + frátekið annars staðar > fjöldi til. */
@@ -69,23 +69,31 @@
 
   /* ---------- Pantanir og frátekning búnaðar (2.20.0) ---------- */
   const isP = T => !!T?.pontun;
-  const PSTADA = ["Ný", "Staðfest", "Afhent", "Skilað", "Lokið"], PSTC = { "Ný": "pc-blue", "Staðfest": "pc-teal", "Afhent": "pc-amber", "Skilað": "pc-slate", "Lokið": "pc-gray" };
+  const PSTADA = ["Ný", "Staðfest", "Afhent", "Skilað", "Lokið", "Afpöntuð"], PSTC = { "Ný": "pc-blue", "Staðfest": "pc-teal", "Afhent": "pc-amber", "Skilað": "pc-slate", "Lokið": "pc-gray", "Afpöntuð": "pc-gray" };
   const UPPRUNI = [["simi", "Sími"], ["postur", "Tölvupóstur"], ["shopify", "Shopify"], ["vefur", "Vefur"], ["stadur", "Á staðnum"], ["tilbod", "Tilboð"], ["annad", "Annað"]];
   const UPL = k => (UPPRUNI.find(x => x[0] === k) || [null, ""])[1];
   // 2.69.2: aðeins leigubúnaði er skilað – pöntun með söluvörum/þjónustu eingöngu fer Afhent → Lokið (ekkert „Taka á móti“)
   const pnSkil = P => (P?.linur || []).some(l => l.teg === "leiga") || (!(P?.linur || []).length && (P?.svid || []).includes("Leiga")); window.pnSkil = pnSkil;
   // 5.12.2026 (ákvörðun Dags): opin pöntun = Ný + Staðfest + afhent leiga sem á eftir að skila. Afhent sala er ekki opin (sést í „Án reiknings“). Sama regla alls staðar.
   const pnOpin = P => ["Ný", "Staðfest"].includes(P?.stada) || (P?.stada === "Afhent" && pnSkil(P)); window.pnOpin = pnOpin;
-  const STOD = T => isP(T) ? (pnSkil(T) || T.stada === "Skilað" ? PSTADA : PSTADA.filter(s => s !== "Skilað")) : STADA, STCOL = T => (isP(T) ? PSTC : STC)[T.stada] || "";
+  // Afpanta má aðeins pöntun sem er ekki farin út (Ný, Staðfest); afpöntuð pöntun fer aftur í aðra hvora þeirra (ro-afpontun.js)
+  const STOD = T => isP(T) ? T.stada === "Afpöntuð" ? ["Ný", "Staðfest", "Afpöntuð"] : (pnSkil(T) || T.stada === "Skilað" ? PSTADA : PSTADA.filter(s => s !== "Skilað")).filter(s => s !== "Afpöntuð" || ["Ný", "Staðfest"].includes(T.stada)) : STADA, STCOL = T => (isP(T) ? PSTC : STC)[T.stada] || "";
   const PNON = () => PV() && !!window.ON && ON("pantanir");
   const blokkar = T => isP(T) ? ["Ný", "Staðfest", "Afhent"].includes(T.stada) : T.stada === "Samþykkt" && !PN().some(P => P.tilbodId === T.id);
   // Leigubúnaður sem skjal þarf (pakkar leystir upp): { vId: magn }
   const tharfir = T => { const o = {}; (T.linur || []).forEach(l => { if (l.teg !== "leiga" || !l.v) return; const v = findV(l.v); if (!v) return; const m = +l.magn || 0;
       if (v.tegund === "pakki") (v.innihald || []).forEach(i => { if (i.v) o[i.v] = (o[i.v] || 0) + m * (+i.m || 1); }); else if (v.tegund !== "vinna") o[v.id] = (o[v.id] || 0) + m; }); return o; };
   const tilOf = T => T.til && T.til >= T.fra ? T.til : T.fra;
-  let _bk = null, _bkS = null;
-  const bokanir = () => { if (_bk && _bkS === S) return _bk; _bkS = S; _bk = [];
-    [...TB(), ...PN()].filter(T => T.fra && blokkar(T)).forEach(T => Object.entries(tharfir(T)).forEach(([v, m]) => { if (m > 0) _bk.push({ v, m, fra: T.fra, til: tilOf(T), T }); }));
+  /* Sein skil: leigubúnaður sem er úti fram yfir skiladag telst frátekinn út morgundaginn, og það færist um dag á hverjum degi þar til skil eru skráð.
+     Ekki lengur en það: enginn veit hvenær hann kemur, og annars yrðu allar síðari pantanir merktar tvíbókaðar. Sama regla í functions/index.js (tvibokun). */
+  const seinP = T => isP(T) && T.stada === "Afhent" && !!T.fra && pnSkil(T) && String(tilOf(T)).slice(0, 10) < isoDay(new Date());
+  const utTil = T => { if (!seinP(T)) return tilOf(T); const d = new Date(); d.setDate(d.getDate() + 1); return isoDay(d); };
+  const dRangeUt = T => seinP(T) ? "átti að skila " + dIS(String(tilOf(T)).slice(0, 10)) + ", enn úti" : dRange(T);
+  // Pantanir og samþykkt tilboð sem vantar búnað vegna þess að pöntunin P er ekki komin inn
+  const seinHefta = P => !seinP(P) ? [] : [...TB(), ...PN()].filter(T => T.id !== P.id && blokkar(T) && T.stada !== "Afhent" && T.fra && T.fra <= utTil(P) && tilOf(T) >= isoDay(new Date()) && arekstrar(T).some(x => x.docs.some(D => D.id === P.id)));
+  let _bk = null, _bkS = null, _bkD = "";
+  const bokanir = () => { const iD = isoDay(new Date()); if (_bk && _bkS === S && _bkD === iD) return _bk; _bkS = S; _bkD = iD; _bk = [];
+    [...TB(), ...PN()].filter(T => T.fra && blokkar(T)).forEach(T => Object.entries(tharfir(T)).forEach(([v, m]) => { if (m > 0) _bk.push({ v, m, fra: T.fra, til: utTil(T), T }); }));
     return _bk; };
   const dagar = (fra, til) => { const a = dOf(fra), b = dOf(til || fra) || a, out = []; if (!a) return out; for (let d = new Date(a), i = 0; d <= b && i < 370; d.setDate(d.getDate() + 1), i++) out.push(isoDay(d)); return out; };
   // Frátekið magn vöru á tímabili (hæsta dagsgildi), án skjalsins exId
@@ -112,8 +120,8 @@
     return Object.entries(tharfir(T)).map(([vId, need]) => { const v = findV(vId); if (!v) return null; const u = upptekid(vId, T.fra, til, T.id), fj = +v.fjoldi || 0;
       return need + u.max > fj ? { v, need, fj, laus: Math.max(0, fj - u.max), docs: [...new Map(u.bs.map(b => [b.T.id, b.T])).values()] } : null; }).filter(Boolean); };
   const arekHTML = T => { const a = arekstrar(T); if (!a.length) return "";
-    return `<div class="card arek"><b>⚠ Búnaður ekki laus ${esc(dRange(T))}</b>${a.map(x => `<div class="arek-r"><span><b>${esc(x.v.heiti)}</b>: ${esc(fx(x.need))} ${isP(T) ? "í pöntuninni" : "á tilboðinu"} – ${x.laus ? "aðeins " + esc(fx(x.laus)) + " laus" : "ekkert laust"} af ${esc(fx(x.fj))}</span>${x.docs.length ? `<span class="ls">Frátekið í ${x.docs.map(D => `<a class="plink" data-open="tb:${esc(D.id)}">${esc(D.nr)}</a> ${esc(D.heiti || D.vidskiptavinur || "")} (${esc(dRange(D))})`).join(", ")}</span>` : ""}</div>`).join("")}</div>`; };
-  const arekTxt = T => arekstrar(T).map(x => `• ${x.v.heiti}: ${fx(x.need)} þarf, ${fx(x.laus)} laus af ${fx(x.fj)}${x.docs.length ? " (frátekið í " + x.docs.map(D => D.nr).join(", ") + ")" : ""}`).join("\n");
+    return `<div class="card arek"><b>⚠ Búnaður ekki laus ${esc(dRange(T))}</b>${a.map(x => `<div class="arek-r"><span><b>${esc(x.v.heiti)}</b>: ${esc(fx(x.need))} ${isP(T) ? "í pöntuninni" : "á tilboðinu"} – ${x.laus ? "aðeins " + esc(fx(x.laus)) + " laus" : "ekkert laust"} af ${esc(fx(x.fj))}</span>${x.docs.length ? `<span class="ls">Frátekið í ${x.docs.map(D => `<a class="plink" data-open="tb:${esc(D.id)}">${esc(D.nr)}</a> ${esc(D.heiti || D.vidskiptavinur || "")} (${esc(dRangeUt(D))})`).join(", ")}</span>` : ""}</div>`).join("")}</div>`; };
+  const arekTxt = T => arekstrar(T).map(x => `• ${x.v.heiti}: ${fx(x.need)} þarf, ${fx(x.laus)} laus af ${fx(x.fj)}${x.docs.length ? " (frátekið í " + x.docs.map(D => D.nr + (seinP(D) ? ", enn úti" : "")).join(", ") + ")" : ""}`).join("\n");
   // Fyrir Heim (2.21.1): skjöl sem taka frá búnað (samþykkt tilboð, opnar pantanir) og opnar pantanir
   window.utlDocs = () => [...new Map(bokanir().map(b => [b.T.id, b.T])).values()].map(T => ({ T, fra: T.fra, til: tilOf(T), nr: T.nr, heiti: T.heiti || T.vidskiptavinur || "", vsk: T.vidskiptavinur || T.tengilidur || "", P: isP(T) }));
   // Útlit I (2.23.2): aðgangur fyrir Vörulisti › Yfirlit og undirflipa tilboða (Leiga · Sala · Þjónusta)
@@ -148,7 +156,7 @@
     await saveSnapshot(s => { (s.tilbod = s.tilbod || []).push(T); s.stillingar = s.stillingar || {}; s.stillingar.tilbod = { ...(s.stillingar.tilbod || {}), [nK(D)]: n + 1 }; });
     return T;
   }
-  window.salaAPI = { tbAfTillogu, stofnaTilbod, arekstrar0: T => arekstrar(T), pdf: T => tbPdf(T), fileBase: T => fileBase(T), stTxt: T => stTxt(T), TB, VR, PN, lSum, totals, seld, vinnaEin, vantarPontun, netLine, netOf: T => totals(T).net, bokanir, upptekid, vDeild, studull: d => studull(d), lineFrom: (v, T) => lineFrom(v, T), saveT: (id, fn) => saveT(id, fn), tbForm: (D, pre) => tbForm(D, pre), pnForm: pre => pnForm(pre), tbLina: f => { TL.f = f || ""; }, arekstrar: T => arekstrar(T), findV: id => findV(id), varaForm: (D, id, pre) => varaForm(D, id, pre), CF: () => (S?.stillingar?.tilbod || {}) };
+  window.salaAPI = { tbAfTillogu, stofnaTilbod, arekstrar0: T => arekstrar(T), pdf: T => tbPdf(T), fileBase: T => fileBase(T), stTxt: T => stTxt(T), TB, VR, PN, lSum, totals, seld, vinnaEin, vantarPontun, netLine, netOf: T => totals(T).net, bokanir, upptekid, utTil, seinHefta, vDeild, studull: d => studull(d), lineFrom: (v, T) => lineFrom(v, T), saveT: (id, fn) => saveT(id, fn), tbForm: (D, pre) => tbForm(D, pre), pnForm: pre => pnForm(pre), tbLina: f => { TL.f = f || ""; }, arekstrar: T => arekstrar(T), findV: id => findV(id), varaForm: (D, id, pre) => varaForm(D, id, pre), CF: () => (S?.stillingar?.tilbod || {}) };
   window.pnOpnar = () => PNON() ? PN().filter(pnOpin) : [];
   // Laust á tímabili skjals (fyrir valglugga): pakki = hve margir heilir pakkar
   const lausFyrir = (v, T) => { if (!T?.fra || vDeild(v) !== "leiga" || v.tegund === "vinna") return null; const til = tilOf(T), mine = tharfir(T);
@@ -231,7 +239,7 @@
   function utlVara(v) { if (vDeild(v) !== "leiga" || v.tegund === "vinna" || v.tegund === "pakki") return ""; const idag = isoDay(new Date()), fj = +v.fjoldi || 0, nu = upptekid(v.id, idag, idag).max;
     const bs = bokanir().filter(b => b.v === v.id && b.til >= idag).sort((a, b) => a.fra.localeCompare(b.fra));
     return `<div class="viewtitle">Útleiga</div><div class="kpis"><div class="card"><b>${esc(fx(Math.max(0, fj - nu)))}</b><span>laus í dag af ${esc(fx(fj))}</span></div><div class="card"><b>${bs.length}</b><span>${bs.length === 1 ? "bókun" : "bókanir"} framundan</span></div></div>
-      ${bs.length ? llist(bs.map(b => lrow("tb:" + b.T.id, { title: `<span class="nr">${esc(b.T.nr)}</span>&nbsp; ${esc(b.T.heiti || b.T.vidskiptavinur || "")}`, sub: esc([dRange(b.T), b.T.vidskiptavinur, b.T.stada].filter(Boolean).join(" · ")), right: `<span class="lc">${esc(fx(b.m))} ${esc(v.eining || "stk.")}</span>` }))) : `<div class="empty">Ekkert frátekið framundan.</div>`}
+      ${bs.length ? llist(bs.map(b => lrow("tb:" + b.T.id, { title: `<span class="nr">${esc(b.T.nr)}</span>&nbsp; ${esc(b.T.heiti || b.T.vidskiptavinur || "")}`, sub: esc([dRangeUt(b.T), b.T.vidskiptavinur, b.T.stada].filter(Boolean).join(" · ")), right: `<span class="lc">${esc(fx(b.m))} ${esc(v.eining || "stk.")}</span>` }))) : `<div class="empty">Ekkert frátekið framundan.</div>`}
       <div class="links" style="margin-top:10px"><button type="button" class="btn" data-act="pnutv:${esc(v.flokkur || "")}">Opna útleiguyfirlit</button></div>`; }
   window.dVara = function (v) {
     const D = vDeild(v), tbs = TB().filter(t => (t.linur || []).some(l => l.v === v.id)).sort((a, b) => String(b.dags || "").localeCompare(String(a.dags || "")));
@@ -1206,12 +1214,14 @@
       if (op === "custom") { (EDT.linur = EDT.linur || []).push({ id: gid(), v: null, heiti: "Ný lína", teg: isMix(EDT) ? "vinna" : D, hl: groups(EDT).slice(-1)[0]?.[0] || "Annað", magn: 1, ein: "stk.", verd: 0, dagar: null, afsl: 0 }); render(); return; }
       if (op === "del") { EDT.linur = (EDT.linur || []).filter(l => l.id !== id); render(); return; } }
     if (k === "tbst") { const [id, st] = r, T0 = findT(id); if (!T0) return;
+      if (isP(T0) && st === "Afpöntuð") { if (window.pnAfpanta) pnAfpanta(id); return; }
+      if (isP(T0) && T0.stada === "Afpöntuð" && !["Ný", "Staðfest"].includes(st)) { render(); toast("Pöntunin er afpöntuð. Taktu hana fyrst aftur upp."); return; }
       if (isP(T0) && st === "Afhent" && T0.stada !== "Afhent" && window.pnGreidsla && !window.pnGreidsla.ok(T0)) { render(); window.pnGreidsla.ask(id, "Viðskiptavinurinn er í staðgreiðslu og pöntunin er ógreidd. Skráðu greiðslu áður en búnaður fer út.").then(ok => { if (ok) doAct("tbst:" + id + ":" + st); }); return; }
       // 2.61.0: samþykki fer í gegnum samþykktargluggann (pöntun og/eða verkefni); samþykkt tilboð með pöntun skiptir ekki um stöðu nema með nýrri útgáfu
       if (!isP(T0) && st === "Samþykkt" && T0.stada !== "Samþykkt") { samthForm(id, T0.bidur ? { vidsk: T0.bidur } : null); render(); return; }
       if (laest(T0) && st !== "Samþykkt" && pontunAf(T0)) { toast(`Tilboðið er orðið að pöntun ${pontunAf(T0).nr} – breyttu pöntuninni eða gerðu nýja útgáfu.`); render(); return; }
       if (T0.stada !== st && !blokkar(T0) && blokkar({ ...T0, stada: st }) && arekstrar(T0).length && !await atrJa(`Búnaður er ekki laus ${dRange(T0)}:\n\n${arekTxt(T0)}\n\nSetja ${isP(T0) ? "pöntunina" : "tilboðið"} samt á „${st}“? Búnaðurinn verður þá tvíbókaður.`)) { render(); return; }
-      saveT(id, (q, s) => { q.stada = st; if (st === "Sent" && !q.sent) q.sent = isoDay(new Date()); if (isP(q)) hverSkrar(q, st); lagerSync(q, s); }).then(() => { const L = findT(id)?.lager;
+      saveT(id, (q, s) => { q.stada = st; if (isP(q)) delete q.afpontun; if (st === "Sent" && !q.sent) q.sent = isoDay(new Date()); if (isP(q)) hverSkrar(q, st); lagerSync(q, s); }).then(() => { const L = findT(id)?.lager;
 toast("Staða: " + st + (isP(T0) && LDELIV.includes(st) && L?.linur?.length ? " · dregið frá lager" : isP(T0) && T0.lager && !L ? " · bætt aftur á lager" : "")); }); return; }
     if (k === "tbutg") { const T = findT(a), PO = T && pontunAf(T); if (!T || !await atrJa(`Búa til útgáfu ${(+T.utgafa || 1) + 1} af tilboði ${T.nr}?\n\nNúverandi útgáfa er skráð í „Fyrri útgáfur“ og staðan fer aftur í Drög.${PO ? `\n\nAth.: pöntun ${PO.nr} er þegar til úr tilboðinu og breytist ekki – uppfærðu hana sérstaklega ef þarf.` : ""}`)) return;
       saveT(a, q => { (q.eldri = q.eldri || []).push({ utgafa: +q.utgafa || 1, dags: q.dags, net: totals(q).net }); q.utgafa = (+q.utgafa || 1) + 1; q.dags = isoDay(new Date()); q.stada = "Drög"; delete q.samthykkt; delete q.bidur; })
