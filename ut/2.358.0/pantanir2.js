@@ -99,7 +99,7 @@
         : a === "sott" ? `<p class="pfhint">Viðskiptavinur sækir ${E(dfmt(P.fra))}${P.afhKl ? " kl. " + E(P.afhKl) : ""} ${!window.pnSkil || pnSkil(P) ? "og skilar " + E(dfmt(P.til)) : ""}</p>` : `<p class="pfhint">Veldu hvort pöntunin er send eða sótt.</p>`}
       ${kv(ut, "Afhent", P.afhent)}${warnUt}${kv(inn, "Móttekið", P.mottekid)}${warnIn}</section>`;
   }
-  async function setStatus(pid, nx) { const P = findP(pid); if (!P || P.stada === nx || P.stada === "Lokið" || (nx === "Afhent" && P.stada === "Skilað")) return; try { __pfFlow = true; doAct("tbst:" + P.id + ":" + nx); } catch (e) {} finally { __pfFlow = false; } }
+  async function setStatus(pid, nx) { const P = findP(pid); if (!P || P.stada === nx || P.stada === "Lokið" || P.stada === "Afpöntuð" || (nx === "Afhent" && P.stada === "Skilað")) return; try { __pfFlow = true; doAct("tbst:" + P.id + ":" + nx); } catch (e) {} finally { __pfFlow = false; } }
   let __pfFlow = false;
   /* Eitt afhendingarferli (2.58.0): „Afhenda“ / „Taka á móti“ → skanna (ef QR og leigubúnaður með eintökum) → kvittun → staða. */
   function flow(pid, dir) {
@@ -206,7 +206,7 @@
   const hattur = P => { const c = P.vskId ? tr(() => findVsk(P.vskId), null) : null; return P.greidsluhattur || (c ? (c.greidsla || "reikningur") : "stadgreitt"); };
   const payOk = P => !P || hattur(P) !== "stadgreitt" || !!P.greitt;
   function payHTML(P) {
-    const h = hattur(P), g = P.greitt, canEd = ed() && P.stada !== "Lokið";
+    const h = hattur(P), g = P.greitt, canEd = ed() && !["Lokið", "Afpöntuð"].includes(P.stada);
     if (h !== "stadgreitt") { // 2.89.0: reikningur úr pöntuninni
       const R = P.reikningur && window.rkFind ? rkFind(P.reikningur) : null, fj = tr(() => can("fjarmal"), false), dn = ["Afhent", "Skilað", "Lokið"].includes(P.stada);
       const st = P.reikningur === "utan" ? `<span class="m">Reikningsfært utan Atrium</span>` : R ? (R.sjalf && R.lifandi ? `<span class="m">Reikningsdrög ${E(String(R.nr))} · uppfærast með pöntuninni</span>` : `<span class="${R.stada === "Greitt" ? "t-grn" : "t-amb"}">${R.sjalf ? "Reikningsdrög" : "Reikningur"} ${E(String(R.nr))} · ${E(R.stada === "Greitt" ? "Greitt" : R.bokhald?.stada === "sent" ? "í DK" : R.sjalf ? "tilbúin" : "Ógreitt")}</span>`)
@@ -449,7 +449,7 @@
     if (!xs.length) return `<div class="uempty">Engar pantanir á þessu tímabili.</div>`;
     const col = iso => Math.max(0, Math.min(n - 1, Math.round((d(iso) - d(a)) / 864e5)));
     const rows = xs.map((P, ri) => { const R = ri + 2; const f = String(P.fra).slice(0, 10), tl = String(P.til || P.fra).slice(0, 10), late = P.stada === "Afhent" && (!window.pnSkil || pnSkil(P)) && tl < t, ar = ["Ný", "Staðfest"].includes(P.stada) && tr(() => A().arekstrar(P).length, 0) > 0;
-      const c1 = col(f < a ? a : f) + 2, c2 = col(tl > b ? b : tl) + 3, cls = ({ "Ný": "ps-ny", "Staðfest": "ps-stf", "Afhent": "ps-afh", "Skilað": "ps-lok", "Lokið": "ps-lok" }[P.stada] || "ps-stf") + (ar ? " x-bad" : late ? " x-late" : ""); // 2.73.0: litur eftir stöðu
+      const c1 = col(f < a ? a : f) + 2, c2 = col(tl > b ? b : tl) + 3, cls = ({ "Ný": "ps-ny", "Staðfest": "ps-stf", "Afhent": "ps-afh", "Skilað": "ps-lok", "Lokið": "ps-lok", "Afpöntuð": "ps-lok" }[P.stada] || "ps-stf") + (ar ? " x-bad" : late ? " x-late" : ""); // 2.73.0: litur eftir stöðu
       const lateBar = late && t >= a && tl <= b ? `<div class="pdb lateext" style="grid-row:${R};grid-column:${col(tl) + 3}/${col(t > b ? b : t) + 3}" title="Skil komin fram yfir"></div>` : "";
       const ico = AFH(P) === "sent" ? IC.sent : AFH(P) === "sott" ? IC.sott : "";
       return `<div class="pdl" style="grid-row:${R}" data-act="u1go:pantanir:tb:${E(P.id)}" role="button" tabindex="0"><b>${E(P.nr)}</b><span>${E(P.heiti && P.heiti !== "Pöntun" ? P.heiti : (P.vidskiptavinur || P.tengilidur || ""))}</span><small>${E(P.vidskiptavinur || P.tengilidur || "")}</small></div>
@@ -482,7 +482,7 @@
   window.pnFerd = () => on() && FERD() ? ferdHTML() : "";   // ro-pantanir-ny.js (Yfirlit í nýja útlitinu)
   // „Næstu 7 dagar“ á Pantanir › Yfirlit
   function stripHTML() { const t = T0(), days = [...Array(7)].map((_, i) => addD(t, i));
-    const P = PN().filter(x => !["Lokið"].includes(x.stada));
+    const P = PN().filter(x => !["Lokið", "Afpöntuð"].includes(x.stada));
     return `<section class="card ucard pdstrip"><div class="uhch"><h3>Næstu 7 dagar</h3><a href="#" data-act="tab:pndag">Dagatal →</a></div><div class="pds">${days.map(x => { const y = d(x), af = P.filter(p => String(p.fra || "").slice(0, 10) === x && ["Ný", "Staðfest"].includes(p.stada)).length, sk = P.filter(p => String(p.til || p.fra || "").slice(0, 10) === x && ["Ný", "Staðfest", "Afhent"].includes(p.stada) && (!window.pnSkil || pnSkil(p))).length;
       return `<button type="button" class="pdsd${x === t ? " today" : ""}" data-pdc="goto:${x}"><span>${x === t ? "Í dag" : DNs[y.getDay()] + " " + y.getDate() + "."}</span><b class="${af ? "t-blu" : "m"}">${af} <small>út</small></b><b class="${sk ? "t-amb" : "m"}">${sk} <small>inn</small></b></button>`; }).join("")}</div></section>`; }
   document.addEventListener("click", e => { const b = e.target.closest("[data-pdc]"); if (!b) return; e.preventDefault(); e.stopPropagation();
@@ -798,7 +798,7 @@
       const sima = !matchMedia("(min-width:1024px)").matches, skil = !window.pnSkil || tr(() => pnSkil(P), true);
       const nxt = !sima ? null : ["Ný", "Staðfest"].includes(P.stada) ? ["Afhent", AFH(P) === "sott" ? "Afhenda – sótt →" : "Afhenda →"] : P.stada === "Afhent" && skil ? ["Skilað", "Taka á móti →"] : null;
       const nxH = nxt && !host.querySelector(`[data-act="tbst:${P.id}:${nxt[0]}"]`) ? `<div class="pfnext" style="margin:0 0 12px"><button type="button" class="btn primary" style="width:100%;min-height:52px;font-size:16px;border-radius:14px" data-act="tbst:${E(P.id)}:${nxt[0]}">${E(nxt[1])}</button></div>` : "";
-      const html = `<div class="pfwrap">${nxH}${ferillHTML(P)}${subsHTML(P)}<div class="pfgrid">${pubHTML(P)}${payHTML(P)}${afhHTML(P)}</div>${pickHTML(P)}${settleHTML(P)}</div>`;
+      const html = P.stada === "Afpöntuð" ? `<div class="pfwrap">${P.greitt || P.reikningur ? `<div class="pfgrid">${payHTML(P)}</div>` : ""}</div>` : `<div class="pfwrap">${nxH}${ferillHTML(P)}${subsHTML(P)}<div class="pfgrid">${pubHTML(P)}${payHTML(P)}${afhHTML(P)}</div>${pickHTML(P)}${settleHTML(P)}</div>`;
       const anchor = host.querySelector(".qrbox") || host.querySelector(".utb") || [...host.querySelectorAll(".viewtitle")].find(x => /^Línur/.test(x.textContent.trim()));
       anchor ? anchor.insertAdjacentHTML("beforebegin", html) : host.insertAdjacentHTML("beforeend", html);
       host.querySelectorAll(".qrbox .qrbb").forEach(x => x.remove());

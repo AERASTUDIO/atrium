@@ -14,7 +14,7 @@
   function atburdir() {
     const a = iso(new Date()), b0 = new Date(); b0.setDate(b0.getDate() + 14); const b = iso(b0), out = [];
     tr(() => salaAPI.PN(), []).forEach(P => {
-      if (["Skilað", "Lokið"].includes(P.stada)) return;
+      if (["Skilað", "Lokið", "Afpöntuð"].includes(P.stada)) return;
       const d1 = String(P.fra || "").slice(0, 10), d2 = String(P.til || "").slice(0, 10), nm = (P.nr || "") + " " + (P.vidskiptavinur || P.tengilidur || "");
       if (d1 && d1 >= a && d1 <= b && P.stada !== "Afhent") out.push({ P, d: d1, m: kl(P.fra, P.afhKl), k: "Afhending", nm });
       if (d2 && d2 >= a && d2 <= b && (P.deild === "leiga" || P.deild === "blandad")) out.push({ P, d: d2, m: kl(P.til, P.skilKl), k: "Skil", nm });
@@ -39,7 +39,7 @@
 
   /* Spjald á opinni pöntun: bíll og árekstrar */
   function spjald(id) {
-    const P = tr(() => salaAPI.PN().find(x => x.id === id), null); if (!P || ["Skilað", "Lokið"].includes(P.stada) || !tr(() => MCP, false)) return "";
+    const P = tr(() => salaAPI.PN().find(x => x.id === id), null); if (!P || ["Skilað", "Lokið", "Afpöntuð"].includes(P.stada) || !tr(() => MCP, false)) return "";
     const B = BILAR(), R = arekstrar().filter(r => r.x.P.id === id || r.y.P.id === id), adm = tr(() => USER.hlutverk === "admin", false);
     if (!B.length && !adm && !R.length) return "";
     return `<section class="card vpcard"><div class="uhch"><h3>Bíll og fólk</h3><span class="m">${E((P.starfsmenn || []).map(nafn).join(", ") || "enginn skráður")}</span></div>

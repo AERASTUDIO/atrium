@@ -86,7 +86,7 @@
   function pantanir(breitt) {
     if (!tr(() => ON("leiga") || ON("sala"), false)) return oreikn();
     const PN = tr(() => window.salaAPI?.PN?.() || null, null); if (!PN) return oreikn();
-    const d = iso(today), opin = P => !/afhent|lokið|hætt|hafnað/i.test(P.stada || "");
+    const d = iso(today), opin = P => !/afhent|lokið|afpönt|hafnað/i.test(P.stada || "");
     const ny = PN.filter(P => P.stada === "Ný"), ut = PN.filter(P => String(P.fra || "").slice(0, 10) === d && opin(P)), inn = PN.filter(P => String(P.til || "").slice(0, 10) === d && String(P.fra || "").slice(0, 10) !== d && /afhent/i.test(P.stada || ""));
     const nofn = [...ut, ...inn].slice(0, 3).map(P => P.heiti || P.vidskiptavinur || P.nr).filter(Boolean);
     if (!ny.length && !ut.length && !inn.length) K.pant = 1;

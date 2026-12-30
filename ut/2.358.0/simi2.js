@@ -55,11 +55,11 @@
     },
     pantanir: {
       title: "Pantanir", items: () => tr(() => salaAPI.PN().filter(P => !window.tbMine || !window.isVett?.() || tbMine(P)), []),
-      filters: [["opnar", "Opnar", P => window.pnOpin ? pnOpin(P) : !["Skilað", "Lokið"].includes(P.stada)], ["idag", "Í dag", P => [P.fra, P.til].some(x => String(x || "").slice(0, 10) === iso(new Date()))], ["uti", "Úti", P => P.stada === "Afhent"], ["seint", "Skil sein", P => P.stada === "Afhent" && String(P.til || P.fra || "").slice(0, 10) < iso(new Date()), "bad"], ["lokid", "Lokið", P => ["Skilað", "Lokið"].includes(P.stada), "", 1]],
+      filters: [["opnar", "Opnar", P => window.pnOpin ? pnOpin(P) : !["Skilað", "Lokið"].includes(P.stada)], ["idag", "Í dag", P => [P.fra, P.til].some(x => String(x || "").slice(0, 10) === iso(new Date()))], ["uti", "Úti", P => P.stada === "Afhent"], ["seint", "Skil sein", P => P.stada === "Afhent" && String(P.til || P.fra || "").slice(0, 10) < iso(new Date()), "bad"], ["lokid", "Lokið", P => ["Skilað", "Lokið"].includes(P.stada), "", 1], ["afp", "Afpantaðar", P => P.stada === "Afpöntuð", "", 1]],
       text: P => [P.nr, P.heiti, P.vidskiptavinur, P.tengilidur],
       sort: (a, b) => String(a.fra || "9").localeCompare(String(b.fra || "9")),
       row: P => { const late = P.stada === "Afhent" && String(P.til || P.fra || "").slice(0, 10) < iso(new Date());
-        return { open: "tb:" + P.id, stripe: late ? "bad" : P.stada === "Afhent" ? "warn" : ["Skilað", "Lokið"].includes(P.stada) ? "mut" : "acc", t: P.heiti || "Pöntun", s: [P.nr, P.vidskiptavinur].filter(Boolean).join(" · "), r1: sd(P.fra) + (P.til && String(P.til).slice(0, 10) !== String(P.fra || "").slice(0, 10) ? "–" + sd(P.til) : ""), r2: late ? "Skil sein" : P.stada || "", r2c: late ? "bad" : "" }; }
+        return { open: "tb:" + P.id, stripe: late ? "bad" : P.stada === "Afhent" ? "warn" : ["Skilað", "Lokið", "Afpöntuð"].includes(P.stada) ? "mut" : "acc", t: P.heiti || "Pöntun", s: [P.nr, P.vidskiptavinur].filter(Boolean).join(" · "), r1: sd(P.fra) + (P.til && String(P.til).slice(0, 10) !== String(P.fra || "").slice(0, 10) ? "–" + sd(P.til) : ""), r2: late ? "Skil sein" : P.stada || "", r2c: late ? "bad" : "" }; }
     }
   };
   const back = (label, act) => `<button type="button" class="s2back" data-s2="${E(act)}">${I(IC.back)}<span>${E(label)}</span></button>`;
@@ -130,7 +130,7 @@
     const R = [], who = st.who === "all" ? "*" : undefined;
     tr(() => (calItems(who).get(k) || []).filter(i => !i.span).forEach(i => R.push({ tm: String(i.when || "").match(/T(\d\d:\d\d)/)?.[1] || "", t: i.title || "", s: [i.kind, i.nr].filter(Boolean).join(" · "), open: i.open, c: /Skil/.test(i.kind || "") ? "bad" : /Fund|Viðburð/.test(i.kind || "") ? "acc" : "mut", done: i.done })), 0);
     tr(() => salaAPI.PN().filter(P => st.who === "all" || !window.tbMine || tbMine(P)).forEach(P => {
-      if (String(P.fra || "").slice(0, 10) === k && !["Skilað", "Lokið"].includes(P.stada)) R.push({ tm: String(P.fra).match(/T(\d\d:\d\d)/)?.[1] || "", t: (P.nr || "") + " " + (P.heiti || ""), s: "Afhending · " + (P.vidskiptavinur || ""), open: "tb:" + P.id, c: "warm" });
+      if (String(P.fra || "").slice(0, 10) === k && !["Skilað", "Lokið", "Afpöntuð"].includes(P.stada)) R.push({ tm: String(P.fra).match(/T(\d\d:\d\d)/)?.[1] || "", t: (P.nr || "") + " " + (P.heiti || ""), s: "Afhending · " + (P.vidskiptavinur || ""), open: "tb:" + P.id, c: "warm" });
       if (String(P.til || "").slice(0, 10) === k && P.stada === "Afhent") R.push({ tm: String(P.til).match(/T(\d\d:\d\d)/)?.[1] || "", t: (P.nr || "") + " " + (P.heiti || ""), s: "Skil · " + (P.vidskiptavinur || ""), open: "tb:" + P.id, c: "warm" });
     }), 0);
     tr(() => (S.dagsverk || []).filter(D => !D.lokid && D.dagur <= k && (D.til || D.dagur) >= k && (st.who === "all" || (D.menn || []).map(x => String(x).toUpperCase()).includes(mySk()))).forEach(D => {
