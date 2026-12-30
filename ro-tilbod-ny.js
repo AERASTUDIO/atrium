@@ -197,8 +197,9 @@
     return `<div class="ro-grp ny-w ny-pan-tb ny-tb-tb"><div class="ro-pnh ny-pan-r ny-pan-h ny-tb-r"><span>Nr.</span><span>Tilboð</span><span class="ny-tb-td">Tímabil</span><span>Staða</span><span>Gildir til</span><span class="ny-pan-kr">Upphæð án VSK</span><span></span></div>
       ${G.map(([h, L]) => `<div class="ny-pan-g${h === "Bíður þín" ? " ny-pan-gi" : ""}">${E(h)}<em>${L.length}</em></div>${L.map(T => rod(T, h === "Bíður þín")).join("")}`).join("")}</div>`;
   }
+  // Upphæð í síma aðeins með réttinum fjarmal: eldri símalistinn sýndi starfsmanni hana ekki
   const simar = G => G.map(([h, L]) => `<div class="ro-gh"><span><b class="${h === "Bíður þín" ? "ro-idag" : ""}">${E(h)}</b> · ${L.length}</span></div><div class="ro-grp">${L.map(T =>
-    `<div class="ro-row ny-tb-s" ${tapAttr("tb", T.id)}${rond(T)}><span class="ny-tb-sh"><b>${E(nafn(T))}</b><small>${E([T.nr, T.heiti ? T.vidskiptavinur || T.tengilidur : "", T.fra ? timabil(T) : ""].filter(Boolean).join(" · "))}</small></span><span class="ro-end ny-tb-se">${merki(T)}<small>${E(kr(net(T)))}</small></span></div>`).join("")}</div>`).join("");
+    `<div class="ro-row ny-tb-s" ${tapAttr("tb", T.id)}${rond(T)}><span class="ny-tb-sh"><b>${E(nafn(T))}</b><small>${E([T.nr, T.heiti ? T.vidskiptavinur || T.tengilidur : "", T.fra ? timabil(T) : ""].filter(Boolean).join(" · "))}</small></span><span class="ro-end ny-tb-se">${merki(T)}${TOLVA.matches || fjarmal() ? `<small>${E(kr(net(T)))}</small>` : ""}</span></div>`).join("")}</div>`).join("");
   // Dálkar (áður Ferill): sama form og á Pöntunum. Útrunnin tilboð sjást ekki hér; þau eru undir síunni Útrunnin
   function dalkar(all) {
     const fj = fjarmal(), lok = all.filter(T => ["Samþykkt", "Hafnað"].includes(T.stada) && (dagar(svarD(T)) ?? -999) >= -90).sort((a, b) => String(svarD(b)).localeCompare(String(svarD(a))));
