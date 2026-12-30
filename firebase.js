@@ -26,7 +26,7 @@ const bid = on => { clearTimeout(bidT);
     if (on) { if (b.dataset.bidHtml == null) b.dataset.bidHtml = b.innerHTML; b.disabled = true; b.setAttribute("aria-busy", "true"); if (b.id === "login-ms") b.textContent = "Opna Microsoft …"; }
     else if (b.dataset.bidHtml != null) { b.innerHTML = b.dataset.bidHtml; delete b.dataset.bidHtml; b.disabled = false; b.removeAttribute("aria-busy"); } });
   if (on) bidT = setTimeout(() => bid(false), 60000); };
-const showLogin = (msg = "") => { bid(false); login.hidden = false; loginMsg.textContent = msg; };
+const showLogin = (msg = "") => { bid(false); window.atriumRasHreinsa?.(); login.hidden = false; loginMsg.textContent = msg; };   // 30.12.2026: „Reyna aftur“ og villa ræsingar víkja fyrir venjulegri innskráningu
 // Villur frá Firebase á mannamáli; óþekktar villur halda kóðanum aftast svo hægt sé að greina þær.
 const VILLUR = {
   "auth/network-request-failed": "Náði ekki sambandi við Microsoft. Athugaðu nettenginguna og reyndu aftur.",
