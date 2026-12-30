@@ -412,7 +412,7 @@
         const kp = el.querySelector(".kpis"), body = el.querySelector(".dbody") || kp?.parentElement;
         if (kp) { const wrap = document.createElement("div"); wrap.className = "uorig"; let n = kp.nextElementSibling; while (n) { const nx = n.nextElementSibling; wrap.append(n); n = nx; }
           kp.insertAdjacentHTML("afterend", r.tabs + (r.body !== null ? `<div class="uvy vsyv">${r.body}</div>` : ""));
-          if (r.kps) { kp.insertAdjacentHTML("beforebegin", r.kps); kp.classList.add("u2hidkp"); }   // 2.153.2: sama lyklaspjald og yfirlitin
+          if (r.kps) { kp.insertAdjacentHTML("beforebegin", r.kps); kp.classList.add("u2hidkp"); try { if (!can("fjarmal")) kp.innerHTML = ""; } catch (e) {} }   // 30.12.2026: falda eldra spjaldið bar upphæðir í DOM – tæmt hjá öðrum en admin   // 2.153.2: sama lyklaspjald og yfirlitin
           if (r.body === null) kp.parentElement.append(wrap); }
       }
     }
