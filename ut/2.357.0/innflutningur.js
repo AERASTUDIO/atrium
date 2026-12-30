@@ -571,7 +571,7 @@
 
   /* ---------- Yfirlit innkaupa (Pantanir › Yfirlit) ---------- */
   function allSend() {
-    const out = []; tr(() => A().PN(), []).forEach(P => { if (!P.ink || !P.ink.s || ["Hætt við", "Hafnað"].includes(P.stada)) return; const R = reikna(P.ink);
+    const out = []; tr(() => A().PN(), []).forEach(P => { if (!P.ink || !P.ink.s || ["Afpöntuð", "Hafnað"].includes(P.stada)) return; const R = reikna(P.ink);
       R.send.forEach(r => out.push({ P, s: r.s, aetl: r.sum.kostn, raun: raunS(r.s) })); });
     return out;
   }

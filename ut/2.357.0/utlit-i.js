@@ -440,7 +440,7 @@
         const dd = x => x ? String(x).slice(0, 10).split("-").reverse().map((v, i) => i < 2 ? +v : v).slice(0, 2).join(".") + "." : "–";
         const kp = (a, b) => `<div class="ukp"><small>${esc(a)}</small><b>${esc(b)}</b></div>`;
         /* 2.151.0: framboð (lager/búnaður) sem stöðumerki í hausnum, ekki lykiltala; þriðja lykiltalan er framlegð (sala) eða tímabil (leiga) */
-        if (avL !== "Vinna") { const okA = !/vantar/.test(av); el.dataset.u2av = (okA ? "ok|" : "wait|") + (okA ? (avL === "Lager" ? "Allt á lager" : "Allur búnaður laus") : av.replace(/^(\d+) vantar.*/, (m0, n0) => n0 + (avL === "Lager" ? " á lager vantar" : " búnaður vantar"))); }
+        if (avL !== "Vinna" && !(isP && !["Ný", "Staðfest"].includes(T.stada))) { const okA = !/vantar/.test(av); el.dataset.u2av = (okA ? "ok|" : "wait|") + (okA ? (avL === "Lager" ? "Allt á lager" : "Allur búnaður laus") : av.replace(/^(\d+) vantar.*/, (m0, n0) => n0 + (avL === "Lager" ? " á lager vantar" : " búnaður vantar"))); }
         const FR = has("sala") && window.innflFramlegd && (() => { try { return can("fjarmal"); } catch (e) { return false; } })() ? innflFramlegd(T) : null;   // framlegð byggir á innkaupsverði: aðeins admin
         const k3 = FR && FR.sala > 0 && !FR.vant ? kp("Framlegð · " + Math.round(FR.P) + " %", Math.round(FR.fram).toLocaleString("de-DE") + " kr.") : has("leiga") && T.fra ? kp("Tímabil", dd(T.fra) + (T.til && T.til !== T.fra ? "–" + dd(T.til) : "")) : avL === "Vinna" ? kp("Vinna", av) : "";
         const kpis = `<div class="ukps">${kp("Samtals án VSK", (Math.round(tt.net || 0)).toLocaleString("de-DE") + " kr.")}${isP ? (/Tímabil/.test(k3) ? "" : kp("Afhending", dd(T.fra))) : kp("Gildir til", dd(T.gildir) + (T.gildir && T.stada === "Sent" && String(T.gildir).slice(0, 10) < new Date().toISOString().slice(0, 10) ? " · útrunnið" : ""))}${k3}</div>`;   /* 2.213.0: Afhending er fyrsti dagur tímabilsins – ekki tvisvar */
@@ -458,8 +458,8 @@
         const sumc2 = el.querySelector(".rksum"); if (sumc2) sumc2.outerHTML = `<div class="utbt"><span>Samtals með VSK</span><b>${(Math.round(tt.tot || 0)).toLocaleString("de-DE")} kr.</b></div>`;
         const bot = [...el.querySelectorAll(".links")].find(x => x.querySelector('[data-act^="tbutg:"],[data-act^="tbverk:"],[data-act^="tbdel:"]'));
         if (bot && MCP) {
-          if (isP2) { const NX = { "Ný": ["Staðfesta", "Staðfest"], "Staðfest": ["Afhenda →", "Afhent"], "Afhent": !window.pnSkil || pnSkil(T) ? ["Skila →", "Skilað"] : ["Loka pöntun", "Lokið"], "Skilað": ["Loka pöntun", "Lokið"] }[T.stada];
-            const conf = T.netfang && window.poCompose ? `<button type="button" class="btn" data-act="u1pnconf:${esc(T.id)}">Senda staðfestingu</button>` : "";
+          if (isP2) { const NX = { "Ný": ["Staðfesta", "Staðfest"], "Staðfest": ["Afhenda →", "Afhent"], "Afhent": !window.pnSkil || pnSkil(T) ? ["Skila →", "Skilað"] : ["Loka pöntun", "Lokið"], "Skilað": ["Loka pöntun", "Lokið"], "Afpöntuð": ["Taka aftur upp", T.afpontun?.ur === "Staðfest" ? "Staðfest" : "Ný"] }[T.stada];
+            const conf = T.netfang && window.poCompose && T.stada !== "Afpöntuð" ? `<button type="button" class="btn" data-act="u1pnconf:${esc(T.id)}">Senda staðfestingu</button>` : "";
             // 2.78.4: ný pöntun má afhenda strax án þess að staðfesta fyrst (Afhenda-hnappurinn sást ekki fyrr en pöntun var staðfest)
             const afhNu = T.stada === "Ný" ? `<button type="button" class="btn" data-act="tbst:${esc(T.id)}:Afhent">Afhenda</button>` : "";
             bot.insertAdjacentHTML("afterbegin", (NX ? `<button type="button" class="btn primary" data-act="tbst:${esc(T.id)}:${esc(NX[1])}">${esc(NX[0])}</button>` : "") + afhNu + conf); }

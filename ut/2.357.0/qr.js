@@ -330,8 +330,9 @@
 
   // Kassi á pöntunarspjaldi: staða skönnunar + hnappar (sími og tölva)
   function orderBox(P) {
+    if (P.stada === "Afpöntuð") return "";   // 30.12.2026: afpöntuð pöntun fer hvorki út né inn
     const sO = orderState(P, "ut"), sI = orderState(P, "inn"), ed = can();
-    const uti = ["Afhent"].includes(P.stada) || (sO.done && !["Skilað", "Lokið"].includes(P.stada));
+    const uti = ["Afhent"].includes(P.stada) || (sO.done && !["Skilað", "Lokið", "Afpöntuð"].includes(P.stada));
     const btnO = ed && ["Ný", "Staðfest", "Afhent"].includes(P.stada) ? `<button type="button" class="btn${!uti ? " primary" : ""}" data-qrp="ut:${E(P.id)}">${ICON}Skanna út</button>` : "";
     const btnI = ed && ["Afhent", "Skilað"].includes(P.stada) ? `<button type="button" class="btn${uti ? " primary" : ""}" data-qrp="inn:${E(P.id)}">${ICON}Skanna inn</button>` : "";
     const missIn = sO.list.filter(nr => !sI.list.includes(nr));

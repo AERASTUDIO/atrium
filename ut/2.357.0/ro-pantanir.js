@@ -35,13 +35,14 @@
   const lykill = it => it.stada === "Afhent" && it.skil ? it.til || it.fra : it.fra;
 
   function flokka(xs, f) {
-    if (f === "lokid") {   // lokið: eftir mánuði, nýjast fyrst
+    if (f === "lokid" || f === "afp") {   // lokið og afpantað: eftir mánuði, nýjast fyrst
       const m = new Map(); [...xs].sort((a, b) => String(b.til || b.fra || "").localeCompare(String(a.til || a.fra || ""))).forEach(it => { const x = dd(it.til || it.fra), k = x ? MNL[x.getMonth()] + " " + x.getFullYear() : "Án dagsetningar"; if (!m.has(k)) m.set(k, []); m.get(k).push(it); });
       return [...m];
     }
-    const G = [["Seint", []], ["Ekki afhent", []], ["Í dag", []], ["Á morgun", []], ["Næstu 7 dagar", []], ["Síðar", []], ["Án dagsetningar", []], ["Afhent", []], ["Lokið", []]];
+    const G = [["Seint", []], ["Ekki afhent", []], ["Í dag", []], ["Á morgun", []], ["Næstu 7 dagar", []], ["Síðar", []], ["Án dagsetningar", []], ["Afhent", []], ["Lokið", []], ["Afpantaðar", []]];
     const g = k => G.find(x => x[0] === k)[1];
     xs.forEach(it => { if (["Skilað", "Lokið"].includes(it.stada)) return g("Lokið").push(it);
+      if (it.stada === "Afpöntuð") return g("Afpantaðar").push(it);
       if (seint(it)) return g("Seint").push(it);   // sama og sían Seint
       if (yfir(it)) return g("Ekki afhent").push(it);   // Ný/Staðfest og afhendingardagur liðinn
       if (afhent(it)) return g("Afhent").push(it);
@@ -60,7 +61,7 @@
   const haegri = it => seint(it) || yfir(it) || afhent(it) ? stTxt(it) : it.stada === "Ný" ? ["Ný", dagTxt(it)].filter(Boolean).join(" · ") : dagTxt(it) || stTxt(it);
   function simaRod(it) {
     if (N3()) {   // N3: ekkert tákn vinstra megin; hægra megin merki (þegar staðan skiptir máli) og dagurinn
-      const m = merkiTonn(it) || afhent(it) ? merki(it) : "", dg = seint(it) || yfir(it) || afhent(it) || / · skil í dag$/.test(merkiTxt(it)) ? "" : dagTxt(it);
+      const m = merkiTonn(it) || afhent(it) || it.stada === "Afpöntuð" ? merki(it) : "", dg = seint(it) || yfir(it) || afhent(it) || / · skil í dag$/.test(merkiTxt(it)) ? "" : dagTxt(it);
       return `<div class="ro-row ro-pnr ro-pnr3" ${it.at}${rond(it)}><span><b>${E(titill(it))}</b><small>${E(undir(it))}</small></span>
       <span class="ro-end ro-pnv">${m}${dg ? `<span class="ro-pnhs">${E(dg)}</span>` : ""}${!m && !dg ? merki(it) : ""}</span></div>`;
     }

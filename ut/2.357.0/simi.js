@@ -126,7 +126,7 @@
     const q = fold(Q.trim()), has = q.length > 0, hit = (...xs) => xs.some(x => fold(x).includes(q));
     let V = [], P = [], C = [];
     try { V = verkefni().filter(p => has ? hit(p.nr, p.stutt, p.nafn, p.vidskiptavinur) : !/Lokið/.test(p.stada || "")).slice(0, has ? 12 : 6); } catch (e) {}
-    P = PN().filter(x => has ? hit(x.nr, x.heiti, x.vidskiptavinur, x.tengilidur, x.simi) : !["Skilað", "Lokið"].includes(x.stada)).slice(0, has ? 10 : 4);
+    P = PN().filter(x => has ? hit(x.nr, x.heiti, x.vidskiptavinur, x.tengilidur, x.simi) : !["Skilað", "Lokið", "Afpöntuð"].includes(x.stada)).slice(0, has ? 10 : 4);
     try { C = has ? vskList().filter(c => hit(c.name, c.tengilidur, c.simi, c.simiT, c.netfang)).slice(0, 10) : []; } catch (e) {}
     const tel = n => n ? `<a class="sdtel" href="tel:${E(String(n).replace(/[^\d+]/g, ""))}" aria-label="Hringja í ${E(n)}">${ico("tel", 16)}</a>` : "";
     const vsk = n => { try { return vskByName(n); } catch (e) { return null; } };
@@ -191,7 +191,7 @@
       return [ps.length, "", late ? late + " seint" + (soon ? " · " + soon + " skil í vikunni" : "") : soon ? soon + (soon === 1 ? " skil" : " skil") + " í vikunni" : "Allt á áætlun", late ? "bad" : soon ? "" : "ok"]; },
     tilbod: () => { const T = tr(() => salaAPI.TB(), []), dr = T.filter(x => x.stada === "Drög").length, se = T.filter(x => x.stada === "Sent"), old = se.filter(x => daysTo(x.sent || x.dags) <= -7).length, bi = se.filter(x => x.bidur).length;
       return [dr + se.length, "", bi ? bi + " samþykkt – staðfesta" : old ? old + " ósvöruð í 7+ daga" : se.length + " send · " + dr + " drög", bi ? "ok" : old ? "warn" : ""]; },
-    pantanir: () => { const t = isoT(), P = PN().filter(x => !["Skilað", "Lokið", "Hætt við", "Hafnað"].includes(x.stada) && (!vett() || !window.tbMine || tbMine(x))), afh = P.filter(x => String(x.fra || "").slice(0, 10) === t && ["Ný", "Staðfest"].includes(x.stada)).length, late = P.filter(x => x.stada === "Afhent" && String(x.til || x.fra || "").slice(0, 10) < t).length;
+    pantanir: () => { const t = isoT(), P = PN().filter(x => !["Skilað", "Lokið", "Afpöntuð", "Hafnað"].includes(x.stada) && (!vett() || !window.tbMine || tbMine(x))), afh = P.filter(x => String(x.fra || "").slice(0, 10) === t && ["Ný", "Staðfest"].includes(x.stada)).length, late = P.filter(x => x.stada === "Afhent" && String(x.til || x.fra || "").slice(0, 10) < t).length;
       return [P.length, "", late ? late + (late === 1 ? " skil sein" : " skil sein") : afh ? afh + (afh === 1 ? " afhending" : " afhendingar") + " í dag" : "Ekkert í dag", late ? "bad" : ""]; },
     timar: () => { const g = gapDays(), w = myWeek(); return [N(Math.round(w * 10) / 10), "klst.", g.length ? "Ekkert skráð " + g.join(", ") : "af " + goalH() + " klst. í vikunni", g.length ? "warn" : ""]; },
     fjarmal: () => { if (!tr(() => can("fjarmal"), false)) return null; const R = tr(() => (S.reikningar || []).filter(r => r.stada !== "Ógilt"), []), og = R.filter(r => r.stada !== "Greitt"), late = og.filter(r => r.gjalddagi && daysTo(r.gjalddagi) < 0).length;

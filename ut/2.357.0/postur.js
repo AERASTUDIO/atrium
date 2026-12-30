@@ -617,7 +617,7 @@ ${g.netfang ? `<a href="mailto:${E(g.netfang)}" style="color:#2F3742;text-decora
   }
   function tbSel(id, m) {
     const api = window.salaAPI; if (!api || !m?.conversationId || !((window.tbOK && tbOK()) || (window.ON && ON("pantanir")))) return "";
-    const T0 = [...api.PN(), ...api.TB()].find(x => x.postConv === m.conversationId), opn = x => !["Lokið", "Hafnað", "Skilað"].includes(x.stada) || (T0 && T0.id === x.id);
+    const T0 = [...api.PN(), ...api.TB()].find(x => x.postConv === m.conversationId), opn = x => !["Lokið", "Hafnað", "Skilað", "Afpöntuð"].includes(x.stada) || (T0 && T0.id === x.id);
     const srt = xs => xs.filter(opn).sort((a, b) => String(b.nr).localeCompare(String(a.nr), "is", { numeric: true })), P = srt(api.PN()), T = srt(api.TB());
     const op = x => `<option value="${esc(x.id)}"${T0 && T0.id === x.id ? " selected" : ""}>${esc(x.nr)} ${esc(String(x.heiti || "").slice(0, 40))}${x.vidskiptavinur ? " · " + esc(String(x.vidskiptavinur).slice(0, 24)) : ""}</option>`;
     if (!P.length && !T.length) return "";

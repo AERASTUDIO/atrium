@@ -105,7 +105,7 @@
   }
   function tengjaOpts(x) {
     const vs = x.vskId, has = new Set((x.tengt || []).map(t => t.id)), out = [];
-    tr(() => salaAPI.PN(), []).filter(P => !has.has(P.id) && !["Skilað", "Lokið"].includes(P.stada) && (!vs || P.vskId === vs)).slice(0, 20).forEach(P => out.push(["pontun:" + P.id, "Pöntun " + P.nr + " " + (P.vidskiptavinur || P.tengilidur || "")]));
+    tr(() => salaAPI.PN(), []).filter(P => !has.has(P.id) && !["Skilað", "Lokið", "Afpöntuð"].includes(P.stada) && (!vs || P.vskId === vs)).slice(0, 20).forEach(P => out.push(["pontun:" + P.id, "Pöntun " + P.nr + " " + (P.vidskiptavinur || P.tengilidur || "")]));
     tr(() => salaAPI.TB(), []).filter(T => !has.has(T.id) && !["Hafnað"].includes(T.stada) && (!vs || T.vskId === vs)).slice(0, 20).forEach(T => out.push(["tilbod:" + T.id, "Tilboð " + T.nr + " " + (T.heiti || T.vidskiptavinur || "")]));
     tr(() => S.verkefni, []).filter(p => !has.has(p.id) && !/lokið/i.test(p.stada || "") && (!vs || p.vskId === vs)).slice(0, 20).forEach(p => out.push(["verkefni:" + p.id, "Verkefni " + (p.nafn || p.nr)]));
     return out;
