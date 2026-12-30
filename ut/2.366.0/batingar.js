@@ -52,8 +52,9 @@
   function verdLota(deild) {
     const F = deild === "sala" ? "soluverd" : "leiguverd", VR = tr(() => salaAPI.VR(), []).filter(v => +v[F] > 0), fls = [...new Set(VR.map(v => v.flokkur).filter(Boolean))].sort((a, b) => a.localeCompare(b, "is"));
     const sid = tr(() => S.stillingar.verdLota, null), E2 = x => String(x ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-    const krs = n => Math.round(n).toLocaleString("de-DE") + " kr.";
-    sheet.innerHTML = `<h3 id="sheet-h">Breyta verði – ${deild === "sala" ? "söluverð" : "leiguverð"}</h3>
+    const VEF = !!tr(() => salaAPI.vefverd(), false);   // ORG.vefverd: breytt og námundað er á verðinu með VSK, eins og það er á vefnum
+    const krs = n => Math.round(VEF ? salaAPI.medVsk(n) : n).toLocaleString("de-DE") + " kr.";
+    sheet.innerHTML = `<h3 id="sheet-h">Breyta verði – ${deild === "sala" ? "söluverð" : "leiguverð"}${VEF ? " með VSK" : ""}</h3>
       <div class="two"><label>Vörur<select id="vl-fl"><option value="">Allt (${VR.length})</option>${fls.map(f => `<option>${E2(f)}</option>`).join("")}</select></label>
       <label>Breyting<span style="display:flex;gap:6px"><input id="vl-n" inputmode="decimal" value="5" style="flex:1"><select id="vl-t" style="width:80px"><option value="p">%</option><option value="k">kr.</option></select></span></label></div>
       <label>Námundun<select id="vl-r"><option value="1">Engin</option><option value="10">Næstu 10 kr.</option><option value="100" selected>Næstu 100 kr.</option><option value="500">Næstu 500 kr.</option></select></label>
@@ -61,7 +62,7 @@
       <div class="actions">${sid && sid.breytt?.length ? `<button type="button" class="btn" id="vl-aft">Afturkalla síðustu (${sid.breytt.length})</button>` : ""}<button type="button" class="btn" id="vl-x">Hætta við</button><button type="button" class="btn primary" id="vl-ok">Vista</button></div>`;
     sheetwrap.hidden = false; const $ = i => document.getElementById(i);
     const reikna = () => { const fl = $("vl-fl").value, n = +String($("vl-n").value).replace(",", ".") || 0, p = $("vl-t").value === "p", r = +$("vl-r").value || 1;
-      return VR.filter(v => !fl || v.flokkur === fl).map(v => { const g = +v[F], y = Math.max(0, Math.round((p ? g * (1 + n / 100) : g + n) / r) * r); return { v, g, y }; }).filter(x => x.y !== x.g); };
+      return VR.filter(v => !fl || v.flokkur === fl).map(v => { const g = +v[F], m = VEF ? Math.round(salaAPI.medVsk(g) * 100) / 100 : g, y0 = Math.max(0, Math.round((p ? m * (1 + n / 100) : m + n) / r) * r), y = y0 === m ? g : VEF ? salaAPI.anVsk(y0) : y0; return { v, g, y }; }).filter(x => x.y !== x.g); };
     const pv = () => { const L = reikna(); $("vl-pv").innerHTML = L.length ? L.slice(0, 60).map(x => `<div class="lgvr lgvk"><b>${E2(x.v.heiti)}</b><small>${krs(x.g)} → <b>${krs(x.y)}</b></small></div>`).join("") + (L.length > 60 ? `<div class="hint">og ${L.length - 60} til viðbótar</div>` : "") : `<div class="hint">Engin breyting.</div>`; $("vl-ok").textContent = L.length ? `Vista ${L.length} ${L.length === 1 ? "verð" : "verð"}` : "Vista"; $("vl-ok").disabled = !L.length; };
     ["vl-fl", "vl-n", "vl-t", "vl-r"].forEach(i => { $(i).oninput = pv; $(i).onchange = pv; }); pv();
     $("vl-x").onclick = closeSheet;

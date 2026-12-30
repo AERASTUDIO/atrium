@@ -110,7 +110,7 @@
     const old = T.stada === "Sent" ? -dTo(T.sent || T.dags) : 0;
     const pill = T.bidur && T.stada !== "Samþykkt" ? ["ok", (T.bidur.nafn || "Viðskiptavinur") + " samþykkti – staðfesta"] : T.stada === "Sent" ? [old >= 7 ? "warn" : "", "Sent · bíður svars" + (old > 0 ? " í " + old + " daga" : "")] : [T.stada === "Samþykkt" || T.stada === "Skilað" ? "ok" : T.stada === "Hafnað" ? "bad" : T.stada === "Afhent" ? "warn" : "", T.stada || ""];
     const deild = tr(() => salaAPI.vDeild ? "" : "", ""); void deild;
-    const days = T.fra ? (() => { const a = dOf(T.fra), b = dOf(T.til || T.fra); return a && b ? Math.round((b - a) / 864e5) + 1 : 0; })() : 0;
+    const days = T.fra ? tr(() => salaAPI.vefverd() && salaAPI.tbDagar(T), 0) || (() => { const a = dOf(T.fra), b = dOf(T.til || T.fra); return a && b ? Math.round((b - a) / 864e5) + 1 : 0; })() : 0;
     const V = T.verkefniId ? tr(() => findProj(T.verkefniId), null) : null;
     const facts = [["Tímabil", T.fra ? sd(T.fra) + (T.til && String(T.til).slice(0, 10) !== String(T.fra).slice(0, 10) ? "–" + sd(T.til) : "") + (days > 1 ? " · " + days + " dagar" : "") : ""], ["Staður", T.stadsetning || ""], [P ? "Tengiliður" : "Gildir til", P ? [T.tengilidur, T.simi].filter(Boolean).join(" · ") : T.gildir ? sd(T.gildir) : ""]].filter(f => f[1]);
     const L = (T.linur || []).filter(l => !l.haus), lsum = l => tr(() => salaAPI.lSum(l, T), (+l.magn || 0) * (+l.verd || 0));
