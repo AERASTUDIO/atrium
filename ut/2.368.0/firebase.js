@@ -3,7 +3,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
 import { getAuth, OAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence }
   from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
-import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, terminate, clearIndexedDbPersistence, doc, getDoc, getDocFromServer, setDoc, onSnapshot, runTransaction, collection, query, where, writeBatch, getDocs, getDocsFromCache, getDocsFromServer, disableNetwork, enableNetwork }
+import { initializeFirestore, memoryLocalCache, persistentLocalCache, persistentMultipleTabManager, terminate, clearIndexedDbPersistence, doc, getDoc, getDocFromServer, setDoc, onSnapshot, runTransaction, collection, query, where, writeBatch, getDocs, getDocsFromCache, getDocsFromServer, disableNetwork, enableNetwork }
   from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 import { firebaseConfig, MS_TENANT, MS_DOMAIN, ADMIN, LEGACY_EMAILS } from "./firebase-config.js";
 
@@ -12,7 +12,11 @@ const auth = getAuth(app);
 // Innskráning helst þótt appinu sé lokað (frá 1.7.0) – notandinn skráir sig út með „Skrá út“ eða er gerður óvirkur af admin.
 const persistReady = setPersistence(auth, browserLocalPersistence).catch(e => console.warn("setPersistence", e));
 // Staðbundið afrit í símanum/tölvunni: appið virkar án nets og samstillir þegar netið kemur aftur.
-const fs = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }), ignoreUndefinedProperties: true });
+// 30.12.2026: „Opna án afrits á tækinu“ (villuspjald ræsingar, þrep notendur) – ef staðbundna afritið (IndexedDB) svarar ekki, t.d. læst af öðrum glugga,
+// opnast þessi lota með minnisafriti. Engu er eytt: afritið og óvistuð skrif í því haldast og samstillast næst þegar appið opnast venjulega.
+const AN_AFRITS = (() => { try { return sessionStorage.getItem("atr:anafrits") === "1"; } catch (e) { return false; } })();
+const fs = initializeFirestore(app, { localCache: AN_AFRITS ? memoryLocalCache() : persistentLocalCache({ tabManager: persistentMultipleTabManager() }), ignoreUndefinedProperties: true });
+if (AN_AFRITS) setTimeout(function v() { if (typeof window.toast === "function" && document.getElementById("toast")) window.toast("Opnað án afrits á tækinu: appið virkar ekki án nets fyrr en það er opnað aftur venjulega."); else setTimeout(v, 1000); }, 3000);
 
 const ref = path => doc(fs, ...path.split("/"));
 const login = document.getElementById("login");
