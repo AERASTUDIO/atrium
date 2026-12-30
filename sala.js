@@ -54,14 +54,30 @@
   const dOf = iso => { const [y, m, dd] = String(iso || "").slice(0, 10).split("-").map(Number); return y ? new Date(y, m - 1, dd) : null; };
 
   /* ---------- Útreikningar ---------- */
-  const tbDagar = T => { const a = dOf(T?.fra), b = dOf(T?.til) || a; if (!a) return 1; return Math.max(1, Math.round((b - a) / 864e5) + 1); };
-  const studull = d => { const s = (CF().studlar || DEF.studlar).map(Number).filter(x => x > 0); d = Math.max(1, Math.round(+d || 1)); if (!s.length) return d;
+  /* ORG.vefverd (30.12.2026, party.is; sjálfgefið óvirkt): leiguverð stemmir við vefverslun upp á krónu.
+     - skiladagur telst ekki með í leigudögum (1.–3. mars = 2 dagar; sótt og skilað sama dag = 1 dagur)
+     - fullt verð hvern dag, engir dagstuðlar
+     - verð án VSK mega hafa aura (geymd með 6 aukastöfum) og námundað er einu sinni, á heildinni með VSK, en ekki á hverri línu.
+     Frátekning búnaðar (bokanir, utTil) fer ekki eftir þessu. */
+  const VEF = () => !!window.ORG?.vefverd;
+  const r6 = x => Math.round(x * 1e6) / 1e6;
+  const medVsk = n => (+n || 0) * (1 + vskP() / 100), anVsk = m => r6((+m || 0) / (1 + vskP() / 100));
+  // Verð slegið inn án VSK með tveimur aukastöfum (8.056,45) er 9.990 kr. með VSK: geymt nákvæmt svo ekki muni krónu á löngum leigum og miklu magni
+  const verdInn = v => { if (!VEF()) return parseKr(v) || 0; const x = Math.max(0, n0(String(v ?? "").replace(/kr\.?/i, ""))), m = medVsk(x); return Math.abs(m - Math.round(m)) <= 0.0063 ? anVsk(Math.round(m)) : r6(x); };
+  const verdTxt = n => VEF() ? fx(n) : String(n || 0);                                    // í innsláttarreit
+  const krV = n => { if (!VEF()) return krs(n); const x = Math.round((+n || 0) * 100) / 100; return Number.isInteger(x) ? krs(x) : krs(Math.floor(x)).replace(" kr.", "," + x.toFixed(2).split(".")[1] + " kr."); };   // einingaverð, með aurum ef þeir eru til
+  const tbDagar = T => { const a = dOf(T?.fra), b = dOf(T?.til) || a; if (!a) return 1; return Math.max(1, Math.round((b - a) / 864e5) + (VEF() ? 0 : 1)); };
+  const studull = d => { if (VEF()) return Math.max(1, Math.round(+d || 1)); const s = (CF().studlar || DEF.studlar).map(Number).filter(x => x > 0); d = Math.max(1, Math.round(+d || 1)); if (!s.length) return d;
     return d <= s.length ? s[d - 1] : s[s.length - 1] + 0.25 * (d - s.length); };
   const lDagar = (l, T) => l.teg === "leiga" ? (+l.dagar || tbDagar(T)) : null;
-  const lSum = (l, T) => { let b = (+l.magn || 0) * (+l.verd || 0); if (l.teg === "leiga") b *= studull(lDagar(l, T)); return Math.round(b * (1 - (+l.afsl || 0) / 100)); };
+  // Upphæð línu án námundunar
+  const lNak = (l, T) => { let b = (+l.magn || 0) * (+l.verd || 0); if (l.teg === "leiga") b *= studull(lDagar(l, T)); return b * (1 - (+l.afsl || 0) / 100); };
+  // ORG.vefverd: línur eru námundaðar í röð (hver tekur við afgangi þeirrar á undan) svo þær leggist saman í heildina
+  const lSum = (l, T) => { if (!VEF()) return Math.round(lNak(l, T)); let s = 0; for (const x of T?.linur || []) { const f = s; s += lNak(x, T); if (x === l || (l.id && x.id === l.id)) return Math.round(s) - Math.round(f); } return Math.round(lNak(l, T)); };
   const vskP = () => +CF().vsk;
   function totals(T) {
     const o = { leiga: 0, sala: 0, vinna: 0 }; (T.linur || []).forEach(l => { o[l.teg in o ? l.teg : "sala"] += lSum(l, T); });
+    if (VEF()) { const n = (T.linur || []).reduce((a, l) => a + lNak(l, T), 0) * (1 - (+T.afsl || 0) / 100), b = o.leiga + o.sala + o.vinna, net = Math.round(n), tot = Math.round(r6(medVsk(n))); return { ...o, brutto: b, afsl: b - net, net, vsk: tot - net, tot }; }
     const brutto = o.leiga + o.sala + o.vinna, afsl = Math.round(brutto * (+T.afsl || 0) / 100), net = brutto - afsl, vsk = Math.round(net * vskP() / 100);
     return { ...o, brutto, afsl, net, vsk, tot: net + vsk };
   }
@@ -156,7 +172,7 @@
     await saveSnapshot(s => { (s.tilbod = s.tilbod || []).push(T); s.stillingar = s.stillingar || {}; s.stillingar.tilbod = { ...(s.stillingar.tilbod || {}), [nK(D)]: n + 1 }; });
     return T;
   }
-  window.salaAPI = { tbAfTillogu, stofnaTilbod, arekstrar0: T => arekstrar(T), pdf: T => tbPdf(T), fileBase: T => fileBase(T), stTxt: T => stTxt(T), TB, VR, PN, lSum, totals, seld, vinnaEin, vantarPontun, netLine, netOf: T => totals(T).net, bokanir, upptekid, utTil, seinHefta, vDeild, studull: d => studull(d), lineFrom: (v, T) => lineFrom(v, T), saveT: (id, fn) => saveT(id, fn), tbForm: (D, pre) => tbForm(D, pre), pnForm: pre => pnForm(pre), tbLina: f => { TL.f = f || ""; }, arekstrar: T => arekstrar(T), findV: id => findV(id), varaForm: (D, id, pre) => varaForm(D, id, pre), CF: () => (S?.stillingar?.tilbod || {}) };
+  window.salaAPI = { tbAfTillogu, stofnaTilbod, arekstrar0: T => arekstrar(T), pdf: T => tbPdf(T), fileBase: T => fileBase(T), stTxt: T => stTxt(T), TB, VR, PN, lSum, lNak, tbDagar, vefverd: VEF, medVsk, anVsk, krV, totals, seld, vinnaEin, vantarPontun, netLine, netOf: T => totals(T).net, bokanir, upptekid, utTil, seinHefta, vDeild, studull: d => studull(d), lineFrom: (v, T) => lineFrom(v, T), saveT: (id, fn) => saveT(id, fn), tbForm: (D, pre) => tbForm(D, pre), pnForm: pre => pnForm(pre), tbLina: f => { TL.f = f || ""; }, arekstrar: T => arekstrar(T), findV: id => findV(id), varaForm: (D, id, pre) => varaForm(D, id, pre), CF: () => (S?.stillingar?.tilbod || {}) };
   window.pnOpnar = () => PNON() ? PN().filter(pnOpin) : [];
   // Laust á tímabili skjals (fyrir valglugga): pakki = hve margir heilir pakkar
   const lausFyrir = (v, T) => { if (!T?.fra || vDeild(v) !== "leiga" || v.tegund === "vinna") return null; const til = tilOf(T), mine = tharfir(T);
@@ -194,8 +210,8 @@
   const VF = { leiga: "", sala: "" }, VK = { leiga: "", sala: "" }; let VQ = "";
   const vMatch = D => v => (!VF[D] || v.tegund === VF[D] || (VF[D] === "leiga" && v.tegund === "baedi")) && (!VK[D] || v.flokkur === VK[D]);
   const vRight = v => { const D = vDeild(v), p = [];
-    if (D === "leiga" && v.tegund !== "vinna" && +v.leiguverd) p.push(krs(v.leiguverd) + "/dag");
-    if ((D === "sala" || v.tegund === "vinna") && +v.soluverd) p.push(krs(v.soluverd) + (v.tegund === "vinna" ? "/" + String(v.eining || "klst.").replace(/\.$/, "") : ""));
+    if (D === "leiga" && v.tegund !== "vinna" && +v.leiguverd) p.push(krV(v.leiguverd) + "/dag");
+    if ((D === "sala" || v.tegund === "vinna") && +v.soluverd) p.push(krV(v.soluverd) + (v.tegund === "vinna" ? "/" + String(v.eining || "klst.").replace(/\.$/, "") : ""));
     return `<span class="lc">${esc(p.join(" · "))}</span>`; };
   const vRow = v => lrow("vara:" + v.id, { title: esc(v.heiti) + (v.prufa ? ' <span class="tag">prufa</span>' : "") + (v.listi ? ' <span class="tag">listi</span>' : ""), sub: esc([v.nr, v.flokkur, v.tegund === "pakki" ? "Pakki · " + pakkiTxt(v) : v.tegund === "vinna" ? "Vinna og þjónusta" : (+v.fjoldi ? num(v.fjoldi) + " " + (v.eining || "stk.") + (vDeild(v) === "sala" ? " á lager" : " til") : "")].filter(Boolean).join(" · ")), right: vRight(v) })
     .replace('class="lrow tap"', `class="lrow tap" data-s="${esc((v.heiti + " " + (v.nr || "") + " " + (v.flokkur || "") + " " + (v.lysing || "")).toLowerCase())}"`);
@@ -248,7 +264,7 @@
     return backBar() + `<div class="kicker"><span class="kind">${esc(DL[D].l)} · ${esc(TEG[v.tegund] || "Vara")}</span>${v.flokkur ? `<span class="pill">${esc(v.flokkur)}</span>` : ""}${v.prufa ? '<span class="tag">prufa</span>' : ""}</div>
       <h2 class="big" style="margin-top:6px">${esc(v.heiti)}</h2>${v.nr ? `<p class="sub">Vörunúmer ${esc(v.nr)}</p>` : ""}
       <div class="card" style="margin-top:12px">
-        ${D === "leiga" && v.tegund !== "vinna" ? row("Leiguverð á dag", esc(krs(v.leiguverd))) : ""}
+        ${D === "leiga" && v.tegund !== "vinna" ? row("Leiguverð á dag", esc(krV(v.leiguverd))) : ""}
         ${D === "sala" || v.tegund === "vinna" ? row(v.tegund === "vinna" ? "Verð á " + (v.eining || "klst.") : "Söluverð", esc(krs(v.soluverd))) : ""}
         ${ADM() && +v.innkaupsverd ? row("Innkaupsverð", esc(krs(v.innkaupsverd))) : ""}${ADM() && al != null ? row("Framlegð", esc(al + "%")) : ""}
         ${v.tegund !== "vinna" ? row(D === "sala" ? "Á lager" : "Fjöldi til", esc(num(+v.fjoldi || 0) + " " + (v.eining || "stk."))) : ""}
@@ -283,13 +299,15 @@
     const T0 = DL[D].tegs, x = v ? { ...v, tegund: v.tegund === "baedi" ? "leiga" : v.tegund } : { tegund: VF[D] && T0.includes(VF[D]) ? VF[D] : T0[0], flokkur: VK[D] || FLOKKAR(D)[0], eining: "stk.", innihald: [], strikamerki: pre?.strikamerki || "" };
     let inn = (x.innihald || []).map(i => ({ ...i }));
     const opts = (arr, cur) => arr.map(([k, l]) => `<option value="${esc(k)}"${k === cur ? " selected" : ""}>${esc(l)}</option>`).join("");
+    // ORG.vefverd: verð má slá inn með VSK eins og á vefnum; reitirnir tveir fylgjast að
+    const vEl = () => document.getElementById(D === "leiga" && val("vr-teg") !== "vinna" ? "vr-lv" : "vr-sv"), mvSync = () => { const m = document.getElementById("vr-mv"); if (m) { const n = verdInn(vEl().value); m.value = n ? fx(medVsk(n)) : ""; } };
     const draw = () => {
       const teg = val("vr-teg") || x.tegund, pk = teg === "pakki", items = VRd("leiga").filter(y => y.tegund !== "pakki" && y.tegund !== "vinna" && y.id !== id);
       document.getElementById("vr-pk").innerHTML = pk ? `<div class="kind" style="margin-top:6px">Innihald pakka</div>${inn.map((i, k) => `<div class="two" style="grid-template-columns:1fr 90px 40px;align-items:end"><label>Búnaður<select data-pk="v:${k}">${items.map(y => `<option value="${esc(y.id)}"${y.id === i.v ? " selected" : ""}>${esc(y.heiti)}</option>`).join("")}</select></label><label>Magn<input data-pk="m:${k}" inputmode="decimal" value="${esc(fx(i.m || 1))}"></label><button type="button" class="btn" data-pkdel="${k}" aria-label="Fjarlægja" style="min-height:44px">×</button></div>`).join("")}
         <button type="button" class="btn" id="vr-pkadd" style="margin-top:6px"${items.length ? "" : " disabled"}>+ Bæta búnaði í pakka</button>` : "";
       const show = (k, on) => { const el = document.getElementById(k)?.closest("label"); if (el) el.style.display = on ? "" : "none"; };
       show("vr-lv", D === "leiga" && teg !== "vinna"); show("vr-sv", D === "sala" || teg === "vinna"); show("vr-fj", teg !== "vinna"); show("vr-sm", D === "sala" && !["vinna", "pakki"].includes(teg)); show("vr-fnr", !["vinna", "pakki"].includes(teg)); { const ii = document.getElementById("vr-innfl"); if (ii) ii.style.display = D === "sala" && !["vinna", "pakki"].includes(teg) && window.ON && ON("innflutningur") ? "" : "none"; }
-      const sl = document.getElementById("vr-sv")?.closest("label"); if (sl) sl.firstChild.textContent = teg === "vinna" ? "Verð á einingu (kr.)" : "Söluverð (kr.)";
+      const sl = document.getElementById("vr-sv")?.closest("label"); if (sl) sl.firstChild.textContent = (teg === "vinna" ? "Verð á einingu" : "Söluverð") + (VEF() ? " án VSK (kr.)" : " (kr.)"); mvSync();
       const fl = document.getElementById("vr-fj")?.closest("label"); if (fl) fl.firstChild.textContent = D === "sala" ? "Á lager" : "Fjöldi til";
       const ad = document.getElementById("vr-pkadd"); if (ad) ad.onclick = () => { readPk(); inn.push({ v: items[0]?.id, m: 1 }); draw(); };
       sheet.querySelectorAll("[data-pkdel]").forEach(b => b.onclick = () => { readPk(); inn.splice(+b.dataset.pkdel, 1); draw(); });
@@ -303,13 +321,14 @@
       <label>Vörunúmer framleiðanda<input id="vr-fnr" value="${esc(x.fnr || "")}" placeholder="T.d. ACEG1R21BLK – notað við innkaup" autocomplete="off"></label>
       <div class="two" id="vr-innfl"><label>Þyngd á stk. (kg)<input id="vr-kg" inputmode="decimal" value="${+x.kg ? esc(String(x.kg).replace(".", ",")) : ""}" placeholder="Fyrir flutning"></label><label>Tollskrárnúmer<input id="vr-tnr" value="${esc(x.tollnr || "")}" placeholder="T.d. 8518.2200"></label></div>
       <label>Strikamerki (EAN)<span style="display:flex;gap:6px"><input id="vr-sm" value="${esc(x.strikamerki || "")}" placeholder="Af umbúðum – fleiri en eitt með kommu" inputmode="numeric" autocomplete="off" style="flex:1">${window.qrScanCode && window.qrIsOn?.() ? `<button type="button" class="btn" id="vr-smscan" aria-label="Skanna strikamerki">Skanna</button>` : ""}</span></label>
-      <div class="two"><label>Leiguverð á dag (kr.)<input id="vr-lv" inputmode="numeric" value="${+x.leiguverd ? esc(String(x.leiguverd)) : ""}"></label><label>Söluverð (kr.)<input id="vr-sv" inputmode="numeric" value="${+x.soluverd ? esc(String(x.soluverd)) : ""}"></label></div>
+      <div class="two"><label>Leiguverð á dag${VEF() ? " án VSK" : ""} (kr.)<input id="vr-lv" inputmode="${VEF() ? "decimal" : "numeric"}" value="${+x.leiguverd ? esc(verdTxt(x.leiguverd)) : ""}"></label><label>Söluverð (kr.)<input id="vr-sv" inputmode="${VEF() ? "decimal" : "numeric"}" value="${+x.soluverd ? esc(verdTxt(x.soluverd)) : ""}"></label>${VEF() ? `<label>Með VSK (kr.)<input id="vr-mv" inputmode="numeric" placeholder="Eins og á vefnum"></label>` : ""}</div>
       <div class="two"><label>Fjöldi til<input id="vr-fj" inputmode="numeric" value="${+x.fjoldi ? esc(String(x.fjoldi)) : ""}"></label>${ADM() ? `<label>Innkaupsverð (kr.)<input id="vr-iv" inputmode="numeric" value="${+x.innkaupsverd ? esc(String(x.innkaupsverd)) : ""}"></label>` : "<span></span>"}</div>
       <div id="vr-pk"></div>
       <label>Lýsing<textarea id="vr-lys" placeholder="Tæknilýsing, fylgihlutir o.fl.">${esc(x.lysing || "")}</textarea></label>
       <div id="f-msg"></div><div class="actions"><button type="button" class="btn" id="vr-cancel">Hætta við</button><button class="btn primary" id="vr-save">Vista</button></div></form>`;
     sheetwrap.hidden = false; draw();
     document.getElementById("vr-teg").onchange = () => { readPk(); draw(); };
+    { const m = document.getElementById("vr-mv"); if (m) { ["vr-lv", "vr-sv"].forEach(k => document.getElementById(k).addEventListener("input", mvSync)); m.addEventListener("input", () => { const n = n0(m.value); vEl().value = n ? fx(anVsk(n)) : ""; }); } }
     // 2.95.1: vörunúmer fyllist sjálfkrafa eftir flokki (meðan notandinn hefur ekki skrifað sitt eigið)
     const nrEl = document.getElementById("vr-nr"), curFl = () => { const f = val("vr-fl"); return f === "__nyr__" ? val("vr-fln") : f; };
     const sugg = () => { if (!nrEl.dataset.auto) return; const f = curFl(); nrEl.value = f ? vnrAuto(f, D, id) : ""; };
@@ -329,7 +348,7 @@
         if (dup) return msg(`Vörunúmerið ${esc(nr0)} er þegar á „${esc(dup.heiti)}“.`, "err"); if (!nr0) document.getElementById("vr-nr").value = vnrAuto(fl, D, id); }
       const smL = D === "sala" && !["vinna", "pakki"].includes(teg) ? [...new Set(val("vr-sm").split(/[\s,;]+/).map(c => c.trim()).filter(Boolean))] : null;
       if (smL) { const dupS = smL.map(c => [c, VR().find(y => y.id !== id && String(y.strikamerki || "").split(/[\s,;]+/).includes(c))]).find(z => z[1]); if (dupS) return msg(`Strikamerkið ${esc(dupS[0])} er þegar á „${esc(dupS[1].heiti)}“.`, "err"); }
-      const o = { deild: D, heiti, tegund: teg, flokkur: fl, nr: val("vr-nr") || null, eining: val("vr-ein") || "stk.", leiguverd: D === "leiga" && teg !== "vinna" ? parseKr(val("vr-lv")) || 0 : 0, soluverd: D === "sala" || teg === "vinna" ? parseKr(val("vr-sv")) || 0 : 0, fjoldi: teg === "vinna" ? 0 : n0(val("vr-fj")) || 0, lysing: val("vr-lys") || null, innihald: teg === "pakki" ? inn.filter(i => i.v) : [] };
+      const o = { deild: D, heiti, tegund: teg, flokkur: fl, nr: val("vr-nr") || null, eining: val("vr-ein") || "stk.", leiguverd: D === "leiga" && teg !== "vinna" ? verdInn(val("vr-lv")) : 0, soluverd: D === "sala" || teg === "vinna" ? verdInn(val("vr-sv")) : 0, fjoldi: teg === "vinna" ? 0 : n0(val("vr-fj")) || 0, lysing: val("vr-lys") || null, innihald: teg === "pakki" ? inn.filter(i => i.v) : [] };
       if (document.getElementById("vr-iv")) o.innkaupsverd = parseKr(val("vr-iv")) || 0;
       if (smL) o.strikamerki = smL.join(", ") || null;
       if (!["vinna", "pakki"].includes(teg)) o.fnr = val("vr-fnr").trim() || null;   // 2.107.0: vörunúmer framleiðanda
@@ -521,12 +540,12 @@
     return gs.map(([hl, ls]) => { const sub = ls.reduce((a, l) => a + lSum(l, T), 0);
       return `<div class="tbgrp${ed && U1C() ? " tbcg" : ""}"><div class="tbgh">${ed ? `<input class="tbhl" data-hl="${esc(hl)}" value="${esc(hl)}" aria-label="Heiti hluta">` : `<b>${esc(hl)}</b>`}<span>${esc(krs(sub))}</span></div>${ed && U1C() ? `<div class="tbcr tbch"><span>Lýsing</span><span>Magn</span><span>Dagar</span><span>Verð</span><span>Afsl. %</span><span>Upphæð</span><span></span></div>` : ""}
         ${ls.map(l => { const v = l.v ? findV(l.v) : null, pk = v?.tegund === "pakki" ? pakkiTxt(v) : "";
-          if (!ed) return `<div class="tbl"><div class="tbln"><div>${esc(l.heiti)}${pk ? `<div class="ls">${esc(pk)}</div>` : ""}${avlH(l, T)}</div><div class="ls">${esc([fx(l.magn) + " " + (l.ein || ""), "× " + krs(l.verd), l.teg === "leiga" ? lDagar(l, T) + " " + (lDagar(l, T) === 1 ? "dagur" : "dagar") + (studull(lDagar(l, T)) !== lDagar(l, T) ? " (stuðull " + fx(studull(lDagar(l, T))) + ")" : "") : LTEG[l.teg], +l.afsl ? "−" + fx(l.afsl) + "%" : ""].filter(Boolean).join(" · "))}</div></div><b>${esc(krs(lSum(l, T)))}</b></div>`;
+          if (!ed) return `<div class="tbl"><div class="tbln"><div>${esc(l.heiti)}${pk ? `<div class="ls">${esc(pk)}</div>` : ""}${avlH(l, T)}</div><div class="ls">${esc([fx(l.magn) + " " + (l.ein || ""), "× " + krV(l.verd), l.teg === "leiga" ? lDagar(l, T) + " " + (lDagar(l, T) === 1 ? "dagur" : "dagar") + (studull(lDagar(l, T)) !== lDagar(l, T) ? " (stuðull " + fx(studull(lDagar(l, T))) + ")" : "") : LTEG[l.teg], +l.afsl ? "−" + fx(l.afsl) + "%" : ""].filter(Boolean).join(" · "))}</div></div><b>${esc(krs(lSum(l, T)))}</b></div>`;
           if (U1C()) { const lg = l.teg === "leiga", hls = [...new Set(groups(T).map(g => g[0]).concat(FLOKKAR(D), ["Vinna og þjónusta"]))];
             return `<div class="tbc" data-lid="${esc(l.id)}"><div class="tbcr"><span class="tbcn"><input data-l="heiti:${esc(l.id)}" value="${esc(l.heiti)}" aria-label="Lýsing">${pk ? `<small>${esc(pk)}</small>` : ""}</span>
               <input data-l="magn:${esc(l.id)}" inputmode="decimal" value="${esc(fx(l.magn))}" aria-label="Magn">
               ${lg ? `<input data-l="dagar:${esc(l.id)}" inputmode="numeric" value="${l.dagar ? esc(String(l.dagar)) : ""}" placeholder="${tbDagar(T)}" aria-label="Dagar">` : `<span class="tbcx">–</span>`}
-              <input data-l="verd:${esc(l.id)}" inputmode="numeric" value="${esc(String(l.verd || 0))}" aria-label="Verð${lg ? " á dag" : ""}">
+              <input data-l="verd:${esc(l.id)}" inputmode="${VEF() ? "decimal" : "numeric"}" value="${esc(verdTxt(l.verd))}" aria-label="Verð${lg ? " á dag" : ""}">
               <input data-l="afsl:${esc(l.id)}" inputmode="decimal" value="${+l.afsl ? esc(fx(l.afsl)) : ""}" placeholder="0" aria-label="Afsláttur %">
               <b data-ls="${esc(l.id)}">${esc(krs(lSum(l, T)))}</b>
               <span class="tbcb"><button type="button" class="tbcm" onclick="this.closest('.tbc').classList.toggle('open')" aria-label="Meira" title="Hluti og tegund">⋯</button><button type="button" class="tbcm" data-act="tbl:del:${esc(l.id)}" aria-label="Eyða línu" title="Eyða línu">×</button></span></div>
@@ -534,7 +553,7 @@
           return `<div class="tbl ed" data-lid="${esc(l.id)}"><div class="tbln"><input data-l="heiti:${esc(l.id)}" value="${esc(l.heiti)}" aria-label="Lýsing">${pk ? `<div class="ls">${esc(pk)}</div>` : ""}
             <div class="tbf"><label>Magn<input data-l="magn:${esc(l.id)}" inputmode="decimal" value="${esc(fx(l.magn))}"></label>
             ${l.teg === "leiga" ? `<label>Dagar<input data-l="dagar:${esc(l.id)}" inputmode="numeric" value="${l.dagar ? esc(String(l.dagar)) : ""}" placeholder="${tbDagar(T)}"></label>` : ""}
-            <label>Verð${l.teg === "leiga" ? "/dag" : ""}<input data-l="verd:${esc(l.id)}" inputmode="numeric" value="${esc(String(l.verd || 0))}"></label>
+            <label>Verð${l.teg === "leiga" ? "/dag" : ""}<input data-l="verd:${esc(l.id)}" inputmode="${VEF() ? "decimal" : "numeric"}" value="${esc(verdTxt(l.verd))}"></label>
             <label>Afsl. %<input data-l="afsl:${esc(l.id)}" inputmode="decimal" value="${+l.afsl ? esc(fx(l.afsl)) : ""}" placeholder="0"></label>
             ${!l.v ? `<label>Tegund<select data-l="teg:${esc(l.id)}">${(isMix(T) ? ["vinna", ...(ON("leiga") ? ["leiga"] : []), ...(ON("sala") ? ["sala"] : [])] : D === "leiga" ? ["leiga", "vinna", "sala"] : ["sala", "vinna"]).map(k => `<option value="${k}"${l.teg === k ? " selected" : ""}>${lteg(k)}</option>`).join("")}</select></label>` : ""}
             <label>Hluti<select data-l="hl:${esc(l.id)}">${[...new Set(groups(T).map(g => g[0]).concat(FLOKKAR(D), ["Vinna og þjónusta"]))].map(g => `<option${g === l.hl ? " selected" : ""}>${esc(g)}</option>`).join("")}</select></label></div></div>
@@ -543,7 +562,7 @@
   const tbTotHTML = T => { const t = totals(T), r = (k, x, b) => `<div class="sub-i"${b ? ' style="font-size:16px"' : ""}><span>${esc(k)}</span><b>${esc(krs(x))}</b></div>`;
     return `${t.leiga ? r("Leiga", t.leiga) : ""}${t.sala ? r(tDeild(T) === "sala" ? "Vörur" : "Sala", t.sala) : ""}${t.vinna ? r("Vinna og þjónusta", t.vinna) : ""}
       ${t.afsl ? r("Afsláttur " + fx(T.afsl) + "%", -t.afsl) : ""}${r("Samtals án VSK", t.net)}${r("VSK " + fx(vskP()) + "%", t.vsk)}${r("Samtals með VSK", t.tot, 1)}`; };
-  const dagTxt = T => `${tbDagar(T)} ${tbDagar(T) === 1 ? "leigudagur" : "leigudagar"} · dagstuðull ${fx(studull(tbDagar(T)))}`;
+  const dagTxt = T => `${tbDagar(T)} ${tbDagar(T) === 1 ? "leigudagur" : "leigudagar"} · ${VEF() ? "skiladagur ekki talinn" : "dagstuðull " + fx(studull(tbDagar(T)))}`;
 
   window.dTilbod = function (T0) {
     const ed = EDT && EDT.id === T0.id, T = ed ? EDT : T0, D = tDeild(T), L = D === "leiga" && (!isMix(T) || ON("leiga")), SV = isMix(T) && !ON("leiga") && !ON("sala"), pr = T.verkefniId ? findProj(T.verkefniId) : null;
@@ -612,7 +631,7 @@
       if (h === "fra" && EDT.til && EDT.til < v) { EDT.til = v; const ti = document.querySelector('[data-h="til"]'); if (ti) ti.value = v; }
       if ((h === "fra" || h === "til") && e.type === "change") reTab(); }
     if (Lk) { const i = Lk.indexOf(":"), f = Lk.slice(0, i), id = Lk.slice(i + 1), l = (EDT.linur || []).find(x => x.id === id); if (!l) return;
-      if (["magn", "verd", "afsl"].includes(f)) l[f] = f === "verd" ? parseKr(v) || 0 : n0(v); else if (f === "dagar") l.dagar = Math.round(n0(v)) || null; else l[f] = v;
+      if (["magn", "verd", "afsl"].includes(f)) l[f] = f === "verd" ? verdInn(v) : n0(v); else if (f === "dagar") l.dagar = Math.round(n0(v)) || null; else l[f] = v;
       if ((f === "teg" || f === "hl") && e.type === "change") reTab(); }
     if (hl != null && e.type === "change") { const nv = v.trim() || hl; (EDT.linur || []).forEach(l => { if ((l.hl || "Annað") === hl) l.hl = nv; }); reTab(); }
     refreshTot(); };
@@ -698,7 +717,7 @@
         ds.forEach((s, j) => P.text(s, X.d, y + 13 + j * 12, { size: 9 })); ps.forEach((s, j) => P.text(s, X.d, y + 13 + ds.length * 12 + j * 10 - 2, { size: 7.5, color: C.stal }));
         P.text(fx(l.magn) + " " + (l.ein || ""), X.m, y + 13, { size: 9, align: "right" });
         if (L && l.teg === "leiga") P.text(String(lDagar(l, T)), X.a, y + 13, { size: 9, align: "right" });
-        P.text(num(Math.round(+l.verd || 0)), X.v, y + 13, { size: 9, align: "right" }); if (+l.afsl) P.text(fx(l.afsl) + "%", X.p, y + 13, { size: 9, align: "right" });
+        P.text(krV(l.verd).replace(" kr.", ""), X.v, y + 13, { size: 9, align: "right" }); if (+l.afsl) P.text(fx(l.afsl) + "%", X.p, y + 13, { size: 9, align: "right" });
         P.text(num(lSum(l, T)), X.u, y + 13, { size: 9, align: "right" }); y += h; P.line(M, y, X1, y, [227, 232, 238]); });
       need(18); P.text("Samtals – " + hl, X.v + 34, y + 12, { size: 8.5, color: C.grafit, align: "right" }); P.text(num(ls.reduce((a, l) => a + lSum(l, T), 0)) + " kr.", X.u, y + 12, { size: 8.5, w: "medium", align: "right" }); y += 18;
     });
@@ -901,8 +920,8 @@
       ${PNON() ? `<label class="chk smopt" style="margin:4px 0 12px"><input type="checkbox" id="ts-auto"${c.sjalfvirkPontun !== false ? " checked" : ""}><span><b>Samþykkt tilboð verður pöntun sjálfkrafa</b><small>Þegar viðskiptavinur samþykkir með tenglinum verður pöntun til og búnaðurinn tekinn frá. Þú staðfestir hana í Bíður mín.</small></span></label>` : ""}
       ${lo ? `<div class="viewtitle">Leiga</div>
       <label>Flokkar í búnaðarlista (einn í línu)<textarea id="ts-flL" rows="5">${esc((c.flokkarL || []).join("\n"))}</textarea></label>
-      <label>Dagstuðlar – dagur 1, 2, 3 … (aðskilið með ;)<input id="ts-st" value="${esc((c.studlar || []).map(fx).join("; "))}"></label>
-      <p class="hint" style="margin:-4px 0 10px">Leiguverð á dag × stuðull. Dæmi: 1; 1,5; 2 = 2 dagar kosta 1,5 dagsverð og 3 dagar 2 dagsverð. Eftir síðasta stuðul bætast 0,25 við á dag.</p>
+      ${VEF() ? `<p class="hint" style="margin:0 0 10px">Fullt verð er tekið fyrir hvern leigudag og skiladagurinn telst ekki með, eins og í vefversluninni.</p>` : `<label>Dagstuðlar – dagur 1, 2, 3 … (aðskilið með ;)<input id="ts-st" value="${esc((c.studlar || []).map(fx).join("; "))}"></label>
+      <p class="hint" style="margin:-4px 0 10px">Leiguverð á dag × stuðull. Dæmi: 1; 1,5; 2 = 2 dagar kosta 1,5 dagsverð og 3 dagar 2 dagsverð. Eftir síðasta stuðul bætast 0,25 við á dag.</p>`}
       <label>Næsta númer leigutilboðs (L-…)<input id="ts-nrL" inputmode="numeric" value="${esc(String(c.nastaNrL))}"></label>
       <label>Skilmálar á leigutilboðum<textarea id="ts-skL" rows="4">${esc(c.skilmalarL || "")}</textarea></label>` : ""}
       ${so ? `<div class="viewtitle">Sala</div>
@@ -1289,7 +1308,7 @@ toast("Staða: " + st + (isP(T0) && LDELIV.includes(st) && L?.linur?.length ? " 
         .then(() => { toast(`Verkefni ${nr} stofnað`); openDetail("verk:" + id); }).catch(e => toast(errText(e))); return; }
     if (k === "tbcfg") { const g = x => (document.getElementById(x)?.value ?? null), gt = x => (g(x) || "").trim(), c = CF(), o = { vsk: n0(gt("ts-vsk")), gildisdagar: Math.round(n0(gt("ts-gd"))) || 14 }; { const au = document.getElementById("ts-auto"); if (au) o.sjalfvirkPontun = !!au.checked; }
       const lines = x => gt(x).split(/\n/).map(z => z.trim()).filter(Boolean);
-      if (g("ts-flL") != null) { const studlar = gt("ts-st").split(/[;\s]+/).map(n0).filter(x => x > 0); if (!studlar.length) return toast("Skráðu að minnsta kosti einn dagstuðul.");
+      if (g("ts-flL") != null) { const studlar = VEF() ? c.studlar : gt("ts-st").split(/[;\s]+/).map(n0).filter(x => x > 0); if (!studlar.length) return toast("Skráðu að minnsta kosti einn dagstuðul.");
         Object.assign(o, { flokkarL: lines("ts-flL").length ? lines("ts-flL") : DEF.flokkarL, studlar, nastaNrL: Math.round(n0(gt("ts-nrL"))) || c.nastaNrL, skilmalarL: gt("ts-skL") }); }
       if (g("ts-flS") != null) Object.assign(o, { flokkarS: lines("ts-flS").length ? lines("ts-flS") : DEF.flokkarS, nastaNrS: Math.round(n0(gt("ts-nrS"))) || c.nastaNrS, skilmalarS: gt("ts-skS") });
       saveSnapshot(s => { s.stillingar = s.stillingar || {}; const cur = { ...(s.stillingar.tilbod || {}) }; delete cur.flokkar; delete cur.nastaNr; delete cur.skilmalar; s.stillingar.tilbod = { ...CF(), ...cur, ...o }; delete s.stillingar.tilbod.flokkar; delete s.stillingar.tilbod.nastaNr; delete s.stillingar.tilbod.skilmalar; })

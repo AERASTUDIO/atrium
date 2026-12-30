@@ -124,12 +124,15 @@
       const af = +P.afsl || 0;
       if (multi || d0 || af) L.push({ lysing: (multi ? P.nr + " " : "Pöntun " + P.nr + " ") + (P.heiti && P.heiti !== "Pöntun" ? "– " + P.heiti + " " : "") + (d0 ? "(" + d0 + ")" : "") + (af ? " · " + fx(af) + " % afsláttur innifalinn" : ""), magn: 0, eining: "", verd: 0, haus: true });
       // Afsláttur pöntunar er felldur inn í hverja línu (svo VSK-flokkar haldist réttir)
-      (P.linur || []).forEach(l => { const amt = Math.round(A.lSum(l, P) * (1 - af / 100)), m = +l.magn || 0; if (!amt && !m) return;
+      (P.linur || []).forEach(l => { const vef = !!A.vefverd?.(), nak = vef ? A.lNak(l, P) * (1 - af / 100) : 0, amt = vef ? Math.round(nak) : Math.round(A.lSum(l, P) * (1 - af / 100)), m = +l.magn || 0; if (!amt && !m) return;
         const k = l.aukagjald ? "auka" : ["leiga", "sala", "vinna"].includes(l.teg) ? l.teg : "sala";
         const lys = pre + (l.heiti || "") + (l.teg === "leiga" ? " – leiga" : "");
-        if (m && Math.abs(Math.round(amt / m) * m - amt) < 1) L.push(tagL({ lysing: lys, magn: m, eining: l.ein || "stk.", verd: Math.round(amt / m) }, k));
+        if (vef) L.push(tagL({ lysing: lys, magn: m || 1, eining: m ? l.ein || "stk." : "", verd: Math.round(nak / (m || 1) * 1e6) / 1e6, upph: 0 }, k));
+        else if (m && Math.abs(Math.round(amt / m) * m - amt) < 1) L.push(tagL({ lysing: lys, magn: m, eining: l.ein || "stk.", verd: Math.round(amt / m) }, k));
         else L.push(tagL({ lysing: lys + (m ? ` (${fx(m)} ${l.ein || "stk."})` : ""), magn: 1, eining: "", verd: amt }, k)); });
     });
+    // ORG.vefverd: verð með aurum. l.upph er upphæðin í heilum krónum, námunduð í röð innan VSK-flokks svo línurnar leggist saman í samtöluna
+    { const c = new Map(); L.forEach(l => { if (l.upph == null) return; const f = c.get(l.vsk) || 0, s = f + l.magn * l.verd; c.set(l.vsk, s); l.upph = Math.round(s) - Math.round(f); }); }
     return L;
   }
   function modal(title, html) {
@@ -289,8 +292,10 @@
     return L.map(l => tagL(l, l.flokkur));
   }
   // VSK reiknast á hvern VSK-flokk (lína.vsk, annars vskP) – vskSund: [{ p, net, vsk }]
-  const totals = (L, vskP) => { const m = new Map(); L.filter(l => !l.haus).forEach(l => { const p = l.vsk ?? vskP, a = Math.round(l.magn * l.verd); m.set(p, (m.get(p) || 0) + a); });
-    const vskSund = [...m.entries()].sort((a, b) => b[0] - a[0]).map(([p, net]) => ({ p, net, vsk: Math.round(net * p / 100) }));
+  const lUpph = l => l.upph ?? Math.round(l.magn * l.verd), krE = l => l.upph == null ? kr(l.verd) : window.salaAPI?.krV ? salaAPI.krV(l.verd) : kr(l.verd);   // upphæð og einingaverð línu
+  // Línur með upph (ORG.vefverd): námundað einu sinni, á samtölunni með VSK
+  const totals = (L, vskP) => { const aur = new Set(); const m = new Map(); L.filter(l => !l.haus).forEach(l => { const p = l.vsk ?? vskP, a = l.upph != null ? (aur.add(p), l.magn * l.verd) : Math.round(l.magn * l.verd); m.set(p, (m.get(p) || 0) + a); });
+    const vskSund = [...m.entries()].sort((a, b) => b[0] - a[0]).map(([p, n]) => { const net = Math.round(n); return { p, net, vsk: aur.has(p) ? Math.round(Math.round(n * (1 + p / 100) * 1e6) / 1e6) - net : Math.round(net * p / 100) }; });
     const net = vskSund.reduce((a, x) => a + x.net, 0), vsk = vskSund.reduce((a, x) => a + x.vsk, 0); return { net, vsk, tot: net + vsk, vskSund }; };
   const vskRows = R => R.vskSund?.length ? R.vskSund.filter(x => x.net || x.p) : [{ p: R.vskP, net: R.net, vsk: R.vsk }];
   const buyerOf = c => c ? { name: c.name, kennitala: c.kennitala || "", heimilisfang: c.heimilisfang || "", postnumer: c.postnumer || "", stadur: c.stadur || "", netfang: c.netfang || "" } : null;
@@ -406,7 +411,7 @@
       ${pn.length ? `<div class="inv-m" style="margin:10px 0 0">${pn.length > 1 ? "Verkefni" : "Verkefni"}: <b>${pn.map(esc).join(", ")}</b></div>` : ""}
       ${(R.pontunIds || []).length ? `<div class="inv-m" style="margin:6px 0 0">${R.pontunIds.length > 1 ? "Pantanir" : "Pöntun"}: <b>${R.pontunIds.map(i => PNs().find(x => x.id === i)?.nr || "").filter(Boolean).map(esc).join(", ")}</b></div>` : ""}
       <table class="inv-tab"><thead><tr><th>Lýsing</th><th class="r">Magn</th><th>Ein.</th><th class="r">Einingaverð</th><th class="r">Upphæð</th></tr></thead><tbody>
-        ${R.linur.map(l => l.haus ? `<tr class="inv-hd"><td colspan="5"><b>${esc(l.lysing)}</b></td></tr>` : `<tr><td>${esc(l.lysing)}</td><td class="r">${esc(fx(l.magn))}</td><td>${esc(l.eining)}</td><td class="r">${esc(kr(l.verd))}</td><td class="r">${esc(kr(Math.round(l.magn * l.verd)))}</td></tr>`).join("")}
+        ${R.linur.map(l => l.haus ? `<tr class="inv-hd"><td colspan="5"><b>${esc(l.lysing)}</b></td></tr>` : `<tr><td>${esc(l.lysing)}</td><td class="r">${esc(fx(l.magn))}</td><td>${esc(l.eining)}</td><td class="r">${esc(krE(l))}</td><td class="r">${esc(kr(lUpph(l)))}</td></tr>`).join("")}
       </tbody></table>
       <div class="inv-tot"><div><span>Samtals án VSK</span><b>${esc(kr(R.net))}</b></div>${vskRows(R).map(x => `<div><span>VSK ${esc(fx(x.p))}%${vskRows(R).length > 1 ? " af " + esc(kr(x.net)) : ""}</span><b>${esc(kr(x.vsk))}</b></div>`).join("")}<div class="g"><span>Samtals til greiðslu</span><b>${esc(kr(R.tot))}</b></div></div>
       ${DROG() ? `<div class="inv-pay" style="font-weight:500">${esc(DROG_TXT)}</div>` : ""}${OGILT(R) ? `<div class="inv-pay" style="font-weight:500">ÓGILT ${esc(dIS(R.ogilt || ""))}</div>` : ""}
@@ -448,7 +453,7 @@
       const ls = P.wrap(l.lysing, X.m - 46 - X.d, 9), h = 12 + ls.length * 12; if (need(h)) head();
       ls.forEach((t, j) => P.text(t, X.d, y + 15 + j * 12, { size: 9 }));
       P.text(fx(l.magn), X.m, y + 15, { size: 9, align: "right" }); P.text(l.eining, X.e, y + 15, { size: 9 });
-      P.text(kr(l.verd), X.v, y + 15, { size: 9, align: "right" }); P.text(kr(Math.round(l.magn * l.verd)), X.u, y + 15, { size: 9, align: "right" });
+      P.text(krE(l), X.v, y + 15, { size: 9, align: "right" }); P.text(kr(lUpph(l)), X.u, y + 15, { size: 9, align: "right" });
       y += h; P.line(M, y, X1, y, [227, 232, 238]); });
     need(90); y += 18; const tx = X1 - 215;
     P.text("Samtals án VSK", tx, y, { size: 9.5 }); P.text(kr(R.net), X1, y, { w: "medium", size: 9.5, align: "right" }); y += 16;
@@ -516,7 +521,7 @@
     if (pn.length) rows.push([S_("Verkefni: " + pn.join(", "), 2)]);
     rows.push([]);
     rows.push([S_("Lýsing", 3), S_("Magn", 13), S_("Ein.", 3), S_("Einingaverð", 13), S_("Upphæð", 13)]);
-    R.linur.forEach(l => l.haus ? rows.push([S_(l.lysing, 12)]) : rows.push([S_(l.lysing, 12), S_(l.magn, 6), S_(l.eining, 4), S_(Math.round(l.verd), 15), S_(Math.round(l.magn * l.verd), 15)]));
+    R.linur.forEach(l => l.haus ? rows.push([S_(l.lysing, 12)]) : rows.push([S_(l.lysing, 12), S_(l.magn, 6), S_(l.eining, 4), S_(l.upph == null ? Math.round(l.verd) : Math.round(l.verd * 100) / 100, 15), S_(lUpph(l), 15)]));
     rows.push([S_("Samtals án VSK", 8), S_("", 8), S_("", 8), S_("", 8), S_(R.net, 16)]);
     vskRows(R).forEach(x => rows.push([S_("VSK " + fx(x.p) + "%" + (vskRows(R).length > 1 ? " af " + x.net : ""), 8), S_("", 8), S_("", 8), S_("", 8), S_(x.vsk, 16)]));
     rows.push([S_("Samtals til greiðslu", 10), S_("", 10), S_("", 10), S_("", 10), S_(R.tot, 17)]);
@@ -537,7 +542,7 @@
      Sameiginlegt snið sem tenging við Payday eða DK (síðar, um Cloud Function) þýðir yfir á sitt API. Þangað til má sækja hann sem CSV. */
   function pakki(R) {
     const s = R.seljandi || RK(), b = R.kaupandi || {}, c = R.vskId ? findVsk(R.vskId) : null, dflt = +R.vskP || 0;
-    const linur = (R.linur || []).filter(l => !l.haus).map(l => { const f = l.flokkur ? flk(l.flokkur) : null, vsk = l.vsk ?? dflt, net = Math.round(l.magn * l.verd);
+    const linur = (R.linur || []).filter(l => !l.haus).map(l => { const f = l.flokkur ? flk(l.flokkur) : null, vsk = l.vsk ?? dflt, net = lUpph(l);
       return { lysing: l.lysing, magn: l.magn, eining: l.eining || "", einingaverd: l.verd, upphaed: net, vsk, vskUpphaed: Math.round(net * vsk / 100), flokkur: l.flokkur || "", lykill: l.lykill || f?.lykill || "" }; });
     return { utgefandi: { nafn: s.nafn, kt: s.kt, vsknr: s.vsknr }, kaupandi: { kt: b.kennitala || c?.kennitala || "", nafn: b.name || "", heimilisfang: b.heimilisfang || "", postnumer: b.postnumer || "", stadur: b.stadur || "", netfang: b.netfang || c?.netfang || "" },
       atriumNr: R.nr, dags: R.dags, gjalddagi: R.gjalddagi, tilvisun: [...pidsOf(R).map(findProj).filter(Boolean).map(p => p.nr), ...(R.pontunIds || []).map(i => PNs().find(x => x.id === i)?.nr).filter(Boolean)].join(", "),
