@@ -1975,3 +1975,64 @@ html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g)
   html.ro.n3.ny-brd:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j):not(#n3k) .ro-side .ro-brand { margin-bottom: 8px; }
   html.ro.n3.ny-brd:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j):not(#n3k) .ro-side .ro-sq { margin-bottom: 4px; }
 }
+
+/* ============ Tilboð, listinn (ro-tilbod-ny.js) – Yfirferð Tilboða 30.12.2026, atriði 1 og 7 (Dagur: Já 30.12.2026) ============
+   Rammi, haus, síur og grunnur línunnar koma úr ny-w, ny-hd og ny-pan-*; hér er aðeins það sem er sérstakt. Ný klasanöfn: ny-tb og ny-tb-*.
+   Breidd töflu og spjalds ræður dálkum (@container), ekki breidd gluggans, svo breidd vinstri stikunnar skiptir ekki máli. */
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-tb .ny-tb-g { background: #DDEFE5; color: #1F6B49; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j)[data-theme="dark"] .ny-tb .ny-tb-g { background: rgba(76, 195, 138, .16); color: #6FD3A2; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-tb .ny-tb-w { color: var(--ro-warn); font-weight: 500; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-tb .ny-tb-no { color: var(--ro-ink3); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-tb .ny-tb-tb { container-type: inline-size; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) body.kerfi #view .ny-tb .ny-pan-r.ny-tb-r { grid-template-columns: 58px minmax(0, 1fr) 108px 172px 68px 108px 98px; gap: 12px; padding-left: 40px !important; padding-right: 36px !important; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-tb .ny-tb-r .ny-pan-t :is(b, small) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-tb .ny-tb-r .ny-pan-nr { white-space: nowrap; font-variant-numeric: tabular-nums; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-tb .ny-tb-r:not(.ny-pan-h) .ny-pan-d { color: var(--ro-ink2); white-space: nowrap; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-tb .ny-tb-tm { display: none; font-style: normal; }
+@container (max-width: 940px) {
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) body.kerfi #view .ny-tb .ny-pan-r.ny-tb-r { grid-template-columns: 58px minmax(0, 1fr) 172px 70px 104px 98px; gap: 10px; padding-left: 38px !important; padding-right: 36px !important; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-tb .ny-tb-r .ny-tb-td { display: none; }
+  html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-tb .ny-tb-r .ny-tb-tm { display: inline; }
+}
+/* Stofnandi og næsta skref deila síðasta dálkinum: í „Bíður þín“ sést hnappurinn alltaf, annars við bendil eða fókus */
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-tb .ny-tb-h { position: relative; display: flex; align-items: center; justify-content: flex-end; height: 30px; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-tb .ny-tb-h > .ny-pan-sk { position: absolute; right: 0; opacity: 0; pointer-events: none; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-tb .ny-tb-vis .ny-tb-h > .ny-pan-sk, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-tb .ny-tb-h:focus-within > .ny-pan-sk { opacity: 1; pointer-events: auto; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-tb .ny-tb-vis .ny-tb-h > .ny-pan-av, html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-tb .ny-tb-h:focus-within > .ny-pan-av { visibility: hidden; }
+@media (hover: hover) { html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-tb .ny-tb-r:hover .ny-tb-h > .ny-pan-sk { opacity: 1; pointer-events: auto; } html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-tb .ny-tb-r:hover .ny-tb-h:has(> .ny-pan-sk) > .ny-pan-av { visibility: hidden; } }
+/* Staðan */
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-tb .ny-tb-stadan { display: flex; flex-direction: column; container-type: inline-size; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-tb .ny-tb-stadan .ny-tb-m { font: 400 12px/1 var(--ro-font); color: var(--ro-ink2); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-tb .ny-tb-stadan .ny-tb-hl { font: 400 12px/1.3 var(--ro-font); color: var(--ro-ink2); text-align: right; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-tb .ny-tb-stadan .ny-tb-hl b { font-weight: 600; color: var(--ro-ink); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-tb .ny-tb-sts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 8px; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-tb .ny-tb-st { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; align-content: start; gap: 6px 8px; min-width: 0; padding: 14px 16px 16px; border: 0; border-radius: 16px; background: var(--ro-fill); text-align: left; cursor: pointer; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-tb .ny-tb-st > span { grid-column: 1 / -1; font: 400 12px/1.2 var(--ro-font); color: var(--ro-ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-tb .ny-tb-st > b { font: 300 34px/1 var(--ro-font); letter-spacing: -.03em; font-variant-numeric: tabular-nums; color: var(--ro-ink); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-tb .ny-tb-st > em { font: 500 13px/1 var(--ro-font); font-style: normal; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ro-ink); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-tb .ny-tb-st > i { grid-column: 1 / -1; height: 5px; margin-top: 8px; border-radius: 99px; background: linear-gradient(90deg, #8E93A6 var(--w), rgba(127, 127, 140, .18) var(--w)); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-tb .ny-tb-st > i.ny-tb-b { background: linear-gradient(90deg, #5B6FD8 var(--w), rgba(127, 127, 140, .18) var(--w)); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-tb .ny-tb-st > i.ny-tb-gr { background: linear-gradient(90deg, #2C7A57 var(--w), rgba(127, 127, 140, .18) var(--w)); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-tb .ny-tb-ns { margin-top: 18px; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-tb .ny-tb-ns > span { font: 400 12px/1 var(--ro-font); color: var(--ro-ink2); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-tb .ny-tb-ns > div { display: flex; align-items: baseline; gap: 10px; padding: 10px 0; border-top: 1px solid var(--ro-line); cursor: pointer; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-tb .ny-tb-ns > span + div { border-top: 0; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-tb .ny-tb-ns b { flex: 0 1 auto; min-width: 0; font: 500 14px/1.3 var(--ro-font); color: var(--ro-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-tb .ny-tb-ns small { flex: none; font: 400 12.5px/1.3 var(--ro-font); color: var(--ro-ink2); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-tb .ny-tb-ns em { flex: none; margin-left: auto; font: 500 14px/1.3 var(--ro-font); font-style: normal; font-variant-numeric: tabular-nums; color: var(--ro-ink); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-tb .ny-tb-ns > div:hover b { text-decoration: underline; text-underline-offset: 3px; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-tb .ny-tb-nu { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--ro-line); font: 400 13px/1.3 var(--ro-font); color: var(--ro-ink2); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-tb .ny-tb-nu b { font-weight: 600; color: var(--ro-warn); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-tb :is(.ny-tb-st, .ny-tb-ns > div, .ny-pan-al > div):focus-visible { outline: none; border-radius: 16px; box-shadow: var(--ny-hringur); }
+@container (max-width: 520px) { html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-tb .ny-tb-st { padding: 12px 12px 14px; } html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-tb .ny-tb-st > em { grid-column: 1 / -1; } }
+/* Starfsmaður sér ekki Staðan: Þarf aðgerð fær alla breiddina */
+@media (min-width: 1024px) { html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-tb .ny-pan-top.ny-tb-ein { grid-template-columns: minmax(0, 1fr); } }
+/* Listinn í síma og við hlið opins tilboðs */
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) body.kerfi #view .ny-tb .ny-tb-s { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 16px !important; box-sizing: border-box; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-tb .ny-tb-sh { flex: 1; min-width: 0; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-tb .ny-tb-sh :is(b, small) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-tb .ny-tb-sh b { font: 500 14px/1.3 var(--ro-font); color: var(--ro-ink); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-tb .ny-tb-sh small { font: 400 12px/1.4 var(--ro-font); color: var(--ro-ink2); }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-tb .ny-tb-se { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-tb .ny-tb-se small { font: 500 13px/1.3 var(--ro-font); font-variant-numeric: tabular-nums; color: var(--ro-ink); }
+@media (max-width: 1023px) { html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan.ny-tb .ny-pan-hd > div:first-child { flex: 1 1 calc(100% - 130px); } }
