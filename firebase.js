@@ -78,15 +78,18 @@ window.aeraSignOut = async () => {
 
 // Les notendaskrána (app/notendur). Skilar null ef aðgangur fæst ekki.
 async function readUsers() {
-  try { const s = await getDocFromServer(ref("app/notendur")); return { ok: true, exists: s.exists(), data: s.exists() ? s.data() : null }; }
+  // 30.12.2026: getDocFromServer getur beðið endalaust ef samband við Firestore næst ekki (engin villa) – eftir 10 s er afritið á tækinu notað
+  try { const s = await Promise.race([getDocFromServer(ref("app/notendur")), new Promise((_, nei) => setTimeout(() => nei(Object.assign(new Error("Tímamörk"), { code: "timeout" })), 10000))]);
+    return { ok: true, exists: s.exists(), data: s.exists() ? s.data() : null }; }
   catch (e) {
     if (e.code === "permission-denied") return { ok: false, denied: true };
-    try { const s = await getDoc(ref("app/notendur")); return { ok: true, exists: s.exists(), data: s.exists() ? s.data() : null, cached: true }; }
+    try { const s = await Promise.race([getDoc(ref("app/notendur")), new Promise((_, nei) => setTimeout(() => nei(Object.assign(new Error("Tímamörk"), { code: "timeout" })), 5000))]); return { ok: true, exists: s.exists(), data: s.exists() ? s.data() : null, cached: true }; }
     catch (e2) { return { ok: false, error: e2 }; }
   }
 }
 
 let started = false;
+window.atrStig = "auth";   // 30.12.2026: þrepin sem ræsingin fer um; app.html (opnunarskjár) segir á hvaða þrepi stöðvaðist ef ekkert gerist í 15 s
 onAuthStateChanged(auth, async user => {
   if (!user) { showLogin(); return; }
   const prov = user.providerData?.[0]?.providerId || "";
@@ -101,6 +104,7 @@ onAuthStateChanged(auth, async user => {
     if (v === "s" && gestur) return deny(`${email} er gestaaðgangur. Skráðu þig inn með hnappnum „Gestur“.`); }
   if (!legacy && !ms) return deny(prov === "microsoft.com" ? "Microsoft gaf ekki upp netfang fyrir þennan aðgang. Hafðu samband við admin." : `${email || "Þessi aðgangur"} hefur ekki aðgang að appinu. Skráðu þig inn með Microsoft-aðgangi @${MS_DOMAIN}.`);
 
+  if (!started) window.atrStig = "notendur";
   let r = await readUsers();
   // Fyrsta skipti (ný uppsetning): notendaskráin er ekki til – fyrsti admin (fyrirtaeki.js) stofnar hana við fyrstu innskráningu.
   // Reglurnar leyfa það aðeins því netfangi og aðeins ef skráin er ekki til.
@@ -109,6 +113,8 @@ onAuthStateChanged(auth, async user => {
     const data = { notendur: { [lc(ADMIN.email)]: { nafn: ADMIN.nafn, sk: ADMIN.sk, hlutverk: "admin", virkur: true, stofnad: now, breytt: now } }, uppfaert: now };
     try { await setDoc(ref("app/notendur"), data); r = { ok: true, exists: true, data }; } catch (e) { console.warn("Gat ekki stofnað notendaskrá", e); }
   }
+  // 30.12.2026: tímamörk eru ekki höfnun – notandinn er ekki skráður út, heldur fær skýringu og „Reyna aftur“. Engum gögnum á tækinu er eytt.
+  if (!r.ok && r.error?.code === "timeout") { window.atriumRasVilla?.("Náði ekki að lesa notendaskrána úr gagnagrunninum. Athugaðu nettenginguna, lokaðu öðrum gluggum með Atrium og reyndu aftur. (Stöðvaðist á þrepi: notendur)"); return; }
   if (!r.ok && !legacy) {
     return deny(r.denied ? `${email} hefur ekki aðgang að appinu. Biddu admin um að bæta þér við í Stillingum › Notendur.` : "Gat ekki athugað aðgang (ekkert net?). Reyndu aftur.");
   }
@@ -132,6 +138,7 @@ onAuthStateChanged(auth, async user => {
   // Notkun (2.97.0): hver notandi skráir sig sem virkan í mánuðinum (UTC) – s = skrifstofa, v = vettvangur. Grunnur áskriftar (Stillingar › Áskrift).
   if (ms) { const mo = new Date().toISOString().slice(0, 7); setDoc(ref("app/notkun"), { [mo]: { [email]: U.hlutverk === "vettvangur" ? "v" : "s" } }, { merge: true }).catch(() => {}); }
 
+  window.atrStig = "gogn";
   window.aeraStart({
     email, user: U,
     async get(path) { const s = await getDoc(ref(path)); return { exists: s.exists(), data: () => s.data() }; },
