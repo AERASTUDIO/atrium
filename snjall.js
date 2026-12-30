@@ -78,12 +78,13 @@
     });
     // Tvíbókaður búnaður (næstu 14 dagar)
     const P = PN().filter(x => ["Ný", "Staðfest", "Afhent"].includes(x.stada) && x.fra);
+    const tilUt = x => String(tr(() => salaAPI.utTil(x), "") || x.til || x.fra).slice(0, 10);   // seinn búnaður telst úti (sala.js)
     if (vOn("tvib")) VR().forEach(v => {
       const N = (v.eintok || []).length || +v.fjoldi || 0; if (!N) return;
       for (let k = 0; k < (+V.tvib || 14); k++) {
         const day = iso(new Date(now.getTime() + k * 864e5));
-        const used = P.reduce((s, x) => { const a = String(x.fra).slice(0, 10), b = String(x.til || x.fra).slice(0, 10); if (day < a || day > b) return s; return s + (x.linur || []).filter(l => String(l.v) === String(v.id)).reduce((q, l) => q + (+l.magn || 0), 0); }, 0);
-        if (used > N) { const ps = P.filter(x => day >= String(x.fra).slice(0, 10) && day <= String(x.til || x.fra).slice(0, 10) && (x.linur || []).some(l => String(l.v) === String(v.id))).map(x => x.nr);
+        const used = P.reduce((s, x) => { const a = String(x.fra).slice(0, 10), b = tilUt(x); if (day < a || day > b) return s; return s + (x.linur || []).filter(l => String(l.v) === String(v.id)).reduce((q, l) => q + (+l.magn || 0), 0); }, 0);
+        if (used > N) { const ps = P.filter(x => day >= String(x.fra).slice(0, 10) && day <= tilUt(x) && (x.linur || []).some(l => String(l.v) === String(v.id))).map(x => x.nr);
           out.push({ lvl: 2, title: `${v.nr || ""} ${v.heiti || ""} er tvíbókaður ${relD(day)}`, sub: `${used} bókuð af ${N} til · ${ps.join(", ")}`, open: "vara:" + v.id }); break; }
       }
     });

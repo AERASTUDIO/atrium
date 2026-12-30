@@ -37,7 +37,7 @@ module.exports = ({ db, admin, logger, onRequest, onSchedule, defineSecret, send
     { name: "dagskra", description: "Dagskrá á tímabili: fundir, skil verkefna, afhendingar og skil pantana.",
       input_schema: { type: "object", properties: { fra: { type: "string", description: "ÁÁÁÁ-MM-DD" }, til: { type: "string", description: "ÁÁÁÁ-MM-DD" } }, required: ["fra", "til"] } },
     { name: "pantanir", description: "Pantanir (búnaður og vörur sem viðskiptavinur fær afhent og skilar): nr, viðskiptavinur, staða, afhending, skil og línur.",
-      input_schema: { type: "object", properties: { leit: { type: "string", description: "Hluti af nr, heiti, viðskiptavini eða netfangi" }, stada: { type: "string", description: "'opnar' eða nákvæm staða (Ný, Staðfest, Afhent, Skilað, Lokið)" } } } },
+      input_schema: { type: "object", properties: { leit: { type: "string", description: "Hluti af nr, heiti, viðskiptavini eða netfangi" }, stada: { type: "string", description: "'opnar' eða nákvæm staða (Ný, Staðfest, Afhent, Skilað, Lokið, Afpöntuð)" } } } },
     { name: "bunadur", description: "Leigubúnaður og vörur í vörulista: hve mikið er til, frátekið og laust á tímabili. Notaðu til að athuga hvort hægt sé að verða við beiðni.",
       input_schema: { type: "object", properties: { leit: { type: "string", description: "Orð úr heiti, númeri eða flokki, t.d. 'hljóðnemi'" }, fra: { type: "string", description: "ÁÁÁÁ-MM-DD (sjálfgefið í dag)" }, til: { type: "string", description: "ÁÁÁÁ-MM-DD (sjálfgefið sama og fra)" } } } },
     { name: "vidskiptavinir", description: "Leitar að viðskiptavinum (nafn, kennitala, netfang, sími, verkefni).",

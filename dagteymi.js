@@ -77,7 +77,7 @@
       const kl = /^\d{1,2}:\d{2}$/.test(String(D.kl || "")) && t0 === f0 ? String(D.kl).padStart(5, "0") : "";
       days.forEach(d => { if (d >= f0 && d <= t0) put(d, { k: "v", t: kl, txt: (D.kl && !kl ? D.kl + " " : "") + (D.heiti || "Verk") + (D.lokid ? " ✓" : ""), open: "", act: "dvopn:" + D.id }); }); });
     // Pantanir: afhending og skil
-    tr(() => window.salaAPI.PN(), []).forEach(P => { if (!p.sk || !(P.starfsmenn || []).includes(p.sk) || ["Skilað", "Lokið"].includes(P.stada)) return;
+    tr(() => window.salaAPI.PN(), []).forEach(P => { if (!p.sk || !(P.starfsmenn || []).includes(p.sk) || ["Skilað", "Lokið", "Afpöntuð"].includes(P.stada)) return;
       const f0 = String(P.fra || "").slice(0, 10), t0 = String(P.til || "").slice(0, 10);
       if (f0) put(f0, { k: "p", t: hm(P.fra), txt: "Afhending " + (P.nr || ""), open: "tb:" + P.id });
       if (t0 && t0 !== f0) put(t0, { k: "p", t: hm(P.til), txt: "Skil " + (P.nr || ""), open: "tb:" + P.id }); });
@@ -186,7 +186,7 @@
     tr(() => verkefni(), []).filter(p => !tr(() => isDone(p), false)).sort((a, b) => String(b.nr).localeCompare(String(a.nr), "is", { numeric: true })).forEach(p => {
       L.push({ l: "Verkefni · " + (p.nr || "") + " " + (p.stutt || p.nafn || ""), h: p.stutt || p.nafn || "", pid: p.id });
       (p.undirverk || []).filter(u => u.stada !== "Done").forEach(u => L.push({ l: "Undirverk · " + (u.nr || "") + " " + tr(() => subName(u), u.heiti || ""), h: tr(() => subName(u), u.heiti || "") + " (" + (p.nr || "") + ")", pid: p.id, uid: u.id, dag: u.skiladagur ? String(u.skiladagur).slice(0, 10) : "" })); });
-    tr(() => window.salaAPI.PN(), []).filter(P => !["Skilað", "Lokið"].includes(P.stada)).forEach(P => L.push({ l: "Pöntun · " + (P.nr || "") + " " + (P.heiti && P.heiti !== "Pöntun" ? P.heiti : P.vidskiptavinur || ""), h: (P.stada === "Afhent" ? "Skil " : "Afhending ") + (P.nr || "") + (P.heiti && P.heiti !== "Pöntun" ? " " + P.heiti : ""), pid: P.verkefniId || "", pnid: P.id, dag: String((P.stada === "Afhent" ? P.til : P.fra) || "").slice(0, 10), kl: hm(P.stada === "Afhent" ? P.til : P.fra) }));
+    tr(() => window.salaAPI.PN(), []).filter(P => !["Skilað", "Lokið", "Afpöntuð"].includes(P.stada)).forEach(P => L.push({ l: "Pöntun · " + (P.nr || "") + " " + (P.heiti && P.heiti !== "Pöntun" ? P.heiti : P.vidskiptavinur || ""), h: (P.stada === "Afhent" ? "Skil " : "Afhending ") + (P.nr || "") + (P.heiti && P.heiti !== "Pöntun" ? " " + P.heiti : ""), pid: P.verkefniId || "", pnid: P.id, dag: String((P.stada === "Afhent" ? P.til : P.fra) || "").slice(0, 10), kl: hm(P.stada === "Afhent" ? P.til : P.fra) }));
     return L; }
   function bokForm(d, t, em) {
     const meE = lc(tr(() => fbMe(), "")), PP = folk(), TL = tengjanleg();
@@ -259,7 +259,7 @@
       const mk = () => ({ k: "dv", t: D.kl || "", txt: D.heiti || "Verk", sub: m.sub, lab: m.lab, rail: m.rail, menn: D.menn || [], need: 1, done: !!D.lokid, id: D.id, go: "dvopn:" + D.id, a, b });
       if (b > a && opt && opt.band) { if (b >= days[0] && a <= days[days.length - 1]) opt.band.push(mk()); return; }
       days.forEach(d => { if (d >= a && d <= b) put(d, mk()); }); });
-    tr(() => window.salaAPI.PN(), []).forEach(P => { if (["Skilað", "Lokið"].includes(P.stada)) return; const L = P.deild === "leiga", who = P.vidskiptavinur || P.tengilidur || "", nm = [P.nr, P.heiti && P.heiti !== "Pöntun" ? P.heiti : ""].filter(Boolean).join(" ");
+    tr(() => window.salaAPI.PN(), []).forEach(P => { if (["Skilað", "Lokið", "Afpöntuð"].includes(P.stada)) return; const L = P.deild === "leiga", who = P.vidskiptavinur || P.tengilidur || "", nm = [P.nr, P.heiti && P.heiti !== "Pöntun" ? P.heiti : ""].filter(Boolean).join(" ");
       if (P.fra && P.stada !== "Afhent") put(P.fra, { k: L ? "ut" : "afh", t: hm(P.fra), txt: nm, sub: who, menn: P.starfsmenn || [], need: 1, go: "u1go:pantanir:tb:" + P.id });
       if (P.til && (P.til !== P.fra || P.stada === "Afhent") && (P.deild === "leiga" || P.deild === "blandad")) put(P.til, { k: L ? "inn" : "skilp", t: hm(P.til), txt: nm, sub: who, menn: P.starfsmenn || [], need: 1, go: "u1go:pantanir:tb:" + P.id }); });
     tr(() => verkD(), []).forEach(v => { if (tr(() => isDone(v), false)) return; const nm = (v.nr ? v.nr + " " : "") + (v.stutt || ""), who = v.vidskiptavinur || "";

@@ -141,10 +141,12 @@
   }
 
   /* ---------- 3 · Þarf aðgerð og Næstu 7 dagar ---------- */
+  // Sein skil sem aðrir bíða eftir: „· P-0912 þarf búnaðinn“
+  const vantar = P => { const L = tr(() => window.salaAPI.seinHefta(P), []); return L.length ? " · " + L[0].nr + (L.length > 1 ? " +" + (L.length - 1) : "") + (L.length > 1 ? " þurfa búnaðinn" : " þarf búnaðinn") : ""; };
   function adgerdir(xs) {
     const n = P => A().dagar(d10(uti(P) ? P.til || P.fra : P.fra)), nær = P => A().stutt(d10(P.fra)).toLowerCase();
     const L = xs.map(P => { const x = n(P);
-      if (uti(P)) return x < 0 ? [0, x, P, "skil komin fram yfir"] : x === 0 ? [2, x, P, "skil í dag"] : null;
+      if (uti(P)) return x < 0 ? [0, x, P, "skil komin fram yfir" + vantar(P)] : x === 0 ? [2, x, P, "skil í dag"] : null;
       if (P.stada === "Staðfest") return x == null ? null : x < 0 ? [1, x, P, "afhending liðin"] : x === 0 ? [3, x, P, "afhending í dag"] : null;
       if (P.stada === "Ný") return [4, x ?? 9999, P, x == null ? "ný" : x < 0 ? "ný · afhending liðin" : "ný · afhending " + nær(P)];
       return null; }).filter(Boolean);
