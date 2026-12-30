@@ -1634,3 +1634,14 @@ html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g)
   html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-7n small { display: none; }
   html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) .ny-pan .ny-pan-yh { gap: 14px; }
 }
+
+/* ============ Staðfestingargluggar (spurn.js) í nýja útlitinu (Dagur: Já 28.12.2026) ============
+   Gildir um alla glugga úr atrSpurn, atrJa, atrSegja og atrSpyrja. Rauður hnappur (.spurn-d) heldur lit sínum. Engin ný klasanöfn. */
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) body.kerfi .spurn { border-radius: var(--ro-r-grp) !important; padding: 24px !important; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) body.kerfi .spurn-t { font: 600 18px/1.3 var(--ro-font) !important; color: var(--ro-ink) !important; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) body.kerfi .spurn-x { margin-bottom: 20px; font: var(--ro-t-body) !important; color: var(--ro-ink2) !important; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) body.kerfi .spurn-b .btn { min-width: 0 !important; padding: 0 18px !important; border-radius: var(--ro-r-btn) !important; font-weight: 500 !important; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) body.kerfi .spurn-b .btn:not(.primary) { background: var(--ny-val) !important; color: var(--ro-ink) !important; box-shadow: 0 0 0 1px var(--ro-line), var(--ny-val-sh) !important; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) body.kerfi .spurn-b .btn.primary:not(.spurn-d) { background: var(--ny-graf) !important; color: var(--ny-graf-t) !important; }
+html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) body.kerfi .spurn-b .btn:focus-visible { outline: 2px solid var(--ro-acc) !important; outline-offset: 2px !important; }
+@media (max-width: 520px) { html.ro.n3:not(#n3a):not(#n3b):not(#n3c):not(#n3d):not(#n3e):not(#n3f):not(#n3g):not(#n3h):not(#n3i):not(#n3j) body.kerfi .spurn { border-radius: var(--ro-r-grp) var(--ro-r-grp) 0 0 !important; padding-bottom: calc(18px + env(safe-area-inset-bottom)) !important; } }
