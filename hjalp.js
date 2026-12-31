@@ -80,9 +80,11 @@
   document.addEventListener("click", e => { const b = e.target.closest?.(".hj"); if (!b) { hide(); return; } e.preventDefault(); e.stopPropagation(); (tip && !tip.hidden) ? hide() : show(b); }, true);
   document.addEventListener("keydown", e => { if (e.key === "Escape") hide(); });
   window.addEventListener("scroll", hide, true);
-  const hook = () => { if (typeof window.render !== "function" || window.render.__hj) return false;
+  const hook = () => { if (typeof window.render !== "function") return;
     const o = window.render; window.render = function () { const r = o.apply(this, arguments); hide(); try { decorate(); } catch (e) { console.warn("hjalp", e); } return r; };
-    window.render.__hj = 1; try { render = window.render; } catch (e) {} return true; };
-  let n = 0; const iv = setInterval(() => { if (window.render && !window.render.__hj) hook(); if (++n > 40) clearInterval(iv); }, 250);
+    try { render = window.render; } catch (e) {} };
+  // Einu sinni, þegar allar skrár hafa sett sínar umbúðir. Áður var athugað á 250 ms fresti hvort þessi væri yst; fyrstuskref.js gerði það sama og þær vöfðu render() til skiptis, 40 sinnum hvor
+  const byrja = () => setTimeout(hook, 0);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", byrja); else byrja();
   window.HJALP = H;
 })();

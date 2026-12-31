@@ -53,9 +53,10 @@
   };
   Object.assign(window.ACT_EXT = window.ACT_EXT || {}, { fsk: window.fskAct });
   window.fskSynaHTML = () => adm() && cfg().fyrstuSkref?.falid ? `<p class="hint" style="margin:10px 0 0"><button type="button" class="btn sm" data-act="fsk:syna">Sýna fyrstu skref á Heim</button></p>` : "";
-  const hook = () => { if (typeof window.render !== "function" || window.render.__fsk) return false;
+  const hook = () => { if (typeof window.render !== "function") return;
     const o = window.render; window.render = function () { const r = o.apply(this, arguments); try { inject(); } catch (e) { console.warn("fyrstuskref", e); } return r; };
-    window.render.__fsk = 1; try { render = window.render; } catch (e) {} return true; };
-  // Bíða þar til Útlit I og aðrar einingar hafa sett sínar umbúðir (render er endurskilgreint nokkrum sinnum við ræsingu)
-  let n = 0; const iv = setInterval(() => { if (window.render && !window.render.__fsk) hook(); if (++n > 40) clearInterval(iv); }, 250);
+    try { render = window.render; } catch (e) {} };
+  // Bíða þar til Útlit I og aðrar einingar hafa sett sínar umbúðir (render er endurskilgreint nokkrum sinnum við ræsingu), svo einu sinni (sjá hjalp.js)
+  const byrja = () => setTimeout(hook, 0);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", byrja); else byrja();
 })();
